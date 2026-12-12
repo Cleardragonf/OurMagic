@@ -243,12 +243,7 @@ public class WandItem extends Item {
         tooltip.add(Component.literal(data.displayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
         tooltip.add(Component.literal("Wand Level: " + data.wandLevel() + " XP " + data.wandXp() + "/" + data.wandXpToNextLevel()).withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("Modifiers: " + data.usedWandModifierSlots() + "/" + data.wandModifierSlots()).withStyle(ChatFormatting.GRAY));
-        if (!data.modifiers().isEmpty()) {
-            data.modifiers().forEach((key, levelValue) -> {
-                String name = WandModifier.byKey(key).map(WandModifier::displayName).orElse(key);
-                tooltip.add(Component.literal("  " + name + " " + levelValue).withStyle(ChatFormatting.DARK_AQUA));
-            });
-        }
+        appendModifierDetails(data, tooltip);
 
         if (spellCount > 1) {
             tooltip.add(Component.literal("Number of spells: " + spellCount).withStyle(ChatFormatting.AQUA));
@@ -300,6 +295,34 @@ public class WandItem extends Item {
         if (spellCount > SPELL_TOOLTIP_WINDOW) {
             tooltip.add(Component.literal("  showing " + (offset + 1) + "-" + end + " of " + spellCount + " | Shift + mouse wheel").withStyle(ChatFormatting.DARK_GRAY));
         }
+    }
+
+    protected static void appendModifierDetails(WandData data, List<Component> tooltip) {
+        if (data.modifiers().isEmpty()) return;
+        Boolean ctrl = DistExecutor.unsafeCallWhenOn(Dist.CLIENT, () -> () -> com.ourmagic.client.ClientTooltipInput.hasControlDown());
+        boolean expanded = Boolean.TRUE.equals(ctrl);
+        data.modifiers().entrySet().stream().sorted(java.util.Map.Entry.comparingByKey()).forEach(entry -> {
+            String key = entry.getKey();
+            int rank = entry.getValue();
+            var material = com.ourmagic.wand.WandMaterialModifier.byKey(key);
+            String name = WandModifier.byKey(key).map(WandModifier::displayName)
+                    .orElseGet(() -> material.map(com.ourmagic.wand.WandMaterialModifier::displayName).orElse(key));
+            tooltip.add(Component.literal("  " + name + (material.isPresent() ? "" : " " + rank)).withStyle(ChatFormatting.DARK_AQUA));
+            if (!expanded) return;
+            String effect = switch (key) {
+                case "hardness" -> "+" + (10 * rank) + "% spell duration";
+                case "haste" -> "-" + Math.min(65, 8 * rank) + "% cooldown";
+                case "focus" -> "-" + Math.min(65, 6 * rank) + "% mana cost; +" + (5 * rank) + "% range";
+                case "potency" -> "+" + (12 * rank) + "% spell damage" + (data.isStaff() ? String.format(java.util.Locale.ROOT, "; +%.1f melee damage", 0.6 * rank) : "");
+                case "elasticity" -> "+" + (10 * rank) + "% spell radius";
+                case "wisdom" -> "+" + (15 * rank) + "% XP gained";
+                case "rotten_flesh" -> data.isStaff() ? "+5% spell and melee damage" : "+5% spell damage";
+                case "spider_eye" -> "+3% spell damage";
+                default -> material.map(com.ourmagic.wand.WandMaterialModifier::effect).orElse("Effect not defined");
+            };
+            tooltip.add(Component.literal("    " + effect).withStyle(key.equals("gunpowder") ? ChatFormatting.RED : ChatFormatting.GREEN));
+        });
+        if (!expanded) tooltip.add(Component.literal("Hold Ctrl for modifier effects").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     private static boolean hasShiftDown() {
