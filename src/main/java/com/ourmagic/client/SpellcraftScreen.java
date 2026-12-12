@@ -385,6 +385,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
         String effect = effects.get(index);
         if (selectedEffects.contains(effect)) {
             selectedEffects.remove(effect);
+            if (effect.equals("frost")) selectedEffects.remove("world_effect");
             return;
         }
         if (maxEffects() == 1) {
@@ -403,6 +404,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
         if (selectedEffects.contains(effect)) {
             return true;
         }
+        if (effect.equals("world_effect") && (maxEffects() < 2 || !selectedEffects.contains("frost"))) return false;
         if (maxEffects() == 1) {
             return true;
         }
@@ -432,11 +434,11 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
     private List<String> craftableEffects() {
         List<String> discovered = SpellRegistry.payloadKeys().stream()
                 .filter(effect -> !effect.equals("ward"))
-                .filter(effect -> !SpellRegistry.allowedShapesForPayloads(List.of(effect)).isEmpty())
+                .filter(effect -> effect.equals("world_effect") || !SpellRegistry.allowedShapesForPayloads(List.of(effect)).isEmpty())
                 .filter(this::hasAnyPayloadIngredient)
                 .toList();
         if (selectedEffects.isEmpty()) {
-            return discovered;
+            return discovered.stream().filter(effect -> !effect.equals("world_effect")).toList();
         }
         return discovered.stream()
                 .filter(effect -> selectedEffects.contains(effect) || canAddEffect(effect))
@@ -615,7 +617,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
             case "dark", "dispel" -> "nullify";
             case "disarm", "reflect", "reflect_projectile" -> "shield";
             case "freeze", "frost", "thaw" -> "frost";
-            case "gravity", "overload", "weather" -> "lightning";
+            case "world_effect", "gravity", "overload", "weather" -> "lightning";
             case "light" -> "fire";
             case "mana_shield" -> "mana_shield";
             case "rune", "transmute" -> "gather";

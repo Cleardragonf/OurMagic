@@ -377,6 +377,7 @@ public final class SpellRegistry {
         part("fire_place", FirePlacementPayload::new, shapes("block"), mana(8, 16), cooldown(14, 28));
         part("fireball", FireballPayload::new, shapes("self", "target", "point", "target_aoe", "aoe"), mana(13, 24), cooldown(21, 42), true);
         part("fortify", FortifyPayload::new, shapes("self", "target", "ally_aoe", "ally_target_aoe"), mana(18, 35), cooldown(56, 112));
+        part("world_effect", com.ourmagic.magic.spell.payloads.WorldEffectPayload::new, shapes("target_aoe", "aoe"), mana(18, 36), cooldown(100, 200));
         part("frost", FreezePayload::new, shapes("block", "target_aoe", "aoe", "water_target_aoe"), mana(10, 19), cooldown(17, 34), true);
         part("gather", GatherPayload::new, shapes("items_self_aoe"), mana(11, 20), cooldown(21, 42));
         part("gravity", GravityPayload::new, shapes("target", "point", "block", "target_aoe", "aoe"), mana(18, 35), cooldown(49, 98), true);
@@ -618,6 +619,9 @@ public final class SpellRegistry {
             focusEffect = strongestFocusEffect(focusEffect, part.focusEffect());
         }
 
+        if (parsed.payloads().contains("world_effect")) {
+            particle = com.ourmagic.registry.ModParticles.FROST_SHARD.get();
+        }
         if (parsed.shape().contains("aoe")) {
             upgrades.add(Spell.UPGRADE_RADIUS);
         }
@@ -640,7 +644,7 @@ public final class SpellRegistry {
         return switch (key) {
             case "blink", "conjure", "fire_place", "gather", "phase", "recall", "scry", "transmute", "warp" -> Spell.FocusEffect.RANGE;
             case "cleanse", "illusion", "rune", "sanctuary" -> Spell.FocusEffect.RADIUS;
-            case "agility", "anchor", "alarm", "anti_decay", "anti_explosion", "anti_fire", "anti_grief", "anti_magic", "anti_projectile", "anti_summon", "anti_teleport", "anti_water", "air", "air_bubble", "bind", "blastguard", "blind", "bubble", "camouflage", "charm", "curse", "dark", "dispel", "entry_filter", "fallguard", "fertility", "fireguard", "fortify", "freeze", "frost", "grow", "hex", "item_guard", "levitate", "life_ward", "light", "lockdown", "mana_drain", "mana_shield", "overload", "reflect", "reflect_projectile", "reveal", "shield", "silence", "stasis", "storage_lock", "stun", "temporal", "thaw", "ward", "weakening", "weather" -> Spell.FocusEffect.DURATION;
+            case "world_effect", "agility", "anchor", "alarm", "anti_decay", "anti_explosion", "anti_fire", "anti_grief", "anti_magic", "anti_projectile", "anti_summon", "anti_teleport", "anti_water", "air", "air_bubble", "bind", "blastguard", "blind", "bubble", "camouflage", "charm", "curse", "dark", "dispel", "entry_filter", "fallguard", "fertility", "fireguard", "fortify", "freeze", "frost", "grow", "hex", "item_guard", "levitate", "life_ward", "light", "lockdown", "mana_drain", "mana_shield", "overload", "reflect", "reflect_projectile", "reveal", "shield", "silence", "stasis", "storage_lock", "stun", "temporal", "thaw", "ward", "weakening", "weather" -> Spell.FocusEffect.DURATION;
             case "nullify" -> Spell.FocusEffect.RANGE;
             case "heal", "lifedrain", "manaburn", "regenerate", "summon", "summon_random", "summon_undead", "summon_beast", "summon_guardian", "summon_arcane", "summon_swarm" -> Spell.FocusEffect.UTILITY;
             default -> physical ? Spell.FocusEffect.DAMAGE : Spell.FocusEffect.UTILITY;
@@ -787,6 +791,9 @@ public final class SpellRegistry {
     private static boolean isPayloadCombinationAllowed(List<String> payloads) {
         if (payloads.isEmpty() || payloads.size() > 3 || payloads.stream().anyMatch(payload -> !PARTS.containsKey(payload))) {
             return false;
+        }
+        if (payloads.contains("world_effect")) {
+            return payloads.size() == 2 && payloads.contains("frost");
         }
         if (payloads.size() == 1) {
             return true;

@@ -371,6 +371,7 @@ public final class SpellIngredients {
             case "fertility" -> List.of(item("bone_meal", Items.BONE_MEAL, 8), item("moss_block", Items.MOSS_BLOCK, 1));
             case "fortify" -> List.of(item("shield", Items.SHIELD, 1), item("iron_ingot", Items.IRON_INGOT, 2), item("amethyst_shard", Items.AMETHYST_SHARD, 1));
             case "freeze" -> List.of(item("packed_ice", Items.PACKED_ICE, 2), item("snowball", Items.SNOWBALL, 4));
+            case "world_effect" -> List.of(item("amethyst_shard", Items.AMETHYST_SHARD, 2), item("heart_of_the_sea", Items.HEART_OF_THE_SEA, 1));
             case "frost" -> List.of(item("snowball", Items.SNOWBALL, 4), item("packed_ice", Items.PACKED_ICE, 1));
             case "gather" -> List.of(item("hopper", Items.HOPPER, 1), item("redstone", Items.REDSTONE, 2));
             case "gravity" -> List.of(item("ender_pearl", Items.ENDER_PEARL, 1), item("lodestone", Items.LODESTONE, 1));

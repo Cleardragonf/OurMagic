@@ -941,6 +941,10 @@ public class WorldWards extends SavedData {
         return Optional.empty();
     }
 
+    public static boolean blocksWorldSpell(ServerLevel level, BlockPos pos, ServerPlayer actor) {
+        return hasRestrictedWardAt(level, ANTI_GRIEF_PAYLOAD, pos, actor) || isMagicSuppressedAt(level, pos);
+    }
+
     private static boolean hasRestrictedWardAt(ServerLevel level, String payloadKey, BlockPos pos, Entity actor) {
         WorldWards data = get(level);
         for (ActiveWard ward : data.wards) {

@@ -24,13 +24,17 @@ public final class SpellCastVfx {
             return;
         }
 
-        Theme theme = themeFor(context.spell().key());
+        List<Theme> themes = themesFor(context.spell().key());
+        Theme theme = themes.get(0);
         ParticleOptions primary = theme.primary();
         Vec3 feet = context.player().position().add(0.0D, 0.055D, 0.0D);
         Vec3 focus = focusOrigin(context);
 
         // Immediate wand focus flare.
-        wandFocus(level, focus, context.selfShape() ? new Vec3(0, 1, 0) : context.player().getLookAngle(), primary, theme.accent(), 0.23D);
+        for (int i = 0; i < themes.size(); i++) {
+            Theme element = themes.get(i);
+            wandFocus(level, focus, context.selfShape() ? new Vec3(0, 1, 0) : context.player().getLookAngle(), element.primary(), element.accent(), 0.23D + i * 0.09D);
+        }
 
         // Three brief frames make the casting circle feel animated without
         // creating a long-lived server object.
@@ -39,7 +43,12 @@ public final class SpellCastVfx {
             DelayedSpellCasts.schedule(level, frame * 2, () -> {
                 double radius = 0.78D + current * 0.12D;
                 double phase = current * (Math.PI / 10.0D);
-                castingSigil(level, feet, primary, theme.accent(), radius, phase, current == 0);
+                castingSigil(level, feet, themes.get(current % themes.size()).primary(), themes.get((current + 1) % themes.size()).accent(), radius, phase, current == 0);
+                if (themes.size() > 1) {
+                    for (int i = 0; i < themes.size(); i++) {
+                        ring(level, feet.add(0, 0.035D, 0), themes.get(i).primary(), radius * (0.82D + i * 0.13D), 12, phase + i * Math.PI / 3);
+                    }
+                }
             });
         }
 
@@ -212,8 +221,17 @@ public final class SpellCastVfx {
     }
 
     private static Theme themeFor(String spellKey) {
-        List<String> payloads = SpellRegistry.payloadParts(spellKey);
-        for (String payload : payloads) {
+        return themesFor(spellKey).get(0);
+    }
+
+    private static List<Theme> themesFor(String spellKey) {
+        List<Theme> themes = SpellRegistry.payloadParts(spellKey).stream()
+                .filter(p -> !p.equals("world_effect") && !p.equals("echo") && !p.equals("rune"))
+                .map(SpellCastVfx::themeForPayload).distinct().toList();
+        return themes.isEmpty() ? List.of(Theme.ARCANE) : themes;
+    }
+
+    private static Theme themeForPayload(String payload) {
             if (payload.contains("fire") || payload.equals("explode")) {
                 return Theme.FIRE;
             }
@@ -241,7 +259,6 @@ public final class SpellCastVfx {
             if (payload.equals("lifedrain")) {
                 return Theme.BLOOD;
             }
-        }
         return Theme.ARCANE;
     }
 
