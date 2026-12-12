@@ -10,8 +10,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 public class CrystalDriveBayScreen extends ResponsiveContainerScreen<CrystalDriveBayMenu> {
-    private static final int WIDTH = 176;
-    private static final int HEIGHT = 166;
+    private static final int WIDTH = 200;
+    private static final int HEIGHT = 180;
 
     public CrystalDriveBayScreen(CrystalDriveBayMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -23,7 +23,7 @@ public class CrystalDriveBayScreen extends ResponsiveContainerScreen<CrystalDriv
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         ArcaneUi.frame(graphics, leftPos, topPos, imageWidth, imageHeight, 0xFF55E8FF);
-        graphics.fill(leftPos + 16, topPos + 22, leftPos + 160, topPos + 62, 0xAA05030A);
+        graphics.fill(leftPos + 16, topPos + 22, leftPos + imageWidth - 16, topPos + 62, 0xAA05030A);
         for (int i = 0; i < 4; i++) {
             int x = leftPos + 52 + i * 24;
             graphics.fill(x, topPos + 34, x + 18, topPos + 52, 0xFF1D102A);
@@ -47,9 +47,9 @@ public class CrystalDriveBayScreen extends ResponsiveContainerScreen<CrystalDriv
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, "Crystal Drive Bay", 8, 8, 0xFFEBD6FF, false);
+        graphics.drawCenteredString(font, "Crystal Drive Bay", imageWidth / 2, 12, 0xFFEBD6FF);
         CrystalDriveBayBlockEntity bay = menu.bay();
-        graphics.drawString(font, ArcaneUi.fit(font, bay == null ? "No bay" : bay.statusLine(), imageWidth - 16), 8, 24, 0xFFBFA7D8, false);
+        graphics.drawCenteredString(font, ArcaneUi.fit(font, bay == null ? "No bay" : bay.statusLine(), imageWidth - 32), imageWidth / 2, 24, 0xFFBFA7D8);
         for (int i = 0; i < 4 && bay != null; i++) {
             ItemStack drive = bay.driveSlots().getStackInSlot(i);
             if (drive.getItem() instanceof CrystalDriveItem crystalDrive) {
@@ -58,7 +58,7 @@ public class CrystalDriveBayScreen extends ResponsiveContainerScreen<CrystalDriv
                 graphics.fill(54 + i * 24, 55, 54 + i * 24 + fill, 57, 0xFF55E8FF);
             }
         }
-        graphics.drawString(font, playerInventoryTitle, 8, inventoryLabelY, 0xFFEBD6FF, false);
+        graphics.drawString(font, playerInventoryTitle, 20, inventoryLabelY, 0xFFEBD6FF, false);
     }
 
     private static void drawBorder(GuiGraphics graphics, int x, int y, int width, int height, int color) {
