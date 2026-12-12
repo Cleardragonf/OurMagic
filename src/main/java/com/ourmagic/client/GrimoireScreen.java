@@ -91,7 +91,7 @@ public class GrimoireScreen extends Screen {
         int tabW = Math.max(42, Math.min(82, (tabAvailable - tabGap * (GroupMode.values().length - 1)) / GroupMode.values().length));
         int tabX = left + INNER_MARGIN;
         for (GroupMode mode : GroupMode.values()) {
-            Button button = Button.builder(Component.literal(mode.label), ignored -> setGroupMode(mode))
+            Button button = ArcaneButton.arcane(Component.literal(mode.label), ignored -> setGroupMode(mode))
                     .bounds(tabX, top + 30, tabW, 18)
                     .build();
             modeButtons.add(addRenderableWidget(button));
@@ -110,7 +110,7 @@ public class GrimoireScreen extends Screen {
         addRenderableWidget(searchBox);
 
         int buttonW = Math.max(90, Math.min(190, detailW));
-        selectButton = addRenderableWidget(Button.builder(Component.literal("Use Selected Spell"), button -> selectPreview())
+        selectButton = addRenderableWidget(ArcaneButton.arcane(Component.literal("Use Selected Spell"), button -> selectPreview())
                 .bounds(detailX + Math.max(0, detailW - buttonW), footerY, buttonW, 20).build());
 
         ensureSelectedGroup();
@@ -190,8 +190,8 @@ public class GrimoireScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
 
-        graphics.fill(left, top, left + panelW, top + panelH, 0xEE12091B);
-        graphics.fill(left + 4, top + 4, left + panelW - 4, top + panelH - 4, 0xDD1C102A);
+        ArcaneUi.frame(graphics, left, top, panelW, panelH, 0xFFB77BFF);
+
         graphics.hLine(left + 10, left + panelW - 10, top + 25, 0xFF8E62C8);
 
         graphics.drawString(font, fitToWidth("Grimoire Spell Library", Math.max(80, panelW / 2)), left + INNER_MARGIN, top + 10, 0xFFEBD6FF, false);
@@ -274,6 +274,7 @@ public class GrimoireScreen extends Screen {
         int headingY = listY - 14;
         graphics.drawString(font, fitToWidth(groupMode.heading, groupW - 4), groupX + 2, headingY, 0xFFBFA7D8, false);
         graphics.fill(groupX - 2, listY - 2, groupX + groupW, listY + visibleRows * ROW_H + 2, 0xAA08040D);
+        ArcaneUi.border(graphics, groupX - 2, listY - 2, groupW + 2, visibleRows * ROW_H + 4, 0xFF594175);
 
         for (int row = 0; row < visibleRows; row++) {
             int index = groupScrollOffset + row;
@@ -334,6 +335,7 @@ public class GrimoireScreen extends Screen {
         int boxTop = listY - 10;
         int boxBottom = footerY - 6;
         graphics.fill(detailX - 4, boxTop, detailX + detailW, boxBottom, 0x9908040D);
+        ArcaneUi.border(graphics, detailX - 4, boxTop, detailW + 4, boxBottom - boxTop, 0xFF594175);
 
         SpellInstance spell = spellAtSourceIndex(previewSourceIndex);
         int x = detailX + 4;
