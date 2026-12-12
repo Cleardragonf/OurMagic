@@ -106,6 +106,11 @@ public class WandItem extends Item {
     }
 
     public static boolean castActiveSpell(ServerPlayer player, ItemStack stack, float focusMultiplier) {
+        if (stack.getItem() instanceof StaffItem &&
+                (player.getMainHandItem() != stack || !player.getOffhandItem().isEmpty())) {
+            player.displayClientMessage(Component.literal("Staff casting requires both hands. Hold the staff in your main hand and empty your offhand.").withStyle(ChatFormatting.RED), true);
+            return false;
+        }
         Level level = player.level();
         if (MagicStatusEffects.isSilenced(player)) {
             player.displayClientMessage(Component.literal("Your magic is silenced.").withStyle(ChatFormatting.DARK_PURPLE), true);
@@ -171,6 +176,24 @@ public class WandItem extends Item {
             ModNetwork.syncMana(player, mana);
             data.setCooldownUntil(level.getGameTime() + cooldownTicks);
             data.save(stack);
+            if (stack.getItem() instanceof StaffItem) {
+                stack.getOrCreateTag().putLong("OurMagicStaffCastTick", level.getGameTime());
+                stack.getOrCreateTag().putString("OurMagicStaffCastShape", SpellRegistry.shapeKey(data.activeSpell()));
+                if (level instanceof ServerLevel server) {
+                    var forward = player.getLookAngle();
+                    double cx = player.getX() + forward.x * 0.85;
+                    double cz = player.getZ() + forward.z * 0.85;
+                    for (int ring = 0; ring < 2; ring++) {
+                        for (int i = 0; i < 18; i++) {
+                            double angle = i * Math.PI * 2 / 18 + ring * 0.17;
+                            double radius = 0.28 + ring * 0.16;
+                            server.sendParticles(com.ourmagic.registry.ModParticles.ARCANE_SPARK.get(),
+                                    cx + Math.cos(angle) * radius, player.getY() + 1.0 + ring * 0.32,
+                                    cz + Math.sin(angle) * radius, 1, 0, 0.015, 0, 0);
+                        }
+                    }
+                }
+            }
             player.getInventory().setChanged();
             ModCriteriaTriggers.awardSpell(player, data.activeSpell());
             if (chantingBonus != null) {

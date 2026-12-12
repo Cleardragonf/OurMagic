@@ -64,7 +64,18 @@ public class WandCraftingRecipe extends CustomRecipe {
             return upgrade;
         }
 
-        if (matchesStaff(container)) return WandTemplates.apply(new ItemStack(ModItems.STAFF.get()), WandTemplates.STAFF_TEMPLATE);
+        if (matchesStaff(container)) {
+            ItemStack staff = WandTemplates.apply(new ItemStack(ModItems.STAFF.get()), WandTemplates.STAFF_TEMPLATE);
+            net.minecraft.nbt.ListTag woods = new net.minecraft.nbt.ListTag();
+            for (int i = 0; i < container.getContainerSize(); i++) {
+                ItemStack material = container.getItem(i);
+                if (material.is(net.minecraft.tags.ItemTags.LOGS)) {
+                    woods.add(net.minecraft.nbt.StringTag.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(material.getItem()).toString()));
+                }
+            }
+            staff.getOrCreateTag().put("OurMagicStaffWoods", woods);
+            return staff;
+        }
         if (!matchesBasicWand(container)) {
             return ItemStack.EMPTY;
         }
