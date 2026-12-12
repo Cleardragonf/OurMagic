@@ -96,15 +96,13 @@ public class WardCrafterScreen extends ResponsiveContainerScreen<WardCrafterMenu
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xEE100819);
-        drawBorder(graphics, leftPos, topPos, imageWidth, imageHeight, 0xFF55E8FF);
+        ArcaneUi.frame(graphics, leftPos, topPos, imageWidth, imageHeight, 0xFF55E8FF);
         panel(graphics, 16, 34, 152, 166);
         panel(graphics, 192, 34, 152, 166);
         panel(graphics, 48, 216, 264, 70);
         panel(graphics, 92, 322, 176, 80);
         for (Slot slot : menu.slots) {
-            graphics.fill(leftPos + slot.x - 1, topPos + slot.y - 1, leftPos + slot.x + 17, topPos + slot.y + 17, 0x66190725);
-            drawBorder(graphics, leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18, 0x6655E8FF);
+            ArcaneUi.slot(graphics, leftPos + slot.x - 1, topPos + slot.y - 1);
         }
     }
 
@@ -135,14 +133,14 @@ public class WardCrafterScreen extends ResponsiveContainerScreen<WardCrafterMenu
             graphics.drawString(font, "Applies to the whole territory", 204, 48, COLOR_MUTED, false);
             graphics.drawString(font, "No entity target required", 204, 64, COLOR_MUTED, false);
         }
-        graphics.drawString(font, "Requirements", 56, 208, COLOR_MUTED, false);
+        graphics.drawString(font, "Requirements", 16, 205, COLOR_MUTED, false);
         graphics.drawString(font, "Inventory", inventoryLabelX, inventoryLabelY, COLOR_MUTED, false);
 
         String key = recipeKey();
         if (key.isEmpty()) {
-            graphics.drawCenteredString(font, "Select payloads and a target", imageWidth / 2, 207, COLOR_MUTED);
+            graphics.drawCenteredString(font, "Select payloads and a target", 220, 205, COLOR_MUTED);
         } else {
-            graphics.drawCenteredString(font, compact(key, 46), imageWidth / 2, 207, COLOR_TEXT);
+            graphics.drawCenteredString(font, ArcaneUi.fit(font, key, 220), imageWidth / 2, 196, COLOR_TEXT);
         }
         renderRequirements(graphics, key);
     }
