@@ -140,7 +140,9 @@ public class WardCoreScreen extends ResponsiveScreen {
         }
 
         graphics.drawString(font, "Installed Ward Modules", left + 18, top + 148, 0xFFFFD66B, false);
-        graphics.drawString(font, "Shift-click +/- for 10 levels", left + 292, top + 148, 0xFF7D7087, false);
+        graphics.drawString(font, "Hover ward name for mana requirements", left + 250, top + 148, 0xFF7D7087, false);
+
+        WardCoreDataPacket.ModuleEntry hoveredModule = null;
         if (data.modules().isEmpty()) {
             graphics.drawString(font, "No modules installed. Hold a Ward Diagram and right-click this core.", left + 18, top + 168, 0xFFBFA7D8, false);
         } else {
@@ -152,9 +154,16 @@ public class WardCoreScreen extends ResponsiveScreen {
                 WardCoreDataPacket.ModuleEntry module = data.modules().get(visibleIndex);
                 int y = top + 166 + row * 22;
                 int color = module.enabled() ? 0xFFEBD6FF : 0xFF7D7087;
-                graphics.drawString(font, compact(module.name(), 18), left + 18, y, color, false);
-                String costLine = module.category() + "  P:" + module.passiveCost() + "  A:" + module.activeCost();
-                graphics.drawString(font, compact(costLine, 43), left + 132, y, 0xFFBFA7D8, false);
+                String displayName = compact(module.name(), 28);
+                graphics.drawString(font, displayName, left + 18, y, color, false);
+                graphics.drawString(font, compact(module.category(), 18), left + 190, y, 0xFFBFA7D8, false);
+
+                int nameWidth = font.width(displayName);
+                boolean nameHovered = designMouseX >= left + 18 && designMouseX <= left + 18 + nameWidth
+                        && designMouseY >= y - 2 && designMouseY <= y + font.lineHeight + 2;
+                if (nameHovered) {
+                    hoveredModule = module;
+                }
             }
         }
 
@@ -167,6 +176,18 @@ public class WardCoreScreen extends ResponsiveScreen {
         }
 
         super.render(graphics, designMouseX, designMouseY, partialTick);
+
+        if (hoveredModule != null) {
+            List<Component> tooltip = new ArrayList<>();
+            tooltip.add(Component.literal(hoveredModule.name()).withStyle(ChatFormatting.GOLD));
+            tooltip.add(Component.literal(hoveredModule.category()).withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.empty());
+            tooltip.add(Component.literal("Mana Requirements").withStyle(ChatFormatting.AQUA));
+            tooltip.add(Component.literal("Passive: " + hoveredModule.passiveCost()).withStyle(ChatFormatting.LIGHT_PURPLE));
+            tooltip.add(Component.literal("Activation: " + hoveredModule.activeCost()).withStyle(ChatFormatting.YELLOW));
+            graphics.renderComponentTooltip(font, tooltip, designMouseX, designMouseY);
+        }
+
         popResponsivePose(graphics);
     }
 
