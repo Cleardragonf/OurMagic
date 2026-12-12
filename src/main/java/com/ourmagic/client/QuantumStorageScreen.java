@@ -61,17 +61,18 @@ public class QuantumStorageScreen extends ResponsiveContainerScreen<QuantumStora
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xEE100819);
-        drawBorder(graphics, leftPos, topPos, imageWidth, imageHeight, 0xFF55E8FF);
-        graphics.fill(leftPos + 14, topPos + 58, leftPos + imageWidth - 14, topPos + 194, 0xAA05030A);
+        ArcaneUi.frame(graphics, leftPos, topPos, imageWidth, imageHeight, 0xFF55E8FF);
+        graphics.fill(leftPos + 14, topPos + 55, leftPos + imageWidth - 14, topPos + 185, 0xAA05030A);
         graphics.fill(leftPos + 75, topPos + 228, leftPos + 245, topPos + 310, 0xAA05030A);
         for (int row = 0; row < GRID_ROWS; row++) {
             for (int col = 0; col < GRID_COLS; col++) {
                 int x = leftPos + 18 + col * 28;
-                int y = topPos + 62 + row * 22;
-                graphics.fill(x - 1, y - 1, x + SLOT_SIZE + 1, y + SLOT_SIZE + 1, 0xFF1D102A);
-                drawBorder(graphics, x - 1, y - 1, SLOT_SIZE + 2, SLOT_SIZE + 2, 0x664A2F68);
+                int y = topPos + 58 + row * 21;
+                ArcaneUi.slot(graphics, x, y);
             }
+        }
+        for (net.minecraft.world.inventory.Slot slot : menu.slots) {
+            ArcaneUi.slot(graphics, leftPos + slot.x - 1, topPos + slot.y - 1);
         }
     }
 
@@ -95,8 +96,9 @@ public class QuantumStorageScreen extends ResponsiveContainerScreen<QuantumStora
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         ClientQuantumStorageData.Summary summary = ClientQuantumStorageData.get(menu.corePos()).summary();
         graphics.drawString(font, "Quantum Storage", 16, 12, 0xFFEBD6FF, false);
-        graphics.drawString(font, summary.cores() + " core" + (summary.cores() == 1 ? "" : "s") + " • " + summary.bays() + " bays • " + summary.used() + "/" + summary.capacity() + " items",
+        graphics.drawString(font, ArcaneUi.fit(font, summary.cores() + " core" + (summary.cores() == 1 ? "" : "s") + " • " + summary.bays() + " bays • " + summary.used() + "/" + summary.capacity() + " items", imageWidth - 148),
                 132, 12, 0xFFBFA7D8, false);
+        graphics.drawString(font, "Inventory", inventoryLabelX, inventoryLabelY, 0xFFEBD6FF, false);
     }
 
     @Override
@@ -160,7 +162,7 @@ public class QuantumStorageScreen extends ResponsiveContainerScreen<QuantumStora
             }
             ClientQuantumStorageData.Entry entry = entries.get(index);
             int x = leftPos + 18 + (slot % GRID_COLS) * 28;
-            int y = topPos + 62 + (slot / GRID_COLS) * 22;
+            int y = topPos + 58 + (slot / GRID_COLS) * 21;
             boolean hovered = mouseX >= x && mouseX < x + SLOT_SIZE && mouseY >= y && mouseY < y + SLOT_SIZE;
             ItemStack icon = entry.stack();
             graphics.renderItem(icon, x + 1, y + 1);
@@ -177,7 +179,7 @@ public class QuantumStorageScreen extends ResponsiveContainerScreen<QuantumStora
             graphics.drawString(font, "No stored items", leftPos + 22, topPos + 66, 0xFFFF7777, false);
         }
         renderScrollbar(graphics, entries.size());
-        graphics.drawString(font, "Click: extract stack  Right-click: extract 1  Shift-click: insert matching", leftPos + 16, topPos + 188, 0xFF8F7BA8, false);
+        graphics.drawString(font, "L-click: stack | R-click: 1 | Shift-click: match", leftPos + 16, topPos + 187, 0xFF8F7BA8, false);
     }
 
     private List<ClientQuantumStorageData.Entry> filteredEntries() {
@@ -208,10 +210,10 @@ public class QuantumStorageScreen extends ResponsiveContainerScreen<QuantumStora
 
     private SlotHit slotAt(double mouseX, double mouseY) {
         int gridX = leftPos + 18;
-        int gridY = topPos + 62;
+        int gridY = topPos + 58;
         for (int slot = 0; slot < visibleSlots(); slot++) {
             int x = gridX + (slot % GRID_COLS) * 28;
-            int y = gridY + (slot / GRID_COLS) * 22;
+            int y = gridY + (slot / GRID_COLS) * 21;
             if (mouseX >= x && mouseX < x + SLOT_SIZE && mouseY >= y && mouseY < y + SLOT_SIZE) {
                 return new SlotHit(slot);
             }
@@ -221,8 +223,8 @@ public class QuantumStorageScreen extends ResponsiveContainerScreen<QuantumStora
 
     private void renderScrollbar(GuiGraphics graphics, int totalEntries) {
         int x = leftPos + imageWidth - 18;
-        int y = topPos + 62;
-        int h = GRID_ROWS * 22 - 4;
+        int y = topPos + 58;
+        int h = GRID_ROWS * 21 - 3;
         graphics.fill(x, y, x + 4, y + h, 0xFF1D102A);
         int totalRows = Math.max(0, (totalEntries + GRID_COLS - 1) / GRID_COLS);
         int maxRow = Math.max(0, totalRows - GRID_ROWS);
@@ -234,8 +236,8 @@ public class QuantumStorageScreen extends ResponsiveContainerScreen<QuantumStora
 
     private boolean scrollbarContains(double mouseX, double mouseY) {
         int x = leftPos + imageWidth - 18;
-        int y = topPos + 62;
-        int h = GRID_ROWS * 22 - 4;
+        int y = topPos + 58;
+        int h = GRID_ROWS * 21 - 3;
         return mouseX >= x - 3 && mouseX < x + 7 && mouseY >= y && mouseY < y + h;
     }
 
@@ -247,8 +249,8 @@ public class QuantumStorageScreen extends ResponsiveContainerScreen<QuantumStora
             scrollOffset = 0;
             return;
         }
-        int y = topPos + 62;
-        int h = GRID_ROWS * 22 - 4;
+        int y = topPos + 58;
+        int h = GRID_ROWS * 21 - 3;
         double percent = Math.max(0.0D, Math.min(1.0D, (mouseY - y) / h));
         scrollOffset = Math.max(0, Math.min(maxRow, (int) Math.round(percent * maxRow))) * GRID_COLS;
     }
