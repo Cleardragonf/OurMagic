@@ -29,6 +29,14 @@ public final class StaffItem extends WandItem {
         return elapsed >= 0F && elapsed < 16F ? elapsed / 16F : -1F;
     }
 
+    private static boolean outwardCast(ItemStack stack) {
+        String shape = stack.getOrCreateTag().getString("OurMagicStaffCastShape");
+        return switch (shape) {
+            case "target", "point", "block", "target_aoe", "ally_target_aoe" -> true;
+            default -> false;
+        };
+    }
+
     @Override
     public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
         consumer.accept(new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
@@ -38,6 +46,15 @@ public final class StaffItem extends WandItem {
                         float p = castProgress(staff, entity.level().getGameTime(), 0F);
                         float blend = Math.max(0F, Math.min(1F, Math.min(p*6F,(1F-p)*5F)));
                         float orbit = p * (float)Math.PI * 4F;
+                        if (outwardCast(staff)) {
+                            model.rightArm.xRot = model.head.xRot - 1.55F;
+                            model.leftArm.xRot = model.rightArm.xRot + 0.12F;
+                            model.rightArm.yRot = model.head.yRot - 0.18F;
+                            model.leftArm.yRot = model.head.yRot + 0.32F;
+                            model.rightArm.zRot = 0F;
+                            model.leftArm.zRot = 0F;
+                            return;
+                        }
                         model.rightArm.xRot = -1.35F + (float)Math.sin(orbit)*0.10F*blend;
                         model.leftArm.xRot = model.rightArm.xRot;
                         model.rightArm.yRot = -0.30F + (float)Math.cos(orbit)*0.08F*blend;
@@ -65,6 +82,14 @@ public final class StaffItem extends WandItem {
                 float cast = castProgress(stack, player.level().getGameTime(), partialTick);
                 if (cast >= 0F) {
                     float blend = Math.min(1F, Math.min(cast * 6F, (1F-cast)*5F));
+                    if (outwardCast(stack)) {
+                        // Model's crystal points along +Y. Rotate toward camera-forward (-Z).
+                        float thrust = (float)Math.sin(Math.PI * cast);
+                        pose.translate(side * (0.56F - 0.32F * blend), -0.52F + 0.30F * blend,
+                                -0.72F - 0.23F * thrust);
+                        pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-90F * blend));
+                        return true;
+                    }
                     float circle = cast * (float)Math.PI * 4F;
                     pose.translate(side * 0.56F * (1F-blend) + Math.cos(circle)*0.055F*blend,
                             -0.52F + 0.12F*blend + Math.sin(circle)*0.055F*blend, -0.72F-0.22F*blend);
