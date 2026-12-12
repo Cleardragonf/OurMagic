@@ -33,7 +33,7 @@ public record WandSelectSpellPacket(InteractionHand hand, Mode mode, int slot, i
             }
 
             ItemStack wand = player.getItemInHand(packet.hand);
-            if (!wand.is(ModItems.WAND.get()) && !wand.is(ModItems.ADMIN_WAND.get())) {
+            if (!wand.is(ModItems.WAND.get()) && !wand.is(ModItems.ADMIN_WAND.get()) && !wand.is(ModItems.STAFF.get())) {
                 return;
             }
 
