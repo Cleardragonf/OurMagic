@@ -22,6 +22,13 @@ import java.util.List;
 public final class StaffItem extends WandItem {
     public StaffItem(Properties properties) { super(properties); }
 
+    public static float castProgress(ItemStack stack, long tick, float partialTick) {
+        if (!(stack.getItem() instanceof StaffItem) || !stack.hasTag()
+                || !stack.getTag().contains("OurMagicStaffCastTick")) return -1F;
+        float elapsed = tick - stack.getTag().getLong("OurMagicStaffCastTick") + partialTick;
+        return elapsed >= 0F && elapsed < 16F ? elapsed / 16F : -1F;
+    }
+
     @Override
     public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
         consumer.accept(new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
@@ -30,15 +37,26 @@ public final class StaffItem extends WandItem {
                     net.minecraft.client.player.LocalPlayer player, net.minecraft.world.entity.HumanoidArm arm,
                     ItemStack stack, float partialTick, float equipProgress, float swingProgress) {
                 float side = arm == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1F : -1F;
+                float cast = castProgress(stack, player.level().getGameTime(), partialTick);
+                if (cast >= 0F) {
+                    float blend = Math.min(1F, Math.min(cast * 6F, (1F-cast)*5F));
+                    float circle = cast * (float)Math.PI * 4F;
+                    pose.translate(side * 0.56F * (1F-blend) + Math.cos(circle)*0.055F*blend,
+                            -0.52F + 0.12F*blend + Math.sin(circle)*0.055F*blend, -0.72F-0.22F*blend);
+                    pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees((float)Math.cos(circle)*8F*blend));
+                    pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees((float)Math.sin(circle)*8F*blend));
+                    return true;
+                }
                 float speed = Math.min(1F, (float)player.getDeltaMovement().horizontalDistance() * 5F);
                 float phase = (player.tickCount + partialTick) * 0.55F;
                 float swing = (float)Math.sin(Math.PI * swingProgress);
-                pose.translate(side * (0.56F - swing * 0.12F),
+                float sweep = (float)Math.sin(Math.PI * Math.sqrt(swingProgress));
+                pose.translate(side * (0.56F - swing * 0.50F),
                         -0.52F - equipProgress * 0.6F + Math.sin(phase) * speed * 0.035F,
-                        -0.72F - swing * 0.32F);
-                pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(side * (3F + (float)Math.cos(phase) * speed * 4F - 22F * swing)));
-                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-8F + (float)Math.sin(phase) * speed * 5F - 62F * swing));
-                pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(side * 12F * swing));
+                        -0.72F - swing * 0.15F);
+                pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(side * (75F * sweep - 35F * swing)));
+                pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(side * (3F + (float)Math.cos(phase)*speed*4F - 95F*swing)));
+                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-8F + (float)Math.sin(phase)*speed*5F - 15F*swing));
                 return true;
             }
         });
