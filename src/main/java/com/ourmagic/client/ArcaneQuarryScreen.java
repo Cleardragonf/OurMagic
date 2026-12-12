@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class ArcaneQuarryScreen extends ResponsiveContainerScreen<ArcaneQuarryMenu> {
     private static final int WIDTH = 230;
-    private static final int HEIGHT = 218;
+    private static final int HEIGHT = 232;
     private Button pauseButton;
 
     public ArcaneQuarryScreen(ArcaneQuarryMenu menu, Inventory inventory, Component title) {
@@ -81,9 +81,11 @@ public class ArcaneQuarryScreen extends ResponsiveContainerScreen<ArcaneQuarryMe
         graphics.fill(16, 38, 16 + fill, 52, 0xFF55E8FF);
         graphics.drawCenteredString(font, stored + "/" + capacity + " MF", imageWidth / 2, 41, 0xFFFFFFFF);
         pauseButton.setMessage(Component.literal(quarry.paused() ? "Resume" : "Pause"));
-        graphics.drawString(font, "Upgrades", 16, 24, 0xFFBFA7D8, false);
+        graphics.drawCenteredString(font, "Stored energy", imageWidth / 2, 25, 0xFFBFA7D8);
         graphics.drawString(font, "Inventory", inventoryLabelX, inventoryLabelY, 0xFFEBD6FF, false);
-        graphics.drawString(font, ArcaneUi.fit(font, quarry.statusLine(), imageWidth - 24), 12, 195, 0xFFBFA7D8, false);
+        String[] status = quarry.statusLine().split(", ");
+        graphics.drawCenteredString(font, ArcaneUi.fit(font, status[0] + (status.length > 1 ? " | " + status[1] : ""), imageWidth - 36), imageWidth / 2, 195, 0xFFBFA7D8);
+        if (status.length > 3) graphics.drawCenteredString(font, ArcaneUi.fit(font, status[status.length - 1], imageWidth - 36), imageWidth / 2, 207, 0xFFE7C477);
     }
 
     private static void drawBorder(GuiGraphics graphics, int x, int y, int width, int height, int color) {
