@@ -94,7 +94,7 @@ public class GuideBookScreen extends ResponsiveScreen {
             nextPage();
             rebuildButtons();
         }));
-        addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose())
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Close"), b -> onClose())
                 .bounds(left + WIDTH / 2 - 32, top + HEIGHT - 27, 64, 20)
                 .build());
     }
@@ -287,7 +287,7 @@ public class GuideBookScreen extends ResponsiveScreen {
 
     private void drawBook(GuiGraphics graphics, int left, int top) {
         graphics.fill(left + 2, top + 6, left + WIDTH - 2, top + HEIGHT, 0x88000000);
-        graphics.fill(left + 8, top + 8, left + WIDTH - 8, top + HEIGHT - 8, 0xFF5A2D63);
+        ArcaneUi.frame(graphics, left + 8, top + 8, WIDTH - 16, HEIGHT - 16, 0xFFE7C477);
         graphics.fill(left + 12, top + 12, left + WIDTH - 12, top + HEIGHT - 12, 0xFF2A1734);
 
         drawPage(graphics, left + LEFT_PAGE_X, top + PAGE_Y, true);
@@ -301,6 +301,7 @@ public class GuideBookScreen extends ResponsiveScreen {
     private void drawPage(GuiGraphics graphics, int x, int y, boolean leftPage) {
         graphics.fill(x, y, x + PAGE_W, y + PAGE_H, 0xFFE3C992);
         graphics.fill(x + 3, y + 3, x + PAGE_W - 3, y + PAGE_H - 3, 0xFFF1DBA8);
+        ArcaneUi.border(graphics, x + 2, y + 2, PAGE_W - 4, PAGE_H - 4, 0xFFB18B56);
         graphics.fill(x + (leftPage ? PAGE_W - 10 : 8), y + 7, x + (leftPage ? PAGE_W - 8 : 10), y + PAGE_H - 7, 0x22A16F3F);
         graphics.fill(x + 9, y + 12, x + PAGE_W - 9, y + 13, 0x449B6B24);
         graphics.fill(x + 9, y + PAGE_H - 13, x + PAGE_W - 9, y + PAGE_H - 12, 0x449B6B24);

@@ -13,8 +13,25 @@ final class ArcaneUi {
         g.fill(x,y,x+1,y+h,c);
         g.fill(x+w-1,y,x+w,y+h,c);
     }
+    private static final net.minecraft.resources.ResourceLocation FRAME = new net.minecraft.resources.ResourceLocation("ourmagic", "textures/gui/spellcraft/generated/foreground_frame.png");
     static void frame(GuiGraphics g,int x,int y,int w,int h,int accent) {
-        frame(g,x,y,w,h,accent,0xFA100D19);
+        // Use the original Spellcraft art, not a flat recolored rectangle.
+        if(w<48 || h<48) {
+            frame(g,x,y,w,h,accent,0xFA100D19);
+            return;
+        }
+        g.fillGradient(x,y,x+w,y+h,0xFF241633,0xFF100D19);
+        int cap=20, sw=360, sh=286, sourceCap=32;
+        int[] xs={x,x+cap,x+w-cap,x+w}, ys={y,y+cap,y+h-cap,y+h};
+        int[] us={0,sourceCap,sw-sourceCap,sw}, vs={0,sourceCap,sh-sourceCap,sh};
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        for(int row=0;row<3;row++) for(int col=0;col<3;col++) {
+            if(row==1 && col==1) continue;
+            g.blit(FRAME,xs[col],ys[row],xs[col+1]-xs[col],ys[row+1]-ys[row],
+                    us[col],vs[row],us[col+1]-us[col],vs[row+1]-vs[row],sw,sh);
+        }
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
     }
     /** HUD-only variant retains the frame but allows the world to show through. */
     static void hudFrame(GuiGraphics g,int x,int y,int w,int h,int accent) {

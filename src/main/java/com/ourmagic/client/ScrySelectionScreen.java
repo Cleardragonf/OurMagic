@@ -34,18 +34,18 @@ public class ScrySelectionScreen extends ResponsiveScreen {
         int top = layoutTop();
         for (int i = 0; i < visible; i++) {
             ScryMarksPacket.Entry entry = entries.get(i);
-            addRenderableWidget(Button.builder(Component.literal(label(entry)), b -> {
+            addRenderableWidget(ArcaneButton.arcane(Component.literal(label(entry)), b -> {
                 ModNetwork.CHANNEL.sendToServer(new ScrySelectPacket(entry.index()));
                 onClose();
             }).bounds(left + 10, top + 30 + i * ROW_H, WIDTH - 20, 18).build());
         }
-        addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> onClose())
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Cancel"), b -> onClose())
                 .bounds(left + WIDTH / 2 - 30, top + 34 + visible * ROW_H, 60, 18)
                 .build());
     }
 
     private static int designHeight(List<ScryMarksPacket.Entry> entries) {
-        return 48 + Math.min(entries.size(), 8) * ROW_H;
+        return 56 + Math.min(entries.size(), 8) * ROW_H;
     }
 
     @Override
@@ -57,8 +57,8 @@ public class ScrySelectionScreen extends ResponsiveScreen {
         int left = layoutLeft();
         int top = layoutTop();
         pushResponsivePose(graphics);
-        graphics.fill(left, top, left + WIDTH, top + 48 + visible * ROW_H, 0xDD080812);
-        graphics.fill(left + 1, top + 1, left + WIDTH - 1, top + 2, 0xFF8C55CC);
+        ArcaneUi.frame(graphics, left, top, WIDTH, 56 + visible * ROW_H, 0xFFB77BFF);
+
         graphics.drawCenteredString(font, title, left + WIDTH / 2, top + 10, 0xFFE8D8FF);
         super.render(graphics, designMouseX, designMouseY, partialTick);
         popResponsivePose(graphics);

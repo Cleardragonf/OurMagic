@@ -16,7 +16,7 @@ import java.util.Optional;
 
 public class TeleportPortalScreen extends ResponsiveScreen {
     private static final int PANEL_W = 360;
-    private static final int PANEL_H = 238;
+    private static final int PANEL_H = 252;
     private static final int ROW_H = 22;
     private static final int LIST_ROWS = 6;
 
@@ -50,13 +50,13 @@ public class TeleportPortalScreen extends ResponsiveScreen {
         addRenderableWidget(nameBox);
         setInitialFocus(nameBox);
 
-        addRenderableWidget(Button.builder(Component.literal("Save"), button -> save())
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Save"), button -> save())
                 .bounds(left + PANEL_W - 176, top + PANEL_H - 32, 76, 20)
                 .build());
-        addRenderableWidget(Button.builder(Component.literal("Clear"), button -> selectedTarget = Optional.empty())
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Clear"), button -> selectedTarget = Optional.empty())
                 .bounds(left + PANEL_W - 94, top + PANEL_H - 32, 76, 20)
                 .build());
-        addRenderableWidget(Button.builder(Component.literal("Close"), button -> onClose())
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Close"), button -> onClose())
                 .bounds(left + 18, top + PANEL_H - 32, 76, 20)
                 .build());
     }
@@ -70,10 +70,10 @@ public class TeleportPortalScreen extends ResponsiveScreen {
         int top = layoutTop();
 
         pushResponsivePose(graphics);
-        graphics.fill(left, top, left + PANEL_W, top + PANEL_H, 0xEE100819);
-        graphics.fill(left + 4, top + 4, left + PANEL_W - 4, top + PANEL_H - 4, 0xDD1B0E2A);
-        graphics.hLine(left + 12, left + PANEL_W - 12, top + 27, 0xFF55E8FF);
-        graphics.drawString(font, "Teleportation Portal", left + 18, top + 12, 0xFFEBD6FF, false);
+        ArcaneUi.frame(graphics, left, top, PANEL_W, PANEL_H, 0xFFB77BFF);
+
+        graphics.hLine(left + 12, left + PANEL_W - 12, top + 24, 0xFF55E8FF);
+        graphics.drawCenteredString(font, "Teleportation Portal", left + PANEL_W / 2, top + 12, 0xFFEBD6FF);
         graphics.drawString(font, "Name", left + 18, top + 28, 0xFFBFA7D8, false);
 
         super.render(graphics, designMouseX, designMouseY, partialTick);
@@ -113,6 +113,7 @@ public class TeleportPortalScreen extends ResponsiveScreen {
         int listW = PANEL_W - 36;
         graphics.drawString(font, "Destination", listX, top + 60, 0xFFBFA7D8, false);
         graphics.fill(listX - 2, listY - 2, listX + listW + 2, listY + LIST_ROWS * ROW_H + 2, 0xAA05030A);
+        ArcaneUi.border(graphics, listX - 2, listY - 2, listW + 4, LIST_ROWS * ROW_H + 4, 0xFF594175);
 
         if (entries.isEmpty()) {
             graphics.drawString(font, "No other loaded portals", listX + 8, listY + 8, 0xFFFF7777, false);
