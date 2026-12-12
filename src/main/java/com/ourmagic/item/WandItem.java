@@ -178,6 +178,7 @@ public class WandItem extends Item {
             data.save(stack);
             if (stack.getItem() instanceof StaffItem) {
                 stack.getOrCreateTag().putLong("OurMagicStaffCastTick", level.getGameTime());
+                stack.getOrCreateTag().putString("OurMagicStaffCastShape", SpellRegistry.shapeKey(data.activeSpell()));
                 if (level instanceof ServerLevel server) {
                     var forward = player.getLookAngle();
                     double cx = player.getX() + forward.x * 0.85;
