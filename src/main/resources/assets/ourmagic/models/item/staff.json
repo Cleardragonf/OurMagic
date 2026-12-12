@@ -1615,6 +1615,25 @@
       "parent": "minecraft:item/generated",
       "textures": {
         "layer0": "ourmagic:item/staff"
+      },
+      "display": {
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -42
+          ],
+          "translation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.35,
+            1.35,
+            1.35
+          ]
+        }
       }
     }
   }
