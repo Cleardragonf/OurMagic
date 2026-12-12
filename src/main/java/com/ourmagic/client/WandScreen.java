@@ -87,7 +87,7 @@ public class WandScreen extends ResponsiveContainerScreen<WandMenu> {
 
         for (int i = 0; i < SPELL_SLOT_COUNT; i++) {
             int buttonIndex = i;
-            Button button = addRenderableWidget(Button.builder(Component.empty(), b -> {
+            Button button = addRenderableWidget(ArcaneButton.arcane(Component.empty(), b -> {
                         int spellIndex = spellScrollOffset + buttonIndex;
                         List<WandData.WandSpellData> spells = menu.wandData().spells();
                         if (spellIndex < 0 || spellIndex >= spells.size()) {
@@ -108,14 +108,14 @@ public class WandScreen extends ResponsiveContainerScreen<WandMenu> {
             addUpgradeButton(i);
         }
 
-        backButton = addRenderableWidget(Button.builder(Component.literal("<"), b -> {
+        backButton = addRenderableWidget(ArcaneButton.arcane(Component.literal("<"), b -> {
                     selectedUpgrade = null;
                     view = View.SPELL_DETAILS;
                 })
                 .bounds(leftPos + 15, topPos + 14, 24, 20)
                 .build());
 
-        mainUpgradeButton = addRenderableWidget(Button.builder(Component.literal("Enable"), b -> sendUpgrade(selectedUpgrade))
+        mainUpgradeButton = addRenderableWidget(ArcaneButton.arcane(Component.literal("Enable"), b -> sendUpgrade(selectedUpgrade))
                 .bounds(leftPos + 102, topPos + 207, 122, UPGRADE_BUTTON_HEIGHT)
                 .build());
 
@@ -125,7 +125,7 @@ public class WandScreen extends ResponsiveContainerScreen<WandMenu> {
     }
 
     private void addUpgradeButton(int index) {
-        Button button = addRenderableWidget(Button.builder(yellow("Upgrade"), b -> {
+        Button button = addRenderableWidget(ArcaneButton.arcane(yellow("Upgrade"), b -> {
                     List<String> upgrades = supportedUpgradeKeys(currentRegisteredSpell());
                     int upgradeIndex = upgradeScrollOffset + index;
                     if (upgradeIndex < upgrades.size()) {
@@ -138,7 +138,7 @@ public class WandScreen extends ResponsiveContainerScreen<WandMenu> {
     }
 
     private void addStatButton(int index) {
-        Button button = addRenderableWidget(Button.builder(yellow("Stat"), b -> {
+        Button button = addRenderableWidget(ArcaneButton.arcane(yellow("Stat"), b -> {
                     String statUpgrade = statUpgradeKey(index);
                     if (statUpgrade != null) {
                         sendUpgrade(statUpgrade);
