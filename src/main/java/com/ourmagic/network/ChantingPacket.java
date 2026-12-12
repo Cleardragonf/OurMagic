@@ -30,7 +30,7 @@ public record ChantingPacket(Mode mode, InteractionHand hand, int level) {
             }
 
             ItemStack stack = player.getItemInHand(packet.hand);
-            if (!stack.is(ModItems.WAND.get()) && !stack.is(ModItems.ADMIN_WAND.get())) {
+            if (!stack.is(ModItems.WAND.get()) && !stack.is(ModItems.ADMIN_WAND.get()) && !stack.is(ModItems.STAFF.get())) {
                 PlayerChanting.cancel(player);
                 return;
             }
