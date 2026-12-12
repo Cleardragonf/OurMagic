@@ -113,7 +113,7 @@ public final class PlayerChanting {
     }
 
     private static boolean hasWand(ItemStack stack) {
-        return stack.is(ModItems.WAND.get()) || stack.is(ModItems.ADMIN_WAND.get());
+        return stack.is(ModItems.WAND.get()) || stack.is(ModItems.ADMIN_WAND.get()) || stack.is(ModItems.STAFF.get());
     }
 
     private record Charge(InteractionHand hand, int level, long startedAt) {
