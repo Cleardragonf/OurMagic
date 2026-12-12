@@ -32,6 +32,31 @@ public final class StaffItem extends WandItem {
     @Override
     public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
         consumer.accept(new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
+            private final net.minecraft.client.model.HumanoidModel.ArmPose ritual =
+                    net.minecraft.client.model.HumanoidModel.ArmPose.create("OURMAGIC_STAFF_RITUAL", true, (model, entity, arm) -> {
+                        ItemStack staff = entity.getMainHandItem().getItem() instanceof StaffItem ? entity.getMainHandItem() : entity.getOffhandItem();
+                        float p = castProgress(staff, entity.level().getGameTime(), 0F);
+                        float blend = Math.max(0F, Math.min(1F, Math.min(p*6F,(1F-p)*5F)));
+                        float orbit = p * (float)Math.PI * 4F;
+                        model.rightArm.xRot = -1.35F + (float)Math.sin(orbit)*0.10F*blend;
+                        model.leftArm.xRot = model.rightArm.xRot;
+                        model.rightArm.yRot = -0.30F + (float)Math.cos(orbit)*0.08F*blend;
+                        model.leftArm.yRot = 0.30F + (float)Math.cos(orbit)*0.08F*blend;
+                        model.rightArm.zRot = 0F;
+                        model.leftArm.zRot = 0F;
+                    });
+
+            @Override
+            public net.minecraft.client.model.HumanoidModel.ArmPose getArmPose(LivingEntity entity,
+                    net.minecraft.world.InteractionHand hand, ItemStack stack) {
+                if (castProgress(stack, entity.level().getGameTime(), 0F) >= 0F
+                        && entity.getItemInHand(hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                        ? net.minecraft.world.InteractionHand.OFF_HAND : net.minecraft.world.InteractionHand.MAIN_HAND).isEmpty()) {
+                    return ritual;
+                }
+                return null;
+            }
+
             @Override
             public boolean applyForgeHandTransform(com.mojang.blaze3d.vertex.PoseStack pose,
                     net.minecraft.client.player.LocalPlayer player, net.minecraft.world.entity.HumanoidArm arm,
