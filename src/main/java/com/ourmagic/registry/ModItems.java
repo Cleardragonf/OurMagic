@@ -9,6 +9,7 @@ import com.ourmagic.item.SpellFocusItem;
 import com.ourmagic.item.WandItem;
 import com.ourmagic.item.WardDiagramItem;
 import com.ourmagic.item.WardTunerItem;
+import com.ourmagic.item.WardBookItem;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -25,6 +26,7 @@ public final class ModItems {
     public static final RegistryObject<Item> SPELL_FOCUS = ITEMS.register("spell_focus", () -> new SpellFocusItem(new Item.Properties()));
     public static final RegistryObject<Item> GRIMOIRE = ITEMS.register("grimoire", () -> new GrimoireItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> GUIDE_BOOK = ITEMS.register("guide_book", () -> new GuideBookItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> WARD_BOOK = ITEMS.register("ward_book", () -> new WardBookItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> WARD_TUNER = ITEMS.register("ward_tuner", () -> new WardTunerItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> WARD_DIAGRAM = ITEMS.register("ward_diagram", () -> new WardDiagramItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> MAGIC_LINKER = ITEMS.register("magic_linker", () -> new MagicLinkerItem(new Item.Properties().stacksTo(1)));

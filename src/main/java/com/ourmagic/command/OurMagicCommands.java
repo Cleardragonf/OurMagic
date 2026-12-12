@@ -47,6 +47,13 @@ public final class OurMagicCommands {
                         .executes(context -> giveWand(context.getSource(), context.getSource().getPlayerOrException()))
                         .then(Commands.argument("target", EntityArgument.player())
                                 .executes(context -> giveWand(context.getSource(), EntityArgument.getPlayer(context, "target")))))
+                // Compatibility form used by shops/other mods: /ourmagic give wand <target>
+                .then(Commands.literal("give")
+                        .requires(source -> source.hasPermission(2))
+                        .then(Commands.literal("wand")
+                                .executes(context -> giveWand(context.getSource(), context.getSource().getPlayerOrException()))
+                                .then(Commands.argument("target", EntityArgument.player())
+                                        .executes(context -> giveWand(context.getSource(), EntityArgument.getPlayer(context, "target"))))))
                 .then(Commands.literal("adminwand")
                         .requires(source -> source.hasPermission(2))
                         .executes(context -> giveAdminWand(context.getSource(), context.getSource().getPlayerOrException()))
@@ -384,8 +391,8 @@ public final class OurMagicCommands {
             return 0;
         }
         int accepted = wardStone.get().receiveMagicFlow(amount, false);
-        source.sendSuccess(() -> Component.literal("Added " + accepted + " MF to Ward Stone. Stored "
-                + wardStone.get().magicFlow() + "/" + wardStone.get().magicFlowCapacity() + " MF."), true);
+        source.sendSuccess(() -> Component.literal("Added " + accepted + " Arcane Mana to Ward Stone. Stored "
+                + wardStone.get().magicFlow() + "/" + wardStone.get().magicFlowCapacity() + " total Mana."), true);
         return accepted;
     }
 

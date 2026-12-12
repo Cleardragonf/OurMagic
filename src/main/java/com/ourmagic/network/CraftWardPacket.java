@@ -1,13 +1,11 @@
 package com.ourmagic.network;
 
 import com.ourmagic.advancement.ModCriteriaTriggers;
-import com.ourmagic.item.GrimoireItem;
 import com.ourmagic.item.WardDiagramItem;
 import com.ourmagic.magic.Spell;
 import com.ourmagic.magic.SpellIngredients;
 import com.ourmagic.magic.SpellInstance;
 import com.ourmagic.magic.SpellRegistry;
-import com.ourmagic.registry.ModItems;
 import com.ourmagic.ui.WardCrafterMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
@@ -49,24 +47,12 @@ public record CraftWardPacket(String spellKey, Target target) {
                 return;
             }
 
-            SpellInstance ward = SpellInstance.roll(packet.spellKey, player.getRandom());
-            if (packet.target == Target.GRIMOIRE) {
-                ItemStack grimoire = findGrimoire(player.getInventory());
-                if (grimoire.isEmpty()) {
-                    player.displayClientMessage(Component.literal("Put a grimoire in your inventory.").withStyle(ChatFormatting.RED), false);
-                    return;
-                }
-                if (!GrimoireItem.addSpell(grimoire, ward)) {
-                    player.displayClientMessage(Component.literal("That grimoire already contains " + ward.displayName()).withStyle(ChatFormatting.YELLOW), false);
-                    return;
-                }
-                consumeWardCost(player.getInventory(), packet.spellKey, hasIngredients);
-                player.getInventory().setChanged();
-                ModCriteriaTriggers.awardSpell(player, ward.key());
-                player.displayClientMessage(Component.literal("Added " + ward.displayName() + " to grimoire").withStyle(ChatFormatting.AQUA), false);
+            if (packet.target != Target.DIAGRAM) {
+                player.displayClientMessage(Component.literal("Permanent wards must be prepared as Ward Diagrams.").withStyle(ChatFormatting.RED), false);
                 return;
             }
 
+            SpellInstance ward = SpellInstance.roll(packet.spellKey, player.getRandom());
             consumeWardCost(player.getInventory(), packet.spellKey, hasIngredients);
             ItemStack diagram = WardDiagramItem.create(ward);
             ModCriteriaTriggers.awardSpell(player, ward.key());
@@ -76,16 +62,6 @@ public record CraftWardPacket(String spellKey, Target target) {
             player.displayClientMessage(Component.literal("Created " + diagram.getHoverName().getString()).withStyle(ChatFormatting.LIGHT_PURPLE), false);
         });
         context.setPacketHandled(true);
-    }
-
-    private static ItemStack findGrimoire(Container inventory) {
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack stack = inventory.getItem(slot);
-            if (stack.is(ModItems.GRIMOIRE.get())) {
-                return stack;
-            }
-        }
-        return ItemStack.EMPTY;
     }
 
     private static void consumeWardCost(Container inventory, String spellKey, boolean hasIngredients) {

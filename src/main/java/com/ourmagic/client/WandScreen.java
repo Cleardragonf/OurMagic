@@ -17,7 +17,7 @@ import net.minecraft.world.entity.player.Inventory;
 import java.util.ArrayList;
 import java.util.List;
 
-public class WandScreen extends AbstractContainerScreen<WandMenu> {
+public class WandScreen extends ResponsiveContainerScreen<WandMenu> {
     private static final int WIDTH = 326;
     private static final int HEIGHT = 236;
     private static final int SPELL_SLOT_COUNT = 6;
@@ -182,27 +182,40 @@ public class WandScreen extends AbstractContainerScreen<WandMenu> {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        super.render(graphics, mouseX, mouseY, partialTick);
+        int designMouseX = designMouseX(mouseX);
+        int designMouseY = designMouseY(mouseY);
+
+        // Widgets and spell-list hover detection live in the responsive design
+        // coordinate space. Minecraft's tooltip renderer, however, positions and
+        // clamps against the real logical screen. Rendering the tooltip while the
+        // pose is still scaled (and with design-space mouse coordinates) offsets it
+        // from the cursor, especially while scrolling the left spell list.
+        pushResponsivePose(graphics);
+        super.render(graphics, designMouseX, designMouseY, partialTick);
+        popResponsivePose(graphics);
+
         renderTooltip(graphics, mouseX, mouseY);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (view == View.SPELL_DETAILS && isInSpellList(mouseX, mouseY)) {
+        double designX = designMouse(mouseX);
+        double designY = designMouse(mouseY);
+        if (view == View.SPELL_DETAILS && isInSpellList(designX, designY)) {
             int previous = spellScrollOffset;
             spellScrollOffset -= (int) Math.signum(delta);
             clampSpellScroll(menu.wandData().spells().size());
-            return previous != spellScrollOffset || super.mouseScrolled(mouseX, mouseY, delta);
+            return previous != spellScrollOffset || containerMouseScrolled(designX, designY, delta);
         }
 
-        if (view == View.SPELL_DETAILS && isInUpgradeList(mouseX, mouseY)) {
+        if (view == View.SPELL_DETAILS && isInUpgradeList(designX, designY)) {
             int previous = upgradeScrollOffset;
             upgradeScrollOffset -= (int) Math.signum(delta);
             clampUpgradeScroll(supportedUpgradeKeys(currentRegisteredSpell()).size());
-            return previous != upgradeScrollOffset || super.mouseScrolled(mouseX, mouseY, delta);
+            return previous != upgradeScrollOffset || containerMouseScrolled(designX, designY, delta);
         }
 
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return containerMouseScrolled(designX, designY, delta);
     }
 
     private boolean isInSpellList(double mouseX, double mouseY) {

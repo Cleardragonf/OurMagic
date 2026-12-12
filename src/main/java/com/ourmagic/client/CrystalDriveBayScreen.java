@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-public class CrystalDriveBayScreen extends AbstractContainerScreen<CrystalDriveBayMenu> {
+public class CrystalDriveBayScreen extends ResponsiveContainerScreen<CrystalDriveBayMenu> {
     private static final int WIDTH = 176;
     private static final int HEIGHT = 166;
 
@@ -35,8 +35,12 @@ public class CrystalDriveBayScreen extends AbstractContainerScreen<CrystalDriveB
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        super.render(graphics, mouseX, mouseY, partialTick);
-        renderTooltip(graphics, mouseX, mouseY);
+        int designMouseX = designMouseX(mouseX);
+        int designMouseY = designMouseY(mouseY);
+        pushResponsivePose(graphics);
+        super.render(graphics, designMouseX, designMouseY, partialTick);
+        renderTooltip(graphics, designMouseX, designMouseY);
+        popResponsivePose(graphics);
     }
 
     @Override

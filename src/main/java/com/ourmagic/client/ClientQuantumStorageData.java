@@ -18,13 +18,13 @@ public final class ClientQuantumStorageData {
     }
 
     public static Data get(BlockPos corePos) {
-        return DATA.getOrDefault(corePos, new Data(new Summary(0, 0, 0, 0), List.of()));
+        return DATA.getOrDefault(corePos, new Data(new Summary(1, 0, 0, 0, 0), List.of()));
     }
 
     public record Data(Summary summary, List<Entry> entries) {
     }
 
-    public record Summary(int bays, int drives, int used, int capacity) {
+    public record Summary(int cores, int bays, int drives, int used, int capacity) {
     }
 
     public record Entry(int index, ItemStack stack, int count, int capacity) {

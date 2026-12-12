@@ -3,6 +3,7 @@ package com.ourmagic.block;
 import com.ourmagic.block.entity.MagicBatteryBlockEntity;
 import com.ourmagic.registry.ModItems;
 import com.ourmagic.util.PlayerTitles;
+import com.ourmagic.util.ConnectedBlockNetworkCache;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -21,11 +22,13 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
 
 public class MagicBatteryBlock extends BaseEntityBlock {
+    private static final VoxelShape SHAPE = Shapes.block();
     public MagicBatteryBlock(Properties properties) {
         super(properties);
     }
@@ -43,7 +46,23 @@ public class MagicBatteryBlock extends BaseEntityBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return MultiblockShapeHelper.connectedShape(level, pos, this);
+        return SHAPE;
+    }
+
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        if (!oldState.is(state.getBlock())) {
+            ConnectedBlockNetworkCache.invalidateAround(level, pos, this);
+        }
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock())) {
+            ConnectedBlockNetworkCache.invalidateAround(level, pos, this);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Nullable

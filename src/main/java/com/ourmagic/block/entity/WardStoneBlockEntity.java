@@ -4,6 +4,7 @@ import com.ourmagic.magic.energy.MagicEnergyType;
 import com.ourmagic.magic.energy.MagicEnergyReceiver;
 import com.ourmagic.registry.ModBlockEntities;
 import com.ourmagic.registry.ModBlocks;
+import com.ourmagic.util.ConnectedBlockNetworkCache;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -14,25 +15,46 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
-import java.util.ArrayDeque;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
 public class WardStoneBlockEntity extends BlockEntity implements MagicEnergyReceiver {
     private static final String TAG_MAGIC_FLOW = "MagicFlow";
     private static final String TAG_MAGIC_FLOW_TYPES = "MagicFlowTypes";
-    private static final int MAGIC_FLOW_CAPACITY_PER_TYPE = 100_000;
-    private static final int MAX_MULTIBLOCK_STONES = 128;
+    private static final int MAGIC_FLOW_CAPACITY_PER_STONE_PER_TYPE = 100_000;
+    private static final int BASE_WARD_SLOTS = 4;
+    private static final int BASE_WARD_RADIUS = 8;
+    private static final int MAX_WARD_RADIUS = 15;
+    public static final int MAX_MULTIBLOCK_STONES = 128;
     private static final Comparator<BlockPos> MASTER_ORDER = Comparator
             .comparingInt((BlockPos pos) -> pos.getY())
             .thenComparingInt(pos -> pos.getX())
             .thenComparingInt(pos -> pos.getZ());
     private final int[] magicFlow = new int[MagicEnergyType.values().length];
+    private long lastConsolidatedNetworkRevision = Long.MIN_VALUE;
+    // Client-only render/light flag. Never serialized or used by server gameplay.
+    private boolean clientCamouflageHidden;
 
     public WardStoneBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.WARD_STONE.get(), pos, state);
+    }
+
+    /**
+     * True only on a client that is currently outside a Camouflage Ward and
+     * has explicitly hidden this Ward Stone. The field is intentionally not
+     * serialized, so dedicated/integrated server lighting is unaffected.
+     */
+    public boolean isClientCamouflageHidden() {
+        return clientCamouflageHidden;
+    }
+
+    public boolean setClientCamouflageHidden(boolean hidden) {
+        if (clientCamouflageHidden == hidden) {
+            return false;
+        }
+        clientCamouflageHidden = hidden;
+        return true;
     }
 
     public static Optional<WardStoneBlockEntity> getOrCreate(ServerLevel level, BlockPos pos) {
@@ -44,42 +66,16 @@ public class WardStoneBlockEntity extends BlockEntity implements MagicEnergyRece
         if (master == null) {
             return Optional.empty();
         }
-        consolidateMagicFlow(level, multiblock.get(), master);
+        if (master.lastConsolidatedNetworkRevision != multiblock.get().revision()) {
+            consolidateMagicFlow(level, multiblock.get(), master);
+            master.lastConsolidatedNetworkRevision = multiblock.get().revision();
+        }
         return Optional.of(master);
     }
 
     public static Optional<WardMultiblock> findMultiblock(ServerLevel level, BlockPos start) {
-        if (!level.getBlockState(start).is(ModBlocks.WARD_STONE.get())) {
-            return Optional.empty();
-        }
-
-        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
-        Set<Long> visited = new HashSet<>();
-        Set<Long> stones = new HashSet<>();
-        BlockPos master = start.immutable();
-        queue.add(start.immutable());
-
-        while (!queue.isEmpty() && stones.size() < MAX_MULTIBLOCK_STONES) {
-            BlockPos pos = queue.removeFirst();
-            if (!visited.add(pos.asLong()) || !level.getBlockState(pos).is(ModBlocks.WARD_STONE.get())) {
-                continue;
-            }
-
-            getOrCreateLocal(level, pos);
-            stones.add(pos.asLong());
-            if (MASTER_ORDER.compare(pos, master) < 0) {
-                master = pos.immutable();
-            }
-
-            for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.values()) {
-                BlockPos neighbor = pos.relative(direction);
-                if (!visited.contains(neighbor.asLong()) && level.getBlockState(neighbor).is(ModBlocks.WARD_STONE.get())) {
-                    queue.add(neighbor.immutable());
-                }
-            }
-        }
-
-        return Optional.of(new WardMultiblock(master.immutable(), Set.copyOf(stones)));
+        return ConnectedBlockNetworkCache.resolve(level, start, ModBlocks.WARD_STONE.get(), MAX_MULTIBLOCK_STONES, MASTER_ORDER)
+                .map(network -> new WardMultiblock(network.master(), network.members(), network.revision()));
     }
 
     private static Optional<WardStoneBlockEntity> getOrCreateLocal(ServerLevel level, BlockPos pos) {
@@ -118,7 +114,9 @@ public class WardStoneBlockEntity extends BlockEntity implements MagicEnergyRece
     }
 
     public int magicFlowCapacityPerType() {
-        return MAGIC_FLOW_CAPACITY_PER_TYPE;
+        int stones = Math.max(1, multiblockSize());
+        long capacity = (long) MAGIC_FLOW_CAPACITY_PER_STONE_PER_TYPE * stones;
+        return (int) Math.min(Integer.MAX_VALUE, capacity);
     }
 
     public int multiblockSize() {
@@ -129,7 +127,15 @@ public class WardStoneBlockEntity extends BlockEntity implements MagicEnergyRece
     }
 
     public int wardSlots() {
-        return multiblockSize();
+        return BASE_WARD_SLOTS + Math.max(0, multiblockSize() - 1);
+    }
+
+    public int defaultWardRadius() {
+        return BASE_WARD_RADIUS;
+    }
+
+    public int maxWardRadius() {
+        return Math.min(MAX_WARD_RADIUS, BASE_WARD_RADIUS + Math.max(0, multiblockSize() - 1) * 2);
     }
 
     public boolean hasMagicFlow(int amount) {
@@ -209,10 +215,10 @@ public class WardStoneBlockEntity extends BlockEntity implements MagicEnergyRece
         java.util.Arrays.fill(magicFlow, 0);
         CompoundTag typed = tag.getCompound(TAG_MAGIC_FLOW_TYPES);
         for (MagicEnergyType type : MagicEnergyType.values()) {
-            magicFlow[type.ordinal()] = Math.max(0, Math.min(magicFlowCapacity(type), typed.getInt(type.serializedName())));
+            magicFlow[type.ordinal()] = Math.max(0, typed.getInt(type.serializedName()));
         }
         if (tag.contains(TAG_MAGIC_FLOW) && magicFlow() == 0) {
-            magicFlow[MagicEnergyType.ARCANE.ordinal()] = Math.max(0, Math.min(magicFlowCapacity(MagicEnergyType.ARCANE), tag.getInt(TAG_MAGIC_FLOW)));
+            magicFlow[MagicEnergyType.ARCANE.ordinal()] = Math.max(0, tag.getInt(TAG_MAGIC_FLOW));
         }
     }
 
@@ -256,7 +262,7 @@ public class WardStoneBlockEntity extends BlockEntity implements MagicEnergyRece
     }
 
     private static void consolidateMagicFlow(ServerLevel level, WardMultiblock multiblock, WardStoneBlockEntity master) {
-        int capacity = MAGIC_FLOW_CAPACITY_PER_TYPE;
+        int capacity = master.magicFlowCapacityPerType();
         long[] totals = new long[MagicEnergyType.values().length];
         for (long stone : multiblock.stones()) {
             Optional<WardStoneBlockEntity> wardStone = getOrCreateLocal(level, BlockPos.of(stone));
@@ -287,13 +293,13 @@ public class WardStoneBlockEntity extends BlockEntity implements MagicEnergyRece
         }
     }
 
-    public record WardMultiblock(BlockPos master, Set<Long> stones) {
+    public record WardMultiblock(BlockPos master, Set<Long> stones, long revision) {
         public int size() {
             return stones.size();
         }
 
         public int capacity() {
-            return MAGIC_FLOW_CAPACITY_PER_TYPE;
+            return Math.min(Integer.MAX_VALUE, MAGIC_FLOW_CAPACITY_PER_STONE_PER_TYPE * Math.max(1, size()));
         }
 
         public boolean contains(BlockPos pos) {

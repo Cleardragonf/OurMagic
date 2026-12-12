@@ -10,7 +10,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-public class PlayerUpgradeScreen extends AbstractContainerScreen<PlayerUpgradeMenu> {
+public class PlayerUpgradeScreen extends ResponsiveContainerScreen<PlayerUpgradeMenu> {
     private static final int WIDTH = 230;
     private static final int HEIGHT = 140;
     private static final int COLOR_FRAME = 0xFF7A45B5;
@@ -51,8 +51,12 @@ public class PlayerUpgradeScreen extends AbstractContainerScreen<PlayerUpgradeMe
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        super.render(graphics, mouseX, mouseY, partialTick);
-        renderTooltip(graphics, mouseX, mouseY);
+        int designMouseX = designMouseX(mouseX);
+        int designMouseY = designMouseY(mouseY);
+        pushResponsivePose(graphics);
+        super.render(graphics, designMouseX, designMouseY, partialTick);
+        renderTooltip(graphics, designMouseX, designMouseY);
+        popResponsivePose(graphics);
     }
 
     @Override

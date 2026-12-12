@@ -50,5 +50,6 @@
   "message.ourmagic.no_mana": "Not enough mana",
   "message.ourmagic.no_spell": "This wand has no spell selected",
   "message.ourmagic.unsupported_spell": "Unsupported spell recipe: %s",
-  "message.ourmagic.cycled": "Selected %s"
+  "message.ourmagic.cycled": "Selected %s",
+  "item.ourmagic.ward_book": "Ward Book"
 }

@@ -70,7 +70,7 @@ public class MagicFlowConverterBlock extends BaseEntityBlock {
                 && level.getBlockEntity(pos) instanceof MagicFlowConverterBlockEntity converter) {
             PlayerTitles.show(serverPlayer,
                     Component.literal("Magic Flow Converter").withStyle(ChatFormatting.AQUA),
-                    Component.literal("Direct RF or Arcane ME -> MF. " + converter.linkedWardCoreSummary()).withStyle(ChatFormatting.GRAY));
+                    Component.literal("RF -> Arcane Ward Mana; typed ME keeps its element. " + converter.linkedWardCoreSummary()).withStyle(ChatFormatting.GRAY));
         }
         return InteractionResult.CONSUME;
     }

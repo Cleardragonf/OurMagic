@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 import java.util.Locale;
 
-public class QuantumStorageScreen extends AbstractContainerScreen<QuantumStorageMenu> {
+public class QuantumStorageScreen extends ResponsiveContainerScreen<QuantumStorageMenu> {
     private static final int WIDTH = 320;
     private static final int HEIGHT = 320;
     private static final int SLOT_SIZE = 18;
@@ -82,27 +82,33 @@ public class QuantumStorageScreen extends AbstractContainerScreen<QuantumStorage
             requestRefresh();
         }
         renderBackground(graphics);
-        super.render(graphics, mouseX, mouseY, partialTick);
-        renderRows(graphics, mouseX, mouseY);
-        renderTooltip(graphics, mouseX, mouseY);
+        int designMouseX = designMouseX(mouseX);
+        int designMouseY = designMouseY(mouseY);
+        pushResponsivePose(graphics);
+        super.render(graphics, designMouseX, designMouseY, partialTick);
+        renderRows(graphics, designMouseX, designMouseY);
+        renderTooltip(graphics, designMouseX, designMouseY);
+        popResponsivePose(graphics);
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         ClientQuantumStorageData.Summary summary = ClientQuantumStorageData.get(menu.corePos()).summary();
         graphics.drawString(font, "Quantum Storage", 16, 12, 0xFFEBD6FF, false);
-        graphics.drawString(font, summary.bays() + " bays, " + summary.drives() + " drives, " + summary.used() + "/" + summary.capacity() + " items",
-                142, 12, 0xFFBFA7D8, false);
+        graphics.drawString(font, summary.cores() + " core" + (summary.cores() == 1 ? "" : "s") + " • " + summary.bays() + " bays • " + summary.used() + "/" + summary.capacity() + " items",
+                132, 12, 0xFFBFA7D8, false);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (scrollbarContains(mouseX, mouseY)) {
+        double designX = designMouse(mouseX);
+        double designY = designMouse(mouseY);
+        if (scrollbarContains(designX, designY)) {
             draggingScrollbar = true;
-            updateScrollFromMouse(mouseY);
+            updateScrollFromMouse(designY);
             return true;
         }
-        SlotHit hit = slotAt(mouseX, mouseY);
+        SlotHit hit = slotAt(designX, designY);
         if (hit != null) {
             List<ClientQuantumStorageData.Entry> entries = filteredEntries();
             int index = scrollOffset + hit.index();
@@ -116,22 +122,24 @@ public class QuantumStorageScreen extends AbstractContainerScreen<QuantumStorage
                 return true;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return containerMouseClicked(designX, designY, button);
     }
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        double designX = designMouse(mouseX);
+        double designY = designMouse(mouseY);
         if (draggingScrollbar) {
-            updateScrollFromMouse(mouseY);
+            updateScrollFromMouse(designY);
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return containerMouseDragged(designX, designY, button, dragX / uiScale, dragY / uiScale);
     }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         draggingScrollbar = false;
-        return super.mouseReleased(mouseX, mouseY, button);
+        return containerMouseReleased(designMouse(mouseX), designMouse(mouseY), button);
     }
 
     @Override

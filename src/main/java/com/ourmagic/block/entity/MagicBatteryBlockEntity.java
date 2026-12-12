@@ -4,8 +4,8 @@ import com.ourmagic.magic.energy.MagicEnergyReceiver;
 import com.ourmagic.magic.energy.MagicEnergyType;
 import com.ourmagic.registry.ModBlockEntities;
 import com.ourmagic.registry.ModBlocks;
+import com.ourmagic.util.ConnectedBlockNetworkCache;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongTag;
@@ -17,9 +17,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
-import java.util.ArrayDeque;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
@@ -27,7 +25,7 @@ public class MagicBatteryBlockEntity extends BlockEntity implements MagicEnergyR
     private static final String TAG_MAGIC_ENERGY = "MagicEnergy";
     private static final String TAG_LINKS = "MagicLinks";
     private static final int MAGIC_ENERGY_CAPACITY_PER_BLOCK = 500_000;
-    private static final int MAX_MULTIBLOCK_BLOCKS = 64;
+    public static final int MAX_MULTIBLOCK_BLOCKS = 64;
     private static final int MAX_LINKS = 8;
     private static final int MAX_LINK_DISTANCE = 32;
     private static final int PUSH_PER_TYPE_PER_TICK = 240;
@@ -38,6 +36,7 @@ public class MagicBatteryBlockEntity extends BlockEntity implements MagicEnergyR
 
     private final int[] energy = new int[MagicEnergyType.values().length];
     private final Set<Long> linkedTargets = new java.util.LinkedHashSet<>();
+    private long lastConsolidatedNetworkRevision = Long.MIN_VALUE;
 
     public MagicBatteryBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MAGIC_BATTERY.get(), pos, state);
@@ -52,42 +51,16 @@ public class MagicBatteryBlockEntity extends BlockEntity implements MagicEnergyR
         if (master == null) {
             return Optional.empty();
         }
-        consolidateEnergy(level, multiblock.get(), master);
+        if (master.lastConsolidatedNetworkRevision != multiblock.get().revision()) {
+            consolidateEnergy(level, multiblock.get(), master);
+            master.lastConsolidatedNetworkRevision = multiblock.get().revision();
+        }
         return Optional.of(master);
     }
 
     public static Optional<BatteryMultiblock> findMultiblock(ServerLevel level, BlockPos start) {
-        if (!level.getBlockState(start).is(ModBlocks.MAGIC_BATTERY.get())) {
-            return Optional.empty();
-        }
-
-        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
-        Set<Long> visited = new HashSet<>();
-        Set<Long> blocks = new HashSet<>();
-        BlockPos master = start.immutable();
-        queue.add(start.immutable());
-
-        while (!queue.isEmpty() && blocks.size() < MAX_MULTIBLOCK_BLOCKS) {
-            BlockPos pos = queue.removeFirst();
-            if (!visited.add(pos.asLong()) || !level.getBlockState(pos).is(ModBlocks.MAGIC_BATTERY.get())) {
-                continue;
-            }
-
-            getOrCreateLocal(level, pos);
-            blocks.add(pos.asLong());
-            if (MASTER_ORDER.compare(pos, master) < 0) {
-                master = pos.immutable();
-            }
-
-            for (Direction direction : Direction.values()) {
-                BlockPos neighbor = pos.relative(direction);
-                if (!visited.contains(neighbor.asLong()) && level.getBlockState(neighbor).is(ModBlocks.MAGIC_BATTERY.get())) {
-                    queue.add(neighbor.immutable());
-                }
-            }
-        }
-
-        return Optional.of(new BatteryMultiblock(master.immutable(), Set.copyOf(blocks)));
+        return ConnectedBlockNetworkCache.resolve(level, start, ModBlocks.MAGIC_BATTERY.get(), MAX_MULTIBLOCK_BLOCKS, MASTER_ORDER)
+                .map(network -> new BatteryMultiblock(network.master(), network.members(), network.revision()));
     }
 
     public static void serverTick(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, MagicBatteryBlockEntity battery) {
@@ -350,30 +323,50 @@ public class MagicBatteryBlockEntity extends BlockEntity implements MagicEnergyR
 
     private static void consolidateEnergy(ServerLevel level, BatteryMultiblock multiblock, MagicBatteryBlockEntity master) {
         int capacity = MAGIC_ENERGY_CAPACITY_PER_BLOCK * multiblock.size();
-        int[] totals = new int[MagicEnergyType.values().length];
+        long[] totals = new long[MagicEnergyType.values().length];
+        Set<Long> consolidatedLinks = new java.util.LinkedHashSet<>(master.linkedTargets);
+        boolean masterChanged = false;
+
         for (long block : multiblock.blocks()) {
             Optional<MagicBatteryBlockEntity> battery = getOrCreateLocal(level, BlockPos.of(block));
             if (battery.isEmpty()) {
                 continue;
             }
+            MagicBatteryBlockEntity member = battery.get();
+            consolidatedLinks.addAll(member.linkedTargets);
             for (MagicEnergyType type : MagicEnergyType.values()) {
-                totals[type.ordinal()] = Math.min(capacity, totals[type.ordinal()] + battery.get().energy[type.ordinal()]);
-                if (!battery.get().worldPosition.equals(master.worldPosition) && battery.get().energy[type.ordinal()] != 0) {
-                    battery.get().energy[type.ordinal()] = 0;
-                    battery.get().setChangedAndUpdate();
+                int index = type.ordinal();
+                totals[index] = Math.min(capacity, totals[index] + member.energy[index]);
+                if (!member.worldPosition.equals(master.worldPosition) && member.energy[index] != 0) {
+                    member.energy[index] = 0;
+                    member.setChangedAndUpdate();
                 }
+            }
+            if (!member.worldPosition.equals(master.worldPosition) && !member.linkedTargets.isEmpty()) {
+                member.linkedTargets.clear();
+                member.setChangedAndUpdate();
             }
         }
 
         for (MagicEnergyType type : MagicEnergyType.values()) {
-            if (master.energy[type.ordinal()] != totals[type.ordinal()]) {
-                master.energy[type.ordinal()] = totals[type.ordinal()];
-                master.setChangedAndUpdate();
+            int index = type.ordinal();
+            int consolidated = (int) totals[index];
+            if (master.energy[index] != consolidated) {
+                master.energy[index] = consolidated;
+                masterChanged = true;
             }
+        }
+        if (!master.linkedTargets.equals(consolidatedLinks)) {
+            master.linkedTargets.clear();
+            master.linkedTargets.addAll(consolidatedLinks);
+            masterChanged = true;
+        }
+        if (masterChanged) {
+            master.setChangedAndUpdate();
         }
     }
 
-    public record BatteryMultiblock(BlockPos master, Set<Long> blocks) {
+    public record BatteryMultiblock(BlockPos master, Set<Long> blocks, long revision) {
         public int size() {
             return blocks.size();
         }

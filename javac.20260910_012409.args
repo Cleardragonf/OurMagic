@@ -1,0 +1,7 @@
+-proc:none
+-Xmaxerrs
+1000
+src/main/java/com/ourmagic/network/CamouflageSyncPacket.java
+src/main/java/com/ourmagic/client/ClientCamouflageState.java
+src/main/java/com/ourmagic/item/WardTunerItem.java
+src/main/java/com/ourmagic/magic/ward/WorldWards.java

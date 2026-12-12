@@ -3,6 +3,7 @@ package com.ourmagic.block;
 import com.ourmagic.block.entity.CrystalDriveBayBlockEntity;
 import com.ourmagic.item.CrystalDriveItem;
 import com.ourmagic.registry.ModItems;
+import com.ourmagic.storage.QuantumStorageNetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -53,6 +54,15 @@ public class CrystalDriveBayBlock extends BaseEntityBlock {
         return SHAPE;
     }
 
+
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        if (!oldState.is(state.getBlock())) {
+            QuantumStorageNetwork.invalidateNear(level, pos);
+        }
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+    }
+
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (player.getItemInHand(hand).is(ModItems.MAGIC_LINKER.get())) {
@@ -100,10 +110,13 @@ public class CrystalDriveBayBlock extends BaseEntityBlock {
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CrystalDriveBayBlockEntity bay) {
-            ItemStack drive;
-            while (!(drive = bay.removeDrive()).isEmpty()) {
-                Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, drive);
+        if (!state.is(newState.getBlock())) {
+            QuantumStorageNetwork.invalidateNear(level, pos);
+            if (level.getBlockEntity(pos) instanceof CrystalDriveBayBlockEntity bay) {
+                ItemStack drive;
+                while (!(drive = bay.removeDrive()).isEmpty()) {
+                    Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, drive);
+                }
             }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);

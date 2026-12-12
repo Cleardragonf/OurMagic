@@ -1,5 +1,6 @@
 package com.ourmagic.magic.energy;
 
+import com.ourmagic.magic.ward.WorldWards;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +35,12 @@ public final class MagicTransferParticles {
 
         for (ServerPlayer player : serverLevel.players()) {
             if (!ManaSight.canSeeManaAccumulation(player) || player.distanceToSqr(midpoint) > VIEW_DISTANCE_SQR) {
+                continue;
+            }
+            // Do not let Magic Flow visualization disclose a camouflaged
+            // machine/core by drawing a glowing trail directly to it. Players
+            // standing inside the same camouflage territory still see it.
+            if (WorldWards.hideParticleTransferFrom(serverLevel, player.blockPosition(), from, to)) {
                 continue;
             }
 

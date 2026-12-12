@@ -1,6 +1,7 @@
 package com.ourmagic.magic.spell.payloads;
 
 import com.ourmagic.magic.spell.runtime.SpellContext;
+import com.ourmagic.magic.spell.runtime.SpellVfx;
 import com.ourmagic.magic.spell.runtime.SpellBuildContext;
 import com.ourmagic.magic.spell.shapes.SpellTarget;
 
@@ -11,6 +12,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Set;
 
@@ -42,8 +44,11 @@ public class FreezePayload implements PayloadEffect {
         }
 
         if (applied) {
+            Vec3 start = context.player().getEyePosition().add(context.player().getLookAngle().scale(0.55D));
+            SpellVfx.frostBurst(context, target.position().add(0.0D, 0.1D, 0.0D), 0.82D);
             context.beam(target.position(), ParticleTypes.SNOWFLAKE);
-            context.burst(target.position(), ParticleTypes.SNOWFLAKE, 35, 0.7D, 0.04D);
+            context.burst(start.add(target.position()).scale(0.5D), ParticleTypes.SNOWFLAKE, 8, 0.25D, 0.01D);
+            context.burst(target.position(), ParticleTypes.SNOWFLAKE, 26, 0.55D, 0.03D);
         }
         return applied;
     }

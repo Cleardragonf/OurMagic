@@ -24,6 +24,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -50,9 +51,26 @@ public class WandItem extends Item {
     }
 
     @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
+        super.inventoryTick(stack, level, entity, slotId, isSelected);
+        if (!level.isClientSide && !stack.getOrCreateTag().contains(WandData.TAG_TEMPLATE)) {
+            // Covers raw wands created by vanilla /give or third-party mods. Roll exactly once
+            // on the server, persist the result to NBT, then let normal inventory sync send it.
+            WandTemplates.ensureInitialized(stack, admin);
+            if (entity instanceof Player player) {
+                player.getInventory().setChanged();
+            }
+        }
+    }
+
+    @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        WandTemplates.ensureInitialized(stack, admin);
+        // Random wand generation is authoritative on the server only. The client must only
+        // render/read the NBT it receives, otherwise inventory sync can cause visible rerolls.
+        if (!level.isClientSide) {
+            WandTemplates.ensureInitialized(stack, admin);
+        }
         WandData data = WandData.read(stack);
 
         if (tryAddSpellSource(level, player, hand, stack, data)) {
@@ -220,7 +238,6 @@ public class WandItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        WandTemplates.ensureInitialized(stack, admin);
         WandData data = WandData.read(stack);
         int spellCount = data.spells().size();
         tooltip.add(Component.literal(data.displayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -262,7 +279,6 @@ public class WandItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        WandTemplates.ensureInitialized(stack, admin);
         return Component.literal(WandData.read(stack).displayName());
     }
 

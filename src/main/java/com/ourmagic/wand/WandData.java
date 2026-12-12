@@ -95,7 +95,10 @@ public final class WandData {
     }
 
     public static WandData read(ItemStack stack) {
-        CompoundTag tag = stack.getOrCreateTag();
+        // Reading wand data must never mutate the stack. Client-side name/tooltip rendering
+        // calls this frequently; creating/changing NBT there can fight server inventory sync.
+        CompoundTag existingTag = stack.getTag();
+        CompoundTag tag = existingTag != null ? existingTag : new CompoundTag();
         String templateKey = tag.getString(TAG_TEMPLATE);
         WandTemplate fallback = WandTemplates.get(templateKey).orElseGet(() -> WandTemplates.get(WandTemplates.DEFAULT_TEMPLATE).orElseThrow());
 
@@ -729,6 +732,12 @@ public final class WandData {
             }
 
             return new WandSpellData(key, displayName, manaCost, cooldownTicks, level, xp, attributePoints, chaining, chainingEntities, chainingRadius, chainingDamage, damage, healing, radius, multistrike, multistrikeCasts, range, duration, summonHealth, summonDefense, summonArmor, summonAttack, summonSpeed, cooldownUntil);
+        }
+
+        public WandSpellData withLevel(int newLevel) {
+            return new WandSpellData(key, displayName, manaCost, cooldownTicks, Math.max(1, Math.min(MAX_SPELL_LEVEL, newLevel)), xp, attributePoints,
+                    chaining, chainingEntities, chainingRadius, chainingDamage, damage, healing, radius, multistrike, multistrikeCasts,
+                    range, duration, summonHealth, summonDefense, summonArmor, summonAttack, summonSpeed, cooldownUntil);
         }
 
         private WandSpellData withCooldownUntil(long cooldownUntil) {

@@ -1,0 +1,14 @@
+-proc:none
+-Xmaxerrs
+20000
+-sourcepath
+src/main/java
+-d
+/tmp/ourmagic_javac2
+src/main/java/com/ourmagic/item/GrimoireItem.java
+src/main/java/com/ourmagic/client/GrimoireScreen.java
+src/main/java/com/ourmagic/network/GrimoireSelectSpellPacket.java
+src/main/java/com/ourmagic/magic/ward/WardBookCatalog.java
+src/main/java/com/ourmagic/item/WardBookItem.java
+src/main/java/com/ourmagic/client/WardBookScreen.java
+src/main/java/com/ourmagic/network/WardCoreControlPacket.java

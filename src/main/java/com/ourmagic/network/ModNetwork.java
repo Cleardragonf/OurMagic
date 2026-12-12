@@ -12,7 +12,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "5";
     private static int packetId;
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
@@ -61,6 +61,11 @@ public final class ModNetwork {
                 .decoder(WandSelectSpellPacket::decode)
                 .consumerMainThread(WandSelectSpellPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(GrimoireSelectSpellPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(GrimoireSelectSpellPacket::encode)
+                .decoder(GrimoireSelectSpellPacket::decode)
+                .consumerMainThread(GrimoireSelectSpellPacket::handle)
+                .add();
         CHANNEL.messageBuilder(PlayerUpgradePacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(PlayerUpgradePacket::encode)
                 .decoder(PlayerUpgradePacket::decode)
@@ -86,10 +91,25 @@ public final class ModNetwork {
                 .decoder(ScryCommandPacket::decode)
                 .consumerMainThread(ScryCommandPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(WardCoreDataPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(WardCoreDataPacket::encode)
+                .decoder(WardCoreDataPacket::decode)
+                .consumerMainThread(WardCoreDataPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(WardCoreControlPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(WardCoreControlPacket::encode)
+                .decoder(WardCoreControlPacket::decode)
+                .consumerMainThread(WardCoreControlPacket::handle)
+                .add();
         CHANNEL.messageBuilder(WardLightStatePacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(WardLightStatePacket::encode)
                 .decoder(WardLightStatePacket::decode)
                 .consumerMainThread(WardLightStatePacket::handle)
+                .add();
+        CHANNEL.messageBuilder(CamouflageSyncPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CamouflageSyncPacket::encode)
+                .decoder(CamouflageSyncPacket::decode)
+                .consumerMainThread(CamouflageSyncPacket::handle)
                 .add();
         CHANNEL.messageBuilder(IllusionDecoyPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(IllusionDecoyPacket::encode)
@@ -120,6 +140,11 @@ public final class ModNetwork {
                 .encoder(TeleportPortalUpdatePacket::encode)
                 .decoder(TeleportPortalUpdatePacket::decode)
                 .consumerMainThread(TeleportPortalUpdatePacket::handle)
+                .add();
+        CHANNEL.messageBuilder(TeleportPortalBeamPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(TeleportPortalBeamPacket::encode)
+                .decoder(TeleportPortalBeamPacket::decode)
+                .consumerMainThread(TeleportPortalBeamPacket::handle)
                 .add();
         CHANNEL.messageBuilder(QuantumStorageExtractPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(QuantumStorageExtractPacket::encode)
@@ -163,6 +188,13 @@ public final class ModNetwork {
 
     public static void syncWardLight(ServerPlayer player, boolean active) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new WardLightStatePacket(active));
+    }
+
+    public static void syncCamouflage(ServerLevel level, java.util.List<CamouflageSyncPacket.Zone> zones) {
+        CamouflageSyncPacket packet = new CamouflageSyncPacket(level.dimension().location().toString(), zones);
+        for (ServerPlayer player : level.players()) {
+            CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+        }
     }
 
     public static void syncStunState(ServerPlayer player, boolean active) {

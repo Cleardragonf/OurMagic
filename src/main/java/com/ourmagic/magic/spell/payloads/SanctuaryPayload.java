@@ -4,6 +4,7 @@ import com.ourmagic.OurMagic;
 import com.ourmagic.magic.Spell;
 import com.ourmagic.magic.spell.runtime.SpellBuildContext;
 import com.ourmagic.magic.spell.runtime.SpellContext;
+import com.ourmagic.magic.spell.runtime.SpellVfx;
 import com.ourmagic.magic.spell.shapes.SpellTarget;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,7 +43,7 @@ public class SanctuaryPayload implements PayloadEffect {
         Vec3 center = target.position();
         double radius = 4.0D * context.radiusMultiplier();
         SANCTUARIES.add(new Sanctuary(level, center, Math.round(20 * 12 * context.durationMultiplier()), radius, context.healingPower()));
-        context.ring(center, ParticleTypes.HAPPY_VILLAGER, radius, 56);
+        SpellVfx.holySanctuary(context, center, radius);
         context.burst(center, ParticleTypes.TOTEM_OF_UNDYING, 25, 0.75D, 0.04D);
         return true;
     }
@@ -60,10 +61,7 @@ public class SanctuaryPayload implements PayloadEffect {
                 continue;
             }
             if (sanctuary.level.getGameTime() % 10 == 0) {
-                for (int i = 0; i < 18; i++) {
-                    double angle = Math.PI * 2.0D * i / 18.0D;
-                    sanctuary.level.sendParticles(ParticleTypes.HAPPY_VILLAGER, sanctuary.center.x + Math.cos(angle) * sanctuary.radius, sanctuary.center.y + 0.2D, sanctuary.center.z + Math.sin(angle) * sanctuary.radius, 1, 0.0D, 0.05D, 0.0D, 0.0D);
-                }
+                SpellVfx.holySanctuary(sanctuary.level, sanctuary.center, sanctuary.radius);
             }
             if (sanctuary.level.getGameTime() % 20 == 0) {
                 AABB area = new AABB(sanctuary.center, sanctuary.center).inflate(sanctuary.radius);

@@ -19,6 +19,15 @@ public class TeleportPortalBlockEntityRenderer implements BlockEntityRenderer<Te
 
     @Override
     public void render(TeleportPortalBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+        // Teleport rings/beams are block-entity renderer effects, not ParticleEngine
+        // particles. A portal use synchronizes the BE immediately, so without this
+        // guard its lightning/beam effect can flash for a frame even while the portal
+        // block itself is camouflage-hidden.
+        if (ClientCamouflageState.shouldHideFromCamera(blockEntity.getBlockPos())
+                || ClientCamouflageState.shouldHideFromCamera(Vec3.atCenterOf(blockEntity.getBlockPos()))) {
+            return;
+        }
+
         float age = blockEntity.getLevel() == null ? 0.0F : blockEntity.getLevel().getGameTime() + partialTick;
         VertexConsumer consumer = buffer.getBuffer(RenderType.lightning());
 

@@ -75,7 +75,7 @@ public class MagicFlowConverterBlockEntity extends BlockEntity implements MagicE
         if (seenMasters.isEmpty()) {
             return "No linked Ward Stone core.";
         }
-        return stones + " Ward Stones linked, MF " + stored + "/" + capacity + ", links " + linkedWardStones.size() + "/" + MAX_LINKS + ".";
+        return stones + " Ward Stones linked, Mana " + stored + "/" + capacity + " total, links " + linkedWardStones.size() + "/" + MAX_LINKS + ".";
     }
 
     public LinkResult toggleWardLink(BlockPos target) {

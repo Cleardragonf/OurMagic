@@ -219,6 +219,15 @@ public final class SpellRegistry {
         return List.copyOf(SHAPES.keySet());
     }
 
+    /** All payloads that can form a valid permanent Ward Stone module. */
+    public static List<String> wardCompatiblePayloadKeys() {
+        return PARTS.keySet().stream()
+                .filter(payload -> !payload.equals("ward"))
+                .filter(payload -> canCombine("ward", payload))
+                .filter(payload -> isWardShapeAllowed(List.of("ward", payload)))
+                .toList();
+    }
+
     public static String payloadKey(String spellKey) {
         Recipe recipe = Recipe.parse(spellKey);
         return recipe == null ? "" : String.join("+", recipe.payloads());
@@ -814,7 +823,7 @@ public final class SpellRegistry {
         combo(combos, "curse", "blind", "hex", "lifedrain", "manaburn", "overload", "silence");
         combo(combos, "hex", "blind", "lifedrain", "manaburn", "overload", "silence");
         combo(combos, "heal", "agility", "blastguard", "bubble", "fallguard", "fireguard", "fortify", "life_ward", "mana_shield", "regenerate", "reveal");
-        combo(combos, "ward", "agility", "anchor", "alarm", "anti_decay", "anti_explosion", "anti_fire", "anti_grief", "anti_magic", "anti_projectile", "anti_summon", "anti_teleport", "anti_water", "air", "air_bubble", "arrow", "bind", "blast", "blastguard", "blind", "bubble", "camouflage", "charm", "cleanse", "curse", "dark", "disarm", "dispel", "entry_filter", "fallguard", "fertility", "fire", "fireball", "fireguard", "fortify", "freeze", "frost", "gravity", "grow", "heal", "hex", "item_guard", "levitate", "life_ward", "lifedrain", "light", "lightning", "lockdown", "mana_drain", "mana_shield", "manaburn", "missile", "nullify", "overload", "push", "regenerate", "reflect", "reflect_projectile", "reveal", "sanctuary", "silence", "stasis", "storage_lock", "stun", "temporal", "thaw", "weakening", "weather");
+        combo(combos, "ward", "agility", "anchor", "alarm", "anti_decay", "anti_explosion", "anti_fire", "anti_grief", "anti_magic", "anti_projectile", "anti_summon", "anti_teleport", "anti_water", "air", "air_bubble", "arrow", "bind", "blast", "blastguard", "blind", "camouflage", "charm", "cleanse", "curse", "dark", "disarm", "dispel", "entry_filter", "fallguard", "fertility", "fire", "fireball", "fireguard", "fortify", "freeze", "gravity", "grow", "heal", "hex", "item_guard", "levitate", "life_ward", "lifedrain", "light", "lightning", "lockdown", "mana_drain", "mana_shield", "manaburn", "missile", "nullify", "overload", "push", "regenerate", "reflect", "reflect_projectile", "reveal", "sanctuary", "silence", "stasis", "storage_lock", "stun", "temporal", "thaw", "weakening", "weather");
         return combos;
     }
 

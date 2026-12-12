@@ -266,6 +266,7 @@ public final class ClientChantMode {
         private static final int PANEL_W = 248;
         private static final int PANEL_H = 118;
         private boolean closingFromAction;
+        private float uiScale = 1.0F;
 
         private ChantScreen() {
             super(Component.literal("Chant"));
@@ -273,8 +274,9 @@ public final class ClientChantMode {
 
         @Override
         protected void init() {
-            int x = (width - PANEL_W) / 2;
-            int y = (height - PANEL_H) / 2;
+            uiScale = ScreenScale.forDesign(minecraft, width, height, PANEL_W, PANEL_H);
+            int x = ScreenScale.left(width, uiScale, PANEL_W);
+            int y = ScreenScale.top(height, uiScale, PANEL_H);
             addRenderableWidget(Button.builder(Component.literal("X"), button -> closeAndCancel())
                     .bounds(x + PANEL_W - 22, y + 6, 16, 16)
                     .build());
@@ -283,8 +285,13 @@ public final class ClientChantMode {
         @Override
         public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             renderBackground(graphics);
-            int x = (width - PANEL_W) / 2;
-            int y = (height - PANEL_H) / 2;
+            int designMouseX = ScreenScale.mouse(mouseX, uiScale);
+            int designMouseY = ScreenScale.mouse(mouseY, uiScale);
+            int virtualWidth = Math.max(1, Math.round(width / uiScale));
+            int x = ScreenScale.left(width, uiScale, PANEL_W);
+            int y = ScreenScale.top(height, uiScale, PANEL_H);
+            graphics.pose().pushPose();
+            graphics.pose().scale(uiScale, uiScale, 1.0F);
             graphics.fill(x, y, x + PANEL_W, y + PANEL_H, 0xEE0B0812);
             graphics.fill(x, y, x + PANEL_W, y + 1, 0xFFC66CFF);
             graphics.fill(x, y + PANEL_H - 1, x + PANEL_W, y + PANEL_H, 0xFF6F4A96);
@@ -292,11 +299,11 @@ public final class ClientChantMode {
             graphics.fill(x + PANEL_W - 1, y, x + PANEL_W, y + PANEL_H, 0xFF6F4A96);
 
             String title = "Chanting " + level + "/" + MAX_LEVEL;
-            graphics.drawCenteredString(font, title, width / 2, y + 14, 0xFFFFD84D);
+            graphics.drawCenteredString(font, title, virtualWidth / 2, y + 14, 0xFFFFD84D);
 
             int split = Math.min(typed.length(), prompt.length());
             String shown = prompt.substring(0, split).toUpperCase(Locale.ROOT) + prompt.substring(split);
-            graphics.drawCenteredString(font, shown, width / 2, y + 45, 0xFFE9D7FF);
+            graphics.drawCenteredString(font, shown, virtualWidth / 2, y + 45, 0xFFE9D7FF);
 
             int barW = 168;
             int barX = x + (PANEL_W - barW) / 2;
@@ -304,9 +311,16 @@ public final class ClientChantMode {
             graphics.fill(barX, barY, barX + barW, barY + 8, 0xFF181321);
             int fill = Math.round(barW * (progress / (float) Math.max(1, wordsPerLevel)));
             graphics.fill(barX, barY, barX + fill, barY + 8, 0xFF66FFAA);
-            graphics.drawCenteredString(font, "Enter locks charge", width / 2, y + 86, 0xFF9D8FB1);
+            graphics.drawCenteredString(font, "Enter locks charge", virtualWidth / 2, y + 86, 0xFF9D8FB1);
 
-            super.render(graphics, mouseX, mouseY, partialTick);
+            super.render(graphics, designMouseX, designMouseY, partialTick);
+            graphics.pose().popPose();
+        }
+
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            super.mouseClicked(ScreenScale.mouseDouble(mouseX, uiScale), ScreenScale.mouseDouble(mouseY, uiScale), button);
+            return true;
         }
 
         @Override
@@ -350,10 +364,6 @@ public final class ClientChantMode {
             return true;
         }
 
-        @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            return super.mouseClicked(mouseX, mouseY, button) || true;
-        }
 
         @Override
         public boolean mouseScrolled(double mouseX, double mouseY, double delta) {

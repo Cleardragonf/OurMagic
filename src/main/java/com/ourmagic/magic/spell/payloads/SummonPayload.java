@@ -5,6 +5,7 @@ import com.ourmagic.magic.Spell;
 import com.ourmagic.magic.spell.runtime.MagicAllies;
 import com.ourmagic.magic.spell.runtime.SpellBuildContext;
 import com.ourmagic.magic.spell.runtime.SpellContext;
+import com.ourmagic.magic.spell.runtime.SpellCastVfx;
 import com.ourmagic.magic.spell.shapes.SpellTarget;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -37,6 +38,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -94,6 +96,7 @@ public class SummonPayload implements PayloadEffect {
 
         int lifetime = Math.round(BASE_LIFETIME_TICKS * context.durationMultiplier());
         Vec3 center = target.position();
+        SpellCastVfx.summonRitual(context, center, 1.55D + Math.min(1.25D, context.radiusMultiplier() * 0.25D));
         int extraEntities = Math.min(
                 context.data().activeUpgradeLevel(Spell.UPGRADE_ENTITIES),
                 context.data().activeSpellLevel() / 5
@@ -208,13 +211,28 @@ public class SummonPayload implements PayloadEffect {
                 tickSpecial(summon, entity);
             }
             if (entity instanceof Mob mob) {
-                if (mob.getTarget() != null && (MagicAllies.sameSummonOwner(entity, mob.getTarget()) || MagicAllies.summonOwnerIsAlly(entity, mob.getTarget()))) {
-                    mob.setTarget(null);
-                }
+                clearProtectedRetaliation(entity, mob);
                 if (mob.getTarget() == null) {
                     nearestEnemy(summon, entity).ifPresent(mob::setTarget);
                 }
             }
+        }
+    }
+
+
+    private static void clearProtectedRetaliation(LivingEntity summon, Mob mob) {
+        LivingEntity target = mob.getTarget();
+        if (target != null && MagicAllies.isProtectedFromSummon(summon, target)) {
+            mob.setTarget(null);
+        }
+
+        // HurtByTargetGoal reads this vanilla revenge memory. If an allied
+        // player hits a summon and this is left populated, the goal can keep
+        // trying to reacquire that ally even after LivingChangeTargetEvent
+        // rejects the target. Clearing it makes the immunity durable.
+        LivingEntity lastAttacker = summon.getLastHurtByMob();
+        if (lastAttacker != null && MagicAllies.isProtectedFromSummon(summon, lastAttacker)) {
+            summon.setLastHurtByMob(null);
         }
     }
 
@@ -226,37 +244,63 @@ public class SummonPayload implements PayloadEffect {
         AABB area = entity.getBoundingBox().inflate(10.0D);
         return summon.level.getEntitiesOfClass(LivingEntity.class, area, candidate -> candidate.isAlive()
                         && !candidate.getUUID().equals(summon.entity)
-                        && !MagicAllies.isAlly(summon.level, summon.owner, candidate)
-                        && !MagicAllies.sameSummonOwner(entity, candidate)
+                        && !MagicAllies.isProtectedFromSummon(entity, candidate)
                         && !(candidate instanceof Villager))
                 .stream()
                 .min(java.util.Comparator.comparingDouble(candidate -> candidate.distanceToSqr(entity)));
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public static void livingChangeTarget(LivingChangeTargetEvent event) {
         LivingEntity newTarget = event.getNewTarget();
-        if (newTarget == null) {
+        LivingEntity summon = event.getEntity();
+        if (newTarget == null || !MagicAllies.isProtectedFromSummon(summon, newTarget)) {
             return;
         }
-        LivingEntity entity = event.getEntity();
-        if (MagicAllies.sameSummonOwner(entity, newTarget) || MagicAllies.summonOwnerIsAlly(entity, newTarget)) {
-            event.setNewTarget(null);
+
+        // Final veto: regardless of which vanilla goal/mod requested the
+        // target, a current owner/ally may never become a summon target.
+        event.setNewTarget(null);
+        if (event.isCancelable()) {
             event.setCanceled(true);
-            if (entity instanceof Mob mob) {
-                mob.setTarget(null);
-            }
+        }
+        summon.setLastHurtByMob(null);
+        if (summon instanceof Mob mob) {
+            mob.setTarget(null);
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void livingAttack(LivingAttackEvent event) {
         DamageSource source = event.getSource();
-        if (source.getEntity() instanceof LivingEntity attacker
-                && (MagicAllies.sameSummonOwner(attacker, event.getEntity()) || MagicAllies.summonOwnerIsAlly(attacker, event.getEntity()))) {
-            event.setCanceled(true);
-            if (attacker instanceof Mob mob) {
-                mob.setTarget(null);
+        LivingEntity victim = event.getEntity();
+
+        java.util.Optional<LivingEntity> attackOwner = MagicAllies.livingAttackOwner(source.getEntity());
+        if (attackOwner.isEmpty()) {
+            attackOwner = MagicAllies.livingAttackOwner(source.getDirectEntity());
+        }
+
+        if (attackOwner.isPresent()) {
+            LivingEntity attacker = attackOwner.get();
+
+            // Summon -> owner/ally friendly fire, including summon-owned
+            // projectiles such as arrows and fireballs.
+            if (MagicAllies.isProtectedFromSummon(attacker, victim)) {
+                event.setCanceled(true);
+                attacker.setLastHurtMob(null);
+                if (attacker instanceof Mob mob) {
+                    mob.setTarget(null);
+                }
+            }
+
+            // Owner/ally -> summon is allowed to deal damage, but must never
+            // create a retaliation relationship. The normal server-tick guard
+            // clears the post-damage vanilla memory as well.
+            if (MagicAllies.isProtectedFromSummon(victim, attacker)) {
+                victim.setLastHurtByMob(null);
+                if (victim instanceof Mob mob) {
+                    mob.setTarget(null);
+                }
             }
         }
     }

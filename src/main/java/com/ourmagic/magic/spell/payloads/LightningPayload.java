@@ -1,6 +1,8 @@
 package com.ourmagic.magic.spell.payloads;
 
 import com.ourmagic.magic.spell.runtime.SpellContext;
+import com.ourmagic.magic.spell.runtime.SpellCastVfx;
+import com.ourmagic.magic.spell.runtime.SpellVfx;
 import com.ourmagic.magic.spell.runtime.SpellBuildContext;
 import com.ourmagic.magic.spell.shapes.SpellTarget;
 
@@ -29,14 +31,11 @@ public class LightningPayload implements PayloadEffect {
     public boolean apply(SpellContext context, SpellTarget target) {
         Vec3 at = spreadTarget(context, target.position());
         if (context.castIndex() == 0) {
-            if (context.areaCast()) {
-                Vec3 start = target.position().add(0.0D, 7.0D, 0.0D);
-                drawDownStrike(context, start, target.position());
-            } else {
-                context.beam(target.position(), ParticleTypes.ELECTRIC_SPARK);
-            }
-            context.burst(target.position(), ParticleTypes.ELECTRIC_SPARK, 60, 0.9D, 0.12D);
-            context.burst(target.position(), ParticleTypes.FLASH, 1, 0.0D, 0.0D);
+            Vec3 start = context.areaCast()
+                    ? target.position().add(0.0D, 7.0D, 0.0D)
+                    : context.player().getEyePosition().add(context.player().getLookAngle().scale(0.45D));
+            SpellCastVfx.lightningConvergence(context, target.position());
+            SpellVfx.stormStrike(context, start, target.position(), context.areaCast() ? 1.1D : 0.95D);
         }
         strikeLightning(context, at);
         return true;
@@ -56,14 +55,6 @@ public class LightningPayload implements PayloadEffect {
         serverLevel.addFreshEntity(bolt);
     }
 
-    private static void drawDownStrike(SpellContext context, Vec3 start, Vec3 end) {
-        Vec3 delta = end.subtract(start);
-        int steps = Math.max(8, (int) (delta.length() * 2.0D));
-        for (int i = 0; i <= steps; i++) {
-            Vec3 at = start.add(delta.scale(i / (double) steps));
-            context.burst(at, ParticleTypes.ELECTRIC_SPARK, 1, 0.04D, 0.0D);
-        }
-    }
 
     private static Vec3 spreadTarget(SpellContext context, Vec3 target) {
         if (context.castIndex() == 0) {

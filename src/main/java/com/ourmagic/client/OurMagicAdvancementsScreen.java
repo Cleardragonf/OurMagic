@@ -219,16 +219,22 @@ public class OurMagicAdvancementsScreen extends Screen {
     private void drawHeader(GuiGraphics graphics) {
         graphics.fill(0, 0, width, PANEL, COLOR_PANEL);
         graphics.drawString(font, "OurMagic Advancements", 12, 11, COLOR_TEXT, false);
-        graphics.drawString(font, "Drag to pan. Mouse wheel zooms.", 154, 11, COLOR_MUTED, false);
-        graphics.drawString(font, String.format("Zoom %.0f%%", zoom * 100.0D), width - 160, 11, COLOR_MUTED, false);
+        String zoomText = String.format("Zoom %.0f%%", zoom * 100.0D);
+        if (width >= 560) {
+            graphics.drawString(font, "Drag to pan. Mouse wheel zooms.", 154, 11, COLOR_MUTED, false);
+            graphics.drawString(font, zoomText, Math.max(12, width - 160), 11, COLOR_MUTED, false);
+        } else if (width >= 360) {
+            graphics.drawString(font, zoomText, Math.max(12, width - 150), 11, COLOR_MUTED, false);
+        }
     }
 
     private void drawDetails(GuiGraphics graphics) {
-        int panelWidth = Math.min(320, width - 24);
+        int panelWidth = Math.max(140, Math.min(320, width - 24));
+        int panelHeight = Math.max(62, Math.min(80, height - PANEL - 24));
         int x = 12;
-        int y = height - 92;
-        graphics.fill(x, y, x + panelWidth, height - 12, COLOR_PANEL);
-        drawBorder(graphics, x, y, panelWidth, 80, 0xFF6F4A96);
+        int y = Math.max(PANEL + 8, height - panelHeight - 12);
+        graphics.fill(x, y, x + panelWidth, y + panelHeight, COLOR_PANEL);
+        drawBorder(graphics, x, y, panelWidth, panelHeight, 0xFF6F4A96);
         if (selected == null) {
             graphics.drawString(font, "No OurMagic advancements loaded.", x + 12, y + 12, COLOR_TEXT, false);
             return;
@@ -239,7 +245,9 @@ public class OurMagicAdvancementsScreen extends Screen {
                 selected.done ? selected.display.completedTitleColor() : selected.display.uncompletedTitleColor(), false);
         graphics.drawString(font, selected.done ? "Complete" : selected.started ? "In progress" : "Locked", x + 36, y + 25,
                 selected.done ? 0xFF79FF8B : selected.started ? 0xFFFFD86A : COLOR_MUTED, false);
-        graphics.drawWordWrap(font, selected.advancement.getDisplay().getDescription(), x + 12, y + 44, panelWidth - 24, COLOR_TEXT);
+        if (panelHeight >= 72) {
+            graphics.drawWordWrap(font, selected.advancement.getDisplay().getDescription(), x + 12, y + 44, panelWidth - 24, COLOR_TEXT);
+        }
     }
 
     private Node nodeAt(double worldX, double worldY) {

@@ -1,0 +1,4 @@
+-proc:none
+-Xmaxerrs
+1000
+src/main/java/com/ourmagic/magic/ward/WorldWards.java

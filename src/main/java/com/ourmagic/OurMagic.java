@@ -11,6 +11,7 @@ import com.ourmagic.registry.ModCreativeTabs;
 import com.ourmagic.registry.ModEntities;
 import com.ourmagic.registry.ModItems;
 import com.ourmagic.registry.ModMenus;
+import com.ourmagic.registry.ModParticles;
 import com.ourmagic.registry.ModVillagers;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
@@ -33,6 +34,7 @@ public class OurMagic {
         ModCreativeTabs.register(modBus);
         ModMenus.register(modBus);
         ModVillagers.register(modBus);
+        ModParticles.register(modBus);
         ModRecipeSerializers.register(modBus);
         ModCriteriaTriggers.register();
         ModNetwork.register();

@@ -1,10 +1,12 @@
 package com.ourmagic.magic.ward;
 
+import com.mojang.authlib.GameProfile;
 import com.ourmagic.OurMagic;
 import com.ourmagic.block.WardBoundaryBlock;
 import com.ourmagic.block.WardBlock;
 import com.ourmagic.block.entity.WardCamouflageBlockEntity;
 import com.ourmagic.block.entity.WardStoneBlockEntity;
+import com.ourmagic.block.entity.MagicBatteryBlockEntity;
 import com.ourmagic.magic.Spell;
 import com.ourmagic.magic.SpellInstance;
 import com.ourmagic.magic.SpellRegistry;
@@ -16,6 +18,7 @@ import com.ourmagic.magic.spell.runtime.SpellContext;
 import com.ourmagic.magic.spell.shapes.SpellTarget;
 import com.ourmagic.mana.PlayerMana;
 import com.ourmagic.network.ModNetwork;
+import com.ourmagic.network.CamouflageSyncPacket;
 import com.ourmagic.registry.ModBlocks;
 import com.ourmagic.registry.ModItems;
 import com.ourmagic.util.PlayerTitles;
@@ -55,6 +58,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.FallingBlock;
@@ -79,11 +83,14 @@ import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.common.util.FakePlayerFactory;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -99,16 +106,15 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = OurMagic.MOD_ID)
 public class WorldWards extends SavedData {
     private static final String DATA_NAME = OurMagic.MOD_ID + "_world_wards";
-    private static final int PERIMETER_SCAN_RADIUS = 48;
     private static final int MAX_SPACES = 32768;
     private static final int TRIGGER_COOLDOWN_TICKS = 20;
     private static final int ENVIRONMENT_SCAN_PER_TICK = 256;
     private static final int CAMOUFLAGE_BLEND_RADIUS = 5;
     private static final int CAMOUFLAGE_MAX_RISE = 12;
     private static final int PASSIVE_DRAIN_INTERVAL_TICKS = 20;
-    private static final int BASE_PASSIVE_MAGIC_FLOW = 2;
-    private static final int BASE_ACTIVE_MAGIC_FLOW = 8;
-    private static final int VOLUME_PASSIVE_DIVISOR = 4096;
+    private static final float WARD_LEVEL_COST_STEP = 0.30F;
+    private static final float WARD_LEVEL_POWER_STEP = 0.12F;
+    private static final Direction[] AIR_BUBBLE_SURFACE_DIRECTIONS = Direction.values();
     private static final String ANTI_EXPLOSION_PAYLOAD = "anti_explosion";
     private static final String ANTI_MAGIC_PAYLOAD = "anti_magic";
     private static final String AIR_BUBBLE_PAYLOAD = "air_bubble";
@@ -119,67 +125,6 @@ public class WorldWards extends SavedData {
     private static final String ITEM_GUARD_PAYLOAD = "item_guard";
     private static final String STORAGE_LOCK_PAYLOAD = "storage_lock";
     private static final String WEATHER_PAYLOAD = "weather";
-    private static final Map<String, Integer> PASSIVE_MAGIC_FLOW_COSTS = Map.ofEntries(
-            Map.entry("alarm", 1),
-            Map.entry("anti_decay", 3),
-            Map.entry("anti_explosion", 3),
-            Map.entry("anti_fire", 4),
-            Map.entry("anti_grief", 3),
-            Map.entry("anti_magic", 6),
-            Map.entry("anti_projectile", 4),
-            Map.entry("anti_summon", 4),
-            Map.entry("anti_teleport", 4),
-            Map.entry("anti_water", 5),
-            Map.entry("air", 4),
-            Map.entry("air_bubble", 10),
-            Map.entry("camouflage", 8),
-            Map.entry("cleanse", 4),
-            Map.entry("dark", 4),
-            Map.entry("dispel", 5),
-            Map.entry("entry_filter", 4),
-            Map.entry("fertility", 5),
-            Map.entry("freeze", 5),
-            Map.entry("grow", 4),
-            Map.entry("item_guard", 2),
-            Map.entry("light", 8),
-            Map.entry("lockdown", 6),
-            Map.entry("mana_drain", 5),
-            Map.entry("reflect_projectile", 5),
-            Map.entry("reveal", 4),
-            Map.entry("sanctuary", 6),
-            Map.entry("stasis", 5),
-            Map.entry("storage_lock", 2),
-            Map.entry("temporal", 7),
-            Map.entry("thaw", 4),
-            Map.entry("weakening", 4),
-            Map.entry("weather", 4)
-    );
-    private static final Map<String, Integer> ACTIVE_MAGIC_FLOW_COSTS = Map.ofEntries(
-            Map.entry("alarm", 10),
-            Map.entry("anti_decay", 10),
-            Map.entry("anti_explosion", 18),
-            Map.entry("anti_grief", 12),
-            Map.entry("anti_magic", 24),
-            Map.entry("anti_projectile", 14),
-            Map.entry("anti_summon", 18),
-            Map.entry("anti_teleport", 18),
-            Map.entry("bind", 18),
-            Map.entry("cleanse", 12),
-            Map.entry("dark", 12),
-            Map.entry("dispel", 18),
-            Map.entry("entry_filter", 16),
-            Map.entry("heal", 14),
-            Map.entry("item_guard", 8),
-            Map.entry("lockdown", 18),
-            Map.entry("mana_drain", 14),
-            Map.entry("reflect_projectile", 18),
-            Map.entry("reveal", 10),
-            Map.entry("sanctuary", 16),
-            Map.entry("stasis", 14),
-            Map.entry("storage_lock", 8),
-            Map.entry("weakening", 12),
-            Map.entry("weather", 12)
-    );
     private static final Set<String> PASSIVE_WARD_PAYLOADS = Set.of(
             "ward",
             "alarm",
@@ -216,8 +161,14 @@ public class WorldWards extends SavedData {
             "weakening",
             "weather"
     );
+    private static final Set<String> LEVELABLE_ENVIRONMENTAL_PAYLOADS = Set.of(
+            "alarm", "anti_decay", "anti_fire", "anti_water", "dark", "fertility", "freeze", "grow",
+            "light", "lockdown", "mana_drain", "sanctuary", "stasis", "temporal", "thaw",
+            "weakening", "weather"
+    );
     private static final String PROJECTILE_REFLECT_TAG = "OurMagicReflectedWard";
     private final List<ActiveWard> wards = new ArrayList<>();
+    private final Map<Long, WardTerritory> territories = new HashMap<>();
     private final Map<Long, Long> perimeterLinks = new HashMap<>();
     private final Set<UUID> playersInLightWards = new HashSet<>();
 
@@ -231,7 +182,7 @@ public class WorldWards extends SavedData {
             return new ApplyResult(false, "That spell is not a ward.");
         }
         if (SpellRegistry.payloadEffectsExcluding(spell.key(), "ward").isEmpty()) {
-            return new ApplyResult(false, "World wards need a ward spell combined with another effect.");
+            return new ApplyResult(false, "Territory wards need a ward spell combined with another effect.");
         }
         Optional<WardStoneBlockEntity.WardMultiblock> core = WardStoneBlockEntity.findMultiblock(level, anchor);
         if (core.isEmpty()) {
@@ -241,44 +192,55 @@ public class WorldWards extends SavedData {
         WorldWards data = get(level);
         data.migrateWardCore(level, core.get());
         BlockPos masterAnchor = core.get().master();
-        Optional<ComputedArea> area = computeArea(level, masterAnchor);
-        if (area.isEmpty()) {
-            return new ApplyResult(false, "The Ward Stone core is not inside a valid 3D perimeter anchor volume.");
-        }
-
-        int wardSlots = core.get().size();
-        int activeAtAnchor = data.countWardsAt(masterAnchor);
-        List<String> payloadKeys = SpellRegistry.payloadParts(spell.key());
-        ActiveWard appliedWard = new ActiveWard(masterAnchor.immutable(), owner.getUUID(), spell.key(), spell.displayName(), area.get().spaces(), area.get().bounds(), new HashSet<>());
-        Map<MagicEnergyType, Integer> requiredPassive = passiveWardCostsPerSecond(appliedWard, payloadKeys);
         Optional<WardStoneBlockEntity> wardStone = WardStoneBlockEntity.getOrCreate(level, masterAnchor);
         if (wardStone.isEmpty()) {
             return new ApplyResult(false, "There is no Ward Stone at that position.");
         }
-        Optional<String> missingRequirement = missingMagicFlowRequirement(wardStone.get(), requiredPassive);
+
+        WardTerritory territory = data.ensureTerritory(level, masterAnchor, owner.getUUID());
+        if (!data.canManage(level, territory, owner)) {
+            return new ApplyResult(false, "This Ward Core belongs to another player.");
+        }
+        if (!data.refreshTerritory(level, territory)) {
+            return new ApplyResult(false, territory.shape == TerritoryShape.CUSTOM
+                    ? "Custom territory needs at least three linked Ward Perimeter Stones surrounding the Ward Core."
+                    : "The configured ward territory is too large or invalid.");
+        }
+
+        int wardSlots = wardStone.get().wardSlots();
+        int activeAtAnchor = data.countWardsAt(masterAnchor);
+        List<String> payloadKeys = SpellRegistry.payloadParts(spell.key());
+        int existingLevel = data.wards.stream()
+                .filter(ward -> ward.anchor.equals(masterAnchor) && ward.spellKey.equals(spell.key()))
+                .mapToInt(ward -> ward.level)
+                .findFirst()
+                .orElse(1);
+        ActiveWard appliedWard = new ActiveWard(masterAnchor.immutable(), owner.getUUID(), spell.key(), spell.displayName(), territory, new HashSet<>(), true, existingLevel);
+        Map<MagicEnergyType, Integer> startupCosts = wardStartupCosts(appliedWard, payloadKeys);
+        Optional<String> missingRequirement = missingManaRequirement(wardStone.get(), startupCosts);
         if (missingRequirement.isPresent()) {
-            return new ApplyResult(false, "This ward requires at least " + missingRequirement.get() + " in the Ward Stone core.");
+            return new ApplyResult(false, "This ward requires at least " + missingRequirement.get() + " in the Ward Core.");
         }
         for (int i = 0; i < data.wards.size(); i++) {
             ActiveWard ward = data.wards.get(i);
-            if (!ward.anchor.equals(masterAnchor)) {
+            if (!ward.anchor.equals(masterAnchor) || !ward.spellKey.equals(spell.key())) {
                 continue;
             }
-            if (ward.spellKey.equals(spell.key())) {
-                if (usesGeneratedShell(ward.spellKey)) {
-                    removeWardInfrastructure(level, ward);
-                }
-                data.wards.set(i, appliedWard);
-                data.setDirty();
-                return new ApplyResult(true, "Updated " + spell.displayName() + " on " + area.get().spaces().size() + " ward spaces. Active wards on this core: " + activeAtAnchor + "/" + wardSlots + ". " + costSummary(appliedWard, payloadKeys));
+            if (usesGeneratedShell(ward.spellKey)) {
+                removeWardInfrastructure(level, ward);
             }
+            data.wards.set(i, appliedWard);
+            data.setDirty();
+            return new ApplyResult(true, "Updated " + spell.displayName() + " module across " + territory.spaces.size()
+                    + " territory blocks. Modules: " + activeAtAnchor + "/" + wardSlots + ". " + costSummary(appliedWard, payloadKeys));
         }
         if (activeAtAnchor >= wardSlots) {
-            return new ApplyResult(false, "This Ward Stone core has " + wardSlots + " ward slots and they are all full. Add another touching Ward Stone to expand it.");
+            return new ApplyResult(false, "This Ward Core has " + wardSlots + " module slots and they are full. Add another touching Ward Stone for +1 slot and more range/capacity.");
         }
         data.wards.add(appliedWard);
         data.setDirty();
-        return new ApplyResult(true, "Applied " + spell.displayName() + " to " + area.get().spaces().size() + " ward spaces. Active wards on this core: " + (activeAtAnchor + 1) + "/" + wardSlots + ". " + costSummary(appliedWard, payloadKeys));
+        return new ApplyResult(true, "Installed " + spell.displayName() + " as a " + WardRules.categoryFor(spell.key()).toLowerCase(java.util.Locale.ROOT)
+                + " module across " + territory.spaces.size() + " territory blocks. Modules: " + (activeAtAnchor + 1) + "/" + wardSlots + ". " + costSummary(appliedWard, payloadKeys));
     }
 
     public static boolean clear(ServerLevel level, BlockPos anchor) {
@@ -293,8 +255,40 @@ public class WorldWards extends SavedData {
         });
         if (removed) {
             data.setDirty();
+            data.syncCamouflageState(level, true);
         }
         return removed;
+    }
+
+    /**
+     * Removes all persistent state owned by this exact Ward Core anchor. This is
+     * used when the physical anchor block is broken. The /ward clear-style path
+     * above intentionally removes modules only and preserves the core's shape,
+     * radius and tuner links.
+     */
+    public static boolean destroyCore(ServerLevel level, BlockPos anchor) {
+        WorldWards data = get(level);
+        long anchorKey = anchor.asLong();
+        WardTerritory territory = data.territories.get(anchorKey);
+        boolean ownsPersistentCore = territory != null || data.wards.stream().anyMatch(ward -> ward.anchor.equals(anchor));
+        if (!ownsPersistentCore) {
+            return false;
+        }
+
+        List<ActiveWard> removedModules = data.wards.stream()
+                .filter(ward -> ward.anchor.equals(anchor))
+                .toList();
+        for (ActiveWard ward : removedModules) {
+            if (usesGeneratedShell(ward.spellKey)) {
+                removeWardInfrastructure(level, ward);
+            }
+        }
+        data.wards.removeIf(ward -> ward.anchor.equals(anchor));
+        data.territories.remove(anchorKey);
+        data.perimeterLinks.entrySet().removeIf(entry -> entry.getValue() == anchorKey);
+        data.setDirty();
+        data.syncCamouflageState(level, true);
+        return true;
     }
 
     public static ApplyResult linkPerimeter(ServerLevel level, BlockPos anchor, BlockPos perimeter) {
@@ -317,14 +311,24 @@ public class WorldWards extends SavedData {
                     .forEach(ward -> removeWardInfrastructure(level, ward));
         }
         data.perimeterLinks.put(perimeter.asLong(), masterAnchor.asLong());
+        WardTerritory linkedTerritory = data.territories.get(masterAnchor.asLong());
+        if (linkedTerritory != null) {
+            linkedTerritory.legacyGeometry = false;
+            linkedTerritory.needsRefresh = true;
+        }
         if (previousAnchor != null && previousAnchor != masterAnchor.asLong()) {
             data.refreshActiveWardVolume(level, data.normalizeAnchorOrSelf(level, BlockPos.of(previousAnchor)));
         }
         data.refreshActiveWardVolume(level, masterAnchor);
         data.setDirty();
+        WardTerritory territory = data.ensureTerritory(level, masterAnchor, null);
+        if (territory.shape != TerritoryShape.CUSTOM) {
+            return new ApplyResult(true, "Linked perimeter stone to Ward Core. It will be used when the core is switched to Custom territory mode.");
+        }
         Optional<ComputedArea> area = computeArea(level, masterAnchor);
-        String suffix = area.map(computedArea -> " Current linked volume: " + computedArea.spaces().size() + " spaces.").orElse(" Link saved, but the linked anchors do not form a valid volume yet.");
-        return new ApplyResult(true, "Linked perimeter stone to Ward Stone core." + suffix);
+        String suffix = area.map(computedArea -> " Custom territory: " + computedArea.spaces().size() + " blocks.")
+                .orElse(" Add at least three linked perimeter stones surrounding the core.");
+        return new ApplyResult(true, "Linked perimeter stone to Ward Core." + suffix);
     }
 
     public static boolean unlinkPerimeter(ServerLevel level, BlockPos perimeter) {
@@ -337,6 +341,11 @@ public class WorldWards extends SavedData {
                     .filter(ward -> ward.anchor.equals(masterAnchor) && usesGeneratedShell(ward.spellKey))
                     .forEach(ward -> removeWardInfrastructure(level, ward));
             data.perimeterLinks.remove(perimeter.asLong());
+            WardTerritory territory = data.territories.get(masterAnchor.asLong());
+            if (territory != null) {
+                territory.legacyGeometry = false;
+                territory.needsRefresh = true;
+            }
             data.refreshActiveWardVolume(level, masterAnchor);
             data.setDirty();
         }
@@ -346,25 +355,23 @@ public class WorldWards extends SavedData {
     public static Optional<String> describe(ServerLevel level, BlockPos anchor) {
         WorldWards data = get(level);
         BlockPos masterAnchor = data.normalizeAnchorOrSelf(level, anchor);
-        List<ActiveWard> anchoredWards = data.wards.stream()
-                .filter(ward -> ward.anchor.equals(masterAnchor))
-                .toList();
-        if (anchoredWards.isEmpty()) {
+        Optional<WardStoneBlockEntity> stone = WardStoneBlockEntity.getOrCreate(level, masterAnchor);
+        if (stone.isEmpty()) {
             return Optional.empty();
         }
-        int spaces = anchoredWards.get(0).spaces.size();
-        List<String> names = anchoredWards.stream().map(ward -> ward.displayName).toList();
-        int passiveCost = anchoredWards.stream()
-                .mapToInt(ward -> passiveWardCostPerSecond(ward, SpellRegistry.payloadParts(ward.spellKey)))
-                .sum();
-        int activeCost = anchoredWards.stream()
-                .mapToInt(ward -> activeWardCost(SpellRegistry.payloadParts(ward.spellKey)))
-                .sum();
-        String charge = WardStoneBlockEntity.getOrCreate(level, masterAnchor)
-                .map(wardStone -> "MF " + wardStone.magicFlow() + "/" + wardStone.magicFlowCapacity() + ", " + wardStone.multiblockSize() + " stones, ")
-                .orElse("");
-        int slots = WardStoneBlockEntity.getOrCreate(level, masterAnchor).map(WardStoneBlockEntity::wardSlots).orElse(anchoredWards.size());
-        return Optional.of(charge + anchoredWards.size() + "/" + slots + " wards / " + spaces + " spaces, passive " + passiveCost + " MF/s, active up to " + activeCost + " MF/use: " + String.join(", ", names));
+        WardTerritory territory = data.ensureTerritory(level, masterAnchor, null);
+        data.refreshTerritory(level, territory);
+        List<ActiveWard> anchoredWards = data.wards.stream().filter(ward -> ward.anchor.equals(masterAnchor)).toList();
+        Map<MagicEnergyType, Integer> passiveCosts = aggregateWardCosts(anchoredWards, true);
+        Map<MagicEnergyType, Integer> activeCosts = aggregateWardCosts(anchoredWards, false);
+        String names = anchoredWards.isEmpty() ? "none" : anchoredWards.stream()
+                .map(ward -> ward.displayName + " Lv." + ward.level + (ward.enabled ? "" : " [off]")).collect(java.util.stream.Collectors.joining(", "));
+        return Optional.of("Ward Core " + territory.shape.name().toLowerCase(java.util.Locale.ROOT) + " r" + territory.radius
+                + (territory.valid ? " / " + territory.spaces.size() + " blocks" : " / incomplete")
+                + ", Mana " + stone.get().magicFlow() + "/" + stone.get().magicFlowCapacity() + " total"
+                + ", " + stone.get().multiblockSize() + " stones, " + anchoredWards.size() + "/" + stone.get().wardSlots()
+                + " modules, passive " + formatManaCosts(passiveCosts, "/s")
+                + ", active up to " + formatManaCosts(activeCosts, "/use") + ": " + names);
     }
 
     public static Optional<HudSummary> hudSummary(ServerLevel level, BlockPos target, Optional<BlockPos> selectedAnchor) {
@@ -382,14 +389,19 @@ public class WorldWards extends SavedData {
             BlockPos master = core.get().master();
             int active = data.countWardsAt(master);
             List<String> lines = new ArrayList<>();
+            WardTerritory territory = data.ensureTerritory(level, master, null);
+            data.refreshTerritory(level, territory);
+            Optional<WardStoneBlockEntity> stone = WardStoneBlockEntity.getOrCreate(level, master);
+            lines.add("Territory: " + territory.shape.name().toLowerCase(java.util.Locale.ROOT)
+                    + " r" + territory.radius + (territory.valid ? " / " + territory.spaces.size() + " blocks" : " / incomplete"));
+            stone.ifPresent(coreStone -> lines.add("Core: " + coreStone.multiblockSize() + " stones / " + active + "/" + coreStone.wardSlots() + " modules"));
             List<String> names = data.wardNamesAt(master);
             if (names.isEmpty()) {
-                lines.add("Active wards: none");
+                lines.add("Modules: none");
             } else {
-                lines.add("Active wards: " + active);
-                names.stream().limit(5).forEach(name -> lines.add("- " + name));
+                names.stream().limit(4).forEach(name -> lines.add("- " + name));
             }
-            return Optional.of(new HudSummary("Ward Stone", List.copyOf(lines), Optional.of(master)));
+            return Optional.of(new HudSummary("Ward Core", List.copyOf(lines), Optional.of(master)));
         }
 
         if (perimeterStone || linkedAnchor != null) {
@@ -399,9 +411,13 @@ public class WorldWards extends SavedData {
             } else {
                 BlockPos anchor = data.normalizeAnchorOrSelf(level, BlockPos.of(linkedAnchor));
                 lines.add("Linked: " + anchor.toShortString());
-                computeArea(level, anchor).ifPresentOrElse(
-                        area -> lines.add("Volume: " + area.spaces().size() + " blocks"),
-                        () -> lines.add("Volume: incomplete"));
+                WardTerritory territory = data.territories.get(anchor.asLong());
+                if (territory != null && territory.shape == TerritoryShape.CUSTOM) {
+                    data.refreshTerritory(level, territory);
+                    lines.add(territory.valid ? "Custom territory: " + territory.spaces.size() + " blocks" : "Custom territory: incomplete");
+                } else {
+                    lines.add("Saved for Custom territory mode");
+                }
             }
             selectedAnchor.ifPresent(anchor -> {
                 BlockPos normalized = data.normalizeAnchorOrSelf(level, anchor);
@@ -418,11 +434,14 @@ public class WorldWards extends SavedData {
             if (core.isEmpty()) {
                 return Optional.of(new HudSummary("Ward Tuner", List.of("Stored Ward Stone is missing", "Click a Ward Stone to bind"), Optional.empty()));
             }
-            Optional<ComputedArea> area = computeArea(level, core.get().master());
+            BlockPos master = core.get().master();
+            WardTerritory territory = data.ensureTerritory(level, master, null);
+            data.refreshTerritory(level, territory);
             List<String> lines = new ArrayList<>();
-            lines.add("Selected: " + core.get().master().toShortString());
-            lines.add("Perimeters: " + linkedPerimeters(level, core.get().master()).size() + " linked");
-            lines.add(area.map(computedArea -> "Volume: " + computedArea.spaces().size() + " blocks").orElse("Volume: incomplete"));
+            lines.add("Selected: " + master.toShortString());
+            lines.add("Shape: " + territory.shape.name().toLowerCase(java.util.Locale.ROOT) + " / radius " + territory.radius);
+            lines.add("Perimeters: " + linkedPerimeters(level, master).size() + " linked (Custom mode)");
+            lines.add(territory.valid ? "Territory: " + territory.spaces.size() + " blocks" : "Territory: incomplete");
             lines.add("Click Ward Perimeter Stone to link");
             return Optional.of(new HudSummary("Ward Tuner", List.copyOf(lines), Optional.of(core.get().master())));
         }
@@ -449,57 +468,45 @@ public class WorldWards extends SavedData {
         List<String> lines = new ArrayList<>();
         WardStoneBlockEntity wardStone = wardStoneEntity.get();
         for (MagicEnergyType type : MagicEnergyType.values()) {
-            lines.add(progressLine(type.displayName() + " MF", wardStone.magicFlow(type), wardStone.magicFlowCapacity(type)));
+            lines.add(progressLine(type.displayName() + " Mana", wardStone.magicFlow(type), wardStone.magicFlowCapacity(type)));
         }
-        lines.add("Core: " + wardStone.multiblockSize() + " stones, " + activeWards.size() + "/" + wardStone.wardSlots() + " wards");
+        lines.add("Core: " + wardStone.multiblockSize() + " stones, " + activeWards.size() + "/" + wardStone.wardSlots() + " modules");
 
         if (activeWards.isEmpty()) {
             lines.add("No active ward drain");
-            return Optional.of(new HudSummary("WardStone MF", List.copyOf(lines), Optional.empty()));
+            return Optional.of(new HudSummary("Ward Mana", List.copyOf(lines), Optional.empty()));
         }
 
-        int totalPassive = 0;
-        int totalActive = 0;
-        for (ActiveWard ward : activeWards) {
-            List<String> payloads = SpellRegistry.payloadParts(ward.spellKey);
-            totalPassive += passiveWardCostPerSecond(ward, payloads);
-            totalActive += activeWardCost(payloads);
-        }
-        lines.add("Total drain: " + totalPassive + " MF/s");
-        lines.add("Active use: up to " + totalActive + " MF");
-        return Optional.of(new HudSummary("WardStone MF", List.copyOf(lines), Optional.empty()));
+        Map<MagicEnergyType, Integer> totalPassive = aggregateWardCosts(activeWards, true);
+        Map<MagicEnergyType, Integer> totalActive = aggregateWardCosts(activeWards, false);
+        lines.add("Passive: " + formatManaCosts(totalPassive, "/s"));
+        lines.add("Active: up to " + formatManaCosts(totalActive, "/use"));
+        return Optional.of(new HudSummary("Ward Mana", List.copyOf(lines), Optional.empty()));
     }
 
     public static boolean showOutline(ServerLevel level, BlockPos anchor) {
-        BlockPos masterAnchor = get(level).normalizeAnchorOrSelf(level, anchor);
-        Optional<ComputedArea> area = computeArea(level, masterAnchor);
-        if (area.isPresent()) {
-            get(level).refreshActiveWardVolume(level, masterAnchor);
-            drawOutline(level, area.get().bounds());
-            return true;
+        WorldWards data = get(level);
+        BlockPos masterAnchor = data.normalizeAnchorOrSelf(level, anchor);
+        if (!level.getBlockState(masterAnchor).is(ModBlocks.WARD_STONE.get())) {
+            return false;
         }
-
-        Optional<ActiveWard> ward = get(level).wards.stream()
-                .filter(activeWard -> activeWard.anchor.equals(masterAnchor))
-                .findFirst();
-        ward.ifPresent(activeWard -> drawOutline(level, activeWard.bounds));
-        return ward.isPresent();
+        WardTerritory territory = data.ensureTerritory(level, masterAnchor, null);
+        if (!data.refreshTerritory(level, territory)) {
+            return false;
+        }
+        drawTerritoryOutline(level, territory);
+        return true;
     }
 
     public static ApplyResult setBiome(ServerLevel level, BlockPos anchor, ResourceLocation biomeId) {
-        BlockPos masterAnchor = get(level).normalizeAnchorOrSelf(level, anchor);
-        Optional<ActiveWard> ward = get(level).wards.stream()
-                .filter(activeWard -> activeWard.anchor.equals(masterAnchor))
-                .findFirst();
-        Optional<ComputedArea> computedArea = Optional.empty();
-        if (ward.isEmpty()) {
-            if (!level.getBlockState(masterAnchor).is(ModBlocks.WARD_STONE.get())) {
-                return new ApplyResult(false, "There is no Ward Stone at that position.");
-            }
-            computedArea = computeArea(level, masterAnchor);
-            if (computedArea.isEmpty()) {
-                return new ApplyResult(false, "The Ward Stone core is not inside a valid 3D perimeter anchor volume.");
-            }
+        WorldWards data = get(level);
+        BlockPos masterAnchor = data.normalizeAnchorOrSelf(level, anchor);
+        if (!level.getBlockState(masterAnchor).is(ModBlocks.WARD_STONE.get())) {
+            return new ApplyResult(false, "There is no Ward Core at that position.");
+        }
+        WardTerritory territory = data.ensureTerritory(level, masterAnchor, null);
+        if (!data.refreshTerritory(level, territory) || territory.spaces.isEmpty()) {
+            return new ApplyResult(false, "The Ward Core does not currently have a valid territory.");
         }
 
         ResourceKey<Biome> biomeKey = ResourceKey.create(Registries.BIOME, biomeId);
@@ -508,9 +515,298 @@ public class WorldWards extends SavedData {
             return new ApplyResult(false, "Unknown biome: " + biomeId);
         }
 
-        AABB bounds = ward.isPresent() ? ward.get().bounds : computedArea.orElseThrow().bounds();
-        int changed = setBiomeInBounds(level, bounds, biome.get());
-        return new ApplyResult(changed > 0, "Changed " + changed + " biome cells inside the ward to " + biomeId + ".");
+        int changed = setBiomeInSpaces(level, territory.spaces, biome.get());
+        return new ApplyResult(changed > 0, "Changed " + changed + " biome cells inside the Ward Core territory to " + biomeId + ".");
+    }
+
+    public static Optional<CoreSnapshot> coreSnapshot(ServerLevel level, BlockPos anchor) {
+        Optional<WardStoneBlockEntity.WardMultiblock> core = WardStoneBlockEntity.findMultiblock(level, anchor);
+        if (core.isEmpty()) {
+            return Optional.empty();
+        }
+        WorldWards data = get(level);
+        data.migrateWardCore(level, core.get());
+        BlockPos master = core.get().master();
+        WardTerritory territory = data.ensureTerritory(level, master, null);
+        data.refreshTerritory(level, territory);
+        Optional<WardStoneBlockEntity> stone = WardStoneBlockEntity.getOrCreate(level, master);
+        if (stone.isEmpty()) {
+            return Optional.empty();
+        }
+
+        List<EnergySummary> energy = new ArrayList<>();
+        for (MagicEnergyType type : MagicEnergyType.values()) {
+            energy.add(new EnergySummary(type.displayName(), stone.get().magicFlow(type), stone.get().magicFlowCapacity(type)));
+        }
+        List<ModuleSummary> modules = new ArrayList<>();
+        List<ActiveWard> anchored = data.wards.stream().filter(ward -> ward.anchor.equals(master)).toList();
+        for (int i = 0; i < anchored.size(); i++) {
+            ActiveWard ward = anchored.get(i);
+            List<String> payloads = SpellRegistry.payloadParts(ward.spellKey);
+            modules.add(new ModuleSummary(i, ward.displayName, ward.spellKey, WardRules.categoryFor(ward.spellKey), ward.enabled,
+                    formatManaCosts(passiveWardCostsPerSecond(ward, payloads), "/s"),
+                    formatManaCosts(activeWardCosts(ward, payloads), "/use"), ward.level, moduleMaxLevel(ward.spellKey)));
+        }
+        return Optional.of(new CoreSnapshot(master, territory.shape, territory.radius, stone.get().maxWardRadius(), territory.valid,
+                territory.spaces.size(), linkedPerimeters(level, master).size(), stone.get().multiblockSize(), stone.get().wardSlots(),
+                List.copyOf(energy), List.copyOf(modules)));
+    }
+
+    public static ApplyResult cycleTerritoryShape(ServerLevel level, BlockPos anchor, ServerPlayer player) {
+        return configureTerritory(level, anchor, player, true, 0);
+    }
+
+    public static ApplyResult changeTerritoryRadius(ServerLevel level, BlockPos anchor, ServerPlayer player, int delta) {
+        return configureTerritory(level, anchor, player, false, delta);
+    }
+
+    private static ApplyResult configureTerritory(ServerLevel level, BlockPos anchor, ServerPlayer player, boolean cycleShape, int radiusDelta) {
+        Optional<WardStoneBlockEntity.WardMultiblock> core = WardStoneBlockEntity.findMultiblock(level, anchor);
+        if (core.isEmpty()) {
+            return new ApplyResult(false, "Ward Core not found.");
+        }
+        WorldWards data = get(level);
+        data.migrateWardCore(level, core.get());
+        BlockPos master = core.get().master();
+        WardTerritory territory = data.ensureTerritory(level, master, player.getUUID());
+        if (!data.canManage(level, territory, player)) {
+            return new ApplyResult(false, "You do not control this Ward Core.");
+        }
+        for (ActiveWard ward : data.wards) {
+            if (ward.anchor.equals(master) && usesGeneratedShell(ward.spellKey)) {
+                removeWardInfrastructure(level, ward);
+            }
+        }
+        if (cycleShape || radiusDelta != 0) {
+            territory.legacyGeometry = false;
+            territory.needsRefresh = true;
+        }
+        if (cycleShape) {
+            territory.shape = territory.shape.next();
+            territory.needsRefresh = true;
+        }
+        int maxRadius = WardStoneBlockEntity.getOrCreate(level, master).map(WardStoneBlockEntity::maxWardRadius).orElse(8);
+        int newRadius = Math.max(1, Math.min(maxRadius, territory.radius + radiusDelta));
+        if (newRadius != territory.radius) {
+            territory.radius = newRadius;
+            territory.needsRefresh = true;
+        }
+        boolean valid = data.refreshTerritory(level, territory);
+        if (!valid && territory.shape == TerritoryShape.CUSTOM) {
+            territory.clearGeometry();
+        }
+        data.rebindModulesToTerritory(master, territory);
+        data.setDirty();
+        if (!valid) {
+            return new ApplyResult(true, "Custom mode selected. Link at least three perimeter stones around the core to activate it.");
+        }
+        return new ApplyResult(true, "Territory set to " + territory.shape.name().toLowerCase(java.util.Locale.ROOT)
+                + " radius " + territory.radius + " (" + territory.spaces.size() + " blocks).");
+    }
+
+    public static ApplyResult toggleModule(ServerLevel level, BlockPos anchor, ServerPlayer player, int moduleIndex) {
+        WorldWards data = get(level);
+        BlockPos master = data.normalizeAnchorOrSelf(level, anchor);
+        WardTerritory territory = data.ensureTerritory(level, master, player.getUUID());
+        if (!data.canManage(level, territory, player)) {
+            return new ApplyResult(false, "You do not control this Ward Core.");
+        }
+        List<ActiveWard> anchored = data.wards.stream().filter(ward -> ward.anchor.equals(master)).toList();
+        if (moduleIndex < 0 || moduleIndex >= anchored.size()) {
+            return new ApplyResult(false, "Ward module not found.");
+        }
+        ActiveWard ward = anchored.get(moduleIndex);
+        ward.enabled = !ward.enabled;
+        if (!ward.enabled && usesGeneratedShell(ward.spellKey)) {
+            removeWardInfrastructure(level, ward);
+        }
+        data.setDirty();
+        if (SpellRegistry.payloadParts(ward.spellKey).contains("camouflage")) {
+            data.syncCamouflageState(level, true);
+        }
+        return new ApplyResult(true, ward.displayName + (ward.enabled ? " enabled." : " disabled."));
+    }
+
+    public static ApplyResult changeModuleLevel(ServerLevel level, BlockPos anchor, ServerPlayer player, int moduleIndex, int delta) {
+        WorldWards data = get(level);
+        BlockPos master = data.normalizeAnchorOrSelf(level, anchor);
+        WardTerritory territory = data.ensureTerritory(level, master, player.getUUID());
+        if (!data.canManage(level, territory, player)) {
+            return new ApplyResult(false, "You do not control this Ward Core.");
+        }
+        List<ActiveWard> anchored = data.wards.stream().filter(ward -> ward.anchor.equals(master)).toList();
+        if (moduleIndex < 0 || moduleIndex >= anchored.size()) {
+            return new ApplyResult(false, "Ward module not found.");
+        }
+        ActiveWard ward = anchored.get(moduleIndex);
+        int maxLevel = moduleMaxLevel(ward.spellKey);
+        long requested = (long) ward.level + delta;
+        int nextLevel = (int) Math.max(1L, Math.min((long) maxLevel, requested));
+        if (nextLevel == ward.level) {
+            return new ApplyResult(false, ward.displayName + " is already Lv." + ward.level + ".");
+        }
+
+        int previousLevel = ward.level;
+        ward.level = nextLevel;
+        if (nextLevel > previousLevel) {
+            Optional<WardStoneBlockEntity> wardStone = WardStoneBlockEntity.getOrCreate(level, master);
+            Optional<String> missing = wardStone.flatMap(stone -> missingMagicFlowCapacityRequirement(stone,
+                    wardCapacityRequirementCosts(ward, SpellRegistry.payloadParts(ward.spellKey))));
+            if (missing.isPresent()) {
+                ward.level = previousLevel;
+                return new ApplyResult(false, "Lv." + nextLevel + " requires at least " + missing.get() + " in the Ward Core.");
+            }
+        }
+        data.setDirty();
+        List<String> payloads = SpellRegistry.payloadParts(ward.spellKey);
+        return new ApplyResult(true, ward.displayName + " set to Lv." + ward.level + ". "
+                + "Passive: " + formatManaCosts(passiveWardCostsPerSecond(ward, payloads), "/s")
+                + "; Active: " + formatManaCosts(activeWardCosts(ward, payloads), "/use") + ".");
+    }
+
+    public static ApplyResult removeModule(ServerLevel level, BlockPos anchor, ServerPlayer player, int moduleIndex) {
+        WorldWards data = get(level);
+        BlockPos master = data.normalizeAnchorOrSelf(level, anchor);
+        WardTerritory territory = data.ensureTerritory(level, master, player.getUUID());
+        if (!data.canManage(level, territory, player)) {
+            return new ApplyResult(false, "You do not control this Ward Core.");
+        }
+        List<ActiveWard> anchored = data.wards.stream().filter(ward -> ward.anchor.equals(master)).toList();
+        if (moduleIndex < 0 || moduleIndex >= anchored.size()) {
+            return new ApplyResult(false, "Ward module not found.");
+        }
+        ActiveWard ward = anchored.get(moduleIndex);
+        if (usesGeneratedShell(ward.spellKey)) {
+            removeWardInfrastructure(level, ward);
+        }
+        data.wards.remove(ward);
+        data.setDirty();
+        if (SpellRegistry.payloadParts(ward.spellKey).contains("camouflage")) {
+            data.syncCamouflageState(level, true);
+        }
+        return new ApplyResult(true, "Removed " + ward.displayName + " from the Ward Core.");
+    }
+
+    /**
+     * Toggles a block in the Camouflage Ward's explicit hidden-block list.
+     * Entity visibility remains automatic for the entire territory; blocks are
+     * deliberately opt-in so owners can choose exactly what vanishes to viewers
+     * outside the ward without generating a visible fake shell.
+     */
+    public static ApplyResult toggleCamouflageHiddenBlock(ServerLevel level, BlockPos anchor, ServerPlayer player, BlockPos target) {
+        WorldWards data = get(level);
+        BlockPos master = data.normalizeAnchorOrSelf(level, anchor);
+        WardTerritory territory = data.ensureTerritory(level, master, player.getUUID());
+        if (!data.canManage(level, territory, player)) {
+            return new ApplyResult(false, "You do not control this Ward Core.");
+        }
+        if (!data.refreshTerritory(level, territory) || !territory.valid) {
+            return new ApplyResult(false, "The Ward Core does not currently have a valid territory.");
+        }
+        boolean camouflageInstalled = data.wards.stream()
+                .anyMatch(ward -> ward.anchor.equals(master)
+                        && ward.enabled
+                        && ward.camouflageInitialized
+                        && SpellRegistry.payloadParts(ward.spellKey).contains("camouflage"));
+        if (!camouflageInstalled) {
+            return new ApplyResult(false, "Install and enable a Camouflage ward module on this Ward Core first.");
+        }
+        if (!territory.spaces.contains(target.asLong())) {
+            return new ApplyResult(false, "That block is outside this Ward Core territory.");
+        }
+        if (level.getBlockState(target).isAir()) {
+            return new ApplyResult(false, "Air does not need to be hidden.");
+        }
+
+        CamouflageSelection selection = camouflageSelection(level, target);
+        for (long member : selection.blocks()) {
+            if (!territory.spaces.contains(member)) {
+                return new ApplyResult(false, selection.label() + " crosses outside this Ward Core territory. "
+                        + "Move/expand the territory so the entire multiblock can be camouflaged as one machine.");
+            }
+        }
+
+        // Multiblocks are a single logical camouflage target. If every member is
+        // already hidden, clicking ANY member reveals the entire machine. If only
+        // some members were hidden by an older build/manual selection, clicking a
+        // member heals that partial state by hiding the whole machine together.
+        boolean allHidden = selection.blocks().stream().allMatch(territory.camouflageHiddenBlocks::contains);
+        boolean hidden = !allHidden;
+        if (hidden) {
+            territory.camouflageHiddenBlocks.addAll(selection.blocks());
+        } else {
+            territory.camouflageHiddenBlocks.removeAll(selection.blocks());
+        }
+
+        data.setDirty();
+        // Selection changes should be visible immediately instead of waiting for
+        // the normal periodic camouflage refresh.
+        data.syncCamouflageState(level, true);
+
+        String targetDescription = selection.blocks().size() > 1
+                ? selection.label() + " (" + selection.blocks().size() + " blocks)"
+                : target.toShortString();
+        return new ApplyResult(true, (hidden ? "Hidden " : "Revealed ") + targetDescription
+                + " for outside viewers. Selected blocks: " + territory.camouflageHiddenBlocks.size() + ".");
+    }
+
+
+    /**
+     * Resolves blocks that OurMagic treats as one connected machine so Camouflage
+     * selection follows machine identity rather than requiring access to every
+     * physical member. Normal blocks remain a one-position selection.
+     */
+    private static CamouflageSelection camouflageSelection(ServerLevel level, BlockPos target) {
+        BlockState state = level.getBlockState(target);
+        if (state.is(ModBlocks.WARD_STONE.get())) {
+            Optional<WardStoneBlockEntity.WardMultiblock> network = WardStoneBlockEntity.findMultiblock(level, target);
+            if (network.isPresent()) {
+                return new CamouflageSelection(Set.copyOf(network.get().stones()), "Ward Core multiblock");
+            }
+        }
+        if (state.is(ModBlocks.MAGIC_BATTERY.get())) {
+            Optional<MagicBatteryBlockEntity.BatteryMultiblock> network = MagicBatteryBlockEntity.findMultiblock(level, target);
+            if (network.isPresent()) {
+                return new CamouflageSelection(Set.copyOf(network.get().blocks()), "Magic Battery multiblock");
+            }
+        }
+        return new CamouflageSelection(Set.of(target.asLong()), state.getBlock().getName().getString());
+    }
+
+    private record CamouflageSelection(Set<Long> blocks, String label) {
+    }
+
+    public static int camouflageHiddenBlockCount(ServerLevel level, BlockPos anchor) {
+        WorldWards data = get(level);
+        BlockPos master = data.normalizeAnchorOrSelf(level, anchor);
+        WardTerritory territory = data.territories.get(master.asLong());
+        return territory == null ? 0 : territory.camouflageHiddenBlocks.size();
+    }
+
+    private boolean canManage(ServerLevel level, WardTerritory territory, ServerPlayer player) {
+        return territory.owner == null || territory.owner.equals(player.getUUID()) || player.hasPermissions(2)
+                || MagicAllies.isAlly(level, territory.owner, player);
+    }
+
+    private void rebindModulesToTerritory(BlockPos anchor, WardTerritory territory) {
+        for (int i = 0; i < wards.size(); i++) {
+            ActiveWard ward = wards.get(i);
+            if (ward.anchor.equals(anchor)) {
+                ActiveWard reboundWard = new ActiveWard(anchor, ward.owner, ward.spellKey, ward.displayName, territory, new HashSet<>(ward.camouflageSpaces), ward.enabled, ward.level);
+                reboundWard.camouflageInitialized = ward.camouflageInitialized;
+                wards.set(i, reboundWard);
+            }
+        }
+    }
+
+    public record CoreSnapshot(BlockPos anchor, TerritoryShape shape, int radius, int maxRadius, boolean valid, int spaces,
+                               int perimeterCount, int stoneCount, int slots, List<EnergySummary> energy, List<ModuleSummary> modules) {
+    }
+
+    public record EnergySummary(String name, int stored, int capacity) {
+    }
+
+    public record ModuleSummary(int index, String name, String spellKey, String category, boolean enabled, String passiveCost, String activeCost, int level, int maxLevel) {
     }
 
     public static int count(ServerLevel level) {
@@ -529,13 +825,26 @@ public class WorldWards extends SavedData {
     private void migrateWardCore(ServerLevel level, WardStoneBlockEntity.WardMultiblock core) {
         long masterKey = core.master().asLong();
         boolean changed = false;
+        WardTerritory masterTerritory = territories.get(masterKey);
+
         for (int i = 0; i < wards.size(); i++) {
             ActiveWard ward = wards.get(i);
-            if (!core.contains(ward.anchor) || ward.anchor.asLong() == masterKey) {
+            if (!core.contains(ward.anchor)) {
                 continue;
             }
-            wards.set(i, new ActiveWard(core.master(), ward.owner, ward.spellKey, ward.displayName, ward.spaces, ward.bounds, new HashSet<>(ward.camouflageSpaces)));
-            changed = true;
+            if (masterTerritory == null) {
+                masterTerritory = ward.territory;
+                territories.remove(ward.anchor.asLong());
+                masterTerritory.anchor = core.master().immutable();
+                territories.put(masterKey, masterTerritory);
+                changed = true;
+            }
+            if (ward.anchor.asLong() != masterKey || ward.territory != masterTerritory) {
+                ActiveWard migratedWard = new ActiveWard(core.master(), ward.owner, ward.spellKey, ward.displayName, masterTerritory, new HashSet<>(ward.camouflageSpaces), ward.enabled, ward.level);
+                migratedWard.camouflageInitialized = ward.camouflageInitialized;
+                wards.set(i, migratedWard);
+                changed = true;
+            }
         }
 
         for (Map.Entry<Long, Long> link : List.copyOf(perimeterLinks.entrySet())) {
@@ -546,6 +855,9 @@ public class WorldWards extends SavedData {
         }
 
         WardStoneBlockEntity.getOrCreate(level, core.master());
+        if (masterTerritory != null) {
+            refreshTerritory(level, masterTerritory);
+        }
         if (changed) {
             setDirty();
         }
@@ -564,7 +876,7 @@ public class WorldWards extends SavedData {
     private List<String> wardNamesAt(BlockPos anchor) {
         return wards.stream()
                 .filter(ward -> ward.anchor.equals(anchor))
-                .map(ward -> ward.displayName)
+                .map(ward -> ward.displayName + " Lv." + ward.level)
                 .toList();
     }
 
@@ -573,17 +885,13 @@ public class WorldWards extends SavedData {
     }
 
     private static String wardCostBreakdown(ActiveWard ward, List<String> payloadKeys) {
-        int volumeCost = Math.max(1, ward.spaces.size() / VOLUME_PASSIVE_DIVISOR);
         List<String> parts = new ArrayList<>();
-        parts.add("base " + BASE_PASSIVE_MAGIC_FLOW);
-        parts.add("volume " + volumeCost);
-        parts.add("types " + wardMagicTypes(payloadKeys));
         for (String payloadKey : payloadKeys) {
-            int passive = PASSIVE_MAGIC_FLOW_COSTS.getOrDefault(payloadKey, 0);
-            int active = ACTIVE_MAGIC_FLOW_COSTS.getOrDefault(payloadKey, 0);
-            if (passive > 0 || active > 0) {
-                parts.add(payloadKey + " " + passive + "/s+" + active + "/use");
+            if (payloadKey.equals("ward")) {
+                continue;
             }
+            parts.add(payloadKey + " [" + WardManaCosts.displayTypes(payloadKey) + "] passive "
+                    + WardManaCosts.displayPassive(payloadKey) + ", active " + WardManaCosts.displayActive(payloadKey));
         }
         return String.join(", ", parts);
     }
@@ -656,11 +964,13 @@ public class WorldWards extends SavedData {
         if (actor.getUUID().equals(ward.owner)) {
             return true;
         }
-        ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ward.owner);
-        return owner != null && MagicAllies.isAlly(owner, actor);
+        return MagicAllies.isAlly(level, ward.owner, actor);
     }
 
     private boolean consumeWardPassiveCost(ServerLevel level, ActiveWard ward, List<String> payloadKeys) {
+        if (!ward.enabled) {
+            return false;
+        }
         Optional<WardStoneBlockEntity> wardStone = WardStoneBlockEntity.getOrCreate(level, ward.anchor);
         if (wardStone.isEmpty() || !hasMagicFlowCosts(wardStone.get(), passiveWardCostsPerSecond(ward, payloadKeys))) {
             return false;
@@ -670,8 +980,11 @@ public class WorldWards extends SavedData {
     }
 
     private boolean consumeWardActiveCost(ServerLevel level, ActiveWard ward, List<String> payloadKeys) {
+        if (!ward.enabled) {
+            return false;
+        }
         return WardStoneBlockEntity.getOrCreate(level, ward.anchor)
-                .map(wardStone -> consumeMagicFlowCosts(wardStone, activeWardCosts(payloadKeys)))
+                .map(wardStone -> consumeMagicFlowCosts(wardStone, activeWardCosts(ward, payloadKeys)))
                 .orElse(false);
     }
 
@@ -680,6 +993,9 @@ public class WorldWards extends SavedData {
     }
 
     private boolean isWardOnline(ServerLevel level, ActiveWard ward, List<String> payloadKeys) {
+        if (!ward.enabled) {
+            return false;
+        }
         return WardStoneBlockEntity.getOrCreate(level, ward.anchor)
                 .map(wardStone -> hasMagicFlowCosts(wardStone, passiveWardCostsPerSecond(ward, payloadKeys)))
                 .orElse(false);
@@ -689,60 +1005,90 @@ public class WorldWards extends SavedData {
         return passiveWardCostsPerSecond(ward, payloadKeys).values().stream().mapToInt(Integer::intValue).sum();
     }
 
-    private static int activeWardCost(List<String> payloadKeys) {
-        return activeWardCosts(payloadKeys).values().stream().mapToInt(Integer::intValue).sum();
+    private static int activeWardCost(ActiveWard ward, List<String> payloadKeys) {
+        return activeWardCosts(ward, payloadKeys).values().stream().mapToInt(Integer::intValue).sum();
     }
 
     private static String costSummary(ActiveWard ward, List<String> payloadKeys) {
-        return "Requires " + formatMagicFlowCosts(passiveWardCostsPerSecond(ward, payloadKeys)) + ". Costs: " + passiveWardCostPerSecond(ward, payloadKeys) + " MF/s passive, " + activeWardCost(payloadKeys) + " MF/use active.";
+        Map<MagicEnergyType, Integer> passive = passiveWardCostsPerSecond(ward, payloadKeys);
+        Map<MagicEnergyType, Integer> active = activeWardCosts(ward, payloadKeys);
+        return "Lv." + ward.level + " mana: passive " + formatManaCosts(passive, "/s")
+                + "; active " + formatManaCosts(active, "/use") + ".";
     }
 
     private static Map<MagicEnergyType, Integer> passiveWardCostsPerSecond(ActiveWard ward, List<String> payloadKeys) {
         Map<MagicEnergyType, Integer> costs = new java.util.EnumMap<>(MagicEnergyType.class);
-        MagicEnergyType overheadType = firstWardPayloadMagicType(payloadKeys);
-        addMagicFlowCost(costs, overheadType, BASE_PASSIVE_MAGIC_FLOW + Math.max(1, ward.spaces.size() / VOLUME_PASSIVE_DIVISOR));
         for (String payloadKey : payloadKeys) {
-            if (payloadKey.equals("ward")) {
-                continue;
+            if (!payloadKey.equals("ward")) {
+                addManaCosts(costs, WardManaCosts.passive(payloadKey));
             }
-            addMagicFlowCost(costs, wardPayloadMagicType(payloadKey), PASSIVE_MAGIC_FLOW_COSTS.getOrDefault(payloadKey, 0));
         }
-        return costs;
+        return scaleWardCosts(costs, ward.level);
     }
 
-    private static Map<MagicEnergyType, Integer> activeWardCosts(List<String> payloadKeys) {
+    private static Map<MagicEnergyType, Integer> activeWardCosts(ActiveWard ward, List<String> payloadKeys) {
         Map<MagicEnergyType, Integer> costs = new java.util.EnumMap<>(MagicEnergyType.class);
-        addMagicFlowCost(costs, firstWardPayloadMagicType(payloadKeys), BASE_ACTIVE_MAGIC_FLOW);
         for (String payloadKey : payloadKeys) {
-            if (payloadKey.equals("ward")) {
+            if (!payloadKey.equals("ward")) {
+                addManaCosts(costs, WardManaCosts.active(payloadKey));
+            }
+        }
+        return scaleWardCosts(costs, ward.level);
+    }
+
+    private static Map<MagicEnergyType, Integer> wardStartupCosts(ActiveWard ward, List<String> payloadKeys) {
+        return maximumManaCosts(passiveWardCostsPerSecond(ward, payloadKeys), activeWardCosts(ward, payloadKeys));
+    }
+
+    private static Map<MagicEnergyType, Integer> wardCapacityRequirementCosts(ActiveWard ward, List<String> payloadKeys) {
+        return wardStartupCosts(ward, payloadKeys);
+    }
+
+    private static Map<MagicEnergyType, Integer> maximumManaCosts(Map<MagicEnergyType, Integer> first,
+                                                                   Map<MagicEnergyType, Integer> second) {
+        Map<MagicEnergyType, Integer> result = new java.util.EnumMap<>(MagicEnergyType.class);
+        first.forEach(result::put);
+        second.forEach((type, amount) -> result.merge(type, amount, (current, incoming) -> Math.max(current, incoming)));
+        return result;
+    }
+
+    private static Map<MagicEnergyType, Integer> aggregateWardCosts(List<ActiveWard> wards, boolean passive) {
+        Map<MagicEnergyType, Integer> totals = new java.util.EnumMap<>(MagicEnergyType.class);
+        for (ActiveWard ward : wards) {
+            if (!ward.enabled) {
                 continue;
             }
-            addMagicFlowCost(costs, wardPayloadMagicType(payloadKey), ACTIVE_MAGIC_FLOW_COSTS.getOrDefault(payloadKey, 0));
+            List<String> payloads = SpellRegistry.payloadParts(ward.spellKey);
+            addManaCosts(totals, passive ? passiveWardCostsPerSecond(ward, payloads) : activeWardCosts(ward, payloads));
         }
-        return costs;
+        return totals;
     }
 
-    private static MagicEnergyType firstWardPayloadMagicType(List<String> payloadKeys) {
-        return payloadKeys.stream()
-                .filter(payloadKey -> !payloadKey.equals("ward"))
-                .findFirst()
-                .map(WorldWards::wardPayloadMagicType)
-                .orElse(MagicEnergyType.ARCANE);
-    }
-
-    private static String wardMagicTypes(List<String> payloadKeys) {
-        return payloadKeys.stream()
-                .filter(payloadKey -> !payloadKey.equals("ward"))
-                .map(WorldWards::wardPayloadMagicType)
-                .distinct()
-                .map(MagicEnergyType::displayName)
-                .collect(java.util.stream.Collectors.joining("+"));
-    }
-
-    private static void addMagicFlowCost(Map<MagicEnergyType, Integer> costs, MagicEnergyType type, int amount) {
-        if (amount > 0) {
-            costs.merge(type, amount, Integer::sum);
+    private static Map<MagicEnergyType, Integer> scaleWardCosts(Map<MagicEnergyType, Integer> baseCosts, int level) {
+        if (level <= 1 || baseCosts.isEmpty()) {
+            return baseCosts;
         }
+        double multiplier = 1.0D + (Math.max(1, level) - 1.0D) * WARD_LEVEL_COST_STEP;
+        Map<MagicEnergyType, Integer> scaled = new java.util.EnumMap<>(MagicEnergyType.class);
+        baseCosts.forEach((type, amount) -> {
+            long scaledAmount = Math.round(amount * multiplier);
+            scaled.put(type, (int) Math.max(1L, Math.min(Integer.MAX_VALUE, scaledAmount)));
+        });
+        return scaled;
+    }
+
+    private static float wardPower(int level) {
+        // No gameplay level cap. Power uses diminishing returns so very high ward levels remain
+        // meaningful without becoming linearly explosive; elemental mana cost continues to rise linearly.
+        return 1.0F + WARD_LEVEL_POWER_STEP * (float) Math.sqrt(Math.max(0, level - 1));
+    }
+
+    private static void addManaCosts(Map<MagicEnergyType, Integer> costs, Map<MagicEnergyType, Integer> additions) {
+        additions.forEach((type, amount) -> {
+            if (amount > 0) {
+                costs.merge(type, amount, Integer::sum);
+            }
+        });
     }
 
     private static boolean hasMagicFlowCosts(WardStoneBlockEntity wardStone, Map<MagicEnergyType, Integer> costs) {
@@ -764,115 +1110,212 @@ public class WorldWards extends SavedData {
         return true;
     }
 
-    private static Optional<String> missingMagicFlowRequirement(WardStoneBlockEntity wardStone, Map<MagicEnergyType, Integer> costs) {
+    private static int moduleMaxLevel(String spellKey) {
+        return isScalableWardRecipe(spellKey) ? Integer.MAX_VALUE : 1;
+    }
+
+    public static boolean isScalableWardRecipe(String spellKey) {
+        List<String> payloads = SpellRegistry.payloadParts(spellKey);
+        if (payloads.stream().anyMatch(LEVELABLE_ENVIRONMENTAL_PAYLOADS::contains)) {
+            return true;
+        }
+        return !SpellRegistry.payloadEffectsExcluding(spellKey, PASSIVE_WARD_PAYLOADS).isEmpty();
+    }
+
+    public static int baseWardPassiveCost(String payloadKey) {
+        return WardManaCosts.passiveTotal(payloadKey);
+    }
+
+    public static int baseWardActiveCost(String payloadKey) {
+        return WardManaCosts.activeTotal(payloadKey);
+    }
+
+    public static String baseWardPassiveCostText(String payloadKey) {
+        return WardManaCosts.displayPassive(payloadKey);
+    }
+
+    public static String baseWardActiveCostText(String payloadKey) {
+        return WardManaCosts.displayActive(payloadKey);
+    }
+
+    public static String wardManaTypesForCatalog(String payloadKey) {
+        return WardManaCosts.displayTypes(payloadKey);
+    }
+
+    public static MagicEnergyType wardMagicTypeForCatalog(String payloadKey) {
+        return WardManaCosts.primaryType(payloadKey);
+    }
+
+    private static Optional<String> missingMagicFlowCapacityRequirement(WardStoneBlockEntity wardStone, Map<MagicEnergyType, Integer> costs) {
         return costs.entrySet().stream()
-                .filter(cost -> !wardStone.hasMagicFlow(cost.getKey(), cost.getValue()))
-                .map(cost -> cost.getValue() + " " + cost.getKey().displayName() + " MF")
+                .filter(cost -> wardStone.magicFlowCapacity(cost.getKey()) < cost.getValue())
+                .map(cost -> cost.getValue() + " " + cost.getKey().displayName() + " Mana capacity")
                 .findFirst();
     }
 
-    private static String formatMagicFlowCosts(Map<MagicEnergyType, Integer> costs) {
+    private static Optional<String> missingManaRequirement(WardStoneBlockEntity wardStone, Map<MagicEnergyType, Integer> costs) {
         return costs.entrySet().stream()
-                .map(cost -> cost.getValue() + " " + cost.getKey().displayName() + " MF")
-                .collect(java.util.stream.Collectors.joining(" + "));
+                .filter(cost -> !wardStone.hasMagicFlow(cost.getKey(), cost.getValue()))
+                .map(cost -> cost.getValue() + " " + cost.getKey().displayName() + " Mana")
+                .findFirst();
     }
 
-    private static MagicEnergyType wardPayloadMagicType(String payloadKey) {
-        return switch (payloadKey) {
-            case "anti_fire", "anti_water", "air", "air_bubble", "bubble", "freeze", "frost", "thaw" -> MagicEnergyType.WATER;
-            case "fire", "fireball", "fire_place", "fireguard" -> MagicEnergyType.FIRE;
-            case "agility", "blastguard", "charm", "cleanse", "fallguard", "fertility", "fortify", "grow", "heal", "life_ward", "mana_shield", "regenerate", "sanctuary" -> MagicEnergyType.LIFE;
-            case "anti_projectile", "levitate", "lightning", "reflect_projectile", "weather" -> MagicEnergyType.STORM;
-            case "anchor", "anti_explosion", "anti_grief", "gravity", "item_guard", "lockdown", "storage_lock" -> MagicEnergyType.EARTH;
-            case "anti_decay", "anti_summon", "anti_teleport", "arrow", "bind", "blast", "blind", "curse", "dark", "disarm", "entry_filter", "explode", "hex", "lifedrain", "mana_drain", "manaburn", "missile", "overload", "push", "silence", "stasis", "stun", "weakening" -> MagicEnergyType.DARK;
-            case "alarm", "anti_magic", "camouflage", "dispel", "light", "nullify", "reflect", "reveal", "temporal" -> MagicEnergyType.ARCANE;
-            default -> MagicEnergyType.ARCANE;
-        };
+    private static String formatManaCosts(Map<MagicEnergyType, Integer> costs, String suffix) {
+        if (costs.isEmpty()) {
+            return "none";
+        }
+        return costs.entrySet().stream()
+                .map(cost -> cost.getValue() + " " + cost.getKey().displayName())
+                .collect(java.util.stream.Collectors.joining(" + ")) + suffix;
     }
 
     private static Optional<ComputedArea> computeArea(ServerLevel level, BlockPos anchor) {
-        Set<Long> linkedPerimeters = linkedPerimeters(level, anchor);
-        int minBuildY = level.getMinBuildHeight();
-        int maxBuildY = level.getMaxBuildHeight() - 1;
-        BlockPos from = new BlockPos(anchor.getX() - PERIMETER_SCAN_RADIUS, Math.max(minBuildY, anchor.getY() - PERIMETER_SCAN_RADIUS), anchor.getZ() - PERIMETER_SCAN_RADIUS);
-        BlockPos to = new BlockPos(anchor.getX() + PERIMETER_SCAN_RADIUS, Math.min(maxBuildY, anchor.getY() + PERIMETER_SCAN_RADIUS), anchor.getZ() + PERIMETER_SCAN_RADIUS);
-        int minX = Integer.MAX_VALUE;
-        int minY = Integer.MAX_VALUE;
-        int minZ = Integer.MAX_VALUE;
-        int maxX = Integer.MIN_VALUE;
-        int maxY = Integer.MIN_VALUE;
-        int maxZ = Integer.MIN_VALUE;
-        int anchors = 0;
-        if (linkedPerimeters.isEmpty()) {
-            for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
-                if (!level.getBlockState(pos).is(ModBlocks.WARD_PERIMETER_STONE.get())) {
-                    continue;
-                }
-                anchors++;
-                minX = Math.min(minX, pos.getX());
-                minY = Math.min(minY, pos.getY());
-                minZ = Math.min(minZ, pos.getZ());
-                maxX = Math.max(maxX, pos.getX());
-                maxY = Math.max(maxY, pos.getY());
-                maxZ = Math.max(maxZ, pos.getZ());
-            }
-        } else {
-            for (long linkedPerimeter : linkedPerimeters) {
-                BlockPos pos = BlockPos.of(linkedPerimeter);
-                if (!level.getBlockState(pos).is(ModBlocks.WARD_PERIMETER_STONE.get()) && !get(level).isCamouflagedPerimeter(anchor, pos)) {
-                    continue;
-                }
-                anchors++;
-                minX = Math.min(minX, pos.getX());
-                minY = Math.min(minY, pos.getY());
-                minZ = Math.min(minZ, pos.getZ());
-                maxX = Math.max(maxX, pos.getX());
-                maxY = Math.max(maxY, pos.getY());
-                maxZ = Math.max(maxZ, pos.getZ());
-            }
+        WorldWards data = get(level);
+        BlockPos master = data.normalizeAnchorOrSelf(level, anchor);
+        WardTerritory territory = data.ensureTerritory(level, master, null);
+        return data.refreshTerritory(level, territory)
+                ? Optional.of(new ComputedArea(territory.spaces, territory.bounds))
+                : Optional.empty();
+    }
+
+    private WardTerritory ensureTerritory(ServerLevel level, BlockPos anchor, UUID owner) {
+        BlockPos master = WardStoneBlockEntity.findMultiblock(level, anchor).map(WardStoneBlockEntity.WardMultiblock::master).orElse(anchor);
+        WardTerritory territory = territories.get(master.asLong());
+        int defaultRadius = WardStoneBlockEntity.getOrCreate(level, master).map(WardStoneBlockEntity::defaultWardRadius).orElse(8);
+        if (territory == null) {
+            territory = new WardTerritory(master.immutable(), TerritoryShape.SPHERE, defaultRadius, owner);
+            territories.put(master.asLong(), territory);
+            setDirty();
+        } else if (territory.owner == null && owner != null) {
+            territory.owner = owner;
+            setDirty();
+        }
+        return territory;
+    }
+
+    private boolean refreshTerritory(ServerLevel level, WardTerritory territory) {
+        int maxRadius = WardStoneBlockEntity.getOrCreate(level, territory.anchor).map(WardStoneBlockEntity::maxWardRadius).orElse(8);
+        int clampedRadius = Math.max(1, Math.min(territory.radius, maxRadius));
+        if (clampedRadius != territory.radius) {
+            territory.radius = clampedRadius;
+            territory.needsRefresh = true;
+        }
+        if (!territory.needsRefresh) {
+            return territory.valid;
         }
 
-        if (anchors < 2
-                || anchor.getX() < minX || anchor.getX() > maxX
-                || anchor.getY() < minY || anchor.getY() > maxY
-                || anchor.getZ() < minZ || anchor.getZ() > maxZ) {
-            return Optional.empty();
+        Optional<ComputedArea> area = switch (territory.shape) {
+            case SPHERE -> computeRadiusArea(level, territory.anchor, territory.radius, true);
+            case CUBE -> computeRadiusArea(level, territory.anchor, territory.radius, false);
+            case CUSTOM -> computeCustomArea(level, territory.anchor, territory.radius);
+        };
+        territory.needsRefresh = false;
+        if (area.isEmpty()) {
+            territory.clearGeometry();
+            rebindModulesToTerritory(territory.anchor, territory);
+            return false;
         }
+        territory.update(area.get());
+        territory.camouflageHiddenBlocks.removeIf(packed -> !territory.spaces.contains(packed));
+        territory.valid = true;
+        rebindModulesToTerritory(territory.anchor, territory);
+        return true;
+    }
 
+    private static Optional<ComputedArea> computeRadiusArea(ServerLevel level, BlockPos anchor, int radius, boolean sphere) {
+        int minY = Math.max(level.getMinBuildHeight(), anchor.getY() - radius);
+        int maxY = Math.min(level.getMaxBuildHeight() - 1, anchor.getY() + radius);
         Set<Long> spaces = new HashSet<>();
-        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(minX, minY, minZ), new BlockPos(maxX, maxY, maxZ))) {
-            if (spaces.size() >= MAX_SPACES) {
-                return Optional.empty();
+        double radiusSq = (radius + 0.5D) * (radius + 0.5D);
+        for (int x = anchor.getX() - radius; x <= anchor.getX() + radius; x++) {
+            for (int y = minY; y <= maxY; y++) {
+                for (int z = anchor.getZ() - radius; z <= anchor.getZ() + radius; z++) {
+                    if (sphere) {
+                        double dx = x + 0.5D - (anchor.getX() + 0.5D);
+                        double dy = y + 0.5D - (anchor.getY() + 0.5D);
+                        double dz = z + 0.5D - (anchor.getZ() + 0.5D);
+                        if (dx * dx + dy * dy + dz * dz > radiusSq) {
+                            continue;
+                        }
+                    }
+                    if (spaces.size() >= MAX_SPACES) {
+                        return Optional.empty();
+                    }
+                    spaces.add(BlockPos.asLong(x, y, z));
+                }
             }
-            spaces.add(pos.asLong());
         }
-
         if (spaces.isEmpty()) {
             return Optional.empty();
         }
-        AABB bounds = new AABB(minX, minY, minZ, maxX + 1.0D, maxY + 1.0D, maxZ + 1.0D);
+        AABB bounds = new AABB(anchor.getX() - radius, minY, anchor.getZ() - radius,
+                anchor.getX() + radius + 1.0D, maxY + 1.0D, anchor.getZ() + radius + 1.0D);
         return Optional.of(new ComputedArea(Set.copyOf(spaces), bounds));
+    }
+
+    private static Optional<ComputedArea> computeCustomArea(ServerLevel level, BlockPos anchor, int verticalRadius) {
+        List<BlockPos> points = customBoundaryPoints(level, anchor);
+        if (points.size() < 3 || !pointInPolygon(anchor.getX() + 0.5D, anchor.getZ() + 0.5D, points)) {
+            return Optional.empty();
+        }
+        int minX = points.stream().mapToInt(BlockPos::getX).min().orElse(anchor.getX());
+        int maxX = points.stream().mapToInt(BlockPos::getX).max().orElse(anchor.getX());
+        int minZ = points.stream().mapToInt(BlockPos::getZ).min().orElse(anchor.getZ());
+        int maxZ = points.stream().mapToInt(BlockPos::getZ).max().orElse(anchor.getZ());
+        int minY = Math.max(level.getMinBuildHeight(), anchor.getY() - verticalRadius);
+        int maxY = Math.min(level.getMaxBuildHeight() - 1, anchor.getY() + verticalRadius);
+        Set<Long> spaces = new HashSet<>();
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                if (!pointInPolygon(x + 0.5D, z + 0.5D, points)) {
+                    continue;
+                }
+                for (int y = minY; y <= maxY; y++) {
+                    if (spaces.size() >= MAX_SPACES) {
+                        return Optional.empty();
+                    }
+                    spaces.add(BlockPos.asLong(x, y, z));
+                }
+            }
+        }
+        if (spaces.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new ComputedArea(Set.copyOf(spaces), new AABB(minX, minY, minZ, maxX + 1.0D, maxY + 1.0D, maxZ + 1.0D)));
+    }
+
+    private static boolean pointInPolygon(double x, double z, List<BlockPos> points) {
+        boolean inside = false;
+        for (int i = 0, j = points.size() - 1; i < points.size(); j = i++) {
+            double xi = points.get(i).getX() + 0.5D;
+            double zi = points.get(i).getZ() + 0.5D;
+            double xj = points.get(j).getX() + 0.5D;
+            double zj = points.get(j).getZ() + 0.5D;
+            boolean intersects = ((zi > z) != (zj > z))
+                    && (x < (xj - xi) * (z - zi) / ((zj - zi) == 0.0D ? 0.000001D : (zj - zi)) + xi);
+            if (intersects) {
+                inside = !inside;
+            }
+        }
+        return inside;
     }
 
     private void refreshActiveWardVolume(ServerLevel level, BlockPos anchor) {
         anchor = normalizeAnchorOrSelf(level, anchor);
-        Optional<ComputedArea> area = computeArea(level, anchor);
-        if (area.isEmpty()) {
-            return;
-        }
-
-        boolean refreshed = false;
-        for (int i = 0; i < wards.size(); i++) {
-            ActiveWard ward = wards.get(i);
-            if (ward.anchor.equals(anchor)) {
-                if (usesGeneratedShell(ward.spellKey)) {
-                    removeWardInfrastructure(level, ward);
-                }
-                wards.set(i, new ActiveWard(ward.anchor, ward.owner, ward.spellKey, ward.displayName, area.get().spaces(), area.get().bounds(), new HashSet<>()));
-                refreshed = true;
+        WardTerritory territory = ensureTerritory(level, anchor, null);
+        territory.needsRefresh = true;
+        for (ActiveWard ward : wards) {
+            if (ward.anchor.equals(anchor) && usesGeneratedShell(ward.spellKey)) {
+                removeWardInfrastructure(level, ward);
             }
         }
-        if (refreshed) {
+        if (refreshTerritory(level, territory)) {
+            for (int i = 0; i < wards.size(); i++) {
+                ActiveWard ward = wards.get(i);
+                if (ward.anchor.equals(anchor)) {
+                    wards.set(i, new ActiveWard(ward.anchor, ward.owner, ward.spellKey, ward.displayName, territory, new HashSet<>(), ward.enabled, ward.level));
+                }
+            }
             setDirty();
         }
     }
@@ -887,6 +1330,13 @@ public class WorldWards extends SavedData {
             }
         });
         return linked;
+    }
+
+    private static List<BlockPos> customBoundaryPoints(ServerLevel level, BlockPos anchor) {
+        return linkedPerimeters(level, anchor).stream().map(BlockPos::of)
+                .filter(pos -> level.getBlockState(pos).is(ModBlocks.WARD_PERIMETER_STONE.get()) || get(level).isCamouflagedPerimeter(anchor, pos))
+                .sorted(Comparator.comparingDouble(pos -> Math.atan2(pos.getZ() - anchor.getZ(), pos.getX() - anchor.getX())))
+                .toList();
     }
 
     public static boolean isLinkedPerimeter(ServerLevel level, BlockPos perimeter) {
@@ -947,7 +1397,9 @@ public class WorldWards extends SavedData {
 
     @SubscribeEvent
     public static void blockBreak(BlockEvent.BreakEvent event) {
-        if (event.getLevel() instanceof ServerLevel level && hasRestrictedWardAt(level, ANTI_GRIEF_PAYLOAD, event.getPos(), event.getPlayer())) {
+        if (event.getLevel() instanceof ServerLevel level
+                && (hasRestrictedWardAt(level, ANTI_GRIEF_PAYLOAD, event.getPos(), event.getPlayer())
+                || hiddenBlockBehindCamouflage(level, event.getPlayer().blockPosition(), event.getPos()))) {
             event.setCanceled(true);
         }
     }
@@ -976,7 +1428,8 @@ public class WorldWards extends SavedData {
         boolean storageLocked = level.getBlockEntity(pos) instanceof Container && hasRestrictedWardAt(level, STORAGE_LOCK_PAYLOAD, pos, player);
         boolean griefLocked = hasRestrictedWardAt(level, ANTI_GRIEF_PAYLOAD, pos, player)
                 || hasRestrictedWardAt(level, ANTI_GRIEF_PAYLOAD, pos.relative(event.getFace() == null ? Direction.UP : event.getFace()), player);
-        if (storageLocked || griefLocked) {
+        boolean camouflaged = hiddenBlockBehindCamouflage(level, player.blockPosition(), pos);
+        if (storageLocked || griefLocked || camouflaged) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
         }
@@ -984,7 +1437,11 @@ public class WorldWards extends SavedData {
 
     @SubscribeEvent
     public static void fluidSource(BlockEvent.CreateFluidSourceEvent event) {
-        if (event.getLevel() instanceof ServerLevel level && consumePayloadAt(level, AIR_BUBBLE_PAYLOAD, event.getPos())) {
+        if (event.getLevel() instanceof ServerLevel level
+                && get(level).matchingPayloadWard(level, AIR_BUBBLE_PAYLOAD, event.getPos()).isPresent()) {
+            // Air Bubble is a maintained passive environment, not an active trigger.
+            // Do not charge an active mana use every time vanilla water considers
+            // creating another source block inside the protected pocket.
             event.setResult(Event.Result.DENY);
         }
     }
@@ -1048,6 +1505,25 @@ public class WorldWards extends SavedData {
         event.getAffectedEntities().removeIf(entity -> isExplosionProtected(level, entity.blockPosition()));
     }
 
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void camouflageTargetVisibility(LivingChangeTargetEvent event) {
+        LivingEntity target = event.getNewTarget();
+        LivingEntity observer = event.getEntity();
+        if (target == null || !(observer.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (!hiddenBehindCamouflage(level, observer.blockPosition(), target.blockPosition())) {
+            return;
+        }
+        event.setNewTarget(null);
+        if (event.isCancelable()) {
+            event.setCanceled(true);
+        }
+        if (observer instanceof Mob mob) {
+            mob.setTarget(null);
+        }
+    }
+
     @SubscribeEvent
     public static void livingAttack(LivingAttackEvent event) {
         if (!isExplosionDamage(event.getSource()) || !(event.getEntity().level() instanceof ServerLevel level)) {
@@ -1070,10 +1546,14 @@ public class WorldWards extends SavedData {
 
     private void tick(ServerLevel level) {
         if (wards.isEmpty()) {
+            syncCamouflageState(level);
             return;
         }
 
         boolean changed = false;
+        for (WardTerritory territory : List.copyOf(territories.values())) {
+            refreshTerritory(level, territory);
+        }
         Set<ServerPlayer> currentLightPlayers = new HashSet<>();
         Map<Long, Integer> activeSlotsUsed = new HashMap<>();
         Iterator<ActiveWard> iterator = wards.iterator();
@@ -1089,7 +1569,7 @@ public class WorldWards extends SavedData {
             }
 
             Optional<WardStoneBlockEntity.WardMultiblock> core = WardStoneBlockEntity.findMultiblock(level, ward.anchor);
-            int wardSlots = core.map(WardStoneBlockEntity.WardMultiblock::size).orElse(1);
+            int wardSlots = WardStoneBlockEntity.getOrCreate(level, ward.anchor).map(WardStoneBlockEntity::wardSlots).orElse(4);
             long slotKey = core.map(wardMultiblock -> wardMultiblock.master().asLong()).orElse(ward.anchor.asLong());
             int usedSlots = activeSlotsUsed.getOrDefault(slotKey, 0);
             if (usedSlots >= wardSlots) {
@@ -1099,6 +1579,13 @@ public class WorldWards extends SavedData {
                 continue;
             }
             activeSlotsUsed.put(slotKey, usedSlots + 1);
+
+            if (!ward.enabled) {
+                if (usesGeneratedShell(ward.spellKey)) {
+                    removeWardInfrastructure(level, ward);
+                }
+                continue;
+            }
 
             List<String> payloadKeys = SpellRegistry.payloadParts(ward.spellKey);
             if (!consumeWardPassiveCost(level, ward, payloadKeys)) {
@@ -1110,9 +1597,7 @@ public class WorldWards extends SavedData {
             applyEnvironmentalEffects(level, ward, payloadKeys, currentLightPlayers);
             ward.tickCooldowns();
             ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ward.owner);
-            if (owner == null) {
-                continue;
-            }
+            ServerPlayer caster = owner != null ? owner : FakePlayerFactory.get(level, new GameProfile(ward.owner, "WardCore"));
 
             List<PayloadEffect> payloads = SpellRegistry.payloadEffectsExcluding(ward.spellKey, PASSIVE_WARD_PAYLOADS);
             if (payloads.isEmpty()) {
@@ -1120,7 +1605,7 @@ public class WorldWards extends SavedData {
             }
 
             TargetRule targetRule = TargetRule.fromShape(SpellRegistry.shapeKey(ward.spellKey));
-            List<LivingEntity> candidates = level.getEntitiesOfClass(LivingEntity.class, ward.bounds, entity -> entity.isAlive() && ward.contains(entity.blockPosition()) && targetRule.matches(owner, entity));
+            List<LivingEntity> candidates = level.getEntitiesOfClass(LivingEntity.class, ward.bounds, entity -> entity.isAlive() && ward.contains(entity.blockPosition()) && targetRule.matches(level, ward.owner, entity));
             for (LivingEntity entity : candidates) {
                 if (ward.cooldown(entity) > 0) {
                     continue;
@@ -1129,8 +1614,10 @@ public class WorldWards extends SavedData {
                 if (spell == null) {
                     continue;
                 }
-                WandData data = new WandData("ward_stone", "Ward Stone", 1.0F, List.of(new WandData.WandSpellData(ward.spellKey, ward.displayName, spell.manaCost(), spell.cooldownTicks())), 0, 0);
-                SpellContext context = new SpellContext(level, owner, new ItemStack(ModItems.WARD_STONE.get()), data, spell).withoutBeams().asAreaCast(ward.anchor.getCenter());
+                WandData.WandSpellData wardSpell = new WandData.WandSpellData(ward.spellKey, ward.displayName, spell.manaCost(), spell.cooldownTicks())
+                        .withLevel(ward.level);
+                WandData data = new WandData("ward_stone", "Ward Stone", wardPower(ward.level), List.of(wardSpell), 0, 0);
+                SpellContext context = new SpellContext(level, caster, new ItemStack(ModItems.WARD_STONE.get()), data, spell).withoutBeams().asAreaCast(ward.anchor.getCenter());
                 SpellTarget target = SpellTarget.living(entity);
                 boolean applied = false;
                 if (!consumeWardActiveCost(level, ward, payloadKeys)) {
@@ -1148,6 +1635,55 @@ public class WorldWards extends SavedData {
             setDirty();
         }
         syncLightWardState(level, currentLightPlayers);
+        syncCamouflageState(level);
+    }
+
+    private void syncCamouflageState(ServerLevel level) {
+        syncCamouflageState(level, false);
+    }
+
+    private void syncCamouflageState(ServerLevel level, boolean force) {
+        // Block selections can carry block-state / block-entity snapshots, so this
+        // packet is intentionally slower than the old geometry-only heartbeat.
+        // Selection edits call this method with force=true for immediate feedback.
+        if (!force && level.getGameTime() % 40L != 0L) {
+            return;
+        }
+        List<CamouflageSyncPacket.Zone> zones = new ArrayList<>();
+        Set<Long> seenAnchors = new HashSet<>();
+        for (ActiveWard ward : wards) {
+            if (!ward.enabled || !ward.camouflageInitialized
+                    || !SpellRegistry.payloadParts(ward.spellKey).contains("camouflage")
+                    || !ward.territory.valid || !seenAnchors.add(ward.anchor.asLong())) {
+                continue;
+            }
+            WardTerritory territory = ward.territory;
+            String shape = territory.legacyGeometry ? "LEGACY" : territory.shape.name();
+            List<BlockPos> points = territory.shape == TerritoryShape.CUSTOM && !territory.legacyGeometry
+                    ? customBoundaryPoints(level, territory.anchor)
+                    : List.of();
+            AABB bounds = territory.bounds;
+
+            List<CamouflageSyncPacket.HiddenBlock> hiddenBlocks = new ArrayList<>();
+            for (long packed : territory.camouflageHiddenBlocks) {
+                BlockPos hiddenPos = BlockPos.of(packed);
+                if (!level.hasChunkAt(hiddenPos)) {
+                    continue;
+                }
+                BlockState state = level.getBlockState(hiddenPos);
+                if (state.isAir()) {
+                    continue;
+                }
+                BlockEntity blockEntity = level.getBlockEntity(hiddenPos);
+                CompoundTag blockEntityTag = blockEntity == null ? null : blockEntity.getUpdateTag();
+                hiddenBlocks.add(new CamouflageSyncPacket.HiddenBlock(hiddenPos, Block.getId(state), blockEntityTag));
+            }
+
+            zones.add(new CamouflageSyncPacket.Zone(territory.anchor, shape, territory.radius,
+                    bounds.minX, bounds.minY, bounds.minZ, bounds.maxX, bounds.maxY, bounds.maxZ,
+                    points, hiddenBlocks));
+        }
+        ModNetwork.syncCamouflage(level, zones);
     }
 
     private void syncLightWardState(ServerLevel level, Set<ServerPlayer> currentLightPlayers) {
@@ -1175,7 +1711,10 @@ public class WorldWards extends SavedData {
     private static void applyEnvironmentalEffects(ServerLevel level, ActiveWard ward, List<String> payloadKeys, Set<ServerPlayer> currentLightPlayers) {
         boolean antiFire = payloadKeys.contains("anti_fire");
         boolean airBubble = payloadKeys.contains(AIR_BUBBLE_PAYLOAD);
-        boolean antiWater = payloadKeys.contains("anti_water") || payloadKeys.contains("air") || airBubble;
+        // Air Bubble no longer behaves like a perpetual Anti-Water scan. It creates
+        // a sealed shell and displaces the water once. Anti-Water/Air keep their
+        // normal rolling environmental scan behavior.
+        boolean antiWater = payloadKeys.contains("anti_water") || payloadKeys.contains("air");
         boolean light = payloadKeys.contains("light");
         boolean dark = payloadKeys.contains("dark");
         boolean temporal = payloadKeys.contains("temporal");
@@ -1198,7 +1737,7 @@ public class WorldWards extends SavedData {
         boolean thaw = payloadKeys.contains("thaw");
         boolean weakening = payloadKeys.contains("weakening");
         boolean weather = payloadKeys.contains(WEATHER_PAYLOAD);
-        if (!antiFire && !antiWater && !light && !dark && !temporal && !stasis && !fertility && !camouflage
+        if (!antiFire && !antiWater && !airBubble && !light && !dark && !temporal && !stasis && !fertility && !camouflage
                 && !alarm && !antiDecay && !antiProjectile && !cleanse && !dispel && !entryFilter && !freeze
                 && !grow && !lockdown && !manaDrain && !reflectProjectile && !reveal && !sanctuary && !thaw
                 && !weakening && !weather) {
@@ -1206,17 +1745,22 @@ public class WorldWards extends SavedData {
         }
 
         if (airBubble) {
-            maintainBoundaryShell(level, ward, airBubble);
+            initializeStableAirBubble(level, ward);
+        }
+        if (light) {
+            initializeContainedLightWard(level, ward);
         }
         if (camouflage) {
-            maintainCamouflage(level, ward);
+            initializeStableCamouflage(level, ward);
         }
         if (antiProjectile || reflectProjectile || dispel) {
             handleProjectiles(level, ward, antiProjectile || dispel, reflectProjectile);
         }
 
-        for (BlockPos pos : ward.nextScanBatch(ENVIRONMENT_SCAN_PER_TICK)) {
-            BlockState state = level.getBlockState(pos);
+        boolean needsBlockScan = antiFire || antiWater || light || fertility || antiDecay || freeze || grow || thaw || weather;
+        if (needsBlockScan) {
+            for (BlockPos pos : ward.nextScanBatch(ENVIRONMENT_SCAN_PER_TICK * environmentThroughputMultiplier(ward.level))) {
+                BlockState state = level.getBlockState(pos);
             if (antiWater && clearWater(level, pos, state)) {
                 continue;
             }
@@ -1239,24 +1783,22 @@ public class WorldWards extends SavedData {
                     continue;
                 }
             }
-            if (light && !airBubble && state.is(ModBlocks.WARD_BOUNDARY.get())) {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-                continue;
-            }
-            if (light && state.is(ModBlocks.WARD.get())) {
-                if (!shouldPlaceWardInterior(ward, pos)) {
-                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-                } else if (state.getValue(WardBlock.LEVEL) != 15) {
-                    level.setBlock(pos, state.setValue(WardBlock.LEVEL, 15), 3);
-                }
-                continue;
-            }
-            if (light && shouldPlaceWardInterior(ward, pos) && state.isAir()) {
-                level.setBlock(pos, ModBlocks.WARD.get().defaultBlockState().setValue(WardBlock.LEVEL, 15), 3);
-                continue;
-            }
-            if ((fertility || light || grow) && level.getGameTime() % growthInterval(light, fertility, grow) == 0 && state.getBlock() instanceof BonemealableBlock growable && growable.isValidBonemealTarget(level, pos, state, false)) {
+            if ((fertility || light || grow) && level.getGameTime() % Math.max(1, growthInterval(light, fertility, grow) / environmentThroughputMultiplier(ward.level)) == 0 && state.getBlock() instanceof BonemealableBlock growable && growable.isValidBonemealTarget(level, pos, state, false)) {
                 growable.performBonemeal(level, level.random, pos, state);
+            }
+        }
+
+        }
+
+        // Light Ward viewer membership must be evaluated EVERY tick. The full entity scan
+        // below is throttled to once per 10 ticks; if membership were only gathered there,
+        // the player set would be empty on the other 9 ticks and syncLightWardState would
+        // send inactive/active packets back and forth, making the ward light flicker.
+        if (light) {
+            for (ServerPlayer player : level.players()) {
+                if (player.isAlive() && ward.contains(player.blockPosition())) {
+                    currentLightPlayers.add(player);
+                }
             }
         }
 
@@ -1290,7 +1832,7 @@ public class WorldWards extends SavedData {
             }
             if (alarmReady) {
                 notifyWardAlarm(level, ward, entity);
-                ward.setAlarmCooldown(entity, 200);
+                ward.setAlarmCooldown(entity, Math.max(60, 200 - Math.min(140, Math.max(0, ward.level - 1) * 15)));
             }
             if (entryFilter && targeted) {
                 ejectFromWard(ward, entity);
@@ -1298,7 +1840,7 @@ public class WorldWards extends SavedData {
             }
             if (lockdown && targeted) {
                 ward.lockdownEntities.add(entity.getUUID());
-                entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1, true, false));
+                entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, Math.min(4, 1 + (ward.level - 1) / 3), true, false));
             }
             if (antiWater || payloadKeys.contains("air") || airBubble) {
                 entity.setAirSupply(entity.getMaxAirSupply());
@@ -1308,10 +1850,10 @@ public class WorldWards extends SavedData {
                 currentLightPlayers.add(player);
             }
             if (light && entity.getType().getCategory() == MobCategory.MONSTER && entity.isInvertedHealAndHarm()) {
-                entity.setSecondsOnFire(6);
+                entity.setSecondsOnFire(6 + Math.max(1, Math.round(2.0F * (float) Math.sqrt(Math.max(1, ward.level)))));
             }
             if (dark) {
-                entity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 80, 0, true, false));
+                entity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 80, Math.min(3, (ward.level - 1) / 3), true, false));
             }
             if (reveal) {
                 entity.removeEffect(MobEffects.INVISIBILITY);
@@ -1327,26 +1869,36 @@ public class WorldWards extends SavedData {
                 applySanctuary(level, ward, entity);
             }
             if (weakening && targeted) {
-                entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0, true, false));
-                entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 0, true, false));
+                int weakeningAmplifier = Math.min(10, (int) Math.floor(Math.sqrt(Math.max(0, ward.level - 1))));
+                entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, weakeningAmplifier, true, false));
+                entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, weakeningAmplifier, true, false));
             }
             if (manaDrain && targeted && entity instanceof ServerPlayer player && level.getGameTime() % 20 == 0) {
                 PlayerMana mana = PlayerMana.get(player);
-                mana.spend(Math.min(2, mana.mana()));
+                int drain = Math.max(1, 1 + Math.round(2.0F * (float) Math.sqrt(Math.max(0, ward.level - 1))));
+                mana.spend(Math.min(drain, mana.mana()));
                 ModNetwork.syncMana(player, mana);
             }
             if (temporal) {
-                entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 80, 0, true, false));
-                entity.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 80, 0, true, false));
+                int temporalAmplifier = Math.min(3, (ward.level - 1) / 3);
+                entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 80, temporalAmplifier, true, false));
+                entity.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 80, temporalAmplifier, true, false));
             }
             if (stasis) {
-                entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2, true, false));
-                entity.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 80, 1, true, false));
+                entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, Math.min(5, 2 + (ward.level - 1) / 2), true, false));
+                entity.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 80, Math.min(4, 1 + (ward.level - 1) / 3), true, false));
             }
         }
         if (lockdown) {
             enforceLockdown(level, ward);
         }
+    }
+
+    private static int environmentThroughputMultiplier(int level) {
+        // Higher levels keep improving environmental work, but only logarithmically to protect
+        // server tick time. Lv.1=1x, Lv.4=3x, Lv.16=5x, Lv.256=9x, etc.
+        int normalized = Math.max(1, level);
+        return Math.max(1, 1 + (31 - Integer.numberOfLeadingZeros(normalized)));
     }
 
     private static boolean clearWater(ServerLevel level, BlockPos pos, BlockState state) {
@@ -1408,35 +1960,19 @@ public class WorldWards extends SavedData {
     private static void applySanctuary(ServerLevel level, ActiveWard ward, LivingEntity entity) {
         if (entity instanceof ServerPlayer player && get(level).isOwnerOrAlly(level, ward, player)) {
             if (level.getGameTime() % 40 == 0) {
-                player.heal(1.0F);
+                player.heal(1.0F + 0.75F * (float) Math.sqrt(Math.max(0, ward.level - 1)));
             }
             return;
         }
         if (entity.getType().getCategory() == MobCategory.MONSTER) {
-            entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 1, true, false));
+            entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, Math.min(4, 1 + (ward.level - 1) / 3), true, false));
             ejectFromWard(ward, entity);
         }
     }
 
     private static boolean wardTargetsEntity(ServerLevel level, ActiveWard ward, LivingEntity entity) {
-        ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ward.owner);
         TargetRule targetRule = TargetRule.fromShape(SpellRegistry.shapeKey(ward.spellKey));
-        if (owner != null) {
-            return targetRule.matches(owner, entity);
-        }
-        return switch (targetRule.mode()) {
-            case NON_ALLIED -> true;
-            case HOSTILE -> entity.getType().getCategory() == MobCategory.MONSTER;
-            case PLAYERS -> entity instanceof ServerPlayer;
-            case ALLIES -> false;
-            case MOBS -> entity instanceof Mob;
-            case MONSTERS -> entity.getType().getCategory() == MobCategory.MONSTER;
-            case PASSIVE -> TargetRule.isPassiveCategory(entity.getType().getCategory());
-            case ANIMALS -> TargetRule.isAnimalCategory(entity.getType().getCategory());
-            case PLAYER_NAME -> targetRule.matches(null, entity);
-            case ENTITY_TYPE -> targetRule.matches(null, entity);
-            case ANY -> true;
-        };
+        return targetRule.matches(level, ward.owner, entity);
     }
 
     private static void ejectFromWard(ActiveWard ward, LivingEntity entity) {
@@ -1517,6 +2053,32 @@ public class WorldWards extends SavedData {
     }
 
     private static void removeWardInfrastructure(ServerLevel level, ActiveWard ward) {
+        List<String> payloads = SpellRegistry.payloadParts(ward.spellKey);
+        boolean hasLight = payloads.contains("light");
+        boolean hasAirBubble = payloads.contains(AIR_BUBBLE_PAYLOAD);
+        boolean hasCamouflage = payloads.contains("camouflage");
+
+        // Light Ward no longer owns world infrastructure. Clean up legacy generated
+        // light blocks once, then avoid rescanning the entire territory every tick when
+        // a light-only ward is disabled or underpowered.
+        if (hasLight && !ward.containedLightInitialized) {
+            initializeContainedLightWard(level, ward);
+        }
+        if (hasLight && !hasAirBubble && !hasCamouflage) {
+            return;
+        }
+
+        // Once an Air Bubble has already been torn down, do not rescan the entire
+        // territory on every powerless/disabled tick just to discover there is
+        // nothing left to clean up. Other generated infrastructure still gets its
+        // normal cleanup path.
+        if (hasAirBubble && !ward.airBubbleInitialized && !hasLight && !hasCamouflage && ward.camouflageSpaces.isEmpty()) {
+            return;
+        }
+        if (hasCamouflage && !ward.camouflageInitialized && !hasLight && !hasAirBubble && ward.camouflageSpaces.isEmpty()) {
+            return;
+        }
+
         for (long space : ward.spaces) {
             BlockPos pos = BlockPos.of(space);
             if (level.getBlockState(pos).is(ModBlocks.WARD.get()) || level.getBlockState(pos).is(ModBlocks.WARD_BOUNDARY.get())) {
@@ -1527,74 +2089,270 @@ public class WorldWards extends SavedData {
             restoreCamouflagePosition(level, ward, BlockPos.of(camouflageSpace));
         }
         ward.camouflageSpaces.clear();
+        ward.airBubbleInitialized = false;
+        ward.camouflageInitialized = false;
     }
 
-    private static void maintainBoundaryShell(ServerLevel level, ActiveWard ward, boolean replaceWater) {
+    /**
+     * Light wards are viewer-contained rather than world-light blocks. Vanilla block
+     * light propagates beyond an arbitrary ward shape, which makes the ward visible
+     * outside its territory. Players inside already receive the client light state via
+     * {@link #syncLightWardState}; this one-time cleanup removes legacy generated light
+     * blocks so no physical block-light can leak across the boundary.
+     */
+    private static void initializeContainedLightWard(ServerLevel level, ActiveWard ward) {
+        if (ward.containedLightInitialized) {
+            return;
+        }
+
+        for (long space : ward.spaces) {
+            BlockPos pos = BlockPos.of(space);
+            BlockState state = level.getBlockState(pos);
+            // `ourmagic:ward` is the old invisible level-15 light source. Remove only
+            // that block; Ward Boundary belongs to systems such as Air Bubble and may
+            // be shared by another module on the same core.
+            if (state.is(ModBlocks.WARD.get())) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+
+        ward.containedLightInitialized = true;
+    }
+
+    /**
+     * Creates the Air Bubble infrastructure once. The shell is based on the actual
+     * territory topology (Sphere/Cube/Custom), not merely the territory AABB.
+     *
+     * The important ordering is shell first, water second: once every exposed ward
+     * surface is sealed, the interior can be dewatered without vanilla fluid flow
+     * continuously racing the ward and causing block-update churn.
+     */
+    private static void initializeStableAirBubble(ServerLevel level, ActiveWard ward) {
+        if (ward.airBubbleInitialized || ward.spaces.isEmpty()) {
+            return;
+        }
+
         BlockState boundaryState = ModBlocks.WARD_BOUNDARY.get()
                 .defaultBlockState()
-                .setValue(WardBoundaryBlock.WATER_TEXTURED, replaceWater);
+                .setValue(WardBoundaryBlock.WATER_TEXTURED, true);
+
+        Set<Long> shellSpaces = new HashSet<>();
+        for (long space : ward.spaces) {
+            BlockPos pos = BlockPos.of(space);
+            if (isAirBubbleSurfacePosition(ward, pos)) {
+                shellSpaces.add(space);
+            }
+        }
+
+        // Pass 1: seal every exposed face of the real territory. Existing solid
+        // terrain/buildings are preserved and themselves form part of the seal.
+        for (long space : shellSpaces) {
+            BlockPos pos = BlockPos.of(space);
+            BlockState state = level.getBlockState(pos);
+
+            if (state.hasProperty(BlockStateProperties.WATERLOGGED)
+                    && state.getValue(BlockStateProperties.WATERLOGGED)) {
+                state = state.setValue(BlockStateProperties.WATERLOGGED, false);
+                level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+            }
+
+            if (state.is(ModBlocks.WARD_BOUNDARY.get())) {
+                if (!state.equals(boundaryState)) {
+                    level.setBlock(pos, boundaryState, Block.UPDATE_CLIENTS);
+                }
+                continue;
+            }
+
+            if (state.isAir()
+                    || state.is(ModBlocks.WARD.get())
+                    || state.getFluidState().is(FluidTags.WATER)) {
+                level.setBlock(pos, boundaryState, Block.UPDATE_CLIENTS);
+            }
+        }
+
+        // Pass 2: with the shell closed, displace only water from the interior.
+        // Solid blocks are never excavated; submerged structures are simply dried.
+        for (long space : ward.spaces) {
+            if (shellSpaces.contains(space)) {
+                continue;
+            }
+            BlockPos pos = BlockPos.of(space);
+            BlockState state = level.getBlockState(pos);
+            if (state.hasProperty(BlockStateProperties.WATERLOGGED)
+                    && state.getValue(BlockStateProperties.WATERLOGGED)) {
+                level.setBlock(pos, state.setValue(BlockStateProperties.WATERLOGGED, false), Block.UPDATE_CLIENTS);
+            } else if (state.getFluidState().is(FluidTags.WATER)) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+
+        ward.airBubbleInitialized = true;
+    }
+
+    /** A topology-aware surface test that works for Sphere, Cube and Custom wards. */
+    private static boolean isAirBubbleSurfacePosition(ActiveWard ward, BlockPos pos) {
+        if (!ward.contains(pos)) {
+            return false;
+        }
+        for (Direction direction : AIR_BUBBLE_SURFACE_DIRECTIONS) {
+            if (!ward.contains(pos.relative(direction))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Initializes Camouflage without creating any server-side facade. Old
+     * placeholder blocks from pre-1.3.12 worlds are restored once; current
+     * camouflage is entirely client-side. Entities are hidden by territory and
+     * blocks are hidden only when the owner explicitly selects them.
+     */
+    private static void initializeStableCamouflage(ServerLevel level, ActiveWard ward) {
+        if (ward.spaces.isEmpty()) {
+            return;
+        }
+
+        // 1.3.12+: Camouflage is a render/information barrier, not a world-block
+        // facade. Restore every placeholder made by older versions exactly once.
+        if (!ward.camouflageSpaces.isEmpty()) {
+            for (long packed : Set.copyOf(ward.camouflageSpaces)) {
+                restoreCamouflagePosition(level, ward, BlockPos.of(packed));
+            }
+            ward.camouflageSpaces.clear();
+        }
+
+        if (ward.camouflageInitialized) {
+            return;
+        }
+
+        ward.camouflageInitialized = true;
+        clearExistingCrossBoundaryTargets(level, ward);
+        WorldWards data = get(level);
+        data.setDirty();
+        data.syncCamouflageState(level, true);
+    }
+
+    private static Set<Long> camouflageShellTargets(ServerLevel level, ActiveWard ward) {
+        Set<Long> targets = new HashSet<>();
         for (long space : ward.spaces) {
             BlockPos pos = BlockPos.of(space);
             if (!isBoundaryPosition(ward, pos)) {
                 continue;
             }
             BlockState state = level.getBlockState(pos);
-            if (state.is(ModBlocks.WARD_BOUNDARY.get())) {
-                if (!state.equals(boundaryState)) {
-                    level.setBlock(pos, boundaryState, 3);
-                }
-                continue;
-            }
-            if (state.isAir() || state.is(ModBlocks.WARD.get()) || replaceWater && state.getFluidState().is(FluidTags.WATER)) {
-                level.setBlock(pos, boundaryState, 3);
-            }
-        }
-    }
-
-    private static void maintainCamouflage(ServerLevel level, ActiveWard ward) {
-        Set<Long> targets = camouflageTargets(level, ward);
-        for (long camouflaged : Set.copyOf(ward.camouflageSpaces)) {
-            if (!targets.contains(camouflaged)) {
-                restoreCamouflagePosition(level, ward, BlockPos.of(camouflaged));
-                ward.camouflageSpaces.remove(camouflaged);
-            }
-        }
-
-        List<Long> orderedTargets = new ArrayList<>(targets);
-        orderedTargets.sort(Comparator.comparingInt(target -> BlockPos.of(target).getY()));
-        for (long target : orderedTargets) {
-            BlockPos pos = BlockPos.of(target);
-            BlockState state = level.getBlockState(pos);
-            if (!isCamouflageReplaceable(state, ward, pos)) {
-                continue;
-            }
-            Optional<BlockState> camouflageState = camouflageStateFor(level, ward, pos);
-            if (camouflageState.isPresent()) {
-                setCamouflagePlaceholder(level, pos, camouflageState.get());
-            } else if (isLinkedPerimeterForWard(level, ward, pos)) {
-                if (!state.isAir()) {
-                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-                }
-            } else if (state.is(ModBlocks.WARD_BOUNDARY.get())) {
-                continue;
-            } else if (!state.isAir()) {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-            }
-            ward.camouflageSpaces.add(target);
-        }
-    }
-
-    private static Set<Long> camouflageTargets(ServerLevel level, ActiveWard ward) {
-        Set<Long> targets = new HashSet<>();
-        for (long space : ward.spaces) {
-            BlockPos pos = BlockPos.of(space);
-            if (isBoundaryPosition(ward, pos)) {
+            if (isCamouflageOverlaySafe(state, ward, pos)) {
                 targets.add(space);
+                continue;
+            }
+            if (isFullyOccluding(level, pos, state)) {
+                continue;
+            }
+            for (Direction direction : Direction.values()) {
+                BlockPos outside = pos.relative(direction);
+                if (ward.contains(outside)) {
+                    continue;
+                }
+                BlockState outsideState = level.getBlockState(outside);
+                if (isCamouflageOverlaySafe(outsideState, ward, outside)) {
+                    targets.add(outside.asLong());
+                }
             }
         }
-        addCamouflageTerrainBlendTargets(level, ward, targets);
         targets.addAll(linkedPerimeters(level, ward.anchor));
         return targets;
+    }
+
+    private static boolean isFullyOccluding(ServerLevel level, BlockPos pos, BlockState state) {
+        return state.canOcclude() && Block.isShapeFullBlock(state.getOcclusionShape(level, pos));
+    }
+
+    private static boolean isCamouflageOverlaySafe(BlockState state, ActiveWard ward, BlockPos pos) {
+        if (state.hasBlockEntity() && !state.is(ModBlocks.WARD_CAMOUFLAGE.get())) {
+            return false;
+        }
+        if (state.is(ModBlocks.WARD_STONE.get())) {
+            return false;
+        }
+        return state.isAir()
+                || !state.getFluidState().isEmpty()
+                || state.is(ModBlocks.WARD.get())
+                || state.is(ModBlocks.WARD_BOUNDARY.get())
+                || state.is(ModBlocks.WARD_CAMOUFLAGE.get())
+                || state.is(ModBlocks.WARD_PERIMETER_STONE.get())
+                || ward.camouflageSpaces.contains(pos.asLong());
+    }
+
+    private static void clearExistingCrossBoundaryTargets(ServerLevel level, ActiveWard ward) {
+        AABB search = ward.bounds.inflate(64.0D);
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, search, Mob::isAlive)) {
+            LivingEntity target = mob.getTarget();
+            if (target != null && !ward.contains(mob.blockPosition()) && ward.contains(target.blockPosition())) {
+                mob.setTarget(null);
+            }
+            LivingEntity revenge = mob.getLastHurtByMob();
+            if (revenge != null && !ward.contains(mob.blockPosition()) && ward.contains(revenge.blockPosition())) {
+                mob.setLastHurtByMob(null);
+            }
+        }
+    }
+
+    /**
+     * True when an outside viewer must not be shown a particle/energy transfer
+     * associated with either endpoint. Used by Magic Flow visualization so a
+     * visible trail cannot point straight at a camouflaged Ward Core.
+     */
+    public static boolean hideParticleTransferFrom(ServerLevel level, BlockPos observer, BlockPos from, BlockPos to) {
+        for (ActiveWard ward : get(level).wards) {
+            if (!ward.enabled || !ward.camouflageInitialized
+                    || !SpellRegistry.payloadParts(ward.spellKey).contains("camouflage")) {
+                continue;
+            }
+            if (!ward.contains(observer) && (ward.contains(from) || ward.contains(to))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Generic server-side visibility test for a visual effect originating inside
+     * a Camouflage territory. This complements the client particle render filter:
+     * effects with spread can otherwise briefly escape across the boundary before
+     * their particle centers are inside the hidden volume.
+     */
+    public static boolean hideParticleEffectFrom(ServerLevel level, BlockPos observer, BlockPos effectPosition) {
+        return hiddenBehindCamouflage(level, observer, effectPosition)
+                || hiddenBlockBehindCamouflage(level, observer, effectPosition);
+    }
+
+    private static boolean hiddenBehindCamouflage(ServerLevel level, BlockPos observer, BlockPos target) {
+        // Entity / AI visibility remains automatic for the entire territory.
+        for (ActiveWard ward : get(level).wards) {
+            if (!ward.enabled || !ward.camouflageInitialized || !SpellRegistry.payloadParts(ward.spellKey).contains("camouflage")) {
+                continue;
+            }
+            if (ward.contains(target) && !ward.contains(observer)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hiddenBlockBehindCamouflage(ServerLevel level, BlockPos observer, BlockPos target) {
+        // Block visibility is explicitly selected by the Ward owner. This keeps
+        // camouflage predictable and avoids generated shells/projection domes.
+        WorldWards data = get(level);
+        for (ActiveWard ward : data.wards) {
+            if (!ward.enabled || !ward.camouflageInitialized || !SpellRegistry.payloadParts(ward.spellKey).contains("camouflage")) {
+                continue;
+            }
+            if (!ward.contains(observer)
+                    && ward.territory.camouflageHiddenBlocks.contains(target.asLong())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void addCamouflageTerrainBlendTargets(ServerLevel level, ActiveWard ward, Set<Long> targets) {
@@ -1716,16 +2474,26 @@ public class WorldWards extends SavedData {
 
     private static void setCamouflagePlaceholder(ServerLevel level, BlockPos pos, BlockState mimicState) {
         BlockState placeholder = ModBlocks.WARD_CAMOUFLAGE.get().defaultBlockState();
-        if (!level.getBlockState(pos).is(ModBlocks.WARD_CAMOUFLAGE.get())) {
+        BlockState original = level.getBlockState(pos);
+        boolean alreadyCamouflage = original.is(ModBlocks.WARD_CAMOUFLAGE.get());
+        if (!alreadyCamouflage) {
             level.setBlock(pos, placeholder, 3);
         }
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof WardCamouflageBlockEntity camouflageBlockEntity) {
+            if (!alreadyCamouflage) {
+                camouflageBlockEntity.rememberOriginalState(original);
+            }
             camouflageBlockEntity.setMimicState(mimicState);
         }
     }
 
     private static void restoreCamouflagePosition(ServerLevel level, ActiveWard ward, BlockPos pos) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof WardCamouflageBlockEntity camouflageBlockEntity && camouflageBlockEntity.hasOriginalState()) {
+            level.setBlock(pos, camouflageBlockEntity.originalState(), 3);
+            return;
+        }
         if (isLinkedPerimeterForWard(level, ward, pos)) {
             level.setBlock(pos, ModBlocks.WARD_PERIMETER_STONE.get().defaultBlockState(), 3);
             return;
@@ -1888,43 +2656,32 @@ public class WorldWards extends SavedData {
 
     private static List<Direction> outwardDirections(ActiveWard ward, BlockPos pos) {
         List<Direction> directions = new ArrayList<>(3);
-        int minX = (int) Math.floor(ward.bounds.minX);
-        int minY = (int) Math.floor(ward.bounds.minY);
-        int minZ = (int) Math.floor(ward.bounds.minZ);
-        int maxX = (int) Math.ceil(ward.bounds.maxX) - 1;
-        int maxY = (int) Math.ceil(ward.bounds.maxY) - 1;
-        int maxZ = (int) Math.ceil(ward.bounds.maxZ) - 1;
-        if (pos.getX() == minX) {
-            directions.add(Direction.WEST);
+        if (ward.contains(pos)) {
+            for (Direction direction : Direction.values()) {
+                if (!ward.contains(pos.relative(direction))) {
+                    directions.add(direction);
+                }
+            }
+            return directions;
         }
-        if (pos.getX() == maxX) {
-            directions.add(Direction.EAST);
-        }
-        if (pos.getY() == minY) {
-            directions.add(Direction.DOWN);
-        }
-        if (pos.getY() == maxY) {
-            directions.add(Direction.UP);
-        }
-        if (pos.getZ() == minZ) {
-            directions.add(Direction.NORTH);
-        }
-        if (pos.getZ() == maxZ) {
-            directions.add(Direction.SOUTH);
+        for (Direction direction : Direction.values()) {
+            if (ward.contains(pos.relative(direction))) {
+                directions.add(direction.getOpposite());
+            }
         }
         return directions;
     }
 
     private static boolean isBoundaryPosition(ActiveWard ward, BlockPos pos) {
-        int minX = (int) Math.floor(ward.bounds.minX);
-        int minY = (int) Math.floor(ward.bounds.minY);
-        int minZ = (int) Math.floor(ward.bounds.minZ);
-        int maxX = (int) Math.ceil(ward.bounds.maxX) - 1;
-        int maxY = (int) Math.ceil(ward.bounds.maxY) - 1;
-        int maxZ = (int) Math.ceil(ward.bounds.maxZ) - 1;
-        return pos.getX() == minX || pos.getX() == maxX
-                || pos.getY() == minY || pos.getY() == maxY
-                || pos.getZ() == minZ || pos.getZ() == maxZ;
+        if (!ward.contains(pos)) {
+            return false;
+        }
+        for (Direction direction : Direction.values()) {
+            if (!ward.contains(pos.relative(direction))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean shouldPlaceWardInterior(ActiveWard ward, BlockPos pos) {
@@ -1942,6 +2699,69 @@ public class WorldWards extends SavedData {
             return 4;
         }
         return fertility ? 8 : 16;
+    }
+
+    private static void drawTerritoryOutline(ServerLevel level, WardTerritory territory) {
+        if (territory.shape == TerritoryShape.CUSTOM) {
+            List<BlockPos> points = customBoundaryPoints(level, territory.anchor);
+            if (points.size() >= 3) {
+                double lowY = territory.bounds.minY;
+                double highY = territory.bounds.maxY;
+                for (int i = 0; i < points.size(); i++) {
+                    BlockPos current = points.get(i);
+                    BlockPos next = points.get((i + 1) % points.size());
+                    double x1 = current.getX() + 0.5D;
+                    double z1 = current.getZ() + 0.5D;
+                    double x2 = next.getX() + 0.5D;
+                    double z2 = next.getZ() + 0.5D;
+                    drawLine(level, x1, lowY, z1, x2, lowY, z2);
+                    drawLine(level, x1, highY, z1, x2, highY, z2);
+                    drawLine(level, x1, lowY, z1, x1, highY, z1);
+                }
+                return;
+            }
+        }
+        if (territory.shape == TerritoryShape.SPHERE) {
+            Vec3 center = territory.anchor.getCenter();
+            double radius = territory.radius + 0.5D;
+            drawCircle(level, center.x, center.y, center.z, radius, 0);
+            drawCircle(level, center.x, center.y, center.z, radius, 1);
+            drawCircle(level, center.x, center.y, center.z, radius, 2);
+            return;
+        }
+        drawOutline(level, territory.bounds);
+    }
+
+    private static void drawCircle(ServerLevel level, double cx, double cy, double cz, double radius, int plane) {
+        int steps = Math.max(24, (int) Math.ceil(radius * 8.0D));
+        double previousX = plane == 2 ? cx : cx + radius;
+        double previousY = plane == 0 ? cy : (plane == 1 ? cy : cy + radius);
+        double previousZ = plane == 1 ? cz : cz;
+        for (int i = 1; i <= steps; i++) {
+            double angle = Math.PI * 2.0D * i / steps;
+            double a = Math.cos(angle) * radius;
+            double b = Math.sin(angle) * radius;
+            double x;
+            double y;
+            double z;
+            if (plane == 0) { // XZ
+                x = cx + a;
+                y = cy;
+                z = cz + b;
+            } else if (plane == 1) { // XY
+                x = cx + a;
+                y = cy + b;
+                z = cz;
+            } else { // YZ
+                x = cx;
+                y = cy + a;
+                z = cz + b;
+            }
+            drawLine(level, previousX, previousY, previousZ, x, y, z);
+            previousX = x;
+            previousY = y;
+            previousZ = z;
+        }
     }
 
     private static void drawOutline(ServerLevel level, AABB bounds) {
@@ -1976,32 +2796,37 @@ public class WorldWards extends SavedData {
         }
     }
 
-    private static int setBiomeInBounds(ServerLevel level, AABB bounds, Holder<Biome> biome) {
-        int minQuartX = Math.floorDiv((int) Math.floor(bounds.minX), 4);
-        int minQuartY = Math.floorDiv((int) Math.floor(bounds.minY), 4);
-        int minQuartZ = Math.floorDiv((int) Math.floor(bounds.minZ), 4);
-        int maxQuartX = Math.floorDiv((int) Math.ceil(bounds.maxX) + 2, 4);
-        int maxQuartY = Math.floorDiv((int) Math.ceil(bounds.maxY) + 2, 4);
-        int maxQuartZ = Math.floorDiv((int) Math.ceil(bounds.maxZ) + 2, 4);
+    private static int setBiomeInSpaces(ServerLevel level, Set<Long> spaces, Holder<Biome> biome) {
+        // Biomes are stored at quart (4x4x4) resolution. Convert only blocks that are
+        // actually inside the territory so Sphere/Custom wards never spill into the
+        // rectangular AABB around them.
+        Set<Long> quartCells = new HashSet<>();
+        for (long packed : spaces) {
+            BlockPos pos = BlockPos.of(packed);
+            quartCells.add(BlockPos.asLong(
+                    Math.floorDiv(pos.getX(), 4),
+                    Math.floorDiv(pos.getY(), 4),
+                    Math.floorDiv(pos.getZ(), 4)));
+        }
+
         int changed = 0;
         Set<ChunkAccess> touchedChunks = new HashSet<>();
+        for (long packedQuart : quartCells) {
+            BlockPos quart = BlockPos.of(packedQuart);
+            int quartX = quart.getX();
+            int quartY = quart.getY();
+            int quartZ = quart.getZ();
+            LevelChunk chunk = level.getChunk(QuartPos.toSection(quartX), QuartPos.toSection(quartZ));
+            int sectionIndex = level.getSectionIndex(QuartPos.toBlock(quartY));
+            if (sectionIndex < 0 || sectionIndex >= chunk.getSections().length) {
+                continue;
+            }
 
-        for (int quartX = minQuartX; quartX <= maxQuartX; quartX++) {
-            for (int quartZ = minQuartZ; quartZ <= maxQuartZ; quartZ++) {
-                LevelChunk chunk = level.getChunk(QuartPos.toSection(quartX), QuartPos.toSection(quartZ));
+            LevelChunkSection section = chunk.getSection(sectionIndex);
+            if (section.getBiomes() instanceof PalettedContainer<Holder<Biome>> biomes) {
+                biomes.set(quartX & 3, quartY & 3, quartZ & 3, biome);
                 touchedChunks.add(chunk);
-                for (int quartY = minQuartY; quartY <= maxQuartY; quartY++) {
-                    int sectionIndex = level.getSectionIndex(QuartPos.toBlock(quartY));
-                    if (sectionIndex < 0 || sectionIndex >= chunk.getSections().length) {
-                        continue;
-                    }
-
-                    LevelChunkSection section = chunk.getSection(sectionIndex);
-                    if (section.getBiomes() instanceof PalettedContainer<Holder<Biome>> biomes) {
-                        biomes.set(quartX & 3, quartY & 3, quartZ & 3, biome);
-                        changed++;
-                    }
-                }
+                changed++;
             }
         }
 
@@ -2014,6 +2839,25 @@ public class WorldWards extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag) {
+        ListTag territoryTags = new ListTag();
+        for (WardTerritory territory : territories.values()) {
+            CompoundTag territoryTag = new CompoundTag();
+            territoryTag.putLong("Anchor", territory.anchor.asLong());
+            territoryTag.putString("Shape", territory.shape.name());
+            territoryTag.putInt("Radius", territory.radius);
+            if (territory.owner != null) {
+                territoryTag.putUUID("Owner", territory.owner);
+            }
+            if (territory.legacyGeometry && !territory.spaces.isEmpty()) {
+                territoryTag.putLongArray("LegacySpaces", territory.spaces.stream().mapToLong(Long::longValue).toArray());
+            }
+            if (!territory.camouflageHiddenBlocks.isEmpty()) {
+                territoryTag.putLongArray("CamouflageHiddenBlocks", territory.camouflageHiddenBlocks.stream().mapToLong(Long::longValue).toArray());
+            }
+            territoryTags.add(territoryTag);
+        }
+        tag.put("Territories", territoryTags);
+
         ListTag wardTags = new ListTag();
         for (ActiveWard ward : wards) {
             CompoundTag wardTag = new CompoundTag();
@@ -2021,11 +2865,14 @@ public class WorldWards extends SavedData {
             wardTag.putUUID("Owner", ward.owner);
             wardTag.putString("Spell", ward.spellKey);
             wardTag.putString("Name", ward.displayName);
-            wardTag.putLongArray("Spaces", ward.spaces.stream().mapToLong(Long::longValue).toArray());
+            wardTag.putBoolean("Enabled", ward.enabled);
+            wardTag.putInt("Level", ward.level);
             wardTag.putLongArray("Camouflage", ward.camouflageSpaces.stream().mapToLong(Long::longValue).toArray());
+            wardTag.putBoolean("CamouflageInitialized", ward.camouflageInitialized);
             wardTags.add(wardTag);
         }
         tag.put("Wards", wardTags);
+
         ListTag linkTags = new ListTag();
         perimeterLinks.forEach((perimeter, anchor) -> {
             CompoundTag linkTag = new CompoundTag();
@@ -2039,6 +2886,29 @@ public class WorldWards extends SavedData {
 
     private static WorldWards load(CompoundTag tag) {
         WorldWards data = new WorldWards();
+
+        ListTag territoryTags = tag.getList("Territories", 10);
+        for (int i = 0; i < territoryTags.size(); i++) {
+            CompoundTag territoryTag = territoryTags.getCompound(i);
+            BlockPos anchor = BlockPos.of(territoryTag.getLong("Anchor"));
+            TerritoryShape shape;
+            try {
+                shape = TerritoryShape.valueOf(territoryTag.getString("Shape"));
+            } catch (IllegalArgumentException ignored) {
+                shape = TerritoryShape.SPHERE;
+            }
+            UUID owner = territoryTag.hasUUID("Owner") ? territoryTag.getUUID("Owner") : null;
+            WardTerritory territory = new WardTerritory(anchor, shape, Math.max(1, territoryTag.getInt("Radius")), owner);
+            long[] legacySpaces = territoryTag.getLongArray("LegacySpaces");
+            if (legacySpaces.length > 0) {
+                territory.restoreLegacyGeometry(legacySpaces);
+            }
+            for (long hidden : territoryTag.getLongArray("CamouflageHiddenBlocks")) {
+                territory.camouflageHiddenBlocks.add(hidden);
+            }
+            data.territories.put(anchor.asLong(), territory);
+        }
+
         ListTag wardTags = tag.getList("Wards", 10);
         for (int i = 0; i < wardTags.size(); i++) {
             CompoundTag wardTag = wardTags.getCompound(i);
@@ -2046,35 +2916,32 @@ public class WorldWards extends SavedData {
             if (!wardTag.hasUUID("Owner")) {
                 continue;
             }
-            long[] spaceArray = wardTag.contains("Spaces") ? wardTag.getLongArray("Spaces") : wardTag.getLongArray("Cells");
-            Set<Long> spaces = new HashSet<>();
-            int minX = Integer.MAX_VALUE;
-            int minY = Integer.MAX_VALUE;
-            int minZ = Integer.MAX_VALUE;
-            int maxX = Integer.MIN_VALUE;
-            int maxY = Integer.MIN_VALUE;
-            int maxZ = Integer.MIN_VALUE;
-            for (long space : spaceArray) {
-                BlockPos pos = BlockPos.of(space);
-                spaces.add(space);
-                minX = Math.min(minX, pos.getX());
-                minY = Math.min(minY, pos.getY());
-                minZ = Math.min(minZ, pos.getZ());
-                maxX = Math.max(maxX, pos.getX());
-                maxY = Math.max(maxY, pos.getY());
-                maxZ = Math.max(maxZ, pos.getZ());
+            UUID owner = wardTag.getUUID("Owner");
+            WardTerritory territory = data.territories.get(anchor.asLong());
+
+            // Legacy migration: older saves duplicated the full block volume inside every ward entry.
+            if (territory == null) {
+                territory = new WardTerritory(anchor, TerritoryShape.CUSTOM, 8, owner);
+                long[] spaceArray = wardTag.contains("Spaces") ? wardTag.getLongArray("Spaces") : wardTag.getLongArray("Cells");
+                if (spaceArray.length > 0) {
+                    territory.restoreLegacyGeometry(spaceArray);
+                }
+                data.territories.put(anchor.asLong(), territory);
+            } else if (territory.owner == null) {
+                territory.owner = owner;
             }
-            if (spaces.isEmpty()) {
-                continue;
-            }
-            AABB bounds = new AABB(minX, minY, minZ, maxX + 1.0D, maxY + 1.0D, maxZ + 1.0D);
+
             Set<Long> camouflageSpaces = new HashSet<>();
-            long[] camouflageArray = wardTag.getLongArray("Camouflage");
-            for (long camouflage : camouflageArray) {
+            for (long camouflage : wardTag.getLongArray("Camouflage")) {
                 camouflageSpaces.add(camouflage);
             }
-            data.wards.add(new ActiveWard(anchor, wardTag.getUUID("Owner"), wardTag.getString("Spell"), wardTag.getString("Name"), Set.copyOf(spaces), bounds, camouflageSpaces));
+            boolean enabled = !wardTag.contains("Enabled") || wardTag.getBoolean("Enabled");
+            int level = wardTag.contains("Level") ? Math.max(1, wardTag.getInt("Level")) : 1;
+            ActiveWard loadedWard = new ActiveWard(anchor, owner, wardTag.getString("Spell"), wardTag.getString("Name"), territory, camouflageSpaces, enabled, level);
+            loadedWard.camouflageInitialized = wardTag.getBoolean("CamouflageInitialized");
+            data.wards.add(loadedWard);
         }
+
         ListTag linkTags = tag.getList("PerimeterLinks", 10);
         for (int i = 0; i < linkTags.size(); i++) {
             CompoundTag linkTag = linkTags.getCompound(i);
@@ -2121,19 +2988,21 @@ public class WorldWards extends SavedData {
             return new TargetRule(mode, "");
         }
 
-        private boolean matches(ServerPlayer caster, LivingEntity entity) {
+        private boolean matches(ServerLevel level, UUID ownerId, LivingEntity entity) {
+            boolean owner = entity.getUUID().equals(ownerId);
+            boolean ally = MagicAllies.isAlly(level, ownerId, entity);
             return switch (mode) {
-                case NON_ALLIED -> entity != caster && !MagicAllies.isAlly(caster, entity);
-                case HOSTILE -> entity != caster && !MagicAllies.isAlly(caster, entity) && entity.getType().getCategory() == MobCategory.MONSTER;
-                case PLAYERS -> entity instanceof ServerPlayer player && player != caster && !MagicAllies.isAlly(caster, player);
-                case ALLIES -> MagicAllies.isAlly(caster, entity);
-                case MOBS -> entity instanceof Mob && entity != caster && !MagicAllies.isAlly(caster, entity);
-                case MONSTERS -> entity != caster && !MagicAllies.isAlly(caster, entity) && entity.getType().getCategory() == MobCategory.MONSTER;
-                case PASSIVE -> entity != caster && !MagicAllies.isAlly(caster, entity) && isPassiveCategory(entity.getType().getCategory());
-                case ANIMALS -> entity != caster && !MagicAllies.isAlly(caster, entity) && isAnimalCategory(entity.getType().getCategory());
+                case NON_ALLIED -> !owner && !ally;
+                case HOSTILE -> !owner && !ally && entity.getType().getCategory() == MobCategory.MONSTER;
+                case PLAYERS -> entity instanceof ServerPlayer && !owner && !ally;
+                case ALLIES -> ally;
+                case MOBS -> entity instanceof Mob && !owner && !ally;
+                case MONSTERS -> !owner && !ally && entity.getType().getCategory() == MobCategory.MONSTER;
+                case PASSIVE -> !owner && !ally && isPassiveCategory(entity.getType().getCategory());
+                case ANIMALS -> !owner && !ally && isAnimalCategory(entity.getType().getCategory());
                 case PLAYER_NAME -> entity instanceof ServerPlayer player && player.getGameProfile().getName().equalsIgnoreCase(parameter);
                 case ENTITY_TYPE -> entityTypeMatches(entity, parameter);
-                case ANY -> entity != caster;
+                case ANY -> !owner;
             };
         }
 
@@ -2168,29 +3037,114 @@ public class WorldWards extends SavedData {
         ANY
     }
 
+    public enum TerritoryShape {
+        SPHERE,
+        CUBE,
+        CUSTOM;
+
+        public TerritoryShape next() {
+            return values()[(ordinal() + 1) % values().length];
+        }
+    }
+
+    private static final class WardTerritory {
+        private BlockPos anchor;
+        private TerritoryShape shape;
+        private int radius;
+        private UUID owner;
+        private Set<Long> spaces = Set.of();
+        private List<Long> spaceList = List.of();
+        private AABB bounds;
+        private boolean valid;
+        private boolean needsRefresh = true;
+        private boolean legacyGeometry;
+        private final Set<Long> camouflageHiddenBlocks = new HashSet<>();
+
+        private WardTerritory(BlockPos anchor, TerritoryShape shape, int radius, UUID owner) {
+            this.anchor = anchor.immutable();
+            this.shape = shape;
+            this.radius = radius;
+            this.owner = owner;
+            this.bounds = new AABB(anchor);
+        }
+
+        private void update(ComputedArea area) {
+            this.spaces = area.spaces();
+            this.spaceList = List.copyOf(area.spaces());
+            this.bounds = area.bounds();
+        }
+
+        private void clearGeometry() {
+            this.spaces = Set.of();
+            this.spaceList = List.of();
+            this.bounds = new AABB(anchor);
+            this.valid = false;
+        }
+
+        private void restoreLegacyGeometry(long[] packedSpaces) {
+            Set<Long> restored = new HashSet<>();
+            int minX = Integer.MAX_VALUE;
+            int minY = Integer.MAX_VALUE;
+            int minZ = Integer.MAX_VALUE;
+            int maxX = Integer.MIN_VALUE;
+            int maxY = Integer.MIN_VALUE;
+            int maxZ = Integer.MIN_VALUE;
+            for (long packed : packedSpaces) {
+                BlockPos pos = BlockPos.of(packed);
+                restored.add(packed);
+                minX = Math.min(minX, pos.getX());
+                minY = Math.min(minY, pos.getY());
+                minZ = Math.min(minZ, pos.getZ());
+                maxX = Math.max(maxX, pos.getX());
+                maxY = Math.max(maxY, pos.getY());
+                maxZ = Math.max(maxZ, pos.getZ());
+            }
+            if (restored.isEmpty()) {
+                return;
+            }
+            update(new ComputedArea(Set.copyOf(restored), new AABB(minX, minY, minZ, maxX + 1.0D, maxY + 1.0D, maxZ + 1.0D)));
+            this.valid = true;
+            this.needsRefresh = false;
+            this.legacyGeometry = true;
+        }
+    }
+
     private static final class ActiveWard {
         private final BlockPos anchor;
         private final UUID owner;
         private final String spellKey;
         private final String displayName;
+        private final WardTerritory territory;
         private final Set<Long> spaces;
         private final List<Long> spaceList;
         private final AABB bounds;
         private final Set<Long> camouflageSpaces;
+        private boolean enabled;
+        private int level;
         private final Set<UUID> lockdownEntities = new HashSet<>();
         private final Map<UUID, Integer> cooldowns = new HashMap<>();
         private final Map<UUID, Integer> alarmCooldowns = new HashMap<>();
         private int scanCursor;
+        // Runtime-only. World blocks persist naturally, so after a server restart the
+        // ward performs one inexpensive integrity/carve pass and then remains stable.
+        private boolean airBubbleInitialized;
+        private boolean camouflageInitialized;
+        // Runtime-only migration flag. Light Ward illumination is client-contained;
+        // legacy generated light blocks are removed once after load/creation.
+        private boolean containedLightInitialized;
 
-        private ActiveWard(BlockPos anchor, UUID owner, String spellKey, String displayName, Set<Long> spaces, AABB bounds, Set<Long> camouflageSpaces) {
+        private ActiveWard(BlockPos anchor, UUID owner, String spellKey, String displayName, WardTerritory territory, Set<Long> camouflageSpaces, boolean enabled, int level) {
             this.anchor = anchor;
             this.owner = owner;
             this.spellKey = spellKey;
             this.displayName = displayName;
-            this.spaces = spaces;
-            this.spaceList = List.copyOf(spaces);
-            this.bounds = bounds;
+            this.territory = territory;
+            this.spaces = territory.spaces;
+            this.spaceList = territory.spaceList;
+            this.bounds = territory.bounds;
             this.camouflageSpaces = new HashSet<>(camouflageSpaces);
+            this.enabled = enabled;
+            this.level = Math.max(1, level);
         }
 
         private boolean contains(BlockPos pos) {

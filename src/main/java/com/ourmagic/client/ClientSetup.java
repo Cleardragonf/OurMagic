@@ -1,10 +1,12 @@
 package com.ourmagic.client;
 
 import com.ourmagic.OurMagic;
+import com.ourmagic.client.particle.MagicSpriteParticle;
 import com.ourmagic.registry.ModBlockEntities;
 import com.ourmagic.registry.ModBlocks;
 import com.ourmagic.registry.ModEntities;
 import com.ourmagic.registry.ModMenus;
+import com.ourmagic.registry.ModParticles;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
@@ -13,6 +15,7 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -34,7 +37,6 @@ public final class ClientSetup {
             MenuScreens.register(ModMenus.QUANTUM_STORAGE.get(), QuantumStorageScreen::new);
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.TEMPORARY_SHIELD.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.WARD_BOUNDARY.get(), RenderType.translucent());
-            BlockEntityRenderers.register(ModBlockEntities.WARD_CAMOUFLAGE.get(), WardCamouflageBlockEntityRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.MAGIC_BATTERY.get(), MagicBatteryBlockEntityRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.WARD_STONE.get(), WardStoneBlockEntityRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.MAGIC_RELAY.get(), MagicRelayBlockEntityRenderer::new);
@@ -53,5 +55,20 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.WARLOCK.get(), WarlockRenderer::new);
+    }
+    @SubscribeEvent
+    public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(ModParticles.ARCANE_SPARK.get(), sprites -> new MagicSpriteParticle.Provider(sprites, MagicSpriteParticle.Preset.ARCANE));
+        event.registerSpriteSet(ModParticles.RUNE_GLYPH.get(), sprites -> new MagicSpriteParticle.Provider(sprites, MagicSpriteParticle.Preset.RUNE));
+        event.registerSpriteSet(ModParticles.FIRE_EMBER.get(), sprites -> new MagicSpriteParticle.Provider(sprites, MagicSpriteParticle.Preset.FIRE));
+        event.registerSpriteSet(ModParticles.WATER_GLINT.get(), sprites -> new MagicSpriteParticle.Provider(sprites, MagicSpriteParticle.Preset.WATER));
+        event.registerSpriteSet(ModParticles.WIND_WISP.get(), sprites -> new MagicSpriteParticle.Provider(sprites, MagicSpriteParticle.Preset.WIND));
+        event.registerSpriteSet(ModParticles.EARTH_MOTE.get(), sprites -> new MagicSpriteParticle.Provider(sprites, MagicSpriteParticle.Preset.EARTH));
+        event.registerSpriteSet(ModParticles.STORM_ARC.get(), sprites -> new MagicSpriteParticle.Provider(sprites, MagicSpriteParticle.Preset.STORM));
+        event.registerSpriteSet(ModParticles.LIFE_BLOOM.get(), sprites -> new MagicSpriteParticle.Provider(sprites, MagicSpriteParticle.Preset.LIFE));
+        event.registerSpriteSet(ModParticles.HOLY_MOTE.get(), sprites -> new MagicSpriteParticle.Provider(sprites, MagicSpriteParticle.Preset.HOLY));
+        event.registerSpriteSet(ModParticles.DARK_WISP.get(), sprites -> new MagicSpriteParticle.Provider(sprites, MagicSpriteParticle.Preset.DARK));
+        event.registerSpriteSet(ModParticles.FROST_SHARD.get(), sprites -> new MagicSpriteParticle.Provider(sprites, MagicSpriteParticle.Preset.FROST));
+        event.registerSpriteSet(ModParticles.BLOOD_DROP.get(), sprites -> new MagicSpriteParticle.Provider(sprites, MagicSpriteParticle.Preset.BLOOD));
     }
 }

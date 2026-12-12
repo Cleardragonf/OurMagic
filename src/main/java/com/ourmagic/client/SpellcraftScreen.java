@@ -21,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-public class SpellcraftScreen extends AbstractContainerScreen<SpellcraftMenu> {
+public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> {
     private static final String MOD_ID = "ourmagic";
     private static final int WIDTH = 512;
     private static final int HEIGHT = 410;
@@ -194,27 +194,39 @@ public class SpellcraftScreen extends AbstractContainerScreen<SpellcraftMenu> {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        super.render(graphics, mouseX, mouseY, partialTick);
+        int designMouseX = designMouseX(mouseX);
+        int designMouseY = designMouseY(mouseY);
+
+        // Widgets/slots live in the scaled design coordinate system. Tooltips do not:
+        // GuiGraphics.renderTooltip clamps/positions against the real logical screen.
+        // Render the screen first in design space, then pop the scale and draw tooltip
+        // text at the player's RAW mouse coordinates.
+        pushResponsivePose(graphics);
+        super.render(graphics, designMouseX, designMouseY, partialTick);
+        popResponsivePose(graphics);
+
         renderTooltip(graphics, mouseX, mouseY);
-        renderRequirementTooltip(graphics, mouseX, mouseY);
-        renderPreviewTooltip(graphics, mouseX, mouseY);
+        renderRequirementTooltip(graphics, designMouseX, designMouseY, mouseX, mouseY);
+        renderPreviewTooltip(graphics, designMouseX, designMouseY, mouseX, mouseY);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (mouseX >= leftPos + EFFECT_PANEL_X && mouseX < leftPos + EFFECT_PANEL_X + EFFECT_PANEL_W
-                && mouseY >= topPos + EFFECT_PANEL_Y && mouseY < topPos + EFFECT_PANEL_Y + EFFECT_PANEL_H) {
+        double designX = designMouse(mouseX);
+        double designY = designMouse(mouseY);
+        if (designX >= leftPos + EFFECT_PANEL_X && designX < leftPos + EFFECT_PANEL_X + EFFECT_PANEL_W
+                && designY >= topPos + EFFECT_PANEL_Y && designY < topPos + EFFECT_PANEL_Y + EFFECT_PANEL_H) {
             effectScrollOffset -= (int) Math.signum(delta);
             clampScrolls();
             return true;
         }
-        if (mouseX >= leftPos + SHAPE_PANEL_X && mouseX < leftPos + SHAPE_PANEL_X + SHAPE_PANEL_W
-                && mouseY >= topPos + SHAPE_PANEL_Y && mouseY < topPos + SHAPE_PANEL_Y + SHAPE_PANEL_H) {
+        if (designX >= leftPos + SHAPE_PANEL_X && designX < leftPos + SHAPE_PANEL_X + SHAPE_PANEL_W
+                && designY >= topPos + SHAPE_PANEL_Y && designY < topPos + SHAPE_PANEL_Y + SHAPE_PANEL_H) {
             shapeScrollOffset -= (int) Math.signum(delta);
             clampScrolls();
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return containerMouseScrolled(designX, designY, delta);
     }
 
     @Override
@@ -324,7 +336,7 @@ public class SpellcraftScreen extends AbstractContainerScreen<SpellcraftMenu> {
             String effect = selectedEffects.get(i);
             int x = startX + i * (iconSize + iconGap);
             int y = centerY - 8;
-            blit(graphics, effectIcon(effect), x, y, iconSize, iconSize, 16, 16);
+            blit(graphics, effectIcon(effect), x, y, iconSize, iconSize, 32, 32);
             previewIcons.add(new PreviewIcon(x, y, iconSize, iconSize, Component.literal("Payload: " + titleCase(effect))));
         }
 
@@ -480,25 +492,25 @@ public class SpellcraftScreen extends AbstractContainerScreen<SpellcraftMenu> {
         graphics.drawCenteredString(font, "to craft your spell.", centerX, y + 12, COLOR_TEXT);
     }
 
-    private void renderRequirementTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+    private void renderRequirementTooltip(GuiGraphics graphics, int designMouseX, int designMouseY, int rawMouseX, int rawMouseY) {
         for (RequirementIcon icon : requirementIcons) {
             int x = leftPos + icon.x();
             int y = topPos + icon.y();
-            if (mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16) {
+            if (designMouseX >= x && designMouseX < x + 16 && designMouseY >= y && designMouseY < y + 16) {
                 Component tooltip = icon.requirement().displayName().copy()
                         .append(Component.literal(" " + icon.amount() + "/" + icon.requirement().count()));
-                graphics.renderTooltip(font, tooltip, mouseX, mouseY);
+                graphics.renderTooltip(font, tooltip, rawMouseX, rawMouseY);
                 return;
             }
         }
     }
 
-    private void renderPreviewTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+    private void renderPreviewTooltip(GuiGraphics graphics, int designMouseX, int designMouseY, int rawMouseX, int rawMouseY) {
         for (PreviewIcon icon : previewIcons) {
             int x = leftPos + icon.x();
             int y = topPos + icon.y();
-            if (mouseX >= x && mouseX < x + icon.width() && mouseY >= y && mouseY < y + icon.height()) {
-                graphics.renderTooltip(font, icon.tooltip(), mouseX, mouseY);
+            if (designMouseX >= x && designMouseX < x + icon.width() && designMouseY >= y && designMouseY < y + icon.height()) {
+                graphics.renderTooltip(font, icon.tooltip(), rawMouseX, rawMouseY);
                 return;
             }
         }
@@ -651,7 +663,7 @@ public class SpellcraftScreen extends AbstractContainerScreen<SpellcraftMenu> {
     }
 
     private static void blit(GuiGraphics graphics, ResourceLocation texture, int x, int y, int width, int height, int textureWidth, int textureHeight) {
-        graphics.blit(texture, x, y, 0, 0, width, height, textureWidth, textureHeight);
+        graphics.blit(texture, x, y, width, height, 0.0F, 0.0F, textureWidth, textureHeight, textureWidth, textureHeight);
     }
 
     private class MagicButton extends Button {
@@ -731,7 +743,7 @@ public class SpellcraftScreen extends AbstractContainerScreen<SpellcraftMenu> {
             int iconX = getX() + 11;
             int iconY = getY() + (height - iconSize) / 2;
             if (icon != null) {
-                blit(graphics, icon, iconX, iconY, iconSize, iconSize, 16, 16);
+                blit(graphics, icon, iconX, iconY, iconSize, iconSize, 32, 32);
             }
             if (shapeIconKey != null) {
                 blitShapeIcon(graphics, shapeIconKey, iconX, iconY, iconSize);

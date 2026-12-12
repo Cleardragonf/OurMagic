@@ -26,12 +26,13 @@ public record QuantumStorageDataPacket(BlockPos corePos, ClientQuantumStorageDat
             entries.add(new ClientQuantumStorageData.Entry(i, entry.stack(), entry.count(), entry.capacity()));
         }
         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new QuantumStorageDataPacket(corePos,
-                new ClientQuantumStorageData.Summary(summary.bays(), summary.drives(), summary.used(), summary.capacity()),
+                new ClientQuantumStorageData.Summary(summary.cores(), summary.bays(), summary.drives(), summary.used(), summary.capacity()),
                 entries));
     }
 
     public static void encode(QuantumStorageDataPacket packet, FriendlyByteBuf buffer) {
         buffer.writeBlockPos(packet.corePos);
+        buffer.writeVarInt(packet.summary.cores());
         buffer.writeVarInt(packet.summary.bays());
         buffer.writeVarInt(packet.summary.drives());
         buffer.writeVarInt(packet.summary.used());
@@ -46,7 +47,7 @@ public record QuantumStorageDataPacket(BlockPos corePos, ClientQuantumStorageDat
 
     public static QuantumStorageDataPacket decode(FriendlyByteBuf buffer) {
         BlockPos corePos = buffer.readBlockPos();
-        ClientQuantumStorageData.Summary summary = new ClientQuantumStorageData.Summary(buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
+        ClientQuantumStorageData.Summary summary = new ClientQuantumStorageData.Summary(buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
         List<ClientQuantumStorageData.Entry> entries = buffer.readList(buf -> new ClientQuantumStorageData.Entry(buf.readVarInt(), buf.readItem(), buf.readVarInt(), buf.readVarInt()));
         return new QuantumStorageDataPacket(corePos, summary, entries);
     }

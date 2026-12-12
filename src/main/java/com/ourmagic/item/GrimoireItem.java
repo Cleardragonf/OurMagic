@@ -5,8 +5,8 @@ import com.ourmagic.magic.SpellInstance;
 import com.ourmagic.magic.SpellRegistry;
 import com.ourmagic.network.CraftSpellPacket;
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -27,7 +27,7 @@ public class GrimoireItem extends Item {
     private static final String TAG_SPELLS = "OurMagicSpells";
     private static final String TAG_SELECTED = "OurMagicSelected";
     private static final String TAG_MAGIC_CHARGE = "OurMagicCharge";
-    private static final int MAX_MAGIC_CHARGE = 1000;
+    public static final int MAX_MAGIC_CHARGE = 1000;
     private static final int SPELLCRAFT_CHARGE_COST = 25;
 
     public GrimoireItem(Properties properties) {
@@ -39,7 +39,7 @@ public class GrimoireItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide) {
             if (!player.isShiftKeyDown()) {
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ourmagic.client.GrimoireScreen.open(stack));
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ourmagic.client.GrimoireScreen.open(stack, hand));
             }
             return InteractionResultHolder.success(stack);
         }
@@ -56,7 +56,7 @@ public class GrimoireItem extends Item {
                 }
                 player.displayClientMessage(Component.literal("Added " + paperSpell.displayName() + " to grimoire").withStyle(ChatFormatting.AQUA), false);
             } else {
-                player.displayClientMessage(Component.literal("That grimoire already contains " + paperSpell.displayName()).withStyle(ChatFormatting.YELLOW), false);
+                player.displayClientMessage(Component.literal("That exact spell roll is already in this grimoire.").withStyle(ChatFormatting.YELLOW), false);
             }
             return InteractionResultHolder.success(stack);
         }
@@ -75,7 +75,7 @@ public class GrimoireItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         int count = spellCount(stack);
-        tooltip.add(Component.literal("Stored spells: " + count).withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("Stored spell rolls: " + count).withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.literal("Magic: " + magicCharge(stack) + "/" + MAX_MAGIC_CHARGE).withStyle(magicCharge(stack) > 0 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.RED));
         if (count > 0) {
             SpellInstance selected = selectedSpellInstance(stack);
@@ -84,7 +84,7 @@ public class GrimoireItem extends Item {
                 tooltip.add(Component.literal("Mana: " + selected.manaCost()).withStyle(ChatFormatting.BLUE));
                 tooltip.add(Component.literal(String.format("Cooldown: %.1fs", selected.cooldownTicks() / 20.0F)).withStyle(ChatFormatting.GOLD));
             }
-            tooltip.add(Component.literal("Right click opens spell index").withStyle(ChatFormatting.DARK_GRAY));
+            tooltip.add(Component.literal("Right click opens spell index and selector").withStyle(ChatFormatting.DARK_GRAY));
             tooltip.add(Component.literal("Sneak + right click cycles selected spell").withStyle(ChatFormatting.DARK_GRAY));
         }
     }
@@ -93,39 +93,64 @@ public class GrimoireItem extends Item {
         return addSpell(stack, SpellInstance.fixed(spellKey));
     }
 
+    /**
+     * Stores an exact spell roll. Multiple instances of the same recipe key are allowed when their
+     * rolled/customized stats differ (mana, cooldown, upgrades, name, level, etc.).
+     */
     public static boolean addSpell(ItemStack stack, SpellInstance spell) {
-        String spellKey = spell.key();
-        if (SpellRegistry.get(spellKey) == null || containsSpell(stack, spellKey)) {
+        if (SpellRegistry.get(spell.key()) == null || containsExactSpell(stack, spell)) {
             return false;
         }
 
-        ListTag spells = spells(stack);
-        spells.add(spell.write());
-        stack.getOrCreateTag().put(TAG_SPELLS, spells);
-        stack.getOrCreateTag().putString(CraftSpellPacket.TAG_SPELL_KEY, spellKey);
-        spell.writeTo(stack.getOrCreateTag());
+        ListTag current = spells(stack);
+        int previousCount = current.size();
+        int previousSelected = selectedIndex(stack);
+        current.add(spell.write());
+        stack.getOrCreateTag().put(TAG_SPELLS, current);
         stack.setHoverName(Component.literal("Grimoire").withStyle(ChatFormatting.LIGHT_PURPLE));
+
+        // First spell becomes active. Otherwise preserve the user's active roll and keep the root
+        // compatibility tags synchronized with that selected instance.
+        setSelectedIndex(stack, previousCount == 0 ? 0 : previousSelected);
         return true;
     }
 
     public static String selectedSpell(ItemStack stack) {
-        ListTag spells = spells(stack);
-        if (spells.isEmpty()) {
-            return "";
-        }
+        SpellInstance spell = selectedSpellInstance(stack);
+        return spell == null ? "" : spell.key();
+    }
 
-        int selected = Math.max(0, Math.min(stack.getOrCreateTag().getInt(TAG_SELECTED), spells.size() - 1));
-        return spellAt(spells, selected).key();
+    public static int selectedIndex(ItemStack stack) {
+        int count = spellCount(stack);
+        if (count <= 0) {
+            return -1;
+        }
+        int stored = stack.getOrCreateTag().getInt(TAG_SELECTED);
+        return Math.max(0, Math.min(stored, count - 1));
+    }
+
+    public static boolean setSelectedIndex(ItemStack stack, int index) {
+        ListTag current = spells(stack);
+        if (current.isEmpty() || index < 0 || index >= current.size()) {
+            return false;
+        }
+        stack.getOrCreateTag().putInt(TAG_SELECTED, index);
+        SpellInstance selected = spellAt(current, index);
+        selected.writeTo(stack.getOrCreateTag());
+        return true;
     }
 
     public static SpellInstance selectedSpellInstance(ItemStack stack) {
-        ListTag spells = spells(stack);
-        if (spells.isEmpty()) {
+        int selected = selectedIndex(stack);
+        return selected < 0 ? null : spellInstanceAt(stack, selected);
+    }
+
+    public static SpellInstance spellInstanceAt(ItemStack stack, int index) {
+        ListTag current = spells(stack);
+        if (index < 0 || index >= current.size()) {
             return null;
         }
-
-        int selected = Math.max(0, Math.min(stack.getOrCreateTag().getInt(TAG_SELECTED), spells.size() - 1));
-        return spellAt(spells, selected);
+        return spellAt(current, index);
     }
 
     public static String selectedSpellDisplayName(ItemStack stack) {
@@ -134,35 +159,51 @@ public class GrimoireItem extends Item {
     }
 
     public static boolean hasSelectedSpell(ItemStack stack) {
-        return !selectedSpell(stack).isEmpty();
+        return selectedSpellInstance(stack) != null;
     }
 
     public static List<String> spellKeys(ItemStack stack) {
-        ListTag spells = spells(stack);
+        ListTag current = spells(stack);
         java.util.ArrayList<String> keys = new java.util.ArrayList<>();
-        for (int i = 0; i < spells.size(); i++) {
-            keys.add(spellAt(spells, i).key());
+        for (int i = 0; i < current.size(); i++) {
+            keys.add(spellAt(current, i).key());
         }
         return List.copyOf(keys);
     }
 
     public static List<SpellInstance> spellInstances(ItemStack stack) {
-        ListTag spells = spells(stack);
+        ListTag current = spells(stack);
         java.util.ArrayList<SpellInstance> instances = new java.util.ArrayList<>();
-        for (int i = 0; i < spells.size(); i++) {
-            instances.add(spellAt(spells, i));
+        for (int i = 0; i < current.size(); i++) {
+            instances.add(spellAt(current, i));
         }
         return List.copyOf(instances);
     }
 
+    /** Recipe-key lookup used by Spellcraft knowledge checks. */
     public static boolean containsSpell(ItemStack stack, String spellKey) {
-        ListTag spells = spells(stack);
-        for (int i = 0; i < spells.size(); i++) {
-            if (spellAt(spells, i).key().equals(spellKey)) {
+        ListTag current = spells(stack);
+        for (int i = 0; i < current.size(); i++) {
+            if (spellAt(current, i).key().equals(spellKey)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** Exact-instance lookup used when adding rolls to the book. */
+    public static boolean containsExactSpell(ItemStack stack, SpellInstance candidate) {
+        ListTag current = spells(stack);
+        for (int i = 0; i < current.size(); i++) {
+            if (spellAt(current, i).equals(candidate)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static int spellCount(ItemStack stack) {
+        return spells(stack).size();
     }
 
     public static int magicCharge(ItemStack stack) {
@@ -208,17 +249,9 @@ public class GrimoireItem extends Item {
         if (count <= 0) {
             return;
         }
-
-        int selected = Math.floorMod(stack.getOrCreateTag().getInt(TAG_SELECTED) + offset, count);
-        stack.getOrCreateTag().putInt(TAG_SELECTED, selected);
-        SpellInstance selectedSpell = selectedSpellInstance(stack);
-        if (selectedSpell != null) {
-            selectedSpell.writeTo(stack.getOrCreateTag());
-        }
-    }
-
-    private static int spellCount(ItemStack stack) {
-        return spells(stack).size();
+        int current = Math.max(0, selectedIndex(stack));
+        int selected = Math.floorMod(current + offset, count);
+        setSelectedIndex(stack, selected);
     }
 
     private static ListTag spells(ItemStack stack) {
@@ -227,6 +260,7 @@ public class GrimoireItem extends Item {
             return compound;
         }
 
+        // Migrate legacy string-only grimoires to exact SpellInstance compounds.
         ListTag legacy = stack.getOrCreateTag().getList(TAG_SPELLS, 8);
         if (legacy.isEmpty()) {
             return compound;
@@ -240,10 +274,10 @@ public class GrimoireItem extends Item {
         return migrated;
     }
 
-    private static SpellInstance spellAt(ListTag spells, int index) {
-        if (spells.get(index) instanceof CompoundTag tag) {
+    private static SpellInstance spellAt(ListTag current, int index) {
+        if (current.get(index) instanceof CompoundTag tag) {
             return SpellInstance.fromTag(tag);
         }
-        return SpellInstance.fixed(spells.getString(index));
+        return SpellInstance.fixed(current.getString(index));
     }
 }

@@ -23,6 +23,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.SPELL_FOCUS.get());
                 output.accept(ModItems.GRIMOIRE.get());
                 output.accept(ModItems.GUIDE_BOOK.get());
+                output.accept(ModItems.WARD_BOOK.get());
                 output.accept(ModItems.WARD_TUNER.get());
                 output.accept(ModItems.WARD_DIAGRAM.get());
                 output.accept(ModItems.MAGIC_LINKER.get());

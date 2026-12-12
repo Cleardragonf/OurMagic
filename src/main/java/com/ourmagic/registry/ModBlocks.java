@@ -38,6 +38,10 @@ public final class ModBlocks {
     public static final RegistryObject<Block> WARD_STONE = BLOCKS.register("ward_stone",
             () -> new WardStoneBlock(BlockBehaviour.Properties.copy(Blocks.CRYING_OBSIDIAN)
                     .strength(5.0F, 1200.0F)
+                    // The visible Ward Stone is rendered entirely by its block-entity renderer.
+                    // Do not let the logical full block cull the terrain faces beneath/around it;
+                    // otherwise a camouflage-hidden multiblock can leave black missing-face tiles.
+                    .noOcclusion()
                     .lightLevel(state -> 6)));
     public static final RegistryObject<Block> WARD_CRAFTER = BLOCKS.register("ward_crafter",
             () -> new WardCrafterBlock(BlockBehaviour.Properties.copy(Blocks.ENCHANTING_TABLE)

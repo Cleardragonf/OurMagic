@@ -17,7 +17,7 @@ public class MagicBatteryBlockEntityRenderer implements BlockEntityRenderer<Magi
 
     @Override
     public void render(MagicBatteryBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        MultiblockCuboidRenderer.render(blockEntity, ModBlocks.MAGIC_BATTERY.get(), TEXTURE, poseStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F);
+        MultiblockCuboidRenderer.render(blockEntity, ModBlocks.MAGIC_BATTERY.get(), MagicBatteryBlockEntity.MAX_MULTIBLOCK_BLOCKS, TEXTURE, poseStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F);
     }
 
     @Override

@@ -10,10 +10,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import com.ourmagic.util.ConnectedBlockNetworkCache;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -23,7 +23,6 @@ import java.util.Map;
 import java.util.Set;
 
 final class MultiblockCuboidRenderer {
-    private static final int MAX_BLOCKS = 128;
     private static final Comparator<BlockPos> MASTER_ORDER = Comparator
             .comparingInt((BlockPos pos) -> pos.getY())
             .thenComparingInt(pos -> pos.getX())
@@ -32,14 +31,14 @@ final class MultiblockCuboidRenderer {
     private MultiblockCuboidRenderer() {
     }
 
-    static void render(BlockEntity blockEntity, Block block, ResourceLocation texture, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay,
+    static void render(BlockEntity blockEntity, Block block, int maxBlocks, ResourceLocation texture, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay,
                        float red, float green, float blue) {
         Level level = blockEntity.getLevel();
         if (level == null) {
             return;
         }
 
-        Cluster cluster = cluster(level, blockEntity.getBlockPos(), block);
+        Cluster cluster = cluster(level, blockEntity.getBlockPos(), block, maxBlocks);
         if (cluster == null || !blockEntity.getBlockPos().equals(cluster.master())) {
             return;
         }
@@ -50,11 +49,27 @@ final class MultiblockCuboidRenderer {
         Matrix4f matrix = pose.pose();
         Matrix3f normal = pose.normal();
 
-        Map<FaceLayer, Set<Cell>> layers = new HashMap<>();
+        // Camouflage is position-specific. A connected machine is rendered as one
+        // merged cuboid from its master block, so filtering only the renderer that
+        // happens to own a selected position is insufficient. Build the merged skin
+        // from the currently visible members instead. This keeps a selected non-master
+        // Ward Stone/Battery hidden without hiding the rest of the multiblock.
+        Set<Long> visibleBlocks = new HashSet<>();
         for (long blockKey : cluster.blocks()) {
             BlockPos blockPos = BlockPos.of(blockKey);
+            if (!ClientCamouflageState.shouldHideFromCamera(blockPos)) {
+                visibleBlocks.add(blockKey);
+            }
+        }
+        if (visibleBlocks.isEmpty()) {
+            return;
+        }
+
+        Map<FaceLayer, Set<Cell>> layers = new HashMap<>();
+        for (long blockKey : visibleBlocks) {
+            BlockPos blockPos = BlockPos.of(blockKey);
             for (Direction direction : Direction.values()) {
-                if (!cluster.contains(blockPos.relative(direction))) {
+                if (!visibleBlocks.contains(blockPos.relative(direction).asLong())) {
                     addFace(layers, origin, blockPos, direction);
                 }
             }
@@ -64,34 +79,10 @@ final class MultiblockCuboidRenderer {
         }
     }
 
-    private static Cluster cluster(Level level, BlockPos start, Block block) {
-        if (!level.getBlockState(start).is(block)) {
-            return null;
-        }
-
-        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
-        Set<Long> visited = new HashSet<>();
-        BlockPos master = start.immutable();
-        queue.add(start.immutable());
-
-        while (!queue.isEmpty() && visited.size() < MAX_BLOCKS) {
-            BlockPos pos = queue.removeFirst();
-            if (!visited.add(pos.asLong()) || !level.getBlockState(pos).is(block)) {
-                continue;
-            }
-            if (MASTER_ORDER.compare(pos, master) < 0) {
-                master = pos.immutable();
-            }
-
-            for (Direction direction : Direction.values()) {
-                BlockPos neighbor = pos.relative(direction);
-                if (!visited.contains(neighbor.asLong()) && level.getBlockState(neighbor).is(block)) {
-                    queue.add(neighbor.immutable());
-                }
-            }
-        }
-
-        return new Cluster(master, Set.copyOf(visited));
+    private static Cluster cluster(Level level, BlockPos start, Block block, int maxBlocks) {
+        return ConnectedBlockNetworkCache.resolve(level, start, block, maxBlocks, MASTER_ORDER)
+                .map(network -> new Cluster(network.master(), network.members()))
+                .orElse(null);
     }
 
     private static void addFace(Map<FaceLayer, Set<Cell>> layers, BlockPos origin, BlockPos pos, Direction direction) {

@@ -1,20 +1,52 @@
 {
   "variants": {
-    "level=0": {},
-    "level=1": {},
-    "level=2": {},
-    "level=3": {},
-    "level=4": {},
-    "level=5": {},
-    "level=6": {},
-    "level=7": {},
-    "level=8": {},
-    "level=9": {},
-    "level=10": {},
-    "level=11": {},
-    "level=12": {},
-    "level=13": {},
-    "level=14": {},
-    "level=15": {}
+    "level=0": {
+      "model": "minecraft:block/barrier"
+    },
+    "level=1": {
+      "model": "minecraft:block/barrier"
+    },
+    "level=2": {
+      "model": "minecraft:block/barrier"
+    },
+    "level=3": {
+      "model": "minecraft:block/barrier"
+    },
+    "level=4": {
+      "model": "minecraft:block/barrier"
+    },
+    "level=5": {
+      "model": "minecraft:block/barrier"
+    },
+    "level=6": {
+      "model": "minecraft:block/barrier"
+    },
+    "level=7": {
+      "model": "minecraft:block/barrier"
+    },
+    "level=8": {
+      "model": "minecraft:block/barrier"
+    },
+    "level=9": {
+      "model": "minecraft:block/barrier"
+    },
+    "level=10": {
+      "model": "minecraft:block/barrier"
+    },
+    "level=11": {
+      "model": "minecraft:block/barrier"
+    },
+    "level=12": {
+      "model": "minecraft:block/barrier"
+    },
+    "level=13": {
+      "model": "minecraft:block/barrier"
+    },
+    "level=14": {
+      "model": "minecraft:block/barrier"
+    },
+    "level=15": {
+      "model": "minecraft:block/barrier"
+    }
   }
 }

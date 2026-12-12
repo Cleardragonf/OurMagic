@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "ourmagic:ward_stone",
+    "ourmagic:ward_crafter",
+    "ourmagic:magic_flow_converter",
+    "ourmagic:magic_battery",
+    "ourmagic:magic_relay",
+    "ourmagic:arcane_quarry",
+    "ourmagic:quarry_marker",
+    "ourmagic:crystal_drive_bay",
+    "ourmagic:quantum_storage_core",
+    "ourmagic:arcane_accumulator",
+    "ourmagic:dark_accumulator",
+    "ourmagic:fire_accumulator",
+    "ourmagic:water_accumulator",
+    "ourmagic:earth_accumulator",
+    "ourmagic:life_accumulator",
+    "ourmagic:storm_accumulator",
+    "ourmagic:creative_rf_generator",
+    "ourmagic:ward_perimeter_stone",
+    "ourmagic:teleport_portal"
+  ]
+}

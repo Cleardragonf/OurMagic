@@ -1,6 +1,7 @@
 package com.ourmagic.magic.spell.payloads;
 
 import com.ourmagic.magic.spell.runtime.SpellContext;
+import com.ourmagic.magic.spell.runtime.SpellVfx;
 import com.ourmagic.magic.spell.runtime.SpellBuildContext;
 import com.ourmagic.magic.spell.shapes.SpellTarget;
 
@@ -44,6 +45,7 @@ public class HealPayload implements PayloadEffect {
 
         float amount = living == context.player() ? selfAmount : otherAmount;
         living.heal(amount * context.healingPower());
+        SpellVfx.lifeBlessing(context, living.position().add(0.0D, 0.9D, 0.0D), Math.max(0.55D, living.getBbWidth() + 0.18D));
         context.burst(living.position().add(0, 1.1D, 0), ParticleTypes.HEART, particleCount, 0.55D, 0.02D);
         return true;
     }

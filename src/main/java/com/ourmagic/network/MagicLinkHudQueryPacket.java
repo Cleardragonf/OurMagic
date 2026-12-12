@@ -10,6 +10,8 @@ import com.ourmagic.magic.energy.MagicEnergyReceiver;
 import com.ourmagic.magic.energy.MagicEnergyType;
 import com.ourmagic.magic.ward.WorldWards;
 import com.ourmagic.registry.ModItems;
+import com.ourmagic.registry.ModBlocks;
+import com.ourmagic.storage.QuantumStorageNetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
@@ -87,6 +89,15 @@ public record MagicLinkHudQueryPacket(BlockPos pos) {
         }
 
         BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (tool == HudTool.MAGIC_LINKER && level.getBlockState(pos).is(ModBlocks.QUANTUM_STORAGE_CORE.get())) {
+            QuantumStorageNetwork.Summary storage = QuantumStorageNetwork.summary(level, pos);
+            return new HudData("Quantum Storage Core", List.of(
+                    "Linked cores: " + storage.cores(),
+                    "Bays: " + storage.bays() + "  Drives: " + storage.drives(),
+                    "Stored: " + storage.used() + "/" + storage.capacity(),
+                    "Linker: select one core, then click another"
+            ));
+        }
         if (tool == HudTool.MAGIC_LINKER) {
             Optional<WorldWards.HudSummary> wardMfSummary = WorldWards.magicFlowHudSummary(level, pos);
             if (wardMfSummary.isPresent()) {
@@ -126,7 +137,7 @@ public record MagicLinkHudQueryPacket(BlockPos pos) {
         if (blockEntity instanceof MagicFlowConverterBlockEntity converter) {
             return new HudData("Magic Flow Converter", List.of(
                     "Input: RF or Arcane ME",
-                    "Output: Ward MF",
+                    "Output: Ward Mana",
                     converter.linkedWardCoreSummary()
             ));
         }

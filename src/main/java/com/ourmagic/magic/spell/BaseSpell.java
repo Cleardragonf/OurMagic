@@ -2,6 +2,7 @@ package com.ourmagic.magic.spell;
 
 import com.ourmagic.magic.Spell;
 import com.ourmagic.magic.spell.runtime.SpellContext;
+import com.ourmagic.magic.spell.runtime.SpellCastVfx;
 import com.ourmagic.magic.spell.runtime.SpellEffect;
 import com.ourmagic.magic.spell.modifier.ChainingModifier;
 import com.ourmagic.magic.spell.modifier.MultistrikeModifier;
@@ -111,7 +112,12 @@ public class BaseSpell implements Spell {
             castEffect = modifier.wrap(this, castEffect);
         }
         float multiplier = Math.max(1.0F, Math.min(100.0F, focusMultiplier));
-        return castEffect.cast(new SpellContext(level, player, wand, data, this, 0, 1, multiplier, true, false, java.util.Optional.empty()));
+        SpellContext context = new SpellContext(level, player, wand, data, this, 0, 1, multiplier, true, false, java.util.Optional.empty());
+        boolean cast = castEffect.cast(context);
+        if (cast) {
+            SpellCastVfx.onSuccessfulCast(context);
+        }
+        return cast;
     }
 
     @Override

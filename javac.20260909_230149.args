@@ -1,0 +1,4 @@
+-proc:none
+-XDshould-stop.at=PARSE
+src/main/java/com/ourmagic/magic/spell/runtime/MagicAllies.java
+src/main/java/com/ourmagic/magic/spell/payloads/SummonPayload.java

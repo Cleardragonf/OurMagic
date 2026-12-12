@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 import java.util.Optional;
 
-public class TeleportPortalScreen extends Screen {
+public class TeleportPortalScreen extends ResponsiveScreen {
     private static final int PANEL_W = 360;
     private static final int PANEL_H = 238;
     private static final int ROW_H = 22;
@@ -28,7 +28,7 @@ public class TeleportPortalScreen extends Screen {
     private int scrollOffset;
 
     public TeleportPortalScreen(TeleportPortalDataPacket packet) {
-        super(Component.literal("Teleportation Portal"));
+        super(Component.literal("Teleportation Portal"), PANEL_W, PANEL_H);
         this.source = packet.source();
         this.initialName = packet.name();
         this.entries = packet.entries();
@@ -41,8 +41,9 @@ public class TeleportPortalScreen extends Screen {
 
     @Override
     protected void init() {
-        int left = (width - PANEL_W) / 2;
-        int top = (height - PANEL_H) / 2;
+        super.init();
+        int left = layoutLeft();
+        int top = layoutTop();
         nameBox = new EditBox(font, left + 18, top + 38, PANEL_W - 36, 20, Component.literal("Portal name"));
         nameBox.setMaxLength(40);
         nameBox.setValue(initialName);
@@ -63,34 +64,40 @@ public class TeleportPortalScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        int left = (width - PANEL_W) / 2;
-        int top = (height - PANEL_H) / 2;
+        int designMouseX = designMouseX(mouseX);
+        int designMouseY = designMouseY(mouseY);
+        int left = layoutLeft();
+        int top = layoutTop();
 
+        pushResponsivePose(graphics);
         graphics.fill(left, top, left + PANEL_W, top + PANEL_H, 0xEE100819);
         graphics.fill(left + 4, top + 4, left + PANEL_W - 4, top + PANEL_H - 4, 0xDD1B0E2A);
         graphics.hLine(left + 12, left + PANEL_W - 12, top + 27, 0xFF55E8FF);
         graphics.drawString(font, "Teleportation Portal", left + 18, top + 12, 0xFFEBD6FF, false);
         graphics.drawString(font, "Name", left + 18, top + 28, 0xFFBFA7D8, false);
 
-        super.render(graphics, mouseX, mouseY, partialTick);
-        renderPortalList(graphics, left, top, mouseX, mouseY);
+        super.render(graphics, designMouseX, designMouseY, partialTick);
+        renderPortalList(graphics, left, top, designMouseX, designMouseY);
+        popResponsivePose(graphics);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        int left = (width - PANEL_W) / 2;
-        int top = (height - PANEL_H) / 2;
+        double designX = designMouse(mouseX);
+        double designY = designMouse(mouseY);
+        int left = layoutLeft();
+        int top = layoutTop();
         int listX = left + 18;
         int listY = top + 72;
         int listW = PANEL_W - 36;
-        if (mouseX >= listX && mouseX < listX + listW && mouseY >= listY && mouseY < listY + LIST_ROWS * ROW_H) {
-            int index = scrollOffset + (((int) mouseY - listY) / ROW_H);
+        if (designX >= listX && designX < listX + listW && designY >= listY && designY < listY + LIST_ROWS * ROW_H) {
+            int index = scrollOffset + (((int) designY - listY) / ROW_H);
             if (index >= 0 && index < entries.size()) {
                 selectedTarget = Optional.of(entries.get(index).pos());
                 return true;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return screenMouseClicked(designX, designY, button);
     }
 
     @Override

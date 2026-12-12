@@ -11,13 +11,13 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
-public class ScrySelectionScreen extends Screen {
+public class ScrySelectionScreen extends ResponsiveScreen {
     private static final int WIDTH = 220;
     private static final int ROW_H = 22;
     private final List<ScryMarksPacket.Entry> entries;
 
     private ScrySelectionScreen(List<ScryMarksPacket.Entry> entries) {
-        super(Component.literal("Choose Scry Mark"));
+        super(Component.literal("Choose Scry Mark"), WIDTH, designHeight(entries));
         this.entries = List.copyOf(entries);
     }
 
@@ -27,6 +27,7 @@ public class ScrySelectionScreen extends Screen {
 
     @Override
     protected void init() {
+        super.init();
         clearWidgets();
         int visible = Math.min(entries.size(), 8);
         int left = layoutLeft();
@@ -43,28 +44,24 @@ public class ScrySelectionScreen extends Screen {
                 .build());
     }
 
-    private int designHeight() {
+    private static int designHeight(List<ScryMarksPacket.Entry> entries) {
         return 48 + Math.min(entries.size(), 8) * ROW_H;
-    }
-
-    private int layoutLeft() {
-        return (width - WIDTH) / 2;
-    }
-
-    private int layoutTop() {
-        return (height - designHeight()) / 2;
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
+        int designMouseX = designMouseX(mouseX);
+        int designMouseY = designMouseY(mouseY);
         int visible = Math.min(entries.size(), 8);
         int left = layoutLeft();
         int top = layoutTop();
+        pushResponsivePose(graphics);
         graphics.fill(left, top, left + WIDTH, top + 48 + visible * ROW_H, 0xDD080812);
         graphics.fill(left + 1, top + 1, left + WIDTH - 1, top + 2, 0xFF8C55CC);
         graphics.drawCenteredString(font, title, left + WIDTH / 2, top + 10, 0xFFE8D8FF);
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.render(graphics, designMouseX, designMouseY, partialTick);
+        popResponsivePose(graphics);
     }
 
     @Override

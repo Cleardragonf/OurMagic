@@ -52,7 +52,7 @@ public final class MagicLinkHudOverlay {
             return;
         }
 
-        renderPanel(graphics, minecraft, screenWidth, MagicLinkHudData.title(), MagicLinkHudData.lines());
+        renderPanel(graphics, minecraft, screenWidth, screenHeight, MagicLinkHudData.title(), MagicLinkHudData.lines());
     }
 
     private static boolean holdingHudTool(Minecraft minecraft) {
@@ -62,7 +62,7 @@ public final class MagicLinkHudOverlay {
                 || main.is(ModItems.WARD_TUNER.get()) || off.is(ModItems.WARD_TUNER.get());
     }
 
-    private static void renderPanel(GuiGraphics graphics, Minecraft minecraft, int screenWidth, String title, List<String> lines) {
+    private static void renderPanel(GuiGraphics graphics, Minecraft minecraft, int screenWidth, int screenHeight, String title, List<String> lines) {
         int width = Math.max(150, minecraft.font.width(title) + 22);
         for (String line : lines) {
             width = Math.max(width, line.startsWith("@bar|") ? 190 : minecraft.font.width(line) + 22);
@@ -72,13 +72,17 @@ public final class MagicLinkHudOverlay {
         for (String line : lines) {
             height += line.startsWith("@bar|") ? 18 : 11;
         }
-        int x = (screenWidth - width) / 2;
+        float scale = ScreenScale.forDesign(minecraft, screenWidth, screenHeight, Math.max(330, width), height + 20);
+        int virtualWidth = Math.max(1, Math.round(screenWidth / scale));
+        int x = (virtualWidth - width) / 2;
         int y = 8;
 
+        graphics.pose().pushPose();
+        graphics.pose().scale(scale, scale, 1.0F);
         graphics.fill(x, y, x + width, y + height, 0xCC070711);
         graphics.fill(x, y, x + width, y + 1, 0xFFC66CFF);
         graphics.fill(x, y + height - 1, x + width, y + height, 0xAA000000);
-        graphics.drawCenteredString(minecraft.font, Component.literal(title), screenWidth / 2, y + 5, 0xFFEBD6FF);
+        graphics.drawCenteredString(minecraft.font, Component.literal(title), virtualWidth / 2, y + 5, 0xFFEBD6FF);
         int lineY = y + 18;
         for (String line : lines) {
             if (line.startsWith("@bar|")) {
@@ -89,6 +93,7 @@ public final class MagicLinkHudOverlay {
                 lineY += 11;
             }
         }
+        graphics.pose().popPose();
     }
 
     private static void renderProgressBar(GuiGraphics graphics, Minecraft minecraft, int x, int y, int width, String encoded) {

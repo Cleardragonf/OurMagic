@@ -5,6 +5,7 @@ import com.ourmagic.magic.Spell;
 import com.ourmagic.magic.spell.runtime.MagicDamageSources;
 import com.ourmagic.magic.spell.runtime.SpellBuildContext;
 import com.ourmagic.magic.spell.runtime.SpellContext;
+import com.ourmagic.magic.spell.runtime.SpellVfx;
 import com.ourmagic.magic.spell.shapes.SpellTarget;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -50,8 +51,7 @@ public class RunePayload implements PayloadEffect {
         Vec3 position = target.block().map(block -> block.above().getCenter()).orElse(target.position());
         int lifetime = Math.round(LIFETIME_TICKS * context.durationMultiplier());
         RUNES.add(new PlacedRune(serverLevel, position, lifetime, context.withCastIteration(context.castIndex(), context.castCount(), context.modifierPower()), List.copyOf(triggeredPayloads)));
-        context.ring(position, ParticleTypes.ENCHANT, 0.85D, 32);
-        context.burst(position, ParticleTypes.WITCH, 18, 0.25D, 0.01D);
+        SpellVfx.arcaneRunePlaced(context, position);
         return true;
     }
 
@@ -71,7 +71,7 @@ public class RunePayload implements PayloadEffect {
 
             rune.ticks--;
             if (rune.level.getGameTime() % 8 == 0) {
-                rune.context.ring(rune.position, ParticleTypes.ENCHANT, 0.75D, 18);
+                SpellVfx.arcaneRunePulse(rune.context, rune.position, 0.75D);
             }
 
             AABB triggerArea = new AABB(rune.position, rune.position).inflate(TRIGGER_RADIUS * rune.context.radiusMultiplier(), 0.8D, TRIGGER_RADIUS * rune.context.radiusMultiplier());
@@ -82,8 +82,7 @@ public class RunePayload implements PayloadEffect {
 
             LivingEntity trigger = entities.get(0);
             SpellTarget target = SpellTarget.living(trigger);
-            rune.context.burst(rune.position, ParticleTypes.FLASH, 1, 0.0D, 0.0D);
-            rune.context.burst(rune.position, ParticleTypes.ENCHANT, 45, 0.75D, 0.04D);
+            SpellVfx.arcaneRuneTrigger(rune.context, rune.position);
             if (rune.payloads.isEmpty()) {
                 trigger.hurt(MagicDamageSources.playerMagic(rune.level, rune.context.player()), 3.0F * rune.context.damagePower());
             } else {

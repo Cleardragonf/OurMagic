@@ -4,8 +4,11 @@ import com.ourmagic.registry.ModBlockEntities;
 import com.ourmagic.registry.ModBlocks;
 import com.ourmagic.network.ModNetwork;
 import com.ourmagic.network.TeleportPortalDataPacket;
+import com.ourmagic.network.TeleportPortalBeamPacket;
 import com.ourmagic.magic.spell.runtime.MagicAllies;
+import com.ourmagic.magic.ward.WorldWards;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -164,12 +167,26 @@ public class TeleportPortalBlockEntity extends BlockEntity {
             entity.teleportTo(x, y, z);
         }
         entity.resetFallDistance();
-        level.sendParticles(net.minecraft.core.particles.ParticleTypes.PORTAL,
-                worldPosition.getX() + 0.5D, worldPosition.getY() + 0.15D, worldPosition.getZ() + 0.5D,
-                35, 0.55D, 0.05D, 0.55D, 0.08D);
-        level.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL,
-                targetPortal.getX() + 0.5D, targetPortal.getY() + 0.15D, targetPortal.getZ() + 0.5D,
-                35, 0.55D, 0.05D, 0.55D, 0.08D);
+        sendTeleportParticles(level, net.minecraft.core.particles.ParticleTypes.PORTAL, worldPosition, targetPortal);
+        sendTeleportParticles(level, net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, targetPortal, worldPosition);
+    }
+
+    private static void sendTeleportParticles(ServerLevel level, ParticleOptions particle, BlockPos portalPos, BlockPos linkedPortalPos) {
+        double x = portalPos.getX() + 0.5D;
+        double y = portalPos.getY() + 0.15D;
+        double z = portalPos.getZ() + 0.5D;
+        for (ServerPlayer viewer : level.players()) {
+            // Treat a teleport as one visual event. If either endpoint is concealed
+            // from this viewer, suppress both bursts so the visible endpoint cannot
+            // reveal that a hidden portal was just used. Manual camouflage selection
+            // is honored as well as whole-territory concealment.
+            if (WorldWards.hideParticleEffectFrom(level, viewer.blockPosition(), portalPos)
+                    || WorldWards.hideParticleEffectFrom(level, viewer.blockPosition(), linkedPortalPos)) {
+                continue;
+            }
+            level.sendParticles(viewer, particle, true, x, y, z,
+                    35, 0.55D, 0.05D, 0.55D, 0.08D);
+        }
     }
 
     public long beamTick() {
@@ -325,7 +342,30 @@ public class TeleportPortalBlockEntity extends BlockEntity {
     private void triggerBeam(ServerLevel level, int direction) {
         beamTick = level.getGameTime();
         beamDirection = direction;
-        setChangedAndUpdate();
+        setChanged();
+
+        // Do NOT call sendBlockUpdated here. Camouflage hides manually selected
+        // portal blocks client-side by replacing them with AIR. A vanilla block
+        // update would momentarily restore the real portal block every time the
+        // portal activates, producing the visible flash reported by players.
+        // Only synchronize the transient beam state to clients that are tracking
+        // this chunk. Visible portals still animate normally; hidden portals never
+        // receive a block-state refresh that can punch through the camouflage.
+        ModNetwork.CHANNEL.send(
+                PacketDistributor.TRACKING_CHUNK.with(() -> level.getChunkAt(worldPosition)),
+                new TeleportPortalBeamPacket(worldPosition, beamTick, beamDirection));
+    }
+
+    /**
+     * Client-only visual update used by TeleportPortalBeamPacket. It intentionally
+     * does not mutate BlockState or mark the block entity changed.
+     */
+    public void applyClientBeam(long tick, int direction) {
+        if (level == null || !level.isClientSide) {
+            return;
+        }
+        beamTick = tick;
+        beamDirection = direction;
     }
 
     private static boolean isInsidePortalRadius(Entity entity, BlockPos pos) {

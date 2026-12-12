@@ -1,6 +1,8 @@
 package com.ourmagic.magic.spell.payloads;
 
 import com.ourmagic.magic.spell.runtime.SpellContext;
+import com.ourmagic.magic.spell.runtime.SpellCastVfx;
+import com.ourmagic.magic.spell.runtime.SpellVfx;
 import com.ourmagic.magic.spell.runtime.SpellBuildContext;
 import com.ourmagic.magic.spell.shapes.SpellTarget;
 
@@ -51,10 +53,12 @@ public class FireballPayload implements PayloadEffect {
         fireball.setDeltaMovement(fireball.getDeltaMovement().scale(context.data().activeDamageMultiplier() * context.focusPower(Spell.FocusEffect.DAMAGE)));
         context.level().addFreshEntity(fireball);
         if (i == 0) {
+            Vec3 previewEnd = start.add(direction.normalize().scale(3.5D));
             if (!context.selfShape() && !context.areaCast()) {
-                context.beam(context.player().getEyePosition().add(context.player().getLookAngle().scale(8)), ParticleTypes.FLAME);
+                SpellVfx.fireBeam(context, start, previewEnd);
             }
-            context.burst(start, ParticleTypes.LAVA, 8, 0.12D, 0.04D);
+            SpellVfx.fireCharge(context, start);
+            SpellCastVfx.fireballLaunchCircle(context, start, direction);
         }
         return true;
     }

@@ -7,6 +7,8 @@ import com.ourmagic.block.entity.MagicRelayBlockEntity;
 import com.ourmagic.block.entity.TeleportPortalBlockEntity;
 import com.ourmagic.block.entity.WardStoneBlockEntity;
 import com.ourmagic.magic.energy.MagicEnergyReceiver;
+import com.ourmagic.storage.QuantumStorageLinks;
+import com.ourmagic.registry.ModBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -52,15 +54,16 @@ public class MagicLinkerItem extends Item {
             return InteractionResult.CONSUME;
         }
 
-        if ((clickedEntity instanceof MagicAccumulatorBlockEntity || clickedEntity instanceof MagicBatteryBlockEntity || clickedEntity instanceof MagicFlowConverterBlockEntity || clickedEntity instanceof MagicRelayBlockEntity || clickedEntity instanceof TeleportPortalBlockEntity) && !hasSource(context)) {
+        if ((clickedEntity instanceof MagicAccumulatorBlockEntity || clickedEntity instanceof MagicBatteryBlockEntity || clickedEntity instanceof MagicFlowConverterBlockEntity || clickedEntity instanceof MagicRelayBlockEntity || clickedEntity instanceof TeleportPortalBlockEntity || isQuantumCore(serverLevel, clicked)) && !hasSource(context)) {
             rememberSource(context, serverLevel, clicked);
-            player.displayClientMessage(Component.literal("Magic Linker source set to " + sourceName(clickedEntity) + " at " + clicked.toShortString() + ".")
+            String name = isQuantumCore(serverLevel, clicked) ? "Quantum Storage Core" : sourceName(clickedEntity);
+            player.displayClientMessage(Component.literal("Magic Linker source set to " + name + " at " + clicked.toShortString() + ".")
                     .withStyle(ChatFormatting.AQUA), false);
             return InteractionResult.CONSUME;
         }
 
         if (!hasSource(context)) {
-            player.displayClientMessage(Component.literal("Click an accumulator, Magic Battery, or Magic Flow Converter first, then a compatible target.").withStyle(ChatFormatting.YELLOW), false);
+            player.displayClientMessage(Component.literal("Click a magic source or Quantum Storage Core first, then a compatible target.").withStyle(ChatFormatting.YELLOW), false);
             return InteractionResult.CONSUME;
         }
 
@@ -72,6 +75,16 @@ public class MagicLinkerItem extends Item {
 
         BlockPos sourcePos = BlockPos.of(context.getItemInHand().getOrCreateTag().getLong(TAG_SOURCE));
         BlockEntity sourceEntity = level.getBlockEntity(sourcePos);
+
+        if (isQuantumCore(serverLevel, sourcePos)) {
+            if (!isQuantumCore(serverLevel, clicked)) {
+                player.displayClientMessage(Component.literal("Quantum Storage Cores link only to other Quantum Storage Cores.").withStyle(ChatFormatting.YELLOW), false);
+                return InteractionResult.CONSUME;
+            }
+            QuantumStorageLinks.LinkResult result = QuantumStorageLinks.get(serverLevel).toggleLink(serverLevel, sourcePos, clicked, player);
+            player.displayClientMessage(Component.literal(result.message()).withStyle(result.success() ? ChatFormatting.AQUA : ChatFormatting.RED), false);
+            return InteractionResult.CONSUME;
+        }
         if (sourceEntity instanceof MagicFlowConverterBlockEntity converter) {
             if (WardStoneBlockEntity.findMultiblock(serverLevel, clicked).isEmpty()) {
                 player.displayClientMessage(Component.literal("Magic Flow Converters link to Ward Stones.").withStyle(ChatFormatting.YELLOW), false);
@@ -138,6 +151,10 @@ public class MagicLinkerItem extends Item {
             return blockEntity;
         }
         return WardStoneBlockEntity.getOrCreate(level, pos).map(wardStone -> (BlockEntity) wardStone).orElse(null);
+    }
+
+    private static boolean isQuantumCore(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).is(ModBlocks.QUANTUM_STORAGE_CORE.get());
     }
 
     private static java.util.Optional<MagicEnergyReceiver> magicReceiver(ServerLevel level, BlockPos pos) {

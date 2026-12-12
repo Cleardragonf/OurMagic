@@ -41,7 +41,7 @@ public class QuantumStorageMenu extends AbstractContainerMenu {
     }
 
     public QuantumStorageNetwork.Summary summary() {
-        return player.level() instanceof ServerLevel serverLevel ? QuantumStorageNetwork.summary(serverLevel, corePos) : new QuantumStorageNetwork.Summary(0, 0, 0, 0);
+        return player.level() instanceof ServerLevel serverLevel ? QuantumStorageNetwork.summary(serverLevel, corePos) : new QuantumStorageNetwork.Summary(1, 0, 0, 0, 0);
     }
 
     @Override

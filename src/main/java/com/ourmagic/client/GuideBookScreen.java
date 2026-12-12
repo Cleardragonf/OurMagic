@@ -1,6 +1,10 @@
 package com.ourmagic.client;
 
+import com.ourmagic.client.GuideBookContent.Chapter;
+import com.ourmagic.client.GuideBookContent.Page;
+import com.ourmagic.client.GuideBookContent.Visual;
 import com.ourmagic.registry.ModItems;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -11,11 +15,16 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
 import java.util.List;
 
-public class GuideBookScreen extends Screen {
+public class GuideBookScreen extends ResponsiveScreen {
     private static final int WIDTH = 580;
     private static final int HEIGHT = 320;
+    private static final int RESPONSIVE_WIDTH = WIDTH + 64;
+    private static final int BOOK_PAD_X = 32;
     private static final int PAGE_W = 258;
     private static final int PAGE_H = 292;
     private static final int LEFT_PAGE_X = 18;
@@ -27,203 +36,23 @@ public class GuideBookScreen extends Screen {
     private static final int GOLD = 0xFF6F430E;
     private static final int PURPLE = 0xFF5B147F;
     private static final int HEADER_BG = 0x22FFFFFF;
-    private static final List<Chapter> CHAPTERS = List.of(
-            new Chapter("Wands", "Using magic", List.of(
-                    new Page("First Steps", "What a wand is", List.of(
-                            "A wand is your main casting tool. Hold it in either hand to use known spells.",
-                            "Every normal wand has its own spell list, power value, cooldowns, and hot slots.",
-                            "Crafted wands are random, so two wands made from the same items may be different."
-                    )),
-                    new Page("Casting", "Using the selected spell", List.of(
-                            "Hold a wand and right-click to cast the active spell.",
-                            "Casting spends mana and puts that spell on cooldown.",
-                            "The HUD shows the active spell, mana cost, cooldown, and your current mana."
-                    )),
-                    new Page("Hot Spells", "Fast selection", List.of(
-                            "Each wand has six hot spell slots for spells you use often.",
-                            "Press 1-6 while holding a wand to select one.",
-                            "These keys select wand spells without changing your normal hotbar item."
-                    )),
-                    new Page("Editing Slots", "Shift cursor mode", List.of(
-                            "Hold Shift while holding a wand to open its spell list cursor.",
-                            "Click a spell in the list, then press 1-6 to place it in that hot slot.",
-                            "Release Shift to return to normal movement and vanilla mouse wheel scrolling."
-                    )),
-                    new Page("Focus Cast", "Careful aiming", List.of(
-                            "Some spells benefit from focused casting when you take time to aim.",
-                            "Use the focus controls shown by the HUD to charge a steadier cast.",
-                            "Focus is most useful for range, damage, radius, duration, or utility-heavy spells."
-                    )),
-                    new Page("Chant Cast", "Charged words", List.of(
-                            "Chanting lets a wand build a stronger cast before release.",
-                            "The chant HUD shows the current phrase and charge progress.",
-                            "Cancel the chant if the target changes or you no longer want to spend the mana."
-                    ))
-            )),
-            new Chapter("Crafting", "Making wands", List.of(
-                    new Page("Basic Wand", "Exact ingredients", List.of(
-                            "Craft a wand with exactly 2 sticks, 1 amethyst shard, and 1 glowstone dust.",
-                            "The recipe is shapeless. Put the four items anywhere in a 2x2 or 3x3 grid.",
-                            "No extra items may be in the grid, or the recipe will not match."
-                    ), PageVisual.WAND_SHAPELESS),
-                    new Page("Example Layout", "One valid pattern", List.of(
-                            "Top left: amethyst shard. Top right: glowstone dust.",
-                            "Middle left: stick. Bottom left: stick.",
-                            "This is only an example. Any arrangement works if the item counts are correct."
-                    ), PageVisual.WAND_GRID),
-                    new Page("What Rolls", "Why wands differ", List.of(
-                            "A crafted wand rolls a starting spell from the spell registry.",
-                            "It also rolls a power value, so some wands naturally cast stronger than others.",
-                            "A small number of crafted wands begin with extra known spells."
-                    )),
-                    new Page("Rerolling", "Trying for better starts", List.of(
-                            "Craft more wands when you want a different starting spell.",
-                            "Keep useful rolls even if they are not your main wand.",
-                            "Spare wands can be merged later to collect their spells."
-                    )),
-                    new Page("Combining", "Anvil wand merging", List.of(
-                            "Put two wands on an anvil to create a combined wand.",
-                            "The result keeps known spells from both wands when possible.",
-                            "This is the easiest way to build one wand with many useful options."
-                    ), PageVisual.WAND_COMBINE),
-                    new Page("Modifiers", "Crafting upgrades", List.of(
-                            "Craft a wand together with one modifier item to add that modifier.",
-                            "The wand keeps its spells and gains one level of that modifier.",
-                            "Each modifier type uses one modifier slot and can stack up to level 25."
-                    ), PageVisual.WAND_MODIFIER),
-                    new Page("Modifier Items", "What each item means", List.of(
-                            "Hover each item to see its modifier.",
-                            "The tooltip shows the per-level gain and the practical range."
-                    ), PageVisual.MODIFIER_ITEMS),
-                    new Page("Modifier Effects", "How they help", List.of(
-                            "Haste lowers cooldowns. Focus lowers mana cost and improves focus power.",
-                            "Potency improves damage. Hardness improves non-damage utility.",
-                            "Elasticity improves range and radius. Wisdom improves spell XP gain."
-                    ))
-            )),
-            new Chapter("Learning", "Finding spells", List.of(
-                    new Page("Sources", "Where recipes come from", List.of(
-                            "Crafted and found wands can teach you what spells exist.",
-                            "Arcane Knowledge books can reveal spell recipes.",
-                            "Grimoires store crafted spells and can provide known recipes later."
-                    )),
-                    new Page("Knowledge", "Books and grimoires", List.of(
-                            "Use Arcane Knowledge when you want to discover a recipe.",
-                            "Use a grimoire when you want a permanent spell library.",
-                            "Use spell paper when you want a portable recipe result from Spellcraft."
-                    )),
-                    new Page("Spell Paper", "Portable recipes", List.of(
-                            "Spell paper carries one crafted spell recipe.",
-                            "Use it to teach a wand or save a useful build for later.",
-                            "Paper is helpful when you are not ready to commit a spell to your main wand."
-                    )),
-                    new Page("Ward Diagrams", "Ward-only recipes", List.of(
-                            "Ward recipes are drawn as Ward Diagrams instead of being taught to wands.",
-                            "Use a Ward Diagram on the master Ward Stone to cast it into the ward volume.",
-                            "A Ward Diagram is consumed when the ward is successfully applied."
-                    ))
-            )),
-            new Chapter("Spellcraft", "Building spells", List.of(
-                    new Page("Opening", "Where to craft", List.of(
-                            "Use a wand on an enchanting table to open Spellcraft.",
-                            "Choose one or more effects, then choose a shape.",
-                            "The preview shows what will be crafted."
-                    )),
-                    new Page("Effects", "What the spell does", List.of(
-                            "Effects are payloads like Arrow, Lightning, Heal, Fortify, or Shield.",
-                            "Your wand level controls how many effects can be combined.",
-                            "Unavailable effects are hidden until you have a recipe source."
-                    )),
-                    new Page("Defenses", "Protective magic", List.of(
-                            "Fortify, Fireguard, Fallguard, Blastguard, Agility, Mana Shield, and Life Ward are defensive effects.",
-                            "Some grant vanilla buffs. Mana Shield and Life Ward use OurMagic status logic.",
-                            "Fallguard blocks fall damage. Blastguard blocks explosion damage."
-                    )),
-                    new Page("Combos", "Multiple effects", List.of(
-                            "A spell can contain more than one effect when your wand level allows it.",
-                            "Combined effects share one shape, so choose effects that make sense together.",
-                            "Complex spells cost more materials and often more mana."
-                    )),
-                    new Page("Shapes", "How the spell travels", List.of(
-                            "Shapes decide delivery: target, area, point, block, and more.",
-                            "Only shapes compatible with the selected effects are shown.",
-                            "Shapes also require matching talisman items."
-                    )),
-                    new Page("Preview", "Check before crafting", List.of(
-                            "The Spellcraft preview shows the final spell before you spend materials.",
-                            "Check the effect list, shape, mana cost, and cooldown.",
-                            "If something is missing, review the red ingredient counts."
-                    )),
-                    new Page("Outputs", "Where the result goes", List.of(
-                            "Add to Wand teaches the held wand.",
-                            "Make Spell Paper creates a portable spell recipe.",
-                            "Ward recipes make Ward Diagrams and can only be applied to Ward Stones.",
-                            "Add to Grimoire stores non-ward spells in a grimoire."
-                    ))
-            )),
-            new Chapter("Ingredients", "Costs and requirements", List.of(
-                    new Page("Reading Costs", "Icons over walls of text", List.of(
-                            "Spellcraft shows required items as icons.",
-                            "Hover an icon to see the item name and count.",
-                            "Green counts are ready; red counts need more items."
-                    )),
-                    new Page("Effect Items", "Payload materials", List.of(
-                            "Each effect has its own reagent list.",
-                            "Arrow needs arrows and feathers; Lightning uses a talisman.",
-                            "More advanced effects tend to need rarer ingredients."
-                    )),
-                    new Page("Talisman Idea", "Shape unlocks", List.of(
-                            "Talismans act like keys for spell shapes.",
-                            "If a shape is missing, you probably do not have its talisman.",
-                            "Keep spare talismans near your enchanting table for easier crafting."
-                    )),
-                    new Page("Shape Items", "Talisman gates", List.of(
-                            "Target uses Seeker; Self uses Anchor.",
-                            "Area shapes use stronger talismans and may need multiples.",
-                            "Having at least one shape item lets that shape appear."
-                    )),
-                    new Page("Reading Failure", "When a button is disabled", List.of(
-                            "A disabled craft action usually means missing items or no valid output.",
-                            "Hover item icons to see exact names and counts.",
-                            "Try a simpler effect or shape when early-game supplies are limited."
-                    ))
-            )),
-            new Chapter("Upgrades", "Growing stronger", List.of(
-                    new Page("Spell Upgrades", "Main-hand wand and anvil", List.of(
-                            "Use a wand on an anvil from the main hand.",
-                            "Pick a spell, then spend spell points on upgrades.",
-                            "Upgrades can increase damage, healing, range, radius, duration, or chaining."
-                    )),
-                    new Page("Magic Levels", "Player progression", List.of(
-                            "Successful casts give spell XP to the wand spell.",
-                            "You also gain about 10 percent of that as magic XP.",
-                            "Magic levels grant magic points for player upgrades."
-                    )),
-                    new Page("Wand Level", "Unlocking complexity", List.of(
-                            "A wand's level grows as its spells are used.",
-                            "Higher wand levels support more ambitious spellcraft.",
-                            "Keep casting useful spells instead of leaving them unused in storage."
-                    )),
-                    new Page("Player Upgrades", "Offhand wand and anvil", List.of(
-                            "Hold a wand in the offhand and use an anvil.",
-                            "Spend magic points on Max Mana or Mana Regeneration.",
-                            "These upgrades stay with your player."
-                    )),
-                    new Page("Upgrade Advice", "Choosing first", List.of(
-                            "Max Mana helps with expensive spells and long fights.",
-                            "Mana Regeneration helps frequent casting and exploration.",
-                            "Spell upgrades are best spent on spells you actually keep equipped."
-                    ))
-            ))
-    );
+    private static final List<Chapter> CHAPTERS = GuideBookContent.CHAPTERS;
+    private static final int TEXT_TOP = 46;
+    private static final int TEXT_AREA_H = PAGE_H - 48 - TEXT_TOP;
+    private static final int TEXT_X = 24;
+    private static final int TEXT_W = 212;
+    private static final int LINE_H = 10;
+    private static final int GAP_H = 5;
+    private static final int CHAPTER_ROW_H = 26;
 
     private int chapter;
     private int page;
     private int chapterScroll;
     private List<Component> hoveredTooltip = List.of();
+    private List<List<Sheet>> sheets = List.of();
 
     private GuideBookScreen() {
-        super(Component.literal("OurMagic Guide"));
+        super(Component.literal("OurMagic Guide"), RESPONSIVE_WIDTH, HEIGHT);
     }
 
     public static void open() {
@@ -232,16 +61,23 @@ public class GuideBookScreen extends Screen {
 
     @Override
     protected void init() {
+        super.init();
+        buildSheets();
         rebuildButtons();
     }
 
     private void rebuildButtons() {
         clearWidgets();
-        int left = layoutLeft();
+        clampPage();
+        ensureChapterVisible();
+        int left = bookLeft();
         int top = layoutTop();
+        int count = Math.max(1, CHAPTERS.size());
+        int spacing = Math.min(32, (HEIGHT - 28) / count);
+        int tabHeight = Math.min(20, spacing - 1);
         for (int i = 0; i < CHAPTERS.size(); i++) {
             int index = i;
-            BookmarkButton tab = new BookmarkButton(left - 28, top + 40 + i * 32, index, b -> {
+            BookmarkButton tab = new BookmarkButton(left - 28, top + 14 + i * spacing, tabHeight, index, b -> {
                 chapter = index;
                 page = 0;
                 rebuildButtons();
@@ -263,42 +99,190 @@ public class GuideBookScreen extends Screen {
                 .build());
     }
 
-    private int layoutLeft() {
-        return (width - WIDTH) / 2;
+    private void clampPage() {
+        if (sheets.isEmpty()) {
+            return;
+        }
+        chapter = Math.max(0, Math.min(chapter, sheets.size() - 1));
+        page = Math.max(0, Math.min(page, sheets.get(chapter).size() - 1));
     }
 
-    private int layoutTop() {
-        return (height - HEIGHT) / 2;
+    private void ensureChapterVisible() {
+        int visible = visibleChapterRows();
+        if (chapter < chapterScroll) {
+            chapterScroll = chapter;
+        } else if (chapter >= chapterScroll + visible) {
+            chapterScroll = chapter - visible + 1;
+        }
+        clampChapterScroll();
+    }
+
+    /**
+     * Wraps every guide page to the real font width and splits long topics across several book pages,
+     * so no text is ever cut off at the bottom of a page.
+     */
+    private void buildSheets() {
+        List<List<Sheet>> all = new ArrayList<>();
+        for (Chapter c : CHAPTERS) {
+            List<Sheet> list = new ArrayList<>();
+            for (Page p : c.pages()) {
+                List<Row> rows = layoutRows(p);
+                int firstCap = TEXT_AREA_H - visualHeight(p.visual());
+                List<List<Row>> parts = new ArrayList<>();
+                List<Row> current = new ArrayList<>();
+                int used = 0;
+                int cap = firstCap;
+                for (Row row : rows) {
+                    if (row.text() == null) {
+                        if (!current.isEmpty() && used + row.height() <= cap) {
+                            current.add(row);
+                            used += row.height();
+                        }
+                        continue;
+                    }
+                    int needed = row.heading() ? row.height() * 2 : row.height();
+                    if (used + needed > cap && !current.isEmpty()) {
+                        trimTrailingGap(current);
+                        parts.add(current);
+                        current = new ArrayList<>();
+                        used = 0;
+                        cap = TEXT_AREA_H;
+                    }
+                    current.add(row);
+                    used += row.height();
+                }
+                trimTrailingGap(current);
+                if (!current.isEmpty() || parts.isEmpty()) {
+                    parts.add(current);
+                }
+                for (int i = 0; i < parts.size(); i++) {
+                    list.add(new Sheet(p, i, parts.size(), List.copyOf(parts.get(i))));
+                }
+            }
+            all.add(list);
+        }
+        sheets = all;
+    }
+
+    private static void trimTrailingGap(List<Row> rows) {
+        while (!rows.isEmpty() && rows.get(rows.size() - 1).text() == null) {
+            rows.remove(rows.size() - 1);
+        }
+    }
+
+    private List<Row> layoutRows(Page p) {
+        List<Row> rows = new ArrayList<>();
+        for (String raw : p.lines()) {
+            Component text;
+            int color = INK;
+            boolean heading = false;
+            if (raw.startsWith("# ")) {
+                text = Component.literal(raw.substring(2)).withStyle(ChatFormatting.BOLD);
+                color = PURPLE;
+                heading = true;
+            } else if (raw.startsWith("! ")) {
+                text = Component.literal(raw.substring(2));
+                color = GOLD;
+            } else {
+                text = Component.literal("- " + raw);
+            }
+            for (FormattedCharSequence wrapped : font.split(text, TEXT_W)) {
+                rows.add(new Row(wrapped, color, LINE_H, heading));
+            }
+            if (!heading) {
+                rows.add(new Row(null, 0, GAP_H, false));
+            }
+        }
+        return rows;
+    }
+
+    private static int visualHeight(Visual visual) {
+        return switch (visual) {
+            case WAND_SHAPELESS, WAND_COMBINE, WAND_MODIFIER -> 43;
+            case WAND_GRID -> 67;
+            case MODIFIER_ITEMS -> 72;
+            case NONE -> 0;
+        };
+    }
+
+    private List<Sheet> currentSheets() {
+        return sheets.isEmpty() ? List.of() : sheets.get(chapter);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_RIGHT || keyCode == GLFW.GLFW_KEY_PAGE_DOWN) {
+            nextPage();
+            rebuildButtons();
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_PAGE_UP) {
+            previousPage();
+            rebuildButtons();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        double designX = designMouse(mouseX);
+        double designY = designMouse(mouseY);
+        if (button == 0) {
+            int pageX = bookLeft() + LEFT_PAGE_X;
+            int listTop = layoutTop() + CONTENT_Y + 44;
+            if (designX >= pageX + 30 && designX < pageX + PAGE_W - 30 && designY >= listTop) {
+                int row = (int) ((designY - listTop) / CHAPTER_ROW_H);
+                int index = chapterScroll + row;
+                if (row < visibleChapterRows() && index >= 0 && index < CHAPTERS.size()) {
+                    chapter = index;
+                    page = 0;
+                    rebuildButtons();
+                    return true;
+                }
+            }
+        }
+        return screenMouseClicked(designX, designY, button);
+    }
+
+    private int bookLeft() {
+        return layoutLeft() + BOOK_PAD_X;
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         hoveredTooltip = List.of();
         renderBackground(graphics);
-        int left = layoutLeft();
+        int designMouseX = designMouseX(mouseX);
+        int designMouseY = designMouseY(mouseY);
+        int left = bookLeft();
         int top = layoutTop();
+        pushResponsivePose(graphics);
         drawBook(graphics, left, top);
         renderLeftPage(graphics, left + LEFT_PAGE_X, top + CONTENT_Y);
-        renderRightPage(graphics, left + RIGHT_PAGE_X, top + CONTENT_Y, mouseX, mouseY);
-        super.render(graphics, mouseX, mouseY, partialTick);
+        renderRightPage(graphics, left + RIGHT_PAGE_X, top + CONTENT_Y, designMouseX, designMouseY);
+        super.render(graphics, designMouseX, designMouseY, partialTick);
         if (!hoveredTooltip.isEmpty()) {
-            graphics.renderComponentTooltip(font, hoveredTooltip, mouseX, mouseY);
+            graphics.renderComponentTooltip(font, hoveredTooltip, designMouseX, designMouseY);
         }
+        popResponsivePose(graphics);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        int left = layoutLeft();
+        double designX = designMouse(mouseX);
+        double designY = designMouse(mouseY);
+        int left = bookLeft();
         int top = layoutTop();
         int pageX = left + LEFT_PAGE_X;
         int pageY = top + PAGE_Y;
-        if (mouseX >= pageX && mouseX < pageX + PAGE_W && mouseY >= pageY && mouseY < pageY + PAGE_H) {
+        if (designX >= pageX && designX < pageX + PAGE_W && designY >= pageY && designY < pageY + PAGE_H) {
             int previous = chapterScroll;
             chapterScroll -= (int) Math.signum(delta);
             clampChapterScroll();
-            return previous != chapterScroll || super.mouseScrolled(mouseX, mouseY, delta);
+            return previous != chapterScroll || screenMouseScrolled(designX, designY, delta);
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return screenMouseScrolled(designX, designY, delta);
     }
 
     private void drawBook(GuiGraphics graphics, int left, int top) {
@@ -323,10 +307,9 @@ public class GuideBookScreen extends Screen {
     }
 
     private void renderLeftPage(GuiGraphics graphics, int x, int y) {
-        drawPageHeader(graphics, "Chapters", "", x, y);
+        drawPageHeader(graphics, "Chapters", "Click to jump", x, y);
         clampChapterScroll();
         int itemY = y + 44;
-        int spacing = 36;
         int visible = visibleChapterRows();
         for (int row = 0; row < visible; row++) {
             int i = chapterScroll + row;
@@ -337,11 +320,10 @@ public class GuideBookScreen extends Screen {
             int color = i == chapter ? PURPLE : INK;
             graphics.drawString(font, (i + 1) + ". " + entry.title(), x + 40, itemY, color, false);
             graphics.drawString(font, entry.summary(), x + 52, itemY + 11, MUTED_INK, false);
-            itemY += spacing;
+            itemY += CHAPTER_ROW_H;
         }
         drawChapterScrollIndicator(graphics, x, y);
-        Chapter current = CHAPTERS.get(chapter);
-        drawPageFooter(graphics, "Page " + (page + 1) + " of " + current.pages().size(), x, y);
+        drawPageFooter(graphics, "Page " + (page + 1) + " of " + Math.max(1, currentSheets().size()), x, y);
     }
 
     private void drawChapterScrollIndicator(GuiGraphics graphics, int x, int y) {
@@ -352,7 +334,7 @@ public class GuideBookScreen extends Screen {
 
         int trackX = x + PAGE_W - 28;
         int trackY = y + 45;
-        int trackH = visible * 36 - 8;
+        int trackH = visible * CHAPTER_ROW_H - 8;
         graphics.fill(trackX, trackY, trackX + 3, trackY + trackH, 0x444A3652);
         int maxScroll = Math.max(1, CHAPTERS.size() - visible);
         int thumbH = Math.max(18, trackH * visible / CHAPTERS.size());
@@ -361,7 +343,7 @@ public class GuideBookScreen extends Screen {
     }
 
     private int visibleChapterRows() {
-        return Math.max(1, (PAGE_H - 96) / 36);
+        return Math.max(1, (PAGE_H - 96) / CHAPTER_ROW_H);
     }
 
     private void clampChapterScroll() {
@@ -370,30 +352,29 @@ public class GuideBookScreen extends Screen {
     }
 
     private void renderRightPage(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
+        List<Sheet> chapterSheets = currentSheets();
+        if (chapterSheets.isEmpty()) {
+            return;
+        }
         Chapter currentChapter = CHAPTERS.get(chapter);
-        Page current = currentChapter.pages().get(page);
-        drawPageHeader(graphics, current.title(), current.summary(), x, y);
+        Sheet sheet = chapterSheets.get(Math.min(page, chapterSheets.size() - 1));
+        Page current = sheet.page();
+        String subtitle = sheet.parts() > 1
+                ? current.summary() + "  (" + (sheet.part() + 1) + "/" + sheet.parts() + ")"
+                : current.summary();
+        drawPageHeader(graphics, current.title(), subtitle, x, y);
 
-        int textY = y + 58;
-        if (current.visual() != PageVisual.NONE) {
+        int textY = y + TEXT_TOP;
+        if (sheet.part() == 0 && current.visual() != Visual.NONE) {
             textY = renderPageVisual(graphics, current.visual(), x, textY, mouseX, mouseY);
         }
-        int bottom = y + PAGE_H - 35;
-        for (String line : current.lines()) {
-            List<FormattedCharSequence> wrapped = font.split(Component.literal("- " + line), PAGE_W - 36);
-            for (FormattedCharSequence row : wrapped) {
-                if (textY > bottom) {
-                    break;
-                }
-                graphics.drawString(font, row, x + 34, textY, INK, false);
-                textY += 10;
+        for (Row row : sheet.rows()) {
+            if (row.text() != null) {
+                graphics.drawString(font, row.text(), x + TEXT_X, textY, row.color(), false);
             }
-            textY += 5;
-            if (textY > bottom) {
-                break;
-            }
+            textY += row.height();
         }
-        drawPageFooter(graphics, currentChapter.title() + " " + (page + 1) + "/" + currentChapter.pages().size(), x, y);
+        drawPageFooter(graphics, currentChapter.title() + " " + (page + 1) + "/" + chapterSheets.size(), x, y);
     }
 
     private void drawPageHeader(GuiGraphics graphics, String heading, String subheading, int pageX, int pageY) {
@@ -414,7 +395,7 @@ public class GuideBookScreen extends Screen {
         graphics.drawString(font, text, textX, textY, INK, false);
     }
 
-    private int renderPageVisual(GuiGraphics graphics, PageVisual visual, int x, int y, int mouseX, int mouseY) {
+    private int renderPageVisual(GuiGraphics graphics, Visual visual, int x, int y, int mouseX, int mouseY) {
         return switch (visual) {
             case WAND_SHAPELESS -> renderWandShapeless(graphics, x, y);
             case WAND_GRID -> renderWandGrid(graphics, x, y);
@@ -570,12 +551,12 @@ public class GuideBookScreen extends Screen {
         }
         if (chapter > 0) {
             chapter--;
-            page = CHAPTERS.get(chapter).pages().size() - 1;
+            page = Math.max(0, sheets.get(chapter).size() - 1);
         }
     }
 
     private void nextPage() {
-        if (page < CHAPTERS.get(chapter).pages().size() - 1) {
+        if (page < currentSheets().size() - 1) {
             page++;
             return;
         }
@@ -590,32 +571,20 @@ public class GuideBookScreen extends Screen {
     }
 
     private boolean hasNextPage() {
-        return page < CHAPTERS.get(chapter).pages().size() - 1 || chapter < CHAPTERS.size() - 1;
+        return page < currentSheets().size() - 1 || chapter < CHAPTERS.size() - 1;
     }
 
-    private record Chapter(String title, String summary, List<Page> pages) {
+    private record Row(FormattedCharSequence text, int color, int height, boolean heading) {
     }
 
-    private record Page(String title, String summary, List<String> lines, PageVisual visual) {
-        private Page(String title, String summary, List<String> lines) {
-            this(title, summary, lines, PageVisual.NONE);
-        }
-    }
-
-    private enum PageVisual {
-        NONE,
-        WAND_SHAPELESS,
-        WAND_GRID,
-        WAND_COMBINE,
-        WAND_MODIFIER,
-        MODIFIER_ITEMS
+    private record Sheet(Page page, int part, int parts, List<Row> rows) {
     }
 
     private final class BookmarkButton extends Button {
         private final int index;
 
-        private BookmarkButton(int x, int y, int index, OnPress onPress) {
-            super(x, y, 24, 20, Component.literal(String.valueOf(index + 1)), onPress, DEFAULT_NARRATION);
+        private BookmarkButton(int x, int y, int tabHeight, int index, OnPress onPress) {
+            super(x, y, 24, tabHeight, Component.literal(String.valueOf(index + 1)), onPress, DEFAULT_NARRATION);
             this.index = index;
         }
 
@@ -624,7 +593,7 @@ public class GuideBookScreen extends Screen {
             int color = index == chapter ? 0xFFE9B85A : isHoveredOrFocused() ? 0xFFD080C8 : 0xFF7C3E96;
             graphics.fill(getX(), getY(), getX() + width, getY() + height, 0xFF2A1734);
             graphics.fill(getX() + 2, getY() + 2, getX() + width, getY() + height - 2, color);
-            graphics.drawCenteredString(font, getMessage(), getX() + width / 2 + 1, getY() + 6, 0xFF1C1020);
+            graphics.drawCenteredString(font, getMessage(), getX() + width / 2 + 1, getY() + (height - 8) / 2, 0xFF1C1020);
         }
     }
 

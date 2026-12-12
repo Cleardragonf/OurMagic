@@ -127,6 +127,38 @@ public final class MagicAllies {
                 && isAlly(level, owner.get(), entity);
     }
 
+    /**
+     * Returns true when {@code target} must never be treated as hostile by the
+     * supplied player summon. This is the authoritative summon-side friendly
+     * target check used by retaliation, targeting and damage guards.
+     */
+    public static boolean isProtectedFromSummon(LivingEntity summon, Entity target) {
+        if (summon == null || target == null || !isPlayerSummon(summon)) {
+            return false;
+        }
+        if (summon == target) {
+            return true;
+        }
+        return sameSummonOwner(summon, target instanceof LivingEntity living ? living : null)
+                || summonOwnerIsAlly(summon, target);
+    }
+
+    /**
+     * Resolve the living owner behind either a direct attacker or a projectile.
+     * This lets summon friendly-fire rules apply to arrows/fireballs as well as
+     * melee attacks.
+     */
+    public static Optional<LivingEntity> livingAttackOwner(Entity attacker) {
+        if (attacker instanceof LivingEntity living) {
+            return Optional.of(living);
+        }
+        if (attacker instanceof net.minecraft.world.entity.projectile.Projectile projectile
+                && projectile.getOwner() instanceof LivingEntity livingOwner) {
+            return Optional.of(livingOwner);
+        }
+        return Optional.empty();
+    }
+
     private static boolean arePlayersAllied(ServerPlayer caster, ServerPlayer player) {
         return caster.getUUID().equals(player.getUUID())
                 || caster.isAlliedTo(player)

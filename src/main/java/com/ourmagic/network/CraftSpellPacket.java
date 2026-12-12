@@ -64,7 +64,7 @@ public record CraftSpellPacket(InteractionHand hand, String spellKey, Target tar
             SpellInstance craftedSpell = SpellInstance.roll(packet.spellKey, context.getSender().getRandom());
             boolean wardRecipe = isWardRecipe(packet.spellKey);
             if (wardRecipe) {
-                context.getSender().displayClientMessage(Component.literal("Ward crafting uses Ward Diagrams and is command-only for now.").withStyle(ChatFormatting.RED), false);
+                context.getSender().displayClientMessage(Component.literal("Ward recipes are prepared as Ward Diagrams in the Ward Crafter.").withStyle(ChatFormatting.RED), false);
                 return;
             }
 
@@ -94,7 +94,7 @@ public record CraftSpellPacket(InteractionHand hand, String spellKey, Target tar
                     ModCriteriaTriggers.awardSpell(context.getSender(), craftedSpell.key());
                     context.getSender().displayClientMessage(Component.literal("Added " + craftedSpell.displayName() + " to grimoire").withStyle(ChatFormatting.AQUA), false);
                 } else {
-                    context.getSender().displayClientMessage(Component.literal("That grimoire already contains " + craftedSpell.displayName()).withStyle(ChatFormatting.YELLOW), false);
+                    context.getSender().displayClientMessage(Component.literal("That exact spell roll is already stored: " + craftedSpell.displayName()).withStyle(ChatFormatting.YELLOW), false);
                 }
                 return;
             }

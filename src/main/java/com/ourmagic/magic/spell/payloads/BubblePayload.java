@@ -1,6 +1,7 @@
 package com.ourmagic.magic.spell.payloads;
 
 import com.ourmagic.magic.spell.runtime.SpellContext;
+import com.ourmagic.magic.spell.runtime.SpellVfx;
 import com.ourmagic.magic.spell.runtime.SpellBuildContext;
 import com.ourmagic.magic.spell.shapes.SpellTarget;
 
@@ -31,8 +32,7 @@ public class BubblePayload implements PayloadEffect {
         }
 
         living.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, Math.round(20 * 20 * context.data().activeUtilityMultiplier() * context.durationMultiplier()), 0));
-        context.burst(living.position().add(0, 1.0D, 0), ParticleTypes.BUBBLE_POP, 45, 0.75D, 0.04D);
-        context.ring(living.position().add(0, 0.2D, 0), ParticleTypes.BUBBLE, 1.0D, 24);
+        SpellVfx.waterBlessing(context, living.position().add(0.0D, 0.25D, 0.0D), 1.0D);
         return true;
     }
 }

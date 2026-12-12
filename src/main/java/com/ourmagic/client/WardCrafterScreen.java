@@ -4,6 +4,7 @@ import com.ourmagic.magic.SpellIngredients;
 import com.ourmagic.magic.SpellRegistry;
 import com.ourmagic.network.CraftWardPacket;
 import com.ourmagic.network.ModNetwork;
+import com.ourmagic.magic.ward.WardRules;
 import com.ourmagic.ui.WardCrafterMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -19,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class WardCrafterScreen extends AbstractContainerScreen<WardCrafterMenu> {
+public class WardCrafterScreen extends ResponsiveContainerScreen<WardCrafterMenu> {
     private static final int WIDTH = 360;
     private static final int HEIGHT = 416;
     private static final int VISIBLE_PAYLOADS = 6;
@@ -49,7 +50,6 @@ public class WardCrafterScreen extends AbstractContainerScreen<WardCrafterMenu> 
     private final List<String> selectedPayloads = new ArrayList<>();
     private EditBox targetParameter;
     private Button diagramButton;
-    private Button grimoireButton;
     private Button clearButton;
     private int payloadScroll;
     private int targetScroll;
@@ -86,11 +86,8 @@ public class WardCrafterScreen extends AbstractContainerScreen<WardCrafterMenu> 
         targetParameter.setMaxLength(48);
         targetParameter.setHint(Component.literal("target"));
 
-        diagramButton = addRenderableWidget(Button.builder(Component.literal("Make Diagram"), button -> craft(CraftWardPacket.Target.DIAGRAM))
-                .bounds(leftPos + 72, topPos + 294, 104, 18)
-                .build());
-        grimoireButton = addRenderableWidget(Button.builder(Component.literal("Add Grimoire"), button -> craft(CraftWardPacket.Target.GRIMOIRE))
-                .bounds(leftPos + 184, topPos + 294, 104, 18)
+        diagramButton = addRenderableWidget(Button.builder(Component.literal("Make Ward Diagram"), button -> craft(CraftWardPacket.Target.DIAGRAM))
+                .bounds(leftPos + 128, topPos + 294, 104, 18)
                 .build());
         clearButton = addRenderableWidget(Button.builder(Component.literal("Clear"), button -> selectedPayloads.clear())
                 .bounds(leftPos + 24, topPos + 160, 132, 16)
@@ -114,9 +111,13 @@ public class WardCrafterScreen extends AbstractContainerScreen<WardCrafterMenu> 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        super.render(graphics, mouseX, mouseY, partialTick);
-        renderTooltip(graphics, mouseX, mouseY);
-        renderRequirementTooltip(graphics, mouseX, mouseY);
+        int designMouseX = designMouseX(mouseX);
+        int designMouseY = designMouseY(mouseY);
+        pushResponsivePose(graphics);
+        super.render(graphics, designMouseX, designMouseY, partialTick);
+        renderTooltip(graphics, designMouseX, designMouseY);
+        renderRequirementTooltip(graphics, designMouseX, designMouseY);
+        popResponsivePose(graphics);
     }
 
     @Override
@@ -129,7 +130,11 @@ public class WardCrafterScreen extends AbstractContainerScreen<WardCrafterMenu> 
 
         graphics.drawCenteredString(font, "WARD CRAFTER", imageWidth / 2, 12, COLOR_TEXT);
         graphics.drawString(font, "1. Payloads", 24, 28, COLOR_CYAN, false);
-        graphics.drawString(font, "2. Target", 204, 28, COLOR_GOLD, false);
+        graphics.drawString(font, isEnvironmentalSelection() ? "2. Territory" : "2. Target", 204, 28, COLOR_GOLD, false);
+        if (isEnvironmentalSelection()) {
+            graphics.drawString(font, "Applies to the whole territory", 204, 48, COLOR_MUTED, false);
+            graphics.drawString(font, "No entity target required", 204, 64, COLOR_MUTED, false);
+        }
         graphics.drawString(font, "Requirements", 56, 208, COLOR_MUTED, false);
         graphics.drawString(font, "Inventory", inventoryLabelX, inventoryLabelY, COLOR_MUTED, false);
 
@@ -144,17 +149,19 @@ public class WardCrafterScreen extends AbstractContainerScreen<WardCrafterMenu> 
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (mouseX >= leftPos + 16 && mouseX < leftPos + 168 && mouseY >= topPos + 34 && mouseY < topPos + 200) {
+        double designX = designMouse(mouseX);
+        double designY = designMouse(mouseY);
+        if (designX >= leftPos + 16 && designX < leftPos + 168 && designY >= topPos + 34 && designY < topPos + 200) {
             payloadScroll -= (int) Math.signum(delta);
             clampScrolls(craftablePayloads());
             return true;
         }
-        if (mouseX >= leftPos + 192 && mouseX < leftPos + 344 && mouseY >= topPos + 34 && mouseY < topPos + 200) {
+        if (designX >= leftPos + 192 && designX < leftPos + 344 && designY >= topPos + 34 && designY < topPos + 200) {
             targetScroll -= (int) Math.signum(delta);
             clampScrolls(craftablePayloads());
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return containerMouseScrolled(designX, designY, delta);
     }
 
     private void updateButtons(List<String> payloads) {
@@ -174,10 +181,11 @@ public class WardCrafterScreen extends AbstractContainerScreen<WardCrafterMenu> 
                     .withStyle(selected ? ChatFormatting.AQUA : canSelect ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
         }
 
+        boolean environmental = isEnvironmentalSelection();
         for (int i = 0; i < targetButtons.size(); i++) {
             Button button = targetButtons.get(i);
             int targetIndex = targetScroll + i;
-            if (targetIndex >= TARGETS.size()) {
+            if (environmental || targetIndex >= TARGETS.size()) {
                 button.visible = false;
                 continue;
             }
@@ -190,12 +198,11 @@ public class WardCrafterScreen extends AbstractContainerScreen<WardCrafterMenu> 
         }
 
         TargetOption target = TARGETS.get(selectedTarget);
-        targetParameter.visible = target.requiresParameter();
+        targetParameter.visible = !environmental && target.requiresParameter();
         targetParameter.setHint(Component.literal(target.hint()));
         String key = recipeKey();
         boolean valid = !key.isEmpty() && hasIngredients(key);
         diagramButton.active = valid;
-        grimoireButton.active = valid;
         clearButton.active = !selectedPayloads.isEmpty();
     }
 
@@ -235,9 +242,10 @@ public class WardCrafterScreen extends AbstractContainerScreen<WardCrafterMenu> 
         if (selectedPayloads.isEmpty()) {
             return "";
         }
+        boolean environmental = isEnvironmentalSelection();
         TargetOption target = TARGETS.get(selectedTarget);
-        String shape = target.shapeKey();
-        if (target.requiresParameter()) {
+        String shape = environmental ? "ward_any" : target.shapeKey();
+        if (!environmental && target.requiresParameter()) {
             String parameter = normalizeParameter(targetParameter.getValue());
             if (parameter.isEmpty()) {
                 return "";
@@ -360,6 +368,10 @@ public class WardCrafterScreen extends AbstractContainerScreen<WardCrafterMenu> 
         return builder.toString();
     }
 
+
+    private boolean isEnvironmentalSelection() {
+        return !selectedPayloads.isEmpty() && selectedPayloads.stream().allMatch(WardRules::isEnvironmentalPayload);
+    }
     private record TargetOption(String label, String shapeKey, boolean requiresParameter, String hint) {
     }
 }

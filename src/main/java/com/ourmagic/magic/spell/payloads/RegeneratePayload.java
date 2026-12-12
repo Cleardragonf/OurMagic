@@ -1,6 +1,7 @@
 package com.ourmagic.magic.spell.payloads;
 
 import com.ourmagic.magic.spell.runtime.SpellContext;
+import com.ourmagic.magic.spell.runtime.SpellVfx;
 import com.ourmagic.magic.spell.runtime.SpellBuildContext;
 import com.ourmagic.magic.spell.shapes.SpellTarget;
 
@@ -36,6 +37,7 @@ public class RegeneratePayload implements PayloadEffect {
         if (self) {
             living.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, Math.round(120 * context.data().activeUtilityMultiplier() * context.durationMultiplier()), 0));
         }
+        SpellVfx.lifeBlessing(context, living.position().add(0.0D, 0.9D, 0.0D), self ? 1.0D : 0.75D);
         context.burst(living.position().add(0, 1.0D, 0), ParticleTypes.TOTEM_OF_UNDYING, self ? 55 : 25, self ? 0.8D : 0.6D, self ? 0.08D : 0.06D);
         return true;
     }

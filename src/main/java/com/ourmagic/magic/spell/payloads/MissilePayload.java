@@ -1,6 +1,7 @@
 package com.ourmagic.magic.spell.payloads;
 
 import com.ourmagic.magic.spell.runtime.SpellContext;
+import com.ourmagic.magic.spell.runtime.SpellVfx;
 import com.ourmagic.magic.spell.runtime.DelayedSpellCasts;
 import com.ourmagic.magic.spell.runtime.SpellBuildContext;
 import com.ourmagic.magic.spell.shapes.SpellTarget;
@@ -21,7 +22,7 @@ import java.util.Optional;
 import java.util.Set;
 
 public class MissilePayload implements PayloadEffect {
-    public static final DustParticleOptions PURPLE_PARTICLE = new DustParticleOptions(new Vector3f(0.62F, 0.16F, 1.0F), 1.15F);
+    public static final DustParticleOptions PURPLE_PARTICLE = SpellVfx.ARCANE_PRIMARY;
     private static final int MAX_FLIGHT_TICKS = 32;
     private static final double SPEED = 0.72D;
     private static final double HIT_RADIUS = 0.75D;
@@ -60,7 +61,7 @@ public class MissilePayload implements PayloadEffect {
         fly(serverLevel, context, start, fallbackEnd, targetEntity, 0);
 
         if (context.castIndex() == 0) {
-            context.burst(start, PURPLE_PARTICLE, 10, 0.12D, 0.02D);
+            SpellVfx.arcaneCharge(context, start);
         }
         return true;
     }
@@ -79,16 +80,15 @@ public class MissilePayload implements PayloadEffect {
         Vec3 delta = destination.subtract(position);
         double distance = delta.length();
 
-        drawBolt(level, position, delta);
+        SpellVfx.arcaneMissileTrail(level, position, delta);
 
         if (distance <= HIT_RADIUS || ticks >= MAX_FLIGHT_TICKS) {
             targetEntity.filter(Entity::isAlive).ifPresent(entity -> {
                 entity.hurt(MagicDamageSources.playerMagic(level, context.player()), (float) (6.0D * context.damagePower()));
-                level.sendParticles(ParticleTypes.WITCH, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5D, entity.getZ(), 18, 0.35D, 0.35D, 0.35D, 0.05D);
-                level.sendParticles(PURPLE_PARTICLE, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5D, entity.getZ(), 16, 0.3D, 0.3D, 0.3D, 0.02D);
+                SpellVfx.arcaneImpact(context, entity.position().add(0.0D, entity.getBbHeight() * 0.5D, 0.0D), 1.0D);
             });
             if (targetEntity.isEmpty()) {
-                level.sendParticles(PURPLE_PARTICLE, destination.x, destination.y, destination.z, 12, 0.22D, 0.22D, 0.22D, 0.02D);
+                SpellVfx.arcaneImpact(context, destination, 0.8D);
             }
             return;
         }
@@ -98,12 +98,4 @@ public class MissilePayload implements PayloadEffect {
         DelayedSpellCasts.schedule(level, 1, () -> fly(level, context, next, fallbackEnd, targetEntity, ticks + 1));
     }
 
-    private static void drawBolt(ServerLevel level, Vec3 position, Vec3 delta) {
-        Vec3 direction = delta.lengthSqr() < 0.001D ? Vec3.ZERO : delta.normalize();
-        for (int i = 0; i < 4; i++) {
-            Vec3 at = position.subtract(direction.scale(i * 0.16D));
-            level.sendParticles(PURPLE_PARTICLE, at.x, at.y, at.z, 1, 0.025D, 0.025D, 0.025D, 0.0D);
-        }
-        level.sendParticles(ParticleTypes.WITCH, position.x, position.y, position.z, 1, 0.015D, 0.015D, 0.015D, 0.0D);
-    }
 }
