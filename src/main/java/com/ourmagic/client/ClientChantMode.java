@@ -277,7 +277,7 @@ public final class ClientChantMode {
             uiScale = ScreenScale.forDesign(minecraft, width, height, PANEL_W, PANEL_H);
             int x = ScreenScale.left(width, uiScale, PANEL_W);
             int y = ScreenScale.top(height, uiScale, PANEL_H);
-            addRenderableWidget(Button.builder(Component.literal("X"), button -> closeAndCancel())
+            addRenderableWidget(ArcaneButton.arcane(Component.literal("X"), button -> closeAndCancel())
                     .bounds(x + PANEL_W - 22, y + 6, 16, 16)
                     .build());
         }
@@ -292,11 +292,7 @@ public final class ClientChantMode {
             int y = ScreenScale.top(height, uiScale, PANEL_H);
             graphics.pose().pushPose();
             graphics.pose().scale(uiScale, uiScale, 1.0F);
-            graphics.fill(x, y, x + PANEL_W, y + PANEL_H, 0xEE0B0812);
-            graphics.fill(x, y, x + PANEL_W, y + 1, 0xFFC66CFF);
-            graphics.fill(x, y + PANEL_H - 1, x + PANEL_W, y + PANEL_H, 0xFF6F4A96);
-            graphics.fill(x, y, x + 1, y + PANEL_H, 0xFF6F4A96);
-            graphics.fill(x + PANEL_W - 1, y, x + PANEL_W, y + PANEL_H, 0xFF6F4A96);
+            ArcaneUi.frame(graphics, x, y, PANEL_W, PANEL_H, 0xFFB77BFF);
 
             String title = "Chanting " + level + "/" + MAX_LEVEL;
             graphics.drawCenteredString(font, title, virtualWidth / 2, y + 14, 0xFFFFD84D);
@@ -310,7 +306,8 @@ public final class ClientChantMode {
             int barY = y + 66;
             graphics.fill(barX, barY, barX + barW, barY + 8, 0xFF181321);
             int fill = Math.round(barW * (progress / (float) Math.max(1, wordsPerLevel)));
-            graphics.fill(barX, barY, barX + fill, barY + 8, 0xFF66FFAA);
+            if (fill > 0) graphics.fillGradient(barX, barY, barX + fill, barY + 8, 0xFF83ECFF, 0xFF6441CB);
+            ArcaneUi.border(graphics, barX - 1, barY - 1, barW + 2, 10, 0xFF8551BD);
             graphics.drawCenteredString(font, "Enter locks charge", virtualWidth / 2, y + 86, 0xFF9D8FB1);
 
             super.render(graphics, designMouseX, designMouseY, partialTick);
