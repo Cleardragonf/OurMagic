@@ -43,15 +43,15 @@ public class QuantumStorageScreen extends ResponsiveContainerScreen<QuantumStora
         searchBox.setHint(Component.literal("Search"));
         searchBox.setResponder(value -> scrollOffset = 0);
         addRenderableWidget(searchBox);
-        addRenderableWidget(Button.builder(Component.literal("Insert Held"), button -> {
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Insert Held"), button -> {
             ModNetwork.CHANNEL.sendToServer(new QuantumStorageInsertPacket(QuantumStorageInsertPacket.Mode.CARRIED, -1));
             requestRefresh();
         }).bounds(leftPos + 16, topPos + 200, 92, 16).build());
-        addRenderableWidget(Button.builder(Component.literal("Insert All"), button -> {
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Insert All"), button -> {
             ModNetwork.CHANNEL.sendToServer(new QuantumStorageInsertPacket(QuantumStorageInsertPacket.Mode.ALL, -1));
             requestRefresh();
         }).bounds(leftPos + 112, topPos + 200, 82, 16).build());
-        addRenderableWidget(Button.builder(Component.literal("Sort: Name"), button -> {
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Sort: Name"), button -> {
             sortMode = sortMode.next();
             button.setMessage(Component.literal("Sort: " + sortMode.label()));
             scrollOffset = 0;
