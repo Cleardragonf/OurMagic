@@ -78,3 +78,20 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 17
 }
+
+// Decode the checked-in artwork source into a normal Minecraft texture at build time.
+def staffArt = layout.buildDirectory.dir('generated/staffArt')
+tasks.register('generateStaffArt') {
+    def source = file('src/main/staff-art/staff.png.base64')
+    inputs.file(source)
+    outputs.dir(staffArt)
+    doLast {
+        def png = staffArt.get().file('assets/ourmagic/textures/item/staff.png').asFile
+        png.parentFile.mkdirs()
+        png.bytes = java.util.Base64.decoder.decode(source.text.trim())
+    }
+}
+tasks.named('processResources').configure {
+    dependsOn tasks.named('generateStaffArt')
+    from(staffArt)
+}
