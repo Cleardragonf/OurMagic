@@ -126,7 +126,7 @@ public final class WandHudInput {
     }
 
     private static boolean isWand(ItemStack stack) {
-        return stack.is(ModItems.WAND.get()) || stack.is(ModItems.ADMIN_WAND.get());
+        return stack.is(ModItems.WAND.get()) || stack.is(ModItems.ADMIN_WAND.get()) || stack.is(ModItems.STAFF.get());
     }
 
     private static void scryCommand(int slot) {
