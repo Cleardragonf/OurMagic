@@ -94,10 +94,11 @@ public final class WandHudOverlay {
                                       int spellCost, int screenWidth, int screenHeight) {
         int mana = ClientManaData.mana(), maxMana = ClientManaData.maxMana();
         boolean affordable = mana >= spellCost;
-        // Independent upper-left spell HUD, clear of the vanilla hotbar.
+        // Independent lower-left spell HUD; no opaque backing panel.
         int orbSize = 68;
         int cx = HUD_X + 84;
-        int cy = 65;
+        int hudTop = screenHeight - 155;
+        int cy = hudTop + 65;
         int inner = 23;
         boolean hasSpell = !data.spells().isEmpty();
         int level = data.activeSpellLevel();
@@ -107,25 +108,24 @@ public final class WandHudOverlay {
         int duration = Math.max(1, data.activeCooldownTicks());
         double xpProgress = !hasSpell ? 0 : required <= 0 ? 1 : Math.min(1, Math.max(0, xp / (double) required));
         double cooldownProgress = !hasSpell ? 0 : 1 - Math.min(1, remaining / (double) duration);
-        ArcaneUi.frame(g, HUD_X, 8, 168, 105, 0xFFB77BFF);
         String title = hasSpell ? "Level " + level + " " + data.activeSpellName() : "No spell selected";
-        g.drawCenteredString(mc.font, ArcaneUi.fit(mc.font, title, 156), cx, 15, 0xFFEBD6FF);
-        g.drawCenteredString(mc.font, "Cost " + spellCost, cx, 26, affordable ? 0xFFE7C477 : 0xFFFF727F);
-        drawSpellGauge(g, cx - 62, 44, 12, 42, xpProgress, 0xFFEDCF85, 0xFF9B6A30);
-        drawSpellGauge(g, cx + 50, 44, 12, 42, cooldownProgress,
+        g.drawCenteredString(mc.font, ArcaneUi.fit(mc.font, title, 156), cx, hudTop + 15, 0xFFEBD6FF);
+        g.drawCenteredString(mc.font, "Cost " + spellCost, cx, hudTop + 26, affordable ? 0xFFE7C477 : 0xFFFF727F);
+        drawSpellGauge(g, cx - 62, hudTop + 44, 12, 42, xpProgress, 0xFFEDCF85, 0xFF9B6A30);
+        drawSpellGauge(g, cx + 50, hudTop + 44, 12, 42, cooldownProgress,
                 remaining == 0 && hasSpell ? 0xFF91FFB2 : 0xFFFFC575,
                 remaining == 0 && hasSpell ? 0xFF228B54 : 0xFF9A4D46);
-        g.drawCenteredString(mc.font, "XP", cx - 56, 33, 0xFFE7C477);
-        g.drawCenteredString(mc.font, "CD", cx + 56, 33, 0xFFDCC7F5);
+        g.drawCenteredString(mc.font, "XP", cx - 56, hudTop + 33, 0xFFE7C477);
+        g.drawCenteredString(mc.font, "CD", cx + 56, hudTop + 33, 0xFFDCC7F5);
         String xpLabel = !hasSpell ? "--" : required <= 0 ? "MAX" : Math.max(0, required - xp) + " XP";
-        g.drawCenteredString(mc.font, xpLabel, cx - 56, 89, 0xFFE7C477);
-        g.drawCenteredString(mc.font, !hasSpell || required <= 0 ? "" : "to level", cx - 56, 100, 0xFFBFA7D8);
+        g.drawCenteredString(mc.font, xpLabel, cx - 56, hudTop + 89, 0xFFE7C477);
+        g.drawCenteredString(mc.font, !hasSpell || required <= 0 ? "" : "to level", cx - 56, hudTop + 100, 0xFFBFA7D8);
         String cdLabel = !hasSpell ? "--" : remaining == 0 ? "READY" :
                 String.format(java.util.Locale.ROOT, "%.1fs", Math.ceil(remaining / 2.0) / 10.0);
-        g.drawCenteredString(mc.font, cdLabel, cx + 56, 89,
+        g.drawCenteredString(mc.font, cdLabel, cx + 56, hudTop + 89,
                 remaining == 0 && hasSpell ? 0xFF91FFB2 : 0xFFFFC575);
         if (hasSpell && remaining == 0 && !affordable)
-            g.drawCenteredString(mc.font, "Low MP", cx + 56, 100, 0xFFFF727F);
+            g.drawCenteredString(mc.font, "Low MP", cx + 56, hudTop + 100, 0xFFFF727F);
         double target = maxMana <= 0 ? 0 : Math.max(0, Math.min(1, mana / (double) maxMana));
         long now = System.nanoTime();
         double elapsed = (now - lastOrbFrame) / 1e9;
@@ -156,17 +156,17 @@ public final class WandHudOverlay {
         ManaOrbArt.draw(g, mc, cx, cy, orbSize, displayedMana, orbTilt, now);
         String amount = ArcaneUi.fit(mc.font, mana + "/" + maxMana, 2 * inner - 2);
         g.drawCenteredString(mc.font, amount, cx, cy - 4, 0xFFFFFFFF);
-        g.drawCenteredString(mc.font, "+" + ClientManaData.regen() + "/s", cx, 100, 0xFF83ECFF);
+        g.drawCenteredString(mc.font, "+" + ClientManaData.regen() + "/s", cx, hudTop + 100, 0xFF83ECFF);
     }
 
     private static void drawSpellGauge(GuiGraphics g, int x, int y, int w, int h,
                                        double fraction, int bright, int dark) {
-        g.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0xFF21132F);
-        ArcaneUi.border(g, x - 2, y - 2, w + 4, h + 4, 0xFF9662C0);
-        g.fill(x, y, x + w, y + h, 0xFF0B0814);
+        g.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0x3821132F);
+        ArcaneUi.border(g, x - 2, y - 2, w + 4, h + 4, 0xAA9662C0);
+        g.fill(x, y, x + w, y + h, 0x251B102A);
         int filled = (int)Math.round(h * Math.max(0, Math.min(1, fraction)));
         if (filled > 0) {
-            g.fillGradient(x, y + h - filled, x + w, y + h, bright, dark);
+            g.fillGradient(x, y + h - filled, x + w, y + h, (bright & 0xFFFFFF) | 0xC0000000, (dark & 0xFFFFFF) | 0xB0000000);
             g.fill(x, y + h - filled, x + w, y + h - filled + 1, bright);
         }
         for (int i = 1; i < 4; i++)
@@ -316,7 +316,6 @@ public final class WandHudOverlay {
         int leftY = spellListY(screenHeight);
         int maxOffset = maxScrollOffset(spells.size());
         int panelRight = leftX + width + 4 + (maxOffset > 0 ? SCROLLBAR_W + 5 : 0);
-        ArcaneUi.frame(graphics, leftX - 4, leftY - 15, panelRight - leftX + 4, height + 19, 0xFFB77BFF);
         graphics.drawString(minecraft.font, Component.literal("Spells"), leftX, leftY - 12, 0xFFE6D6FF, false);
 
         setSpellScrollOffset(spellScrollOffset, spells.size());
@@ -336,7 +335,7 @@ public final class WandHudOverlay {
 
     private static void drawSpellScrollbar(GuiGraphics graphics, int leftX, int leftY, int listWidth, int listHeight, int totalRows, int maxOffset) {
         int trackX = leftX + listWidth + 5;
-        graphics.fill(trackX, leftY, trackX + SCROLLBAR_W, leftY + listHeight, 0xAA0A0810);
+        graphics.fill(trackX, leftY, trackX + SCROLLBAR_W, leftY + listHeight, 0x302B1841);
         int thumbHeight = Math.max(12, listHeight * VISIBLE_ROWS / Math.max(VISIBLE_ROWS, totalRows));
         int travel = Math.max(1, listHeight - thumbHeight);
         int thumbY = leftY + travel * spellScrollOffset / Math.max(1, maxOffset);
@@ -351,7 +350,6 @@ public final class WandHudOverlay {
         int startX = assignedBarX();
         int y = assignedBarY(screenHeight);
 
-        ArcaneUi.frame(graphics, startX - 4, y - 4, totalWidth + 8, SLOT + 18, 0xFFB77BFF);
         for (int slot = 0; slot < ASSIGNED_SLOTS; slot++) {
             int spellIndex = slot < assigned.size() ? assigned.get(slot) : 0;
             int x = startX + slot * (SLOT + GAP);
@@ -362,7 +360,8 @@ public final class WandHudOverlay {
     }
 
     private static void drawSpellSlot(GuiGraphics graphics, Minecraft minecraft, List<WandData.WandSpellData> spells, int activeIndex, int spellIndex, int x, int y, boolean selected) {
-        ArcaneUi.slot(graphics, x, y);
+        graphics.fill(x, y, x + SLOT, y + SLOT, 0x352B1841);
+        ArcaneUi.border(graphics, x, y, SLOT, SLOT, 0xAAAB70E0);
         if (spellIndex >= 0 && spellIndex < spells.size()) {
             if (spellIndex == activeIndex) ArcaneUi.border(graphics, x, y, SLOT, SLOT, 0xFF83ECFF);
             else if (selected) ArcaneUi.border(graphics, x, y, SLOT, SLOT, 0xFFE7C477);
@@ -492,7 +491,7 @@ public final class WandHudOverlay {
     }
 
     private static int spellListY(int screenHeight) {
-        return 32;
+        return screenHeight - 123;
     }
 
     private static int activePanelX(int screenWidth) {
@@ -508,7 +507,7 @@ public final class WandHudOverlay {
     }
 
     private static int assignedBarY(int screenHeight) {
-        return 119;
+        return screenHeight - 36;
     }
 
     private static boolean shiftDown(Minecraft minecraft) {
