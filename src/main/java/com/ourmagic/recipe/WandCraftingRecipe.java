@@ -122,7 +122,7 @@ public class WandCraftingRecipe extends CustomRecipe {
 
     private static ItemStack assembleUpgrade(CraftingContainer container) {
         ItemStack wand = ItemStack.EMPTY;
-        WandModifier modifier = null;
+        String modifier = null;
 
         for (int i = 0; i < container.getContainerSize(); i++) {
             ItemStack stack = container.getItem(i);
