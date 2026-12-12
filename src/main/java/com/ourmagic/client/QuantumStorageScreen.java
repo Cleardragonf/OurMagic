@@ -18,7 +18,7 @@ import java.util.Locale;
 
 public class QuantumStorageScreen extends ResponsiveContainerScreen<QuantumStorageMenu> {
     private static final int WIDTH = 320;
-    private static final int HEIGHT = 320;
+    private static final int HEIGHT = 328;
     private static final int SLOT_SIZE = 18;
     private static final int GRID_COLS = 10;
     private static final int GRID_ROWS = 6;
@@ -95,9 +95,8 @@ public class QuantumStorageScreen extends ResponsiveContainerScreen<QuantumStora
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         ClientQuantumStorageData.Summary summary = ClientQuantumStorageData.get(menu.corePos()).summary();
-        graphics.drawString(font, "Quantum Storage", 16, 12, 0xFFEBD6FF, false);
-        graphics.drawString(font, ArcaneUi.fit(font, summary.cores() + " core" + (summary.cores() == 1 ? "" : "s") + " • " + summary.bays() + " bays • " + summary.used() + "/" + summary.capacity() + " items", imageWidth - 148),
-                132, 12, 0xFFBFA7D8, false);
+        graphics.drawCenteredString(font, "Quantum Storage", imageWidth / 2, 11, 0xFFEBD6FF);
+        graphics.drawCenteredString(font, ArcaneUi.fit(font, summary.cores() + " cores | " + summary.bays() + " bays | " + summary.used() + "/" + summary.capacity() + " items", imageWidth - 40), imageWidth / 2, 22, 0xFFBFA7D8);
         graphics.drawString(font, "Inventory", inventoryLabelX, inventoryLabelY, 0xFFEBD6FF, false);
     }
 
