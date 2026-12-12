@@ -14,7 +14,14 @@ final class ArcaneUi {
         g.fill(x+w-1,y,x+w,y+h,c);
     }
     static void frame(GuiGraphics g,int x,int y,int w,int h,int accent) {
-        g.fill(x,y,x+w,y+h,0xFA100D19);
+        frame(g,x,y,w,h,accent,0xFA100D19);
+    }
+    /** HUD-only variant retains the frame but allows the world to show through. */
+    static void hudFrame(GuiGraphics g,int x,int y,int w,int h,int accent) {
+        frame(g,x,y,w,h,accent,0x99100D19);
+    }
+    private static void frame(GuiGraphics g,int x,int y,int w,int h,int accent,int background) {
+        g.fill(x,y,x+w,y+h,background);
         border(g,x,y,w,h,0xFF8551BD);
         border(g,x+3,y+3,w-6,h-6,0xFF352347);
         for (int dx : new int[]{0,w-10}) {
