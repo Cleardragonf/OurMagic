@@ -163,8 +163,7 @@ public class WandScreen extends ResponsiveContainerScreen<WandMenu> {
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xEE17141F);
-        drawBorder(graphics, leftPos, topPos, imageWidth, imageHeight, COLOR_FRAME);
+        ArcaneUi.frame(graphics, leftPos, topPos, imageWidth, imageHeight, COLOR_FRAME);
         graphics.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + 2, 0xFF17101F);
 
         if (view == View.SPELL_DETAILS) {
