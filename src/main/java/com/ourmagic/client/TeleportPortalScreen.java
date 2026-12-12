@@ -16,7 +16,7 @@ import java.util.Optional;
 
 public class TeleportPortalScreen extends ResponsiveScreen {
     private static final int PANEL_W = 360;
-    private static final int PANEL_H = 238;
+    private static final int PANEL_H = 252;
     private static final int ROW_H = 22;
     private static final int LIST_ROWS = 6;
 
@@ -72,8 +72,8 @@ public class TeleportPortalScreen extends ResponsiveScreen {
         pushResponsivePose(graphics);
         ArcaneUi.frame(graphics, left, top, PANEL_W, PANEL_H, 0xFFB77BFF);
 
-        graphics.hLine(left + 12, left + PANEL_W - 12, top + 27, 0xFF55E8FF);
-        graphics.drawString(font, "Teleportation Portal", left + 18, top + 12, 0xFFEBD6FF, false);
+        graphics.hLine(left + 12, left + PANEL_W - 12, top + 24, 0xFF55E8FF);
+        graphics.drawCenteredString(font, "Teleportation Portal", left + PANEL_W / 2, top + 12, 0xFFEBD6FF);
         graphics.drawString(font, "Name", left + 18, top + 28, 0xFFBFA7D8, false);
 
         super.render(graphics, designMouseX, designMouseY, partialTick);
