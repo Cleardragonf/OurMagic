@@ -21,6 +21,7 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModItems {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, OurMagic.MOD_ID);
 
+    public static final RegistryObject<Item> STAFF = ITEMS.register("staff", () -> new com.ourmagic.item.StaffItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> WAND = ITEMS.register("wand", () -> new WandItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> ADMIN_WAND = ITEMS.register("admin_wand", () -> new WandItem(new Item.Properties().stacksTo(1), true));
     public static final RegistryObject<Item> SPELL_FOCUS = ITEMS.register("spell_focus", () -> new SpellFocusItem(new Item.Properties()));
