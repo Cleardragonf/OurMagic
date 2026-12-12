@@ -69,33 +69,7 @@ public final class WandHudOverlay {
         graphics.pose().pushPose();
         graphics.pose().scale(scale, scale, 1.0F);
 
-        int x = activePanelX(virtualScreenWidth);
-        int y = activePanelY(virtualScreenHeight);
-        int mana = ClientManaData.mana();
-        int maxMana = ClientManaData.maxMana();
-        int manaWidth = fillWidth(mana, maxMana);
-        boolean affordable = mana >= spellCost;
-        int accent = affordable ? 0xFFB77BFF : 0xFFFF727F;
-        ArcaneUi.frame(graphics, x - 5, y - 8, WIDTH + 10, 36, accent);
-        String cost = "Cost " + spellCost;
-        int costWidth = minecraft.font.width(cost);
-        graphics.drawString(minecraft.font, ArcaneUi.fit(minecraft.font, data.activeSpellName(), WIDTH - costWidth - 5), x, y - 3, 0xFFEBD6FF, false);
-        graphics.drawString(minecraft.font, cost, x + WIDTH - costWidth, y - 3, affordable ? 0xFFE7C477 : 0xFFFF727F, false);
-
-        int manaY = y + 9;
-        graphics.fill(x, manaY, x + WIDTH, manaY + 9, 0xFF21132F);
-        if (manaWidth > 0) {
-            graphics.fillGradient(x, manaY, x + manaWidth, manaY + 9, 0xFF83ECFF, 0xFF6441CB);
-            graphics.fill(x, manaY, x + manaWidth, manaY + 1, 0xFFE1F9FF);
-        }
-        ArcaneUi.border(graphics, x - 1, manaY - 1, WIDTH + 2, 11, 0xFF8551BD);
-        if (maxMana > 0 && spellCost > 0 && affordable) {
-            int afterCast = fillWidth(mana - spellCost, maxMana);
-            graphics.fill(x + afterCast, manaY + 1, x + manaWidth, manaY + 8, 0x88E7C477);
-        }
-        graphics.drawString(minecraft.font, "Mana " + mana + "/" + maxMana, x, y + 20, 0xFFD7C8F5, false);
-        String regen = "+" + ClientManaData.regen() + "/s";
-        graphics.drawString(minecraft.font, regen, x + WIDTH - minecraft.font.width(regen), y + 20, 0xFF83ECFF, false);
+        renderManaOrb(graphics, minecraft, data, spellCost, virtualScreenWidth, virtualScreenHeight);
 
         if (shiftDown(minecraft)) {
             renderSpellList(graphics, minecraft, data, virtualScreenWidth, virtualScreenHeight);
@@ -107,6 +81,63 @@ public final class WandHudOverlay {
         graphics.pose().popPose();
 
         renderHotbarCooldowns(graphics, minecraft, screenWidth, screenHeight);
+    }
+
+    private static void renderManaOrb(GuiGraphics graphics, Minecraft minecraft, WandData data,
+                                      int spellCost, int screenWidth, int screenHeight) {
+        int mana = ClientManaData.mana();
+        int maxMana = ClientManaData.maxMana();
+        boolean affordable = mana >= spellCost;
+        // Keep the orb between the left spell ribbon and the centered vanilla hotbar.
+        int gapLeft = assignedBarX() + ASSIGNED_SLOTS * (SLOT + GAP) - GAP + 5;
+        int hotbarLeft = screenWidth / 2 - Math.round(91 / ScreenScale.forDesign(minecraft,
+                minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight(), 360, 170));
+        int gap = hotbarLeft - gapLeft;
+        int radius = 22;
+        int cx = gap >= 50 ? gapLeft + gap / 2 : screenWidth / 2;
+        int cy = gap >= 50 ? screenHeight - 31 : screenHeight - 68;
+        float fraction = maxMana <= 0 ? 0 : Math.max(0F, Math.min(1F, mana / (float) maxMana));
+        int inner = radius - 3;
+        int surface = cy + inner - Math.round(2 * inner * fraction);
+        int rim = affordable ? 0xFFB77BFF : 0xFFFF727F;
+        // Pixel scanlines keep the liquid and its highlight strictly inside the glass.
+        for (int dy = -radius - 1; dy <= radius + 1; dy++) {
+            int span = (int) Math.sqrt((radius + 1) * (radius + 1) - dy * dy);
+            graphics.fill(cx - span, cy + dy, cx + span + 1, cy + dy + 1, 0xE7080610);
+        }
+        for (int dy = -radius; dy <= radius; dy++) {
+            int span = (int) Math.sqrt(radius * radius - dy * dy);
+            graphics.fill(cx - span, cy + dy, cx + span + 1, cy + dy + 1, rim);
+            if (Math.abs(dy) > inner) continue;
+            int inside = (int) Math.sqrt(inner * inner - dy * dy);
+            int py = cy + dy;
+            int color = 0xFF170F2A;
+            if (fraction > 0 && py >= surface) {
+                float t = (dy + inner) / (2F * inner);
+                int red = Math.round(105 - 53 * t);
+                int green = Math.round(224 - 153 * t);
+                int blue = Math.round(255 - 32 * t);
+                color = 0xFF000000 | red << 16 | green << 8 | blue;
+                if (py == surface) color = 0xFFD5F9FF;
+            }
+            graphics.fill(cx - inside, py, cx + inside + 1, py + 1, color);
+        }
+        // Small crystal points at the cardinal directions.
+        for (int i = -2; i <= 2; i++) {
+            int span = 2 - Math.abs(i);
+            graphics.fill(cx - span, cy - radius + i, cx + span + 1, cy - radius + i + 1, 0xFFEBD6FF);
+            graphics.fill(cx - span, cy + radius + i, cx + span + 1, cy + radius + i + 1, 0xFFEBD6FF);
+        }
+        String amount = ArcaneUi.fit(minecraft.font, mana + "/" + maxMana, 2 * inner - 2);
+        graphics.drawCenteredString(minecraft.font, amount, cx, cy - 4, 0xFFFFFFFF);
+        String regen = "+" + ClientManaData.regen() + "/s";
+        graphics.drawCenteredString(minecraft.font, regen, cx, cy + radius + 4, 0xFF83ECFF);
+        String cost = "Cost " + spellCost;
+        int labelWidth = Math.max(48, Math.min(120, gap >= 50 ? gap : screenWidth - 16));
+        graphics.drawCenteredString(minecraft.font, ArcaneUi.fit(minecraft.font, data.activeSpellName(), labelWidth),
+                cx, cy - radius - 23, 0xFFEBD6FF);
+        graphics.drawCenteredString(minecraft.font, cost, cx, cy - radius - 13,
+                affordable ? 0xFFE7C477 : 0xFFFF727F);
     }
 
     static boolean mouseClicked(double mouseX, double mouseY, int button) {
