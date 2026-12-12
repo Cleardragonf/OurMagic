@@ -26,15 +26,15 @@ public class ArcaneQuarryScreen extends ResponsiveContainerScreen<ArcaneQuarryMe
     @Override
     protected void init() {
         super.init();
-        pauseButton = addRenderableWidget(Button.builder(Component.literal("Pause"), button ->
+        pauseButton = addRenderableWidget(ArcaneButton.arcane(Component.literal("Pause"), button ->
                 ModNetwork.CHANNEL.sendToServer(new ArcaneQuarryControlPacket(ArcaneQuarryControlPacket.Action.TOGGLE_PAUSE)))
                 .bounds(leftPos + 16, topPos + 54, 64, 18)
                 .build());
-        addRenderableWidget(Button.builder(Component.literal("Bind"), button ->
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Bind"), button ->
                 ModNetwork.CHANNEL.sendToServer(new ArcaneQuarryControlPacket(ArcaneQuarryControlPacket.Action.BIND_MARKERS)))
                 .bounds(leftPos + 84, topPos + 54, 64, 18)
                 .build());
-        addRenderableWidget(Button.builder(Component.literal("Reset"), button ->
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Reset"), button ->
                 ModNetwork.CHANNEL.sendToServer(new ArcaneQuarryControlPacket(ArcaneQuarryControlPacket.Action.RESET_AREA)))
                 .bounds(leftPos + 152, topPos + 54, 62, 18)
                 .build());
