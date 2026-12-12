@@ -42,8 +42,7 @@ public class PlayerUpgradeScreen extends ResponsiveContainerScreen<PlayerUpgrade
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, COLOR_PANEL);
-        drawBorder(graphics, leftPos, topPos, imageWidth, imageHeight, COLOR_FRAME);
+        ArcaneUi.frame(graphics, leftPos, topPos, imageWidth, imageHeight, COLOR_FRAME);
         graphics.fill(leftPos + 14, topPos + 34, leftPos + 108, topPos + 88, 0xAA071320);
         graphics.fill(leftPos + 122, topPos + 34, leftPos + 216, topPos + 88, 0xAA0A1A10);
     }
@@ -68,11 +67,11 @@ public class PlayerUpgradeScreen extends ResponsiveContainerScreen<PlayerUpgrade
 
         graphics.drawCenteredString(font, "Max Mana", 61, 43, COLOR_MANA);
         graphics.drawCenteredString(font, ClientManaData.maxMana() + " -> " + (ClientManaData.maxMana() + 10), 61, 59, COLOR_TEXT);
-        graphics.drawCenteredString(font, "+ larger spell pool", 61, 73, 0xFFB9A6D6);
+        graphics.drawCenteredString(font, "+ spell capacity", 61, 73, 0xFFB9A6D6);
 
         graphics.drawCenteredString(font, "Mana Regen", 169, 43, COLOR_REGEN);
         graphics.drawCenteredString(font, ClientManaData.regen() + "/s -> " + (ClientManaData.regen() + 1) + "/s", 169, 59, COLOR_TEXT);
-        graphics.drawCenteredString(font, "+ faster recovery", 169, 73, 0xFFB9A6D6);
+        graphics.drawCenteredString(font, "+ mana recovery", 169, 73, 0xFFB9A6D6);
 
         updateButton(maxManaButton, PlayerUpgradePacket.MAX_MANA, "+10 Mana");
         updateButton(regenButton, PlayerUpgradePacket.MANA_REGEN, "+1 Regen");
