@@ -99,7 +99,7 @@ public class WandCraftingRecipe extends CustomRecipe {
 
     private static boolean matchesUpgrade(CraftingContainer container) {
         ItemStack wand = ItemStack.EMPTY;
-        WandModifier modifier = null;
+        String modifier = null;
         int itemCount = 0;
 
         for (int i = 0; i < container.getContainerSize(); i++) {
@@ -110,14 +110,14 @@ public class WandCraftingRecipe extends CustomRecipe {
             itemCount++;
             if (isWand(stack) && wand.isEmpty()) {
                 wand = stack;
-            } else if (modifier == null && WandModifier.fromItem(stack).isPresent()) {
-                modifier = WandModifier.fromItem(stack).get();
+            } else if (modifier == null && modifierKey(stack) != null) {
+                modifier = modifierKey(stack);
             } else {
                 return false;
             }
         }
 
-        return itemCount == 2 && !wand.isEmpty() && modifier != null && WandData.read(wand).canAddWandModifier(modifier.key());
+        return itemCount == 2 && !wand.isEmpty() && modifier != null && WandData.read(wand).canAddWandModifier(modifier);
     }
 
     private static ItemStack assembleUpgrade(CraftingContainer container) {
@@ -132,7 +132,7 @@ public class WandCraftingRecipe extends CustomRecipe {
             if (isWand(stack)) {
                 wand = stack;
             } else {
-                modifier = WandModifier.fromItem(stack).orElse(null);
+                modifier = modifierKey(stack);
             }
         }
 
@@ -143,11 +143,15 @@ public class WandCraftingRecipe extends CustomRecipe {
         ItemStack result = wand.copy();
         result.setCount(1);
         WandData data = WandData.read(result);
-        if (!data.addWandModifier(modifier.key())) {
+        if (!data.addWandModifier(modifier)) {
             return ItemStack.EMPTY;
         }
         data.save(result);
         return result;
+    }
+
+    private static String modifierKey(ItemStack stack) {
+        return WandModifier.fromItem(stack).map(WandModifier::key).orElseGet(() -> com.ourmagic.wand.WandMaterialModifier.fromItem(stack).map(com.ourmagic.wand.WandMaterialModifier::key).orElse(null));
     }
 
     private static boolean matchesStaff(CraftingContainer container) {
