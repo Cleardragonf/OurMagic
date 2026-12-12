@@ -42,7 +42,7 @@ public class OurMagicAdvancementsScreen extends Screen {
     private final Map<ResourceLocation, Node> nodesById = new HashMap<>();
     private Node selected;
     private final Map<ResourceLocation, int[]> positions = new HashMap<>();
-    private int ringSpacing = 72;
+    private int ringSpacing = 68;
     private int maxDepth;
     private double panX;
     private double panY;
@@ -145,8 +145,8 @@ public class OurMagicAdvancementsScreen extends Screen {
         Map<ResourceLocation,Integer> weights = new HashMap<>();
         int leaves = 0;
         for (Node n : roots) leaves += leafWeight(n, children, weights);
-        // Reserve enough circumference even if many children share the first ring.
-        ringSpacing = Math.max(72, Math.min(120, (int)Math.ceil(Math.max(1, leaves) * 32 / (2 * Math.PI))));
+        // Use compact, multiple concentric lanes instead of one crowded outer ring.
+        ringSpacing = 68;
         maxDepth = 0;
         double angle = -Math.PI/2;
         for (Node n : roots) {
@@ -168,17 +168,40 @@ public class OurMagicAdvancementsScreen extends Screen {
 
     private void placeBranch(Node n,int depth,double start,double end,
                              Map<ResourceLocation,List<Node>> children,Map<ResourceLocation,Integer> weights) {
-        double angle=(start+end)/2;
-        int radius=depth*ringSpacing;
-        positions.put(n.id(),new int[]{(int)Math.round(Math.cos(angle)*radius),
-                (int)Math.round(Math.sin(angle)*radius)});
-        maxDepth=Math.max(maxDepth,depth);
+        placeAt(n,depth,(start+end)/2);
+        List<Node> branches=children.getOrDefault(n.id(),List.of());
+        if(branches.isEmpty()) return;
+        boolean allLeaves=branches.stream().allMatch(child -> children.getOrDefault(child.id(),List.of()).isEmpty());
+        if(allLeaves) {
+            // Each branch gets an angular sector. Pack its terminal spells into successive
+            // rings with at least 44 world pixels between centers, including sector edges.
+            int index=0, ring=depth+1;
+            while(index<branches.size()) {
+                double radius=ring*ringSpacing;
+                double angularGap=2*Math.asin(Math.min(0.99,44.0/(2*radius)));
+                int capacity=Math.max(1,(int)Math.floor((end-start)/angularGap));
+                int count=Math.min(capacity,branches.size()-index);
+                for(int j=0;j<count;j++) {
+                    double angle=start+(end-start)*(j+0.5)/count;
+                    placeAt(branches.get(index++),ring,angle);
+                }
+                ring++;
+            }
+            return;
+        }
         double cursor=start;
-        for (Node child : children.getOrDefault(n.id(),List.of())) {
+        for(Node child:branches) {
             double span=(end-start)*weights.get(child.id())/weights.get(n.id());
             placeBranch(child,depth+1,cursor,cursor+span,children,weights);
             cursor+=span;
         }
+    }
+
+    private void placeAt(Node n,int ring,double angle) {
+        int radius=ring*ringSpacing;
+        positions.put(n.id(),new int[]{(int)Math.round(Math.cos(angle)*radius),
+                (int)Math.round(Math.sin(angle)*radius)});
+        maxDepth=Math.max(maxDepth,ring);
     }
 
     private int px(Node n) { return positions.getOrDefault(n.id(),new int[]{0,0})[0]; }
@@ -190,11 +213,20 @@ public class OurMagicAdvancementsScreen extends Screen {
             minX=Math.min(minX,p[0]); maxX=Math.max(maxX,p[0]);
             minY=Math.min(minY,p[1]); maxY=Math.max(maxY,p[1]);
         }
-        int viewTop=PANEL+8, viewBottom=Math.max(viewTop+40,height-90);
+        int viewTop=PANEL+8, viewBottom=mapBottom()-6;
         zoom=Mth.clamp(Math.min((width-32.0)/(maxX-minX+64),
                 (viewBottom-viewTop)/(double)(maxY-minY+64)),MIN_ZOOM,1.0);
         panX=width/2.0-(minX+maxX)*zoom/2;
         panY=(viewTop+viewBottom)/2.0-(minY+maxY)*zoom/2;
+    }
+
+    private int mapBottom() {
+        int detailHeight=Math.max(62,Math.min(80,height-PANEL-24));
+        return Math.max(PANEL+9,height-detailHeight-12);
+    }
+
+    private boolean inMap(double x,double y) {
+        return x>=0 && x<width && y>=PANEL+1 && y<mapBottom();
     }
 
     @Override
@@ -203,13 +235,15 @@ public class OurMagicAdvancementsScreen extends Screen {
         graphics.fill(0, 0, width, height, COLOR_BG);
 
 
+        graphics.enableScissor(0,PANEL+1,width,mapBottom());
         graphics.pose().pushPose();
         graphics.pose().translate(panX, panY, 0);
         graphics.pose().scale((float) zoom, (float) zoom, 1.0F);
         drawWebRings(graphics);
         drawConnections(graphics);
-        drawNodes(graphics, screenToWorldX(mouseX), screenToWorldY(mouseY));
+        drawNodes(graphics, inMap(mouseX,mouseY)?screenToWorldX(mouseX):Double.NaN, inMap(mouseX,mouseY)?screenToWorldY(mouseY):Double.NaN);
         graphics.pose().popPose();
+        graphics.disableScissor();
 
         drawHeader(graphics);
         drawDetails(graphics);
@@ -265,6 +299,14 @@ public class OurMagicAdvancementsScreen extends Screen {
             int frame = node.done ? node.display.completedIconColor() : node.display.uncompletedIconColor();
             int fill = node.done ? 0xEE241A2D : node.started ? 0xDD181625 : 0xCC0E0D14;
 
+            boolean overview = zoom < 0.72 && !isSelected && !isHovered;
+            if(overview) {
+                int r=6;
+                graphics.fill(px(node)-r,py(node)-r,px(node)+r,py(node)+r,frame);
+                graphics.fill(px(node)-r+2,py(node)-r+2,px(node)+r-2,py(node)+r-2,
+                        node.done?0xFFC66CFF:0xFF352344);
+                continue;
+            }
             graphics.fill(x - 2, y - 2, x + NODE_SIZE + 2, y + NODE_SIZE + 2, isSelected ? 0xFFFFD86A : isHovered ? 0xFFFFFFFF : 0xAA000000);
             ArcaneUi.frame(graphics,x,y,NODE_SIZE,NODE_SIZE,frame);
             drawBorder(graphics, x, y, NODE_SIZE, NODE_SIZE, frame);
@@ -328,6 +370,7 @@ public class OurMagicAdvancementsScreen extends Screen {
         if (super.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
+        if (!inMap(mouseX,mouseY)) return false;
         Node clicked = nodeAt(screenToWorldX(mouseX), screenToWorldY(mouseY));
         if (clicked != null) {
             selected = clicked;
@@ -362,6 +405,7 @@ public class OurMagicAdvancementsScreen extends Screen {
             return true;
         }
 
+        if (!inMap(mouseX,mouseY)) return false;
         double oldZoom = zoom;
         double direction = Math.signum(delta);
         if (direction == 0.0D) {
