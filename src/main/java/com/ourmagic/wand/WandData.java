@@ -63,7 +63,7 @@ public final class WandData {
         this.displayName = displayName;
         this.power = power;
         this.spells = new ArrayList<>(spells);
-        this.wandLevel = Math.max(1, Math.min(MAX_SPELL_LEVEL, wandLevel));
+        this.wandLevel = Math.max(1, Math.min(maxToolLevel(), wandLevel));
         this.wandXp = Math.max(0, wandXp);
         this.modifiers = sanitizeModifiers(modifiers);
         this.activeIndex = Math.max(0, Math.min(activeIndex, Math.max(0, spells.size() - 1)));
@@ -99,7 +99,7 @@ public final class WandData {
         // calls this frequently; creating/changing NBT there can fight server inventory sync.
         CompoundTag existingTag = stack.getTag();
         CompoundTag tag = existingTag != null ? existingTag : new CompoundTag();
-        String templateKey = tag.getString(TAG_TEMPLATE);
+        String templateKey = stack.getItem() instanceof com.ourmagic.item.StaffItem ? WandTemplates.STAFF_TEMPLATE : tag.getString(TAG_TEMPLATE);
         WandTemplate fallback = WandTemplates.get(templateKey).orElseGet(() -> WandTemplates.get(WandTemplates.DEFAULT_TEMPLATE).orElseThrow());
 
         List<WandSpellData> spells = new ArrayList<>();
@@ -115,7 +115,7 @@ public final class WandData {
                 spells.add(WandSpellData.read(spellTag));
             }
         }
-        if (spells.isEmpty()) {
+        if (spells.isEmpty() && !WandTemplates.STAFF_TEMPLATE.equals(templateKey)) {
             spells.addAll(fallback.spells());
         }
 
@@ -206,6 +206,12 @@ public final class WandData {
         return power;
     }
 
+    public boolean isStaff() { return WandTemplates.STAFF_TEMPLATE.equals(template); }
+
+    public int maxToolLevel() { return isStaff() ? 20 : MAX_SPELL_LEVEL; }
+
+    public float meleeDamage() { return 6.0F + modifierLevel(WandModifier.POTENCY.key()) * 0.6F; }
+
     public int wandLevel() {
         return wandLevel;
     }
@@ -215,19 +221,20 @@ public final class WandData {
     }
 
     public int wandXpToNextLevel() {
-        if (wandLevel >= MAX_SPELL_LEVEL) {
+        if (wandLevel >= maxToolLevel()) {
             return 0;
         }
         return 80 + wandLevel * 20;
     }
 
     public int wandModifierSlots() {
+        if (isStaff()) return 1 + wandLevel / 7;
         int milestones = Math.max(0, wandLevel / 5);
         return 1 + milestones * (milestones + 1) / 2;
     }
 
     public int usedWandModifierSlots() {
-        return modifiers.size();
+        return isStaff() ? modifiers.values().stream().mapToInt(Integer::intValue).sum() : modifiers.size();
     }
 
     public Map<String, Integer> modifiers() {
@@ -367,16 +374,16 @@ public final class WandData {
     }
 
     public int addWandXp(int amount) {
-        if (amount <= 0 || wandLevel >= MAX_SPELL_LEVEL) {
+        if (amount <= 0 || wandLevel >= maxToolLevel()) {
             return 0;
         }
         int oldLevel = wandLevel;
         wandXp += amount;
-        while (wandLevel < MAX_SPELL_LEVEL && wandXp >= wandXpToNextLevel()) {
+        while (wandLevel < maxToolLevel() && wandXp >= wandXpToNextLevel()) {
             wandXp -= wandXpToNextLevel();
             wandLevel++;
         }
-        if (wandLevel >= MAX_SPELL_LEVEL) {
+        if (wandLevel >= maxToolLevel()) {
             wandXp = 0;
         }
         return wandLevel - oldLevel;
@@ -388,6 +395,7 @@ public final class WandData {
         }
 
         int currentLevel = modifierLevel(key);
+        if (isStaff()) return usedWandModifierSlots() < wandModifierSlots();
         if (currentLevel > 0) {
             return currentLevel < MAX_WAND_MODIFIER_LEVEL;
         }
