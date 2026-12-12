@@ -82,8 +82,17 @@ public final class PlayerMana {
 
     public boolean regenerate() {
         int before = mana();
-        setMana(Math.min(maxMana(), before + regen()));
+        setMana((int) Math.min(maxMana(), (long) before + regen()));
         return mana() != before;
+    }
+
+    /** Administrative absolute maximum; refill for immediate spell testing. */
+    public void setMaxMana(int amount) {
+        if (amount < 1 || amount > 1_000_000) {
+            throw new IllegalArgumentException("Maximum mana must be between 1 and 1000000");
+        }
+        tag.putInt(TAG_MAX_MANA, amount);
+        setMana(amount);
     }
 
     public void addMaxMana(int amount) {

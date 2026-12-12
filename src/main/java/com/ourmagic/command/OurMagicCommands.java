@@ -63,6 +63,12 @@ public final class OurMagicCommands {
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.argument("spell", StringArgumentType.greedyString())
                                 .executes(context -> giveSpellWand(context.getSource(), context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "spell")))))
+                .then(Commands.literal("setmaxmana")
+                        .requires(source -> source.hasPermission(2))
+                        .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1_000_000))
+                                .executes(context -> setMaxMana(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "amount")))
+                                .then(Commands.argument("target", EntityArgument.player())
+                                        .executes(context -> setMaxMana(context.getSource(), EntityArgument.getPlayer(context, "target"), IntegerArgumentType.getInteger(context, "amount"))))))
                 .then(Commands.literal("addspell")
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.argument("spell", StringArgumentType.greedyString())
@@ -168,7 +174,21 @@ public final class OurMagicCommands {
         return 1;
     }
 
+    private static int setMaxMana(CommandSourceStack source, ServerPlayer player, int amount) {
+        if (!source.hasPermission(2)) {
+            return 0;
+        }
+        com.ourmagic.mana.PlayerMana mana = com.ourmagic.mana.PlayerMana.get(player);
+        mana.setMaxMana(amount);
+        com.ourmagic.network.ModNetwork.syncMana(player, mana);
+        source.sendSuccess(() -> Component.literal("Set maximum mana for " + player.getGameProfile().getName() + " to " + amount + " and refilled mana."), true);
+        return 1;
+    }
+
     private static int addHeldSpell(CommandSourceStack source, ServerPlayer player, String recipe) {
+        if (!source.hasPermission(2)) {
+            return 0;
+        }
         ItemStack held = player.getMainHandItem();
         if (!(held.getItem() instanceof com.ourmagic.item.WandItem)) {
             source.sendFailure(Component.literal("Hold a wand or staff in your main hand."));
