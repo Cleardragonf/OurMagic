@@ -33,7 +33,7 @@ public class OurMagicAdvancementsScreen extends Screen {
     private static final int COLOR_GRID = 0x223C2A4A;
     private static final int COLOR_TEXT = 0xFFEBD6FF;
     private static final int COLOR_MUTED = 0xFF9D8FB1;
-    private static final double MIN_ZOOM = 0.45D;
+    private static final double MIN_ZOOM = 0.10D;
     private static final double MAX_ZOOM = 2.25D;
     private static final double ZOOM_STEP = 1.12D;
 
@@ -41,6 +41,9 @@ public class OurMagicAdvancementsScreen extends Screen {
     private final List<Node> nodes = new ArrayList<>();
     private final Map<ResourceLocation, Node> nodesById = new HashMap<>();
     private Node selected;
+    private final Map<ResourceLocation, int[]> positions = new HashMap<>();
+    private int ringSpacing = 160;
+    private int maxDepth;
     private double panX;
     private double panY;
     private double zoom = 1.0D;
@@ -81,6 +84,7 @@ public class OurMagicAdvancementsScreen extends Screen {
         }
 
         nodes.sort(Comparator.comparingInt((Node node) -> node.display.y()).thenComparingInt(node -> node.display.x()));
+        layoutWeb();
         selected = nodes.stream()
                 .filter(node -> node.id().getPath().equals("spells/root"))
                 .findFirst()
@@ -124,26 +128,76 @@ public class OurMagicAdvancementsScreen extends Screen {
         return Map.of();
     }
 
-    private void centerOnRoot() {
-        Node root = nodesById.get(new ResourceLocation(OurMagic.MOD_ID, "spells/root"));
-        if (root == null) {
-            panX = PANEL + 40;
-            panY = height / 2.0;
-            return;
+    private void layoutWeb() {
+        positions.clear();
+        Map<ResourceLocation,List<Node>> children = new HashMap<>();
+        List<Node> roots = new ArrayList<>();
+        for (Node n : nodes) {
+            Advancement parent = n.advancement.getParent();
+            if (parent == null || !nodesById.containsKey(parent.getId())) roots.add(n);
+            else children.computeIfAbsent(parent.getId(), k -> new ArrayList<>()).add(n);
         }
-        panX = width * 0.18 - root.display.x();
-        panY = height * 0.50 - root.display.y();
+        Comparator<Node> order = Comparator.comparing(n -> n.id().toString());
+        roots.sort(order);
+        children.values().forEach(list -> list.sort(order));
+        Map<ResourceLocation,Integer> weights = new HashMap<>();
+        int leaves = 0;
+        for (Node n : roots) leaves += leafWeight(n, children, weights);
+        // Reserve enough circumference even if many children share the first ring.
+        ringSpacing = Math.max(160, (int)Math.ceil(Math.max(1, leaves) * 100 / (2 * Math.PI)));
+        maxDepth = 0;
+        double angle = -Math.PI/2;
+        for (Node n : roots) {
+            double span = 2*Math.PI*weights.get(n.id())/Math.max(1,leaves);
+            placeBranch(n, roots.size()==1?0:1, angle, angle+span, children, weights);
+            angle += span;
+        }
+    }
+
+    private int leafWeight(Node n, Map<ResourceLocation,List<Node>> children,
+                           Map<ResourceLocation,Integer> weights) {
+        int count = 0;
+        for (Node child : children.getOrDefault(n.id(), List.of()))
+            count += leafWeight(child, children, weights);
+        count = Math.max(1,count);
+        weights.put(n.id(),count);
+        return count;
+    }
+
+    private void placeBranch(Node n,int depth,double start,double end,
+                             Map<ResourceLocation,List<Node>> children,Map<ResourceLocation,Integer> weights) {
+        double angle=(start+end)/2;
+        int radius=depth*ringSpacing;
+        positions.put(n.id(),new int[]{(int)Math.round(Math.cos(angle)*radius),
+                (int)Math.round(Math.sin(angle)*radius)});
+        maxDepth=Math.max(maxDepth,depth);
+        double cursor=start;
+        for (Node child : children.getOrDefault(n.id(),List.of())) {
+            double span=(end-start)*weights.get(child.id())/weights.get(n.id());
+            placeBranch(child,depth+1,cursor,cursor+span,children,weights);
+            cursor+=span;
+        }
+    }
+
+    private int px(Node n) { return positions.getOrDefault(n.id(),new int[]{0,0})[0]; }
+    private int py(Node n) { return positions.getOrDefault(n.id(),new int[]{0,0})[1]; }
+
+    private void centerOnRoot() {
+        zoom = Mth.clamp(Math.min(width,Math.max(100,height-PANEL-85))/(double)Math.max(220,ringSpacing*2+100),MIN_ZOOM,1.0);
+        panX=width/2.0;
+        panY=(PANEL+height-80)/2.0;
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         graphics.fill(0, 0, width, height, COLOR_BG);
-        drawGrid(graphics);
+
 
         graphics.pose().pushPose();
         graphics.pose().translate(panX, panY, 0);
         graphics.pose().scale((float) zoom, (float) zoom, 1.0F);
+        drawWebRings(graphics);
         drawConnections(graphics);
         drawNodes(graphics, screenToWorldX(mouseX), screenToWorldY(mouseY));
         graphics.pose().popPose();
@@ -153,15 +207,16 @@ public class OurMagicAdvancementsScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
-    private void drawGrid(GuiGraphics graphics) {
-        int spacing = Math.max(12, (int) Math.round(48 * zoom));
-        int offsetX = Math.floorMod((int) Math.round(panX), spacing);
-        int offsetY = Math.floorMod((int) Math.round(panY), spacing);
-        for (int x = offsetX; x < width; x += spacing) {
-            graphics.fill(x, 0, x + 1, height, COLOR_GRID);
-        }
-        for (int y = offsetY; y < height; y += spacing) {
-            graphics.fill(0, y, width, y + 1, COLOR_GRID);
+    private void drawWebRings(GuiGraphics g) {
+        for(int ring=1;ring<=maxDepth;ring++) {
+            int radius=ring*ringSpacing;
+            int lastX=radius,lastY=0;
+            for(int i=1;i<=96;i++) {
+                double angle=i*Math.PI*2/96;
+                int x=(int)Math.round(Math.cos(angle)*radius),y=(int)Math.round(Math.sin(angle)*radius);
+                drawLine(g,lastX,lastY,x,y,0x403C2A65);
+                lastX=x;lastY=y;
+            }
         }
     }
 
@@ -176,24 +231,19 @@ public class OurMagicAdvancementsScreen extends Screen {
                 continue;
             }
             int color = node.done ? node.display.completedLineColor() : node.display.uncompletedLineColor();
-            drawLine(graphics, parentNode.display.x(), parentNode.display.y(), node.display.x(), node.display.y(), color);
+            drawLine(graphics, px(parentNode), py(parentNode), px(node), py(node), color);
         }
     }
 
-    private void drawLine(GuiGraphics graphics, int x1, int y1, int x2, int y2, int color) {
-        int minX = Math.min(x1, x2);
-        int maxX = Math.max(x1, x2);
-        int minY = Math.min(y1, y2);
-        int maxY = Math.max(y1, y2);
-        if (Math.abs(x2 - x1) >= Math.abs(y2 - y1)) {
-            int midX = (x1 + x2) / 2;
-            graphics.fill(minX, y1, maxX + 1, y1 + 2, color);
-            graphics.fill(midX, minY, midX + 2, maxY + 1, color);
-            graphics.fill(midX, y2, maxX + 1, y2 + 2, color);
-        } else {
-            graphics.fill(x1, minY, x1 + 2, maxY + 1, color);
-            graphics.fill(minX, y2, maxX + 1, y2 + 2, color);
-        }
+    private void drawLine(GuiGraphics g,int x1,int y1,int x2,int y2,int color) {
+        float dx=x2-x1,dy=y2-y1;
+        int length=(int)Math.ceil(Math.hypot(dx,dy));
+        if(length==0)return;
+        g.pose().pushPose();
+        g.pose().translate(x1,y1,0);
+        g.pose().mulPose(com.mojang.math.Axis.ZP.rotation((float)Math.atan2(dy,dx)));
+        g.fill(0,-1,length,1,color);
+        g.pose().popPose();
     }
 
     private void drawNodes(GuiGraphics graphics, double mouseWorldX, double mouseWorldY) {
@@ -201,18 +251,21 @@ public class OurMagicAdvancementsScreen extends Screen {
         for (Node node : nodes) {
             boolean isSelected = node == selected;
             boolean isHovered = node == hovered;
-            int x = node.display.x() - NODE_HALF;
-            int y = node.display.y() - NODE_HALF;
+            int x = px(node) - NODE_HALF;
+            int y = py(node) - NODE_HALF;
             int frame = node.done ? node.display.completedIconColor() : node.display.uncompletedIconColor();
             int fill = node.done ? 0xEE241A2D : node.started ? 0xDD181625 : 0xCC0E0D14;
 
             graphics.fill(x - 2, y - 2, x + NODE_SIZE + 2, y + NODE_SIZE + 2, isSelected ? 0xFFFFD86A : isHovered ? 0xFFFFFFFF : 0xAA000000);
-            graphics.fill(x, y, x + NODE_SIZE, y + NODE_SIZE, fill);
+            ArcaneUi.frame(graphics,x,y,NODE_SIZE,NODE_SIZE,frame);
             drawBorder(graphics, x, y, NODE_SIZE, NODE_SIZE, frame);
             ItemStack icon = node.advancement.getDisplay().getIcon();
             graphics.renderItem(icon, x + 5, y + 5);
-            graphics.drawString(font, node.advancement.getDisplay().getTitle(), x + NODE_SIZE + 6, y + 8,
-                    node.done ? node.display.completedTitleColor() : node.display.uncompletedTitleColor(), false);
+            if (zoom >= 0.65 || isSelected || isHovered) {
+                String label = ArcaneUi.fit(font,node.advancement.getDisplay().getTitle().getString(),90);
+                graphics.drawCenteredString(font,label,px(node),y+NODE_SIZE+4,
+                        node.done ? node.display.completedTitleColor() : node.display.uncompletedTitleColor());
+            }
         }
     }
 
@@ -252,8 +305,8 @@ public class OurMagicAdvancementsScreen extends Screen {
 
     private Node nodeAt(double worldX, double worldY) {
         for (Node node : nodes) {
-            int x = node.display.x() - NODE_HALF;
-            int y = node.display.y() - NODE_HALF;
+            int x = px(node) - NODE_HALF;
+            int y = py(node) - NODE_HALF;
             if (worldX >= x - 2 && worldX < x + NODE_SIZE + 2 && worldY >= y - 2 && worldY < y + NODE_SIZE + 2) {
                 return node;
             }
