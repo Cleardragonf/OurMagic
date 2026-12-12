@@ -30,7 +30,7 @@ public class WandCraftingRecipe extends CustomRecipe {
             return true;
         }
 
-        return matchesBasicWand(container);
+        return matchesStaff(container) || matchesBasicWand(container);
     }
 
     private static boolean matchesBasicWand(CraftingContainer container) {
@@ -64,6 +64,7 @@ public class WandCraftingRecipe extends CustomRecipe {
             return upgrade;
         }
 
+        if (matchesStaff(container)) return WandTemplates.apply(new ItemStack(ModItems.STAFF.get()), WandTemplates.STAFF_TEMPLATE);
         if (!matchesBasicWand(container)) {
             return ItemStack.EMPTY;
         }
@@ -73,7 +74,7 @@ public class WandCraftingRecipe extends CustomRecipe {
 
     @Override
     public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= 4;
+        return width * height >= 2;
     }
 
     @Override
@@ -149,8 +150,20 @@ public class WandCraftingRecipe extends CustomRecipe {
         return result;
     }
 
+    private static boolean matchesStaff(CraftingContainer container) {
+        int logs=0, stars=0;
+        for(int i=0;i<container.getContainerSize();i++) {
+            ItemStack stack=container.getItem(i);
+            if(stack.isEmpty()) continue;
+            if(stack.is(net.minecraft.tags.ItemTags.LOGS)) logs++;
+            else if(stack.is(Items.NETHER_STAR)) stars++;
+            else return false;
+        }
+        return logs>=1 && stars==1;
+    }
+
     private static boolean isWand(ItemStack stack) {
-        return stack.is(ModItems.WAND.get()) || stack.is(ModItems.ADMIN_WAND.get());
+        return stack.is(ModItems.WAND.get()) || stack.is(ModItems.ADMIN_WAND.get()) || stack.is(ModItems.STAFF.get());
     }
 
     public static class Serializer implements RecipeSerializer<WandCraftingRecipe> {
