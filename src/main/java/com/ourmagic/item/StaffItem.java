@@ -50,7 +50,7 @@ public final class StaffItem extends WandItem {
         WandData data=WandData.read(stack);
         tooltip.add(Component.literal("Staff Level: "+data.wandLevel()+"/20  XP "+data.wandXp()+"/"+data.wandXpToNextLevel()).withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("Modifiers: "+data.usedWandModifierSlots()+"/"+data.wandModifierSlots()).withStyle(ChatFormatting.GRAY));
-        data.modifiers().forEach((key,rank)->tooltip.add(Component.literal("  "+WandModifier.byKey(key).map(WandModifier::displayName).orElse(key)+" "+rank).withStyle(ChatFormatting.DARK_AQUA)));
+        appendModifierDetails(data, tooltip);
         tooltip.add(Component.literal("Melee: "+String.format(java.util.Locale.ROOT,"%.1f",data.meleeDamage())+" damage").withStyle(ChatFormatting.LIGHT_PURPLE));
         tooltip.add(Component.literal("Active: "+data.activeSpellName()).withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.literal("Spells: "+data.spells().size()+" | Cost: "+data.activeManaCost()+" mana").withStyle(ChatFormatting.BLUE));
