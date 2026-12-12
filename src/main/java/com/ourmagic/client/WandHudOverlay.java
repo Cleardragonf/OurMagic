@@ -71,16 +71,31 @@ public final class WandHudOverlay {
 
         int x = activePanelX(virtualScreenWidth);
         int y = activePanelY(virtualScreenHeight);
-        int panelHeight = 23;
-        graphics.fill(x - PADDING, y - PADDING, x + WIDTH + PADDING, y + panelHeight, 0x99000000);
+        int mana = ClientManaData.mana();
+        int maxMana = ClientManaData.maxMana();
+        int manaWidth = fillWidth(mana, maxMana);
+        boolean affordable = mana >= spellCost;
+        int accent = affordable ? 0xFFB77BFF : 0xFFFF727F;
+        ArcaneUi.frame(graphics, x - 5, y - 8, WIDTH + 10, 36, accent);
+        String cost = "Cost " + spellCost;
+        int costWidth = minecraft.font.width(cost);
+        graphics.drawString(minecraft.font, ArcaneUi.fit(minecraft.font, data.activeSpellName(), WIDTH - costWidth - 5), x, y - 3, 0xFFEBD6FF, false);
+        graphics.drawString(minecraft.font, cost, x + WIDTH - costWidth, y - 3, affordable ? 0xFFE7C477 : 0xFFFF727F, false);
 
-        int manaWidth = fillWidth(ClientManaData.mana(), ClientManaData.maxMana());
-        graphics.drawString(minecraft.font, Component.literal(data.activeSpellName()), x, y, 0xFFE6D6FF, false);
-        graphics.drawString(minecraft.font, Component.literal("Cost " + spellCost), x + WIDTH - 38, y, 0xFFC7E8FF, false);
-
-        int manaY = y + 12;
-        drawBar(graphics, x, manaY, WIDTH, BAR_HEIGHT, 0xFF172B45, 0xFF2D8CFF, manaWidth);
-        graphics.drawString(minecraft.font, Component.literal("Mana " + ClientManaData.mana() + "/" + ClientManaData.maxMana() + "  +" + ClientManaData.regen() + "/s"), x + 3, manaY - 1, 0xFFFFFFFF, false);
+        int manaY = y + 9;
+        graphics.fill(x, manaY, x + WIDTH, manaY + 9, 0xFF21132F);
+        if (manaWidth > 0) {
+            graphics.fillGradient(x, manaY, x + manaWidth, manaY + 9, 0xFF83ECFF, 0xFF6441CB);
+            graphics.fill(x, manaY, x + manaWidth, manaY + 1, 0xFFE1F9FF);
+        }
+        ArcaneUi.border(graphics, x - 1, manaY - 1, WIDTH + 2, 11, 0xFF8551BD);
+        if (maxMana > 0 && spellCost > 0 && affordable) {
+            int afterCast = fillWidth(mana - spellCost, maxMana);
+            graphics.fill(x + afterCast, manaY + 1, x + manaWidth, manaY + 8, 0x88E7C477);
+        }
+        graphics.drawString(minecraft.font, "Mana " + mana + "/" + maxMana, x, y + 20, 0xFFD7C8F5, false);
+        String regen = "+" + ClientManaData.regen() + "/s";
+        graphics.drawString(minecraft.font, regen, x + WIDTH - minecraft.font.width(regen), y + 20, 0xFF83ECFF, false);
 
         if (shiftDown(minecraft)) {
             renderSpellList(graphics, minecraft, data, virtualScreenWidth, virtualScreenHeight);
@@ -237,7 +252,7 @@ public final class WandHudOverlay {
         int leftY = spellListY(screenHeight);
         int maxOffset = maxScrollOffset(spells.size());
         int panelRight = leftX + width + 4 + (maxOffset > 0 ? SCROLLBAR_W + 5 : 0);
-        graphics.fill(leftX - 4, leftY - 15, panelRight, leftY + height + 4, 0x99000000);
+        ArcaneUi.frame(graphics, leftX - 4, leftY - 15, panelRight - leftX + 4, height + 19, 0xFFB77BFF);
         graphics.drawString(minecraft.font, Component.literal("Spells"), leftX, leftY - 12, 0xFFE6D6FF, false);
 
         setSpellScrollOffset(spellScrollOffset, spells.size());
@@ -272,7 +287,7 @@ public final class WandHudOverlay {
         int startX = assignedBarX();
         int y = assignedBarY(screenHeight);
 
-        graphics.fill(startX - 4, y - 4, startX + totalWidth + 4, y + SLOT + 14, 0x99000000);
+        ArcaneUi.frame(graphics, startX - 4, y - 4, totalWidth + 8, SLOT + 18, 0xFFB77BFF);
         for (int slot = 0; slot < ASSIGNED_SLOTS; slot++) {
             int spellIndex = slot < assigned.size() ? assigned.get(slot) : 0;
             int x = startX + slot * (SLOT + GAP);
@@ -283,19 +298,18 @@ public final class WandHudOverlay {
     }
 
     private static void drawSpellSlot(GuiGraphics graphics, Minecraft minecraft, List<WandData.WandSpellData> spells, int activeIndex, int spellIndex, int x, int y, boolean selected) {
-        int border = spellIndex == activeIndex ? 0xFF66FFAA : selected ? 0xFFFFD84D : 0xFF6A6078;
-        graphics.fill(x, y, x + SLOT, y + SLOT, 0xCC101018);
-        graphics.fill(x, y, x + SLOT, y + 1, border);
-        graphics.fill(x, y + SLOT - 1, x + SLOT, y + SLOT, border);
-        graphics.fill(x, y, x + 1, y + SLOT, border);
-        graphics.fill(x + SLOT - 1, y, x + SLOT, y + SLOT, border);
+        ArcaneUi.slot(graphics, x, y);
+        if (spellIndex >= 0 && spellIndex < spells.size()) {
+            if (spellIndex == activeIndex) ArcaneUi.border(graphics, x, y, SLOT, SLOT, 0xFF83ECFF);
+            else if (selected) ArcaneUi.border(graphics, x, y, SLOT, SLOT, 0xFFE7C477);
+        }
         if (spellIndex < 0 || spellIndex >= spells.size()) {
             return;
         }
 
         WandData.WandSpellData spell = spells.get(spellIndex);
         int color = iconColor(spell.key());
-        graphics.fill(x + 3, y + 3, x + SLOT - 3, y + SLOT - 3, color);
+        graphics.fill(x + 5, y + 5, x + SLOT - 5, y + SLOT - 5, color & 0x00FFFFFF | 0x99000000);
         String letter = spell.displayName().isBlank() ? "?" : spell.displayName().substring(0, 1);
         graphics.drawString(minecraft.font, Component.literal(letter), x + 6, y + 5, 0xFFFFFFFF, true);
     }
