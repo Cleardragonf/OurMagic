@@ -45,7 +45,7 @@ public record CraftSpellPacket(InteractionHand hand, String spellKey, Target tar
             }
 
             ItemStack wand = context.getSender().getItemInHand(packet.hand);
-            if (!wand.is(ModItems.WAND.get()) && !wand.is(ModItems.ADMIN_WAND.get())) {
+            if (!wand.is(ModItems.WAND.get()) && !wand.is(ModItems.ADMIN_WAND.get()) && !wand.is(ModItems.STAFF.get())) {
                 return;
             }
 
