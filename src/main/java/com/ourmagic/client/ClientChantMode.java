@@ -231,7 +231,7 @@ public final class ClientChantMode {
     }
 
     private static boolean hasWand(ItemStack stack) {
-        return stack.is(ModItems.WAND.get()) || stack.is(ModItems.ADMIN_WAND.get());
+        return stack.is(ModItems.WAND.get()) || stack.is(ModItems.ADMIN_WAND.get()) || stack.is(ModItems.STAFF.get());
     }
 
     private static boolean altDown(Minecraft minecraft) {
