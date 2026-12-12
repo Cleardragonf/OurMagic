@@ -33,7 +33,7 @@ public class OurMagicAdvancementsScreen extends Screen {
     private static final int COLOR_GRID = 0x223C2A4A;
     private static final int COLOR_TEXT = 0xFFEBD6FF;
     private static final int COLOR_MUTED = 0xFF9D8FB1;
-    private static final double MIN_ZOOM = 0.10D;
+    private static final double MIN_ZOOM = 0.025D;
     private static final double MAX_ZOOM = 2.25D;
     private static final double ZOOM_STEP = 1.12D;
 
@@ -42,7 +42,7 @@ public class OurMagicAdvancementsScreen extends Screen {
     private final Map<ResourceLocation, Node> nodesById = new HashMap<>();
     private Node selected;
     private final Map<ResourceLocation, int[]> positions = new HashMap<>();
-    private int ringSpacing = 160;
+    private int ringSpacing = 72;
     private int maxDepth;
     private double panX;
     private double panY;
@@ -58,6 +58,8 @@ public class OurMagicAdvancementsScreen extends Screen {
     protected void init() {
         reloadNodes();
         centerOnRoot();
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Fit Web"), button -> centerOnRoot())
+                .bounds(width - 156, 8, 66, 20).build());
         addRenderableWidget(ArcaneButton.arcane(Component.literal("Vanilla"), button -> OurMagicAdvancementScreenEvents.openVanilla(clientAdvancements))
                 .bounds(width - 86, 8, 72, 20)
                 .build());
@@ -144,7 +146,7 @@ public class OurMagicAdvancementsScreen extends Screen {
         int leaves = 0;
         for (Node n : roots) leaves += leafWeight(n, children, weights);
         // Reserve enough circumference even if many children share the first ring.
-        ringSpacing = Math.max(160, (int)Math.ceil(Math.max(1, leaves) * 100 / (2 * Math.PI)));
+        ringSpacing = Math.max(72, Math.min(120, (int)Math.ceil(Math.max(1, leaves) * 32 / (2 * Math.PI))));
         maxDepth = 0;
         double angle = -Math.PI/2;
         for (Node n : roots) {
@@ -183,9 +185,16 @@ public class OurMagicAdvancementsScreen extends Screen {
     private int py(Node n) { return positions.getOrDefault(n.id(),new int[]{0,0})[1]; }
 
     private void centerOnRoot() {
-        zoom = Mth.clamp(Math.min(width,Math.max(100,height-PANEL-85))/(double)Math.max(220,ringSpacing*2+100),MIN_ZOOM,1.0);
-        panX=width/2.0;
-        panY=(PANEL+height-80)/2.0;
+        int minX=0,maxX=0,minY=0,maxY=0;
+        for(int[] p:positions.values()) {
+            minX=Math.min(minX,p[0]); maxX=Math.max(maxX,p[0]);
+            minY=Math.min(minY,p[1]); maxY=Math.max(maxY,p[1]);
+        }
+        int viewTop=PANEL+8, viewBottom=Math.max(viewTop+40,height-90);
+        zoom=Mth.clamp(Math.min((width-32.0)/(maxX-minX+64),
+                (viewBottom-viewTop)/(double)(maxY-minY+64)),MIN_ZOOM,1.0);
+        panX=width/2.0-(minX+maxX)*zoom/2;
+        panY=(viewTop+viewBottom)/2.0-(minY+maxY)*zoom/2;
     }
 
     @Override
@@ -261,7 +270,7 @@ public class OurMagicAdvancementsScreen extends Screen {
             drawBorder(graphics, x, y, NODE_SIZE, NODE_SIZE, frame);
             ItemStack icon = node.advancement.getDisplay().getIcon();
             graphics.renderItem(icon, x + 5, y + 5);
-            if (zoom >= 0.65 || isSelected || isHovered) {
+            if (zoom >= 1.1 || isSelected || isHovered) {
                 String label = ArcaneUi.fit(font,node.advancement.getDisplay().getTitle().getString(),90);
                 graphics.drawCenteredString(font,label,px(node),y+NODE_SIZE+4,
                         node.done ? node.display.completedTitleColor() : node.display.uncompletedTitleColor());
@@ -273,11 +282,11 @@ public class OurMagicAdvancementsScreen extends Screen {
         ArcaneUi.frame(graphics, 0, 0, width, PANEL, 0xFFB77BFF);
         graphics.drawString(font, "OurMagic Advancements", 12, 11, COLOR_TEXT, false);
         String zoomText = String.format("Zoom %.0f%%", zoom * 100.0D);
-        if (width >= 560) {
-            graphics.drawString(font, "Drag to pan. Mouse wheel zooms.", 154, 11, COLOR_MUTED, false);
-            graphics.drawString(font, zoomText, Math.max(12, width - 160), 11, COLOR_MUTED, false);
-        } else if (width >= 360) {
-            graphics.drawString(font, zoomText, Math.max(12, width - 150), 11, COLOR_MUTED, false);
+        if (width >= 640) {
+            graphics.drawString(font, "Drag to pan | Scroll to zoom", 154, 11, COLOR_MUTED, false);
+            graphics.drawString(font, zoomText, Math.max(12, width - 230), 11, COLOR_MUTED, false);
+        } else if (width >= 460) {
+            graphics.drawString(font, zoomText, Math.max(12, width - 230), 11, COLOR_MUTED, false);
         }
     }
 
