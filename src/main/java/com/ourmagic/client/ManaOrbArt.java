@@ -60,7 +60,7 @@ final class ManaOrbArt {
         BufferedImage image = new BufferedImage(SIZE,SIZE,BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = painter(image);
         g.setPaint(new RadialGradientPaint(new Point2D.Double(-27,-31),120,
-                new float[]{0,.45f,1},new Color[]{c(0x39264f),c(0x171326),c(0x080612)}));
+                new float[]{0,.45f,1},new Color[]{new Color(100,65,140,62),new Color(70,45,100,42),new Color(42,24,68,26)}));
         g.fill(circle(INNER+2));
         g.setColor(new Color(169,111,226,35));
         g.setStroke(new BasicStroke(1));
@@ -74,7 +74,7 @@ final class ManaOrbArt {
                 new float[]{0,.72f,.82f,1},new Color[]{new Color(0,0,0,0),new Color(0,0,0,0),
                 new Color(137,63,226,90),new Color(137,63,226,0)}));
         g.fill(circle(124));
-        ring(g,98,15,c(0x12091d));
+        ring(g,98,15,new Color(92,45,136,115));
         ring(g,103,2,c(0x7543a0));
         ring(g,97,10,new LinearGradientPaint(-80,-90,80,90,
                 new float[]{0,.2f,.4f,.65f,.85f,1},new Color[]{c(0xf2caff),c(0x74379d),c(0xca86f4),
@@ -148,7 +148,7 @@ final class ManaOrbArt {
             double shade=1-.27*d2/(INNER*INNER);
             int r=(int)((112-55*depth)*shade), green=(int)((231-178*depth)*shade), b=(int)((255-63*depth)*shade);
             if(fill<.999&&dy-h<1.8) {r=207;green=249;b=255;}
-            img.setPixelRGBA(x,y,0xff000000|(b<<16)|(green<<8)|r);
+            img.setPixelRGBA(x,y,0xb8000000|(b<<16)|(green<<8)|r);
         }
         // Stable individual grains drift with the wave instead of random frame flicker.
         for(int i=0;i<PX.length;i++) {
