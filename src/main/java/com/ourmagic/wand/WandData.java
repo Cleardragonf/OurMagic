@@ -210,7 +210,7 @@ public final class WandData {
 
     public int maxToolLevel() { return isStaff() ? 20 : MAX_SPELL_LEVEL; }
 
-    public float meleeDamage() { return 6.0F + modifierLevel(WandModifier.POTENCY.key()) * 0.6F; }
+    public float meleeDamage() { return (6.0F + modifierLevel(WandModifier.POTENCY.key()) * 0.6F) * (modifierLevel("rotten_flesh") > 0 ? 1.05F : 1F); }
 
     public int wandLevel() {
         return wandLevel;
@@ -296,15 +296,16 @@ public final class WandData {
     }
 
     public float cooldownMultiplier() {
-        return Math.max(0.35F, 1.0F - modifierLevel(WandModifier.HASTE.key()) * 0.08F);
+        int woods = (int) WandMaterialModifier.all().stream().filter(m -> m.key().endsWith("_wood") && modifierLevel(m.key()) > 0).count();
+        return Math.max(0.35F, 1.0F - modifierLevel(WandModifier.HASTE.key()) * 0.08F) * (1.0F - woods * 0.05F) * (modifierLevel("string") > 0 ? 0.975F : 1F) * (modifierLevel("gunpowder") > 0 ? 1.025F : 1F) * (modifierLevel("phantom_membrane") > 0 ? 0.98F : 1F);
     }
 
     public float damageMultiplier() {
-        return 1.0F + modifierLevel(WandModifier.POTENCY.key()) * 0.12F;
+        return (1.0F + modifierLevel(WandModifier.POTENCY.key()) * 0.12F) * (modifierLevel("rotten_flesh") > 0 ? 1.05F : 1F) * (modifierLevel("spider_eye") > 0 ? 1.03F : 1F);
     }
 
     public float durationMultiplier() {
-        return 1.0F + modifierLevel(WandModifier.HARDNESS.key()) * 0.10F;
+        return (1.0F + modifierLevel(WandModifier.HARDNESS.key()) * 0.10F) * (modifierLevel("bone") > 0 ? 1.10F : 1F);
     }
 
     public float radiusMultiplierFromWand() {
@@ -312,7 +313,7 @@ public final class WandData {
     }
 
     public float rangeMultiplierFromWand() {
-        return 1.0F + modifierLevel(WandModifier.FOCUS.key()) * 0.05F;
+        return (1.0F + modifierLevel(WandModifier.FOCUS.key()) * 0.05F) * (modifierLevel("ender_pearl") > 0 ? 1.05F : 1F);
     }
 
     public float xpMultiplier() {
@@ -390,6 +391,7 @@ public final class WandData {
     }
 
     public boolean canAddWandModifier(String key) {
+        if (WandMaterialModifier.byKey(key).isPresent()) return modifierLevel(key) == 0 && usedWandModifierSlots() < wandModifierSlots();
         if (WandModifier.byKey(key).isEmpty()) {
             return false;
         }
@@ -545,8 +547,8 @@ public final class WandData {
     private static Map<String, Integer> sanitizeModifiers(Map<String, Integer> input) {
         Map<String, Integer> sanitized = new LinkedHashMap<>();
         input.forEach((key, level) -> {
-            if (WandModifier.byKey(key).isPresent() && level != null && level > 0) {
-                sanitized.put(key, Math.min(level, MAX_WAND_MODIFIER_LEVEL));
+            if ((WandModifier.byKey(key).isPresent() || WandMaterialModifier.byKey(key).isPresent()) && level != null && level > 0) {
+                sanitized.put(key, Math.min(level, WandMaterialModifier.byKey(key).isPresent() ? 1 : MAX_WAND_MODIFIER_LEVEL));
             }
         });
         return sanitized;
