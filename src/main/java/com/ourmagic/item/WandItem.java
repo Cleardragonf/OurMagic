@@ -166,7 +166,7 @@ public class WandItem extends Item {
             }
             int wandLevelsGained = data.addWandXp(xp);
             if (wandLevelsGained > 0) {
-                player.displayClientMessage(Component.literal("Your wand reached level " + data.wandLevel() + ".").withStyle(ChatFormatting.GOLD), true);
+                player.displayClientMessage(Component.literal("Your " + (data.isStaff() ? "staff" : "wand") + " reached level " + data.wandLevel() + ".").withStyle(ChatFormatting.GOLD), true);
             }
             ModNetwork.syncMana(player, mana);
             data.setCooldownUntil(level.getGameTime() + cooldownTicks);
@@ -210,7 +210,7 @@ public class WandItem extends Item {
         }
 
         if (!data.addSpell(sourceSpell)) {
-            player.displayClientMessage(Component.literal("That wand already knows " + sourceSpell.displayName()).withStyle(ChatFormatting.YELLOW), false);
+            player.displayClientMessage(Component.literal("That " + (data.isStaff() ? "staff" : "wand") + " already knows " + sourceSpell.displayName()).withStyle(ChatFormatting.YELLOW), false);
             return true;
         }
 
@@ -226,7 +226,7 @@ public class WandItem extends Item {
         if (player instanceof ServerPlayer serverPlayer) {
             ModCriteriaTriggers.awardSpell(serverPlayer, sourceSpell.key());
         }
-        player.displayClientMessage(Component.literal("Added " + sourceSpell.displayName() + " to wand").withStyle(ChatFormatting.AQUA), false);
+        player.displayClientMessage(Component.literal("Added " + sourceSpell.displayName() + " to " + (data.isStaff() ? "staff" : "wand")).withStyle(ChatFormatting.AQUA), false);
         return true;
     }
 
