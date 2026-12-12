@@ -18,6 +18,10 @@ public final class ClientTooltipInput {
         return Screen.hasShiftDown();
     }
 
+    public static boolean hasControlDown() {
+        return Screen.hasControlDown();
+    }
+
     public static int scrollOffset() {
         return scrollOffset;
     }
