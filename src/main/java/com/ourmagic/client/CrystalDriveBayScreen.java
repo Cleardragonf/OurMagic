@@ -22,13 +22,15 @@ public class CrystalDriveBayScreen extends ResponsiveContainerScreen<CrystalDriv
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xEE100819);
-        drawBorder(graphics, leftPos, topPos, imageWidth, imageHeight, 0xFF55E8FF);
+        ArcaneUi.frame(graphics, leftPos, topPos, imageWidth, imageHeight, 0xFF55E8FF);
         graphics.fill(leftPos + 16, topPos + 22, leftPos + 160, topPos + 62, 0xAA05030A);
         for (int i = 0; i < 4; i++) {
             int x = leftPos + 52 + i * 24;
             graphics.fill(x, topPos + 34, x + 18, topPos + 52, 0xFF1D102A);
             drawBorder(graphics, x, topPos + 34, 18, 18, 0xFF7A45B5);
+        }
+        for (net.minecraft.world.inventory.Slot slot : menu.slots) {
+            ArcaneUi.slot(graphics, leftPos + slot.x - 1, topPos + slot.y - 1);
         }
     }
 
@@ -47,7 +49,7 @@ public class CrystalDriveBayScreen extends ResponsiveContainerScreen<CrystalDriv
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, "Crystal Drive Bay", 8, 8, 0xFFEBD6FF, false);
         CrystalDriveBayBlockEntity bay = menu.bay();
-        graphics.drawString(font, bay == null ? "No bay" : bay.statusLine(), 18, 24, 0xFFBFA7D8, false);
+        graphics.drawString(font, ArcaneUi.fit(font, bay == null ? "No bay" : bay.statusLine(), imageWidth - 16), 8, 24, 0xFFBFA7D8, false);
         for (int i = 0; i < 4 && bay != null; i++) {
             ItemStack drive = bay.driveSlots().getStackInSlot(i);
             if (drive.getItem() instanceof CrystalDriveItem crystalDrive) {
