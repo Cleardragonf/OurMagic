@@ -16,11 +16,13 @@ import java.util.Set;
 public final class WandTemplates {
     public static final String DEFAULT_TEMPLATE = "wand";
     public static final String ADMIN_TEMPLATE = "admin_wand";
+    public static final String STAFF_TEMPLATE = "staff";
     private static final Map<String, WandTemplate> TEMPLATES = new LinkedHashMap<>();
 
     static {
         register(new WandTemplate(DEFAULT_TEMPLATE, "Wand", 1.0f, List.of(fixedSpell(SpellRegistry.get("missile@self")))));
         register(new WandTemplate(ADMIN_TEMPLATE, "Admin Wand", 2.0f, adminSpells()));
+        register(new WandTemplate(STAFF_TEMPLATE, "Custom Staff", 1.0f, List.of()));
     }
 
     private WandTemplates() {
@@ -76,7 +78,9 @@ public final class WandTemplates {
 
     public static void ensureInitialized(ItemStack stack, boolean admin) {
         if (!stack.getOrCreateTag().contains(WandData.TAG_TEMPLATE)) {
-            if (admin) {
+            if (stack.getItem() instanceof com.ourmagic.item.StaffItem) {
+                apply(stack, STAFF_TEMPLATE);
+            } else if (admin) {
                 applyAdmin(stack);
             } else {
                 applyRandom(stack, RandomSource.create());
