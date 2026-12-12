@@ -80,7 +80,7 @@ public final class WandHudOverlay {
         ClientChantMode.render(graphics, minecraft, virtualScreenWidth, virtualScreenHeight);
         graphics.pose().popPose();
 
-        renderHotbarCooldowns(graphics, minecraft, screenWidth, screenHeight);
+        // Cooldown is now displayed beside the mana orb, not over the vanilla hotbar.
     }
 
     // Cosmetic animation only: never used to determine whether a spell can be cast.
@@ -94,15 +94,38 @@ public final class WandHudOverlay {
                                       int spellCost, int screenWidth, int screenHeight) {
         int mana = ClientManaData.mana(), maxMana = ClientManaData.maxMana();
         boolean affordable = mana >= spellCost;
-        int gapLeft = assignedBarX() + ASSIGNED_SLOTS * (SLOT + GAP) - GAP + 5;
-        int hotbarLeft = screenWidth / 2 - Math.round(91 / hudScale(mc,
-                mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
-        int gap = hotbarLeft - gapLeft;
-        int orbSize = 80;
-        int radius = orbSize / 2, inner = 27;
-        boolean besideHotbar = gap >= orbSize + 8;
-        int cx = besideHotbar ? gapLeft + gap / 2 : screenWidth / 2;
-        int cy = besideHotbar ? screenHeight - 53 : screenHeight - 99;
+        // Independent upper-left spell HUD, clear of the vanilla hotbar.
+        int orbSize = 68;
+        int cx = HUD_X + 84;
+        int cy = 65;
+        int inner = 23;
+        boolean hasSpell = !data.spells().isEmpty();
+        int level = data.activeSpellLevel();
+        int xp = data.activeSpellXp();
+        int required = data.activeSpellXpToNextLevel();
+        long remaining = hasSpell ? Math.max(0L, data.activeCooldownUntil() - mc.level.getGameTime()) : 0L;
+        int duration = Math.max(1, data.activeCooldownTicks());
+        double xpProgress = !hasSpell ? 0 : required <= 0 ? 1 : Math.min(1, Math.max(0, xp / (double) required));
+        double cooldownProgress = !hasSpell ? 0 : 1 - Math.min(1, remaining / (double) duration);
+        ArcaneUi.frame(g, HUD_X, 8, 168, 105, 0xFFB77BFF);
+        String title = hasSpell ? "Level " + level + " " + data.activeSpellName() : "No spell selected";
+        g.drawCenteredString(mc.font, ArcaneUi.fit(mc.font, title, 156), cx, 15, 0xFFEBD6FF);
+        g.drawCenteredString(mc.font, "Cost " + spellCost, cx, 26, affordable ? 0xFFE7C477 : 0xFFFF727F);
+        drawSpellGauge(g, cx - 62, 44, 12, 42, xpProgress, 0xFFEDCF85, 0xFF9B6A30);
+        drawSpellGauge(g, cx + 50, 44, 12, 42, cooldownProgress,
+                remaining == 0 && hasSpell ? 0xFF91FFB2 : 0xFFFFC575,
+                remaining == 0 && hasSpell ? 0xFF228B54 : 0xFF9A4D46);
+        g.drawCenteredString(mc.font, "XP", cx - 56, 33, 0xFFE7C477);
+        g.drawCenteredString(mc.font, "CD", cx + 56, 33, 0xFFDCC7F5);
+        String xpLabel = !hasSpell ? "--" : required <= 0 ? "MAX" : Math.max(0, required - xp) + " XP";
+        g.drawCenteredString(mc.font, xpLabel, cx - 56, 89, 0xFFE7C477);
+        g.drawCenteredString(mc.font, !hasSpell || required <= 0 ? "" : "to level", cx - 56, 100, 0xFFBFA7D8);
+        String cdLabel = !hasSpell ? "--" : remaining == 0 ? "READY" :
+                String.format(java.util.Locale.ROOT, "%.1fs", Math.ceil(remaining / 2.0) / 10.0);
+        g.drawCenteredString(mc.font, cdLabel, cx + 56, 89,
+                remaining == 0 && hasSpell ? 0xFF91FFB2 : 0xFFFFC575);
+        if (hasSpell && remaining == 0 && !affordable)
+            g.drawCenteredString(mc.font, "Low MP", cx + 56, 100, 0xFFFF727F);
         double target = maxMana <= 0 ? 0 : Math.max(0, Math.min(1, mana / (double) maxMana));
         long now = System.nanoTime();
         double elapsed = (now - lastOrbFrame) / 1e9;
@@ -133,12 +156,21 @@ public final class WandHudOverlay {
         ManaOrbArt.draw(g, mc, cx, cy, orbSize, displayedMana, orbTilt, now);
         String amount = ArcaneUi.fit(mc.font, mana + "/" + maxMana, 2 * inner - 2);
         g.drawCenteredString(mc.font, amount, cx, cy - 4, 0xFFFFFFFF);
-        g.drawCenteredString(mc.font, "+" + ClientManaData.regen() + "/s", cx, cy + radius - 1, 0xFF83ECFF);
-        int labelWidth = Math.max(48, Math.min(120, besideHotbar ? gap - 4 : screenWidth - 16));
-        g.drawCenteredString(mc.font, ArcaneUi.fit(mc.font, data.activeSpellName(), labelWidth),
-                cx, cy - radius - 17, 0xFFEBD6FF);
-        g.drawCenteredString(mc.font, "Cost " + spellCost, cx, cy - radius - 7,
-                affordable ? 0xFFE7C477 : 0xFFFF727F);
+        g.drawCenteredString(mc.font, "+" + ClientManaData.regen() + "/s", cx, 100, 0xFF83ECFF);
+    }
+
+    private static void drawSpellGauge(GuiGraphics g, int x, int y, int w, int h,
+                                       double fraction, int bright, int dark) {
+        g.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0xFF21132F);
+        ArcaneUi.border(g, x - 2, y - 2, w + 4, h + 4, 0xFF9662C0);
+        g.fill(x, y, x + w, y + h, 0xFF0B0814);
+        int filled = (int)Math.round(h * Math.max(0, Math.min(1, fraction)));
+        if (filled > 0) {
+            g.fillGradient(x, y + h - filled, x + w, y + h, bright, dark);
+            g.fill(x, y + h - filled, x + w, y + h - filled + 1, bright);
+        }
+        for (int i = 1; i < 4; i++)
+            g.fill(x, y + h * i / 4, x + w, y + h * i / 4 + 1, 0x55311A49);
     }
 
     static boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -456,11 +488,11 @@ public final class WandHudOverlay {
     }
 
     private static int spellListX(int screenWidth) {
-        return HUD_X;
+        return HUD_X + 180;
     }
 
     private static int spellListY(int screenHeight) {
-        return screenHeight - 144;
+        return 32;
     }
 
     private static int activePanelX(int screenWidth) {
@@ -472,11 +504,11 @@ public final class WandHudOverlay {
     }
 
     private static int assignedBarX() {
-        return HUD_X;
+        return HUD_X + 25;
     }
 
     private static int assignedBarY(int screenHeight) {
-        return screenHeight - 36;
+        return 119;
     }
 
     private static boolean shiftDown(Minecraft minecraft) {
