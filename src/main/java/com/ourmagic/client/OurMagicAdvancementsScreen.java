@@ -55,7 +55,7 @@ public class OurMagicAdvancementsScreen extends Screen {
     protected void init() {
         reloadNodes();
         centerOnRoot();
-        addRenderableWidget(Button.builder(Component.literal("Vanilla"), button -> OurMagicAdvancementScreenEvents.openVanilla(clientAdvancements))
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Vanilla"), button -> OurMagicAdvancementScreenEvents.openVanilla(clientAdvancements))
                 .bounds(width - 86, 8, 72, 20)
                 .build());
     }
@@ -217,7 +217,7 @@ public class OurMagicAdvancementsScreen extends Screen {
     }
 
     private void drawHeader(GuiGraphics graphics) {
-        graphics.fill(0, 0, width, PANEL, COLOR_PANEL);
+        ArcaneUi.frame(graphics, 0, 0, width, PANEL, 0xFFB77BFF);
         graphics.drawString(font, "OurMagic Advancements", 12, 11, COLOR_TEXT, false);
         String zoomText = String.format("Zoom %.0f%%", zoom * 100.0D);
         if (width >= 560) {
@@ -233,7 +233,7 @@ public class OurMagicAdvancementsScreen extends Screen {
         int panelHeight = Math.max(62, Math.min(80, height - PANEL - 24));
         int x = 12;
         int y = Math.max(PANEL + 8, height - panelHeight - 12);
-        graphics.fill(x, y, x + panelWidth, y + panelHeight, COLOR_PANEL);
+        ArcaneUi.frame(graphics, x, y, panelWidth, panelHeight, 0xFFB77BFF);
         drawBorder(graphics, x, y, panelWidth, panelHeight, 0xFF6F4A96);
         if (selected == null) {
             graphics.drawString(font, "No OurMagic advancements loaded.", x + 12, y + 12, COLOR_TEXT, false);
