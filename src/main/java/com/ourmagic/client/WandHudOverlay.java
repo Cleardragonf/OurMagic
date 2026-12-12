@@ -98,9 +98,11 @@ public final class WandHudOverlay {
         int hotbarLeft = screenWidth / 2 - Math.round(91 / hudScale(mc,
                 mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
         int gap = hotbarLeft - gapLeft;
-        int radius = 23, inner = 19;
-        int cx = gap >= 66 ? gapLeft + gap / 2 : screenWidth / 2;
-        int cy = gap >= 66 ? screenHeight - 36 : screenHeight - 76;
+        int orbSize = 80;
+        int radius = orbSize / 2, inner = 27;
+        boolean besideHotbar = gap >= orbSize + 8;
+        int cx = besideHotbar ? gapLeft + gap / 2 : screenWidth / 2;
+        int cy = besideHotbar ? screenHeight - 53 : screenHeight - 99;
         double target = maxMana <= 0 ? 0 : Math.max(0, Math.min(1, mana / (double) maxMana));
         long now = System.nanoTime();
         double elapsed = (now - lastOrbFrame) / 1e9;
@@ -128,76 +130,15 @@ public final class WandHudOverlay {
             tiltVelocity += (-orbTilt * 35 - tiltVelocity * 5) * step;
             orbTilt = Math.max(-0.45, Math.min(0.45, orbTilt + tiltVelocity * step));
         }
-        double phase = (now % 12000000000L) / 1e9 * Math.PI / 6;
-        double edgeFade = Math.min(1, Math.min(displayedMana, 1 - displayedMana) * 8);
-        double surface = inner - 2 * inner * displayedMana;
-        // Layered, faceted amethyst bezel, shaded glass and clipped granular mana.
-        for (int dy = -radius - 3; dy <= radius + 3; dy++) {
-            for (int dx = -radius - 3; dx <= radius + 3; dx++) {
-                double distance = Math.sqrt(dx * dx + dy * dy);
-                if (distance > radius + 3) continue;
-                int color;
-                if (distance > radius + 1) {
-                    color = 0x301D0A36;
-                } else if (distance > radius - 1) {
-                    color = affordable ? 0xFF291437 : 0xFF572133;
-                } else if (distance > inner) {
-                    double angle = Math.atan2(dy, dx);
-                    double facet = 0.5 + 0.5 * Math.cos(angle * 12);
-                    color = orbMix(affordable ? 0xFF60319B : 0xFF9C354D,
-                            affordable ? 0xFFE3B7FF : 0xFFFFACAE,
-                            facet * (dy < 0 ? 0.95 : 0.48));
-                } else {
-                    double wave = surface + edgeFade * (orbTilt * dx
-                            + 1.15 * Math.sin(dx * 0.23 + phase * 4));
-                    boolean filled = displayedMana > 0 && (displayedMana >= 0.999 || dy >= wave);
-                    if (filled) {
-                        double depth = Math.max(0, Math.min(1, (dy - wave) / (2 * inner)));
-                        color = orbMix(0xFF68E7F4, 0xFF40247F, depth * 0.86 + distance / inner * 0.14);
-                        int grain = (dx * 73856093 ^ dy * 19349663 ^ ((int)(phase * 12)) * 83492791);
-                        if ((grain & 15) == 0) color = orbMix(color, 0xFFE0F9FF, 0.55);
-                        else if ((grain & 7) == 1) color = orbMix(color, 0xFF6947AC, 0.42);
-                        if (dy - wave < 1.15 && displayedMana < 0.999) color = 0xFFC6F6FF;
-                    } else {
-                        color = orbMix(0xFF241939, 0xFF0A0815, distance / inner);
-                    }
-                    if (dx < -5 && dy < -6 && distance > inner - 5 && distance < inner - 2)
-                        color = orbMix(color, 0xFFE9D8FF, 0.45);
-                    if (dx > 8 && dy > 5 && distance > inner - 3)
-                        color = orbMix(color, 0xFFAD70FF, 0.28);
-                }
-                g.fill(cx + dx, cy + dy, cx + dx + 1, cy + dy + 1, color);
-            }
-        }
-        // Four cut gemstones and small gold engraved prongs.
-        for (int i = 0; i < 4; i++) {
-            int gx = cx + (i == 1 ? radius : i == 3 ? -radius : 0);
-            int gy = cy + (i == 0 ? -radius : i == 2 ? radius : 0);
-            for (int dy = -4; dy <= 4; dy++) {
-                int span = 4 - Math.abs(dy);
-                for (int dx = -span; dx <= span; dx++) {
-                    int color = Math.abs(dx) + Math.abs(dy) == 4 ? 0xFFBD8BDE
-                            : dx + dy < 0 ? 0xFFF4D7FF : 0xFF793BB4;
-                    g.fill(gx + dx, gy + dy, gx + dx + 1, gy + dy + 1, color);
-                }
-            }
-        }
+        ManaOrbArt.draw(g, mc, cx, cy, orbSize, displayedMana, orbTilt, now);
         String amount = ArcaneUi.fit(mc.font, mana + "/" + maxMana, 2 * inner - 2);
         g.drawCenteredString(mc.font, amount, cx, cy - 4, 0xFFFFFFFF);
-        g.drawCenteredString(mc.font, "+" + ClientManaData.regen() + "/s", cx, cy + radius + 6, 0xFF83ECFF);
-        int labelWidth = Math.max(48, Math.min(120, gap >= 66 ? gap - 4 : screenWidth - 16));
+        g.drawCenteredString(mc.font, "+" + ClientManaData.regen() + "/s", cx, cy + radius - 1, 0xFF83ECFF);
+        int labelWidth = Math.max(48, Math.min(120, besideHotbar ? gap - 4 : screenWidth - 16));
         g.drawCenteredString(mc.font, ArcaneUi.fit(mc.font, data.activeSpellName(), labelWidth),
-                cx, cy - radius - 24, 0xFFEBD6FF);
-        g.drawCenteredString(mc.font, "Cost " + spellCost, cx, cy - radius - 14,
+                cx, cy - radius - 17, 0xFFEBD6FF);
+        g.drawCenteredString(mc.font, "Cost " + spellCost, cx, cy - radius - 7,
                 affordable ? 0xFFE7C477 : 0xFFFF727F);
-    }
-
-    private static int orbMix(int a, int b, double t) {
-        t = Math.max(0, Math.min(1, t));
-        int r = (int) Math.round((a >> 16 & 255) * (1 - t) + (b >> 16 & 255) * t);
-        int g = (int) Math.round((a >> 8 & 255) * (1 - t) + (b >> 8 & 255) * t);
-        int bl = (int) Math.round((a & 255) * (1 - t) + (b & 255) * t);
-        return 0xFF000000 | r << 16 | g << 8 | bl;
     }
 
     static boolean mouseClicked(double mouseX, double mouseY, int button) {
