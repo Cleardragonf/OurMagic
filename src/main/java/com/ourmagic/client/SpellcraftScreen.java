@@ -266,10 +266,10 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
             button.setX(leftPos + effectX(i));
             button.setY(topPos + effectY(i));
             button.setWidth(BUTTON_W);
-            button.setMessage(Component.literal(shortLabel(effect, 6)).withStyle(selected ? ChatFormatting.AQUA : canSelect ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
+            button.setMessage(Component.literal(effect.equals("world_effect") ? "World" : shortLabel(effect, 6)).withStyle(selected ? ChatFormatting.AQUA : canSelect ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
             button.setSelected(selected);
             button.setIcon(effectIcon(effect));
-            button.setTooltip(Tooltip.create(Component.literal(canSelect ? titleCase(effect) : titleCase(effect) + " cannot combine here")));
+            button.setTooltip(Tooltip.create(effect.equals("world_effect") ? worldEffectTooltip("") : Component.literal(canSelect ? titleCase(effect) : titleCase(effect) + " cannot combine here")));
         }
 
         for (int i = 0; i < shapeButtons.size(); i++) {
@@ -337,7 +337,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
             int x = startX + i * (iconSize + iconGap);
             int y = centerY - 8;
             blit(graphics, effectIcon(effect), x, y, iconSize, iconSize, 32, 32);
-            previewIcons.add(new PreviewIcon(x, y, iconSize, iconSize, Component.literal("Payload: " + titleCase(effect))));
+            previewIcons.add(new PreviewIcon(x, y, iconSize, iconSize, effect.equals("world_effect") ? worldEffectTooltip(key) : Component.literal("Payload: " + titleCase(effect))));
         }
 
         if (!shape.isEmpty()) {
@@ -352,9 +352,21 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
     }
 
     private static String previewDescription(String key) {
+        if (SpellRegistry.payloadParts(key).contains("world_effect")) return "4b / 6s base";
         String shape = titleCase(SpellRegistry.shapeKey(key));
         int payloadCount = SpellRegistry.payloadParts(key).size();
         return payloadCount + " payload" + (payloadCount == 1 ? "" : "s") + " via " + shape;
+    }
+
+    private static Component worldEffectTooltip(String key) {
+        String anchor = SpellRegistry.shapeKey(key).equals("aoe") ? "Follows caster" : "Follows target or stays at aimed point";
+        return Component.literal("World Effect | Environmental component\n"
+                + "Combine Frost + AOE or Target AOE\n"
+                + anchor + "\n"
+                + "Base radius: 4 blocks (2-8 with scaling)\n"
+                + "Base duration: 6s (2-15s with scaling)\n"
+                + "Snow layers, temporary ice, Slowness II\n"
+                + "Allies spared; ward protections apply");
     }
 
     private static String spellDisplayName(String key) {
@@ -617,7 +629,8 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
             case "dark", "dispel" -> "nullify";
             case "disarm", "reflect", "reflect_projectile" -> "shield";
             case "freeze", "frost", "thaw" -> "frost";
-            case "world_effect", "gravity", "overload", "weather" -> "lightning";
+            case "world_effect" -> "world_effect";
+            case "gravity", "overload", "weather" -> "lightning";
             case "light" -> "fire";
             case "mana_shield" -> "mana_shield";
             case "rune", "transmute" -> "gather";

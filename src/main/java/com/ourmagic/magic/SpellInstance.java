@@ -215,6 +215,7 @@ public record SpellInstance(String key, String displayName, int manaCost, int co
                 return fallback(key);
             }
 
+            if (payloads.contains("world_effect") && payloads.contains("frost")) return pick(List.of("Blizzard", "Rime Storm", "Winter Squall"), random) + (SpellRegistry.shapeKey(key).equals("aoe") ? " Aura" : " Field");
             String primary = pick(names(payloads.get(0)), random);
             if (payloads.size() == 1) {
                 return primary + " " + shapeNoun(SpellRegistry.shapeKey(key));
@@ -233,6 +234,7 @@ public record SpellInstance(String key, String displayName, int manaCost, int co
             if (payloads.isEmpty()) {
                 return titleCase(key);
             }
+            if (payloads.contains("world_effect") && payloads.contains("frost")) return SpellRegistry.shapeKey(key).equals("aoe") ? "Blizzard Aura" : "Blizzard Field";
             StringBuilder name = new StringBuilder(names(payloads.get(0)).get(0));
             for (int i = 1; i < payloads.size(); i++) {
                 name.append(' ').append(adjectives(payloads.get(i)).get(0));

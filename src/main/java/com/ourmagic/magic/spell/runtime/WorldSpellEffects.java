@@ -68,6 +68,7 @@ public final class WorldSpellEffects {
                         }
                         break;
                     }
+                    if (state.isAir() && level.getBlockState(at.below()).is(Blocks.WATER)) continue;
                     BlockState snow = Blocks.SNOW.defaultBlockState();
                     if (state.isAir() && snow.canSurvive(level, at) && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) {
                         if (!WorldWards.blocksWorldSpell(level, at, caster)) level.setBlockAndUpdate(at, snow);
