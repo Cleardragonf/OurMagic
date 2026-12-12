@@ -201,7 +201,7 @@ public final class ClientFocusMode {
     }
 
     private static boolean isWand(ItemStack stack) {
-        return stack.is(ModItems.WAND.get()) || stack.is(ModItems.ADMIN_WAND.get());
+        return stack.is(ModItems.WAND.get()) || stack.is(ModItems.ADMIN_WAND.get()) || stack.is(ModItems.STAFF.get());
     }
 
     private enum Direction {
