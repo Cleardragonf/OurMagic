@@ -83,61 +83,121 @@ public final class WandHudOverlay {
         renderHotbarCooldowns(graphics, minecraft, screenWidth, screenHeight);
     }
 
-    private static void renderManaOrb(GuiGraphics graphics, Minecraft minecraft, WandData data,
+    // Cosmetic animation only: never used to determine whether a spell can be cast.
+    private static double displayedMana = -1, orbVelocity, orbTilt, tiltVelocity;
+    private static float lastOrbYaw;
+    private static int lastOrbMana = -1;
+    private static long lastOrbFrame;
+    private static Object orbPlayer;
+
+    private static void renderManaOrb(GuiGraphics g, Minecraft mc, WandData data,
                                       int spellCost, int screenWidth, int screenHeight) {
-        int mana = ClientManaData.mana();
-        int maxMana = ClientManaData.maxMana();
+        int mana = ClientManaData.mana(), maxMana = ClientManaData.maxMana();
         boolean affordable = mana >= spellCost;
-        // Keep the orb between the left spell ribbon and the centered vanilla hotbar.
         int gapLeft = assignedBarX() + ASSIGNED_SLOTS * (SLOT + GAP) - GAP + 5;
-        int hotbarLeft = screenWidth / 2 - Math.round(91 / ScreenScale.forDesign(minecraft,
-                minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight(), 360, 170));
+        int hotbarLeft = screenWidth / 2 - Math.round(91 / hudScale(mc,
+                mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
         int gap = hotbarLeft - gapLeft;
-        int radius = 22;
-        int cx = gap >= 50 ? gapLeft + gap / 2 : screenWidth / 2;
-        int cy = gap >= 50 ? screenHeight - 31 : screenHeight - 68;
-        float fraction = maxMana <= 0 ? 0 : Math.max(0F, Math.min(1F, mana / (float) maxMana));
-        int inner = radius - 3;
-        int surface = cy + inner - Math.round(2 * inner * fraction);
-        int rim = affordable ? 0xFFB77BFF : 0xFFFF727F;
-        // Pixel scanlines keep the liquid and its highlight strictly inside the glass.
-        for (int dy = -radius - 1; dy <= radius + 1; dy++) {
-            int span = (int) Math.sqrt((radius + 1) * (radius + 1) - dy * dy);
-            graphics.fill(cx - span, cy + dy, cx + span + 1, cy + dy + 1, 0xE7080610);
+        int radius = 23, inner = 19;
+        int cx = gap >= 66 ? gapLeft + gap / 2 : screenWidth / 2;
+        int cy = gap >= 66 ? screenHeight - 36 : screenHeight - 76;
+        double target = maxMana <= 0 ? 0 : Math.max(0, Math.min(1, mana / (double) maxMana));
+        long now = System.nanoTime();
+        double elapsed = (now - lastOrbFrame) / 1e9;
+        float yaw = mc.player.getYRot();
+        if (orbPlayer != mc.player || displayedMana < 0 || elapsed > 0.5 || elapsed < 0) {
+            displayedMana = target;
+            orbVelocity = orbTilt = tiltVelocity = 0;
+            lastOrbYaw = yaw;
+            lastOrbMana = mana;
+            orbPlayer = mc.player;
         }
-        for (int dy = -radius; dy <= radius; dy++) {
-            int span = (int) Math.sqrt(radius * radius - dy * dy);
-            graphics.fill(cx - span, cy + dy, cx + span + 1, cy + dy + 1, rim);
-            if (Math.abs(dy) > inner) continue;
-            int inside = (int) Math.sqrt(inner * inner - dy * dy);
-            int py = cy + dy;
-            int color = 0xFF170F2A;
-            if (fraction > 0 && py >= surface) {
-                float t = (dy + inner) / (2F * inner);
-                int red = Math.round(105 - 53 * t);
-                int green = Math.round(224 - 153 * t);
-                int blue = Math.round(255 - 32 * t);
-                color = 0xFF000000 | red << 16 | green << 8 | blue;
-                if (py == surface) color = 0xFFD5F9FF;
+        double dt = Math.max(0, Math.min(0.05, elapsed));
+        lastOrbFrame = now;
+        double turn = net.minecraft.util.Mth.wrapDegrees(yaw - lastOrbYaw);
+        lastOrbYaw = yaw;
+        tiltVelocity += Math.max(-1.5, Math.min(1.5, turn * 0.045));
+        if (mana < lastOrbMana) tiltVelocity += 2.0;
+        lastOrbMana = mana;
+        // Integrate in small steps so the spring behaves consistently at different FPS.
+        int steps = Math.max(1, (int) Math.ceil(dt / 0.008));
+        double step = dt / steps;
+        for (int i = 0; i < steps; i++) {
+            orbVelocity += ((target - displayedMana) * 90 - orbVelocity * 16) * step;
+            displayedMana = Math.max(0, Math.min(1, displayedMana + orbVelocity * step));
+            tiltVelocity += (-orbTilt * 35 - tiltVelocity * 5) * step;
+            orbTilt = Math.max(-0.45, Math.min(0.45, orbTilt + tiltVelocity * step));
+        }
+        double phase = (now % 12000000000L) / 1e9 * Math.PI / 6;
+        double edgeFade = Math.min(1, Math.min(displayedMana, 1 - displayedMana) * 8);
+        double surface = inner - 2 * inner * displayedMana;
+        // Layered, faceted amethyst bezel, shaded glass and clipped granular mana.
+        for (int dy = -radius - 3; dy <= radius + 3; dy++) {
+            for (int dx = -radius - 3; dx <= radius + 3; dx++) {
+                double distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance > radius + 3) continue;
+                int color;
+                if (distance > radius + 1) {
+                    color = 0x301D0A36;
+                } else if (distance > radius - 1) {
+                    color = affordable ? 0xFF291437 : 0xFF572133;
+                } else if (distance > inner) {
+                    double angle = Math.atan2(dy, dx);
+                    double facet = 0.5 + 0.5 * Math.cos(angle * 12);
+                    color = orbMix(affordable ? 0xFF60319B : 0xFF9C354D,
+                            affordable ? 0xFFE3B7FF : 0xFFFFACAE,
+                            facet * (dy < 0 ? 0.95 : 0.48));
+                } else {
+                    double wave = surface + edgeFade * (orbTilt * dx
+                            + 1.15 * Math.sin(dx * 0.23 + phase * 4));
+                    boolean filled = displayedMana > 0 && (displayedMana >= 0.999 || dy >= wave);
+                    if (filled) {
+                        double depth = Math.max(0, Math.min(1, (dy - wave) / (2 * inner)));
+                        color = orbMix(0xFF68E7F4, 0xFF40247F, depth * 0.86 + distance / inner * 0.14);
+                        int grain = (dx * 73856093 ^ dy * 19349663 ^ ((int)(phase * 12)) * 83492791);
+                        if ((grain & 15) == 0) color = orbMix(color, 0xFFE0F9FF, 0.55);
+                        else if ((grain & 7) == 1) color = orbMix(color, 0xFF6947AC, 0.42);
+                        if (dy - wave < 1.15 && displayedMana < 0.999) color = 0xFFC6F6FF;
+                    } else {
+                        color = orbMix(0xFF241939, 0xFF0A0815, distance / inner);
+                    }
+                    if (dx < -5 && dy < -6 && distance > inner - 5 && distance < inner - 2)
+                        color = orbMix(color, 0xFFE9D8FF, 0.45);
+                    if (dx > 8 && dy > 5 && distance > inner - 3)
+                        color = orbMix(color, 0xFFAD70FF, 0.28);
+                }
+                g.fill(cx + dx, cy + dy, cx + dx + 1, cy + dy + 1, color);
             }
-            graphics.fill(cx - inside, py, cx + inside + 1, py + 1, color);
         }
-        // Small crystal points at the cardinal directions.
-        for (int i = -2; i <= 2; i++) {
-            int span = 2 - Math.abs(i);
-            graphics.fill(cx - span, cy - radius + i, cx + span + 1, cy - radius + i + 1, 0xFFEBD6FF);
-            graphics.fill(cx - span, cy + radius + i, cx + span + 1, cy + radius + i + 1, 0xFFEBD6FF);
+        // Four cut gemstones and small gold engraved prongs.
+        for (int i = 0; i < 4; i++) {
+            int gx = cx + (i == 1 ? radius : i == 3 ? -radius : 0);
+            int gy = cy + (i == 0 ? -radius : i == 2 ? radius : 0);
+            for (int dy = -4; dy <= 4; dy++) {
+                int span = 4 - Math.abs(dy);
+                for (int dx = -span; dx <= span; dx++) {
+                    int color = Math.abs(dx) + Math.abs(dy) == 4 ? 0xFFBD8BDE
+                            : dx + dy < 0 ? 0xFFF4D7FF : 0xFF793BB4;
+                    g.fill(gx + dx, gy + dy, gx + dx + 1, gy + dy + 1, color);
+                }
+            }
         }
-        String amount = ArcaneUi.fit(minecraft.font, mana + "/" + maxMana, 2 * inner - 2);
-        graphics.drawCenteredString(minecraft.font, amount, cx, cy - 4, 0xFFFFFFFF);
-        String regen = "+" + ClientManaData.regen() + "/s";
-        graphics.drawCenteredString(minecraft.font, regen, cx, cy + radius + 4, 0xFF83ECFF);
-        String cost = "Cost " + spellCost;
-        int labelWidth = Math.max(48, Math.min(120, gap >= 50 ? gap : screenWidth - 16));
-        graphics.drawCenteredString(minecraft.font, ArcaneUi.fit(minecraft.font, data.activeSpellName(), labelWidth),
-                cx, cy - radius - 23, 0xFFEBD6FF);
-        graphics.drawCenteredString(minecraft.font, cost, cx, cy - radius - 13,
+        String amount = ArcaneUi.fit(mc.font, mana + "/" + maxMana, 2 * inner - 2);
+        g.drawCenteredString(mc.font, amount, cx, cy - 4, 0xFFFFFFFF);
+        g.drawCenteredString(mc.font, "+" + ClientManaData.regen() + "/s", cx, cy + radius + 6, 0xFF83ECFF);
+        int labelWidth = Math.max(48, Math.min(120, gap >= 66 ? gap - 4 : screenWidth - 16));
+        g.drawCenteredString(mc.font, ArcaneUi.fit(mc.font, data.activeSpellName(), labelWidth),
+                cx, cy - radius - 24, 0xFFEBD6FF);
+        g.drawCenteredString(mc.font, "Cost " + spellCost, cx, cy - radius - 14,
                 affordable ? 0xFFE7C477 : 0xFFFF727F);
+    }
+
+    private static int orbMix(int a, int b, double t) {
+        t = Math.max(0, Math.min(1, t));
+        int r = (int) Math.round((a >> 16 & 255) * (1 - t) + (b >> 16 & 255) * t);
+        int g = (int) Math.round((a >> 8 & 255) * (1 - t) + (b >> 8 & 255) * t);
+        int bl = (int) Math.round((a & 255) * (1 - t) + (b & 255) * t);
+        return 0xFF000000 | r << 16 | g << 8 | bl;
     }
 
     static boolean mouseClicked(double mouseX, double mouseY, int button) {
