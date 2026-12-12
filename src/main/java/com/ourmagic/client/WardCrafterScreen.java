@@ -22,7 +22,7 @@ import java.util.Locale;
 
 public class WardCrafterScreen extends ResponsiveContainerScreen<WardCrafterMenu> {
     private static final int WIDTH = 360;
-    private static final int HEIGHT = 416;
+    private static final int HEIGHT = 428;
     private static final int VISIBLE_PAYLOADS = 6;
     private static final int VISIBLE_TARGETS = 6;
     private static final int ROW_H = 18;
@@ -134,13 +134,13 @@ public class WardCrafterScreen extends ResponsiveContainerScreen<WardCrafterMenu
             graphics.drawString(font, "No entity target required", 204, 64, COLOR_MUTED, false);
         }
         graphics.drawString(font, "Requirements", 16, 205, COLOR_MUTED, false);
-        graphics.drawString(font, "Inventory", inventoryLabelX, inventoryLabelY, COLOR_MUTED, false);
+        graphics.drawString(font, "Inventory", inventoryLabelX, inventoryLabelY + 2, COLOR_MUTED, false);
 
         String key = recipeKey();
         if (key.isEmpty()) {
             graphics.drawCenteredString(font, "Select payloads and a target", 220, 205, COLOR_MUTED);
         } else {
-            graphics.drawCenteredString(font, ArcaneUi.fit(font, key, 220), imageWidth / 2, 196, COLOR_TEXT);
+            graphics.drawCenteredString(font, ArcaneUi.fit(font, key, 220), 220, 205, COLOR_TEXT);
         }
         renderRequirements(graphics, key);
     }
