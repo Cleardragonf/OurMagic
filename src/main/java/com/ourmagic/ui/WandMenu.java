@@ -44,6 +44,6 @@ public class WandMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         ItemStack stack = wand();
-        return stack.is(ModItems.WAND.get()) || stack.is(ModItems.ADMIN_WAND.get());
+        return stack.is(ModItems.WAND.get()) || stack.is(ModItems.ADMIN_WAND.get()) || stack.is(ModItems.STAFF.get());
     }
 }
