@@ -20,6 +20,7 @@ public final class ModCreativeTabs {
             .displayItems((parameters, output) -> {
                 output.accept(WandTemplates.applyRandom(new ItemStack(ModItems.WAND.get()), RandomSource.create(2L)));
                 output.accept(WandTemplates.applyAdmin(new ItemStack(ModItems.ADMIN_WAND.get())));
+                output.accept(WandTemplates.apply(new ItemStack(ModItems.STAFF.get()), WandTemplates.STAFF_TEMPLATE));
                 output.accept(ModItems.SPELL_FOCUS.get());
                 output.accept(ModItems.GRIMOIRE.get());
                 output.accept(ModItems.GUIDE_BOOK.get());
