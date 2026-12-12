@@ -23,6 +23,28 @@ public final class StaffItem extends WandItem {
     public StaffItem(Properties properties) { super(properties); }
 
     @Override
+    public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+        consumer.accept(new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public boolean applyForgeHandTransform(com.mojang.blaze3d.vertex.PoseStack pose,
+                    net.minecraft.client.player.LocalPlayer player, net.minecraft.world.entity.HumanoidArm arm,
+                    ItemStack stack, float partialTick, float equipProgress, float swingProgress) {
+                float side = arm == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1F : -1F;
+                float speed = Math.min(1F, (float)player.getDeltaMovement().horizontalDistance() * 5F);
+                float phase = (player.tickCount + partialTick) * 0.55F;
+                float swing = (float)Math.sin(Math.PI * swingProgress);
+                pose.translate(side * (0.56F - swing * 0.12F),
+                        -0.52F - equipProgress * 0.6F + Math.sin(phase) * speed * 0.035F,
+                        -0.72F - swing * 0.32F);
+                pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(side * (3F + (float)Math.cos(phase) * speed * 4F - 22F * swing)));
+                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-8F + (float)Math.sin(phase) * speed * 5F - 62F * swing));
+                pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(side * 12F * swing));
+                return true;
+            }
+        });
+    }
+
+    @Override
     public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
         if(slot != EquipmentSlot.MAINHAND) return super.getAttributeModifiers(slot,stack);
         return ImmutableMultimap.of(
