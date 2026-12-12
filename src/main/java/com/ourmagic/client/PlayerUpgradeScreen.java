@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class PlayerUpgradeScreen extends ResponsiveContainerScreen<PlayerUpgradeMenu> {
     private static final int WIDTH = 230;
-    private static final int HEIGHT = 140;
+    private static final int HEIGHT = 146;
     private static final int COLOR_FRAME = 0xFF7A45B5;
     private static final int COLOR_PANEL = 0xDD120A1D;
     private static final int COLOR_TEXT = 0xFFE8D8FF;
@@ -61,7 +61,7 @@ public class PlayerUpgradeScreen extends ResponsiveContainerScreen<PlayerUpgrade
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawCenteredString(font, "Player Upgrades", imageWidth / 2, 12, COLOR_TEXT);
-        graphics.drawCenteredString(font, "Magic L" + ClientManaData.magicLevel() + "  XP "
+        graphics.drawCenteredString(font, "Magic Lv. " + ClientManaData.magicLevel() + "  XP "
                 + ClientManaData.magicXp() + "/" + ClientManaData.magicXpToNextLevel()
                 + "  Points " + ClientManaData.magicPoints(), imageWidth / 2, 24, 0xFFFFD86A);
 
