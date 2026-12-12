@@ -46,6 +46,11 @@ public final class ClientSetup {
     }
 
     @SubscribeEvent
+    public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register(StaffColors::color, com.ourmagic.registry.ModItems.STAFF.get());
+    }
+
+    @SubscribeEvent
     public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
         event.register((state, level, pos, tintIndex) -> level != null && pos != null
                 ? BiomeColors.getAverageWaterColor(level, pos)
