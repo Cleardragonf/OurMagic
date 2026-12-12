@@ -71,13 +71,13 @@ public class WardCrafterScreen extends ResponsiveContainerScreen<WardCrafterMenu
 
         for (int i = 0; i < VISIBLE_PAYLOADS; i++) {
             int index = i;
-            payloadButtons.add(addRenderableWidget(Button.builder(Component.empty(), button -> togglePayload(payloadScroll + index))
+            payloadButtons.add(addRenderableWidget(ArcaneButton.arcane(Component.empty(), button -> togglePayload(payloadScroll + index))
                     .bounds(leftPos + 24, topPos + 48 + i * ROW_H, 132, 16)
                     .build()));
         }
         for (int i = 0; i < VISIBLE_TARGETS; i++) {
             int index = i;
-            targetButtons.add(addRenderableWidget(Button.builder(Component.empty(), button -> selectedTarget = targetScroll + index)
+            targetButtons.add(addRenderableWidget(ArcaneButton.arcane(Component.empty(), button -> selectedTarget = targetScroll + index)
                     .bounds(leftPos + 204, topPos + 48 + i * ROW_H, 132, 16)
                     .build()));
         }
@@ -86,10 +86,10 @@ public class WardCrafterScreen extends ResponsiveContainerScreen<WardCrafterMenu
         targetParameter.setMaxLength(48);
         targetParameter.setHint(Component.literal("target"));
 
-        diagramButton = addRenderableWidget(Button.builder(Component.literal("Make Ward Diagram"), button -> craft(CraftWardPacket.Target.DIAGRAM))
+        diagramButton = addRenderableWidget(ArcaneButton.arcane(Component.literal("Make Ward Diagram"), button -> craft(CraftWardPacket.Target.DIAGRAM))
                 .bounds(leftPos + 128, topPos + 294, 104, 18)
                 .build());
-        clearButton = addRenderableWidget(Button.builder(Component.literal("Clear"), button -> selectedPayloads.clear())
+        clearButton = addRenderableWidget(ArcaneButton.arcane(Component.literal("Clear"), button -> selectedPayloads.clear())
                 .bounds(leftPos + 24, topPos + 160, 132, 16)
                 .build());
     }
