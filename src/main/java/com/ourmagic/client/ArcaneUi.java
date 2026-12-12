@@ -6,6 +6,7 @@ import net.minecraft.client.gui.Font;
 /** Shared pixel-aligned chrome for OurMagic screens. */
 final class ArcaneUi {
     private ArcaneUi() {}
+    private static final net.minecraft.resources.ResourceLocation ATLAS = new net.minecraft.resources.ResourceLocation("ourmagic", "textures/gui/spellcraft/generated/spellcraft_atlas.png");
     static void border(GuiGraphics g, int x, int y, int w, int h, int c) {
         g.fill(x,y,x+w,y+1,c);
         g.fill(x,y+h-1,x+w,y+h,c);
@@ -24,9 +25,7 @@ final class ArcaneUi {
         }
     }
     static void slot(GuiGraphics g,int x,int y) {
-        g.fill(x,y,x+18,y+18,0xFF21172F);
-        border(g,x,y,18,18,0xFF594175);
-        g.fill(x+1,y+1,x+17,y+2,0xFF0C0913);
+        g.blit(ATLAS, x, y, 18, 18, 28, 578, 72, 70, 1536, 1024);
     }
     static String fit(Font font,String text,int width) {
         return font.width(text)<=width ? text : font.plainSubstrByWidth(text,Math.max(0,width-font.width("...")))+"...";
