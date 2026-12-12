@@ -42,8 +42,7 @@ public class ArcaneQuarryScreen extends ResponsiveContainerScreen<ArcaneQuarryMe
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xEE100819);
-        drawBorder(graphics, leftPos, topPos, imageWidth, imageHeight, 0xFF7A45B5);
+        ArcaneUi.frame(graphics, leftPos, topPos, imageWidth, imageHeight, 0xFF7A45B5);
         graphics.fill(leftPos + 14, topPos + 36, leftPos + imageWidth - 14, topPos + 54, 0xAA05030A);
         graphics.fill(leftPos + 14, topPos + 76, leftPos + imageWidth - 14, topPos + 96, 0xAA05030A);
         for (int i = 0; i < 7; i++) {
@@ -52,6 +51,9 @@ public class ArcaneQuarryScreen extends ResponsiveContainerScreen<ArcaneQuarryMe
             drawBorder(graphics, x, topPos + 77, 18, 18, 0x664A2F68);
         }
         graphics.fill(leftPos + 30, topPos + 106, leftPos + 200, topPos + 188, 0xAA05030A);
+        for (net.minecraft.world.inventory.Slot slot : menu.slots) {
+            ArcaneUi.slot(graphics, leftPos + slot.x - 1, topPos + slot.y - 1);
+        }
     }
 
     @Override
@@ -79,8 +81,9 @@ public class ArcaneQuarryScreen extends ResponsiveContainerScreen<ArcaneQuarryMe
         graphics.fill(16, 38, 16 + fill, 52, 0xFF55E8FF);
         graphics.drawCenteredString(font, stored + "/" + capacity + " MF", imageWidth / 2, 41, 0xFFFFFFFF);
         pauseButton.setMessage(Component.literal(quarry.paused() ? "Resume" : "Pause"));
-        graphics.drawString(font, "Upgrades", 18, 83, 0xFFBFA7D8, false);
-        graphics.drawString(font, quarry.statusLine(), 18, 195, 0xFFBFA7D8, false);
+        graphics.drawString(font, "Upgrades", 16, 24, 0xFFBFA7D8, false);
+        graphics.drawString(font, "Inventory", inventoryLabelX, inventoryLabelY, 0xFFEBD6FF, false);
+        graphics.drawString(font, ArcaneUi.fit(font, quarry.statusLine(), imageWidth - 24), 12, 195, 0xFFBFA7D8, false);
     }
 
     private static void drawBorder(GuiGraphics graphics, int x, int y, int width, int height, int color) {
