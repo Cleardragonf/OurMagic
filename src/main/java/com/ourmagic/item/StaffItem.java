@@ -32,7 +32,7 @@ public final class StaffItem extends WandItem {
     public static float meleeProgress(ItemStack stack, long tick, float partialTick) {
         if (!stack.hasTag() || !stack.getTag().contains("OurMagicStaffMeleeTick")) return -1F;
         float elapsed = tick - stack.getTag().getLong("OurMagicStaffMeleeTick") + partialTick;
-        return elapsed >= 0F && elapsed < 20F ? elapsed / 20F : -1F;
+        return elapsed >= 0F && elapsed < 6F ? elapsed / 6F : -1F;
     }
 
     @Override
@@ -85,7 +85,7 @@ public final class StaffItem extends WandItem {
             if (gained > 0) player.displayClientMessage(Component.literal("Your staff reached level "+data.wandLevel()).withStyle(ChatFormatting.GOLD), true);
         }
         level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP,
-                net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, 0.7F);
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, 1.0F);
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK,
                 player.getX()+forward.x*1.3, player.getY()+1.0, player.getZ()+forward.z*1.3, 1, 0,0,0,0);
         player.getInventory().setChanged();
@@ -163,8 +163,8 @@ public final class StaffItem extends WandItem {
                 float phase = (player.tickCount + partialTick) * 0.55F;
                 float melee = meleeProgress(stack, player.level().getGameTime(), partialTick);
                 if (melee >= 0F) {
-                    float blend = Math.min(1F, Math.min(melee * 5F, (1F-melee)*4F));
-                    float arc = 65F - 130F * Math.max(0F, Math.min(1F, (melee-0.15F)/0.55F));
+                    float blend = Math.min(1F, Math.min(melee * 8F, (1F-melee)*4F));
+                    float arc = 65F - 130F * Math.max(0F, Math.min(1F, (melee-0.10F)/0.50F));
                     pose.translate(side * (0.56F*(1F-blend) + 0.30F*blend*(arc/65F)),
                             -0.52F + 0.16F*blend, -0.72F-0.12F*blend);
                     pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-side*arc*blend));
