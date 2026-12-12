@@ -94,7 +94,7 @@ public final class WandHudOverlay {
                                       int spellCost, int screenWidth, int screenHeight) {
         int mana = ClientManaData.mana(), maxMana = ClientManaData.maxMana();
         boolean affordable = mana >= spellCost;
-        // Independent lower-left spell HUD; no opaque backing panel.
+        // Independent lower-left spell HUD with translucent arcane backing.
         int orbSize = 68;
         int cx = HUD_X + 84;
         int hudTop = screenHeight - 155;
@@ -108,6 +108,7 @@ public final class WandHudOverlay {
         int duration = Math.max(1, data.activeCooldownTicks());
         double xpProgress = !hasSpell ? 0 : required <= 0 ? 1 : Math.min(1, Math.max(0, xp / (double) required));
         double cooldownProgress = !hasSpell ? 0 : 1 - Math.min(1, remaining / (double) duration);
+        ArcaneUi.hudFrame(g, HUD_X, hudTop + 8, 168, 105, 0xFFB77BFF);
         String title = hasSpell ? "Level " + level + " " + data.activeSpellName() : "No spell selected";
         g.drawCenteredString(mc.font, ArcaneUi.fit(mc.font, title, 156), cx, hudTop + 15, 0xFFEBD6FF);
         g.drawCenteredString(mc.font, "Cost " + spellCost, cx, hudTop + 26, affordable ? 0xFFE7C477 : 0xFFFF727F);
@@ -316,6 +317,7 @@ public final class WandHudOverlay {
         int leftY = spellListY(screenHeight);
         int maxOffset = maxScrollOffset(spells.size());
         int panelRight = leftX + width + 4 + (maxOffset > 0 ? SCROLLBAR_W + 5 : 0);
+        ArcaneUi.hudFrame(graphics, leftX - 4, leftY - 15, panelRight - leftX + 4, height + 19, 0xFFB77BFF);
         graphics.drawString(minecraft.font, Component.literal("Spells"), leftX, leftY - 12, 0xFFE6D6FF, false);
 
         setSpellScrollOffset(spellScrollOffset, spells.size());
@@ -350,6 +352,7 @@ public final class WandHudOverlay {
         int startX = assignedBarX();
         int y = assignedBarY(screenHeight);
 
+        ArcaneUi.hudFrame(graphics, startX - 4, y - 4, totalWidth + 8, SLOT + 18, 0xFFB77BFF);
         for (int slot = 0; slot < ASSIGNED_SLOTS; slot++) {
             int spellIndex = slot < assigned.size() ? assigned.get(slot) : 0;
             int x = startX + slot * (SLOT + GAP);
@@ -360,8 +363,8 @@ public final class WandHudOverlay {
     }
 
     private static void drawSpellSlot(GuiGraphics graphics, Minecraft minecraft, List<WandData.WandSpellData> spells, int activeIndex, int spellIndex, int x, int y, boolean selected) {
-        graphics.fill(x, y, x + SLOT, y + SLOT, 0x352B1841);
-        ArcaneUi.border(graphics, x, y, SLOT, SLOT, 0xAAAB70E0);
+        graphics.fill(x, y, x + SLOT, y + SLOT, 0x702B1841);
+        ArcaneUi.border(graphics, x, y, SLOT, SLOT, 0xCCAB70E0);
         if (spellIndex >= 0 && spellIndex < spells.size()) {
             if (spellIndex == activeIndex) ArcaneUi.border(graphics, x, y, SLOT, SLOT, 0xFF83ECFF);
             else if (selected) ArcaneUi.border(graphics, x, y, SLOT, SLOT, 0xFFE7C477);
