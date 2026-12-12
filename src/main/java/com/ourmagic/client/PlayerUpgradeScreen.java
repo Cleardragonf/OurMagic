@@ -32,10 +32,10 @@ public class PlayerUpgradeScreen extends ResponsiveContainerScreen<PlayerUpgrade
     @Override
     protected void init() {
         super.init();
-        maxManaButton = addRenderableWidget(Button.builder(Component.empty(), b -> upgrade(PlayerUpgradePacket.MAX_MANA))
+        maxManaButton = addRenderableWidget(ArcaneButton.arcane(Component.empty(), b -> upgrade(PlayerUpgradePacket.MAX_MANA))
                 .bounds(leftPos + 18, topPos + 94, 90, 20)
                 .build());
-        regenButton = addRenderableWidget(Button.builder(Component.empty(), b -> upgrade(PlayerUpgradePacket.MANA_REGEN))
+        regenButton = addRenderableWidget(ArcaneButton.arcane(Component.empty(), b -> upgrade(PlayerUpgradePacket.MANA_REGEN))
                 .bounds(leftPos + 122, topPos + 94, 90, 20)
                 .build());
     }
