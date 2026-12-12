@@ -106,6 +106,11 @@ public class WandItem extends Item {
     }
 
     public static boolean castActiveSpell(ServerPlayer player, ItemStack stack, float focusMultiplier) {
+        if (stack.getItem() instanceof StaffItem &&
+                (player.getMainHandItem() != stack || !player.getOffhandItem().isEmpty())) {
+            player.displayClientMessage(Component.literal("Staff casting requires both hands. Hold the staff in your main hand and empty your offhand.").withStyle(ChatFormatting.RED), true);
+            return false;
+        }
         Level level = player.level();
         if (MagicStatusEffects.isSilenced(player)) {
             player.displayClientMessage(Component.literal("Your magic is silenced.").withStyle(ChatFormatting.DARK_PURPLE), true);
