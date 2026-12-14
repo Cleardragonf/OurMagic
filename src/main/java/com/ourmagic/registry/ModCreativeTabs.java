@@ -22,6 +22,7 @@ public final class ModCreativeTabs {
                 output.accept(WandTemplates.applyAdmin(new ItemStack(ModItems.ADMIN_WAND.get())));
                 output.accept(WandTemplates.apply(new ItemStack(ModItems.STAFF.get()), WandTemplates.STAFF_TEMPLATE));
                 output.accept(ModItems.SPELL_FOCUS.get());
+                output.accept(ModItems.RUNIC_CHALK.get());
                 output.accept(ModItems.GRIMOIRE.get());
                 output.accept(ModItems.GUIDE_BOOK.get());
                 output.accept(ModItems.WARD_BOOK.get());

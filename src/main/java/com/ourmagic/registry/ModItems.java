@@ -21,6 +21,7 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModItems {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, OurMagic.MOD_ID);
 
+    public static final RegistryObject<Item> RUNIC_CHALK = ITEMS.register("runic_chalk", () -> new com.ourmagic.item.RunicChalkItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> SCHEMATIC = ITEMS.register("schematic", () -> new com.ourmagic.item.SchematicItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> MAGICAL_CHEST = ITEMS.register("magical_chest", () -> new com.ourmagic.item.MagicalChestItem(ModBlocks.MAGICAL_CHEST.get(), new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> STAFF = ITEMS.register("staff", () -> new com.ourmagic.item.StaffItem(new Item.Properties().stacksTo(1)));
