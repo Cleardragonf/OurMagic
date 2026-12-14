@@ -326,13 +326,17 @@ public final class UtilityStructures {
         return done(c,anchor,"Packed "+r.size()+" cells. Break the magical chest to move it.");
     }
     private static void transfer(ServerLevel level,Shape shape,BlockPos anchor,boolean packing){
-        // Snapshot state IDs before sending; this never spawns a real item or falling block.
-        List<com.ourmagic.network.UtilityTransferPacket.Cell> solid=new ArrayList<>();
-        for(int i=0;i<shape.region.size();i++){
-            BlockState state=shape.cells.get(i).state;
-            if(!state.isAir())solid.add(new com.ourmagic.network.UtilityTransferPacket.Cell(shape.region.at(i),Block.getId(state)));
+        // Cosmetic failure must never interrupt successful custody or mana accounting.
+        try{
+            List<com.ourmagic.network.UtilityTransferPacket.Cell> solid=new ArrayList<>();
+            for(int i=0;i<shape.region.size();i++){
+                BlockState state=shape.cells.get(i).state;
+                if(!state.isAir())solid.add(new com.ourmagic.network.UtilityTransferPacket.Cell(shape.region.at(i),Block.getId(state)));
+            }
+            UtilityTransferEffects.send(level,anchor,packing,solid);
+        }catch(RuntimeException ex){
+            com.ourmagic.OurMagic.LOGGER.warn("Unable to send utility transfer visuals at {}",anchor,ex);
         }
-        com.ourmagic.magic.utility.UtilityTransferEffects.send(level,anchor,packing,solid);
     }
     private static boolean unpack(SpellContext c,ServerLevel level,BlockPos anchor){
         ServerPlayer p=c.player();checkAccess(level,p,anchor);
