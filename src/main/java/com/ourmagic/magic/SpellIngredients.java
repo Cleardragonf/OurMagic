@@ -357,6 +357,9 @@ public final class SpellIngredients {
             case "camouflage" -> List.of(item("moss_block", Items.MOSS_BLOCK, 2), item("gray_dye", Items.GRAY_DYE, 2), item("glass", Items.GLASS, 2));
             case "charm" -> List.of(item("poppy", Items.POPPY, 2), item("honey_bottle", Items.HONEY_BOTTLE, 1));
             case "cleanse" -> List.of(item("milk_bucket", Items.MILK_BUCKET, 1), item("honey_bottle", Items.HONEY_BOTTLE, 1));
+            case "copy" -> List.of(item("paper", Items.PAPER, 2), item("amethyst_shard", Items.AMETHYST_SHARD, 1));
+            case "paste" -> List.of(item("paper", Items.PAPER, 1), item("amethyst_shard", Items.AMETHYST_SHARD, 2));
+            case "pack", "unpack" -> List.of(item("chest", Items.CHEST, 1), item("ender_pearl", Items.ENDER_PEARL, 1), item("amethyst_shard", Items.AMETHYST_SHARD, 2));
             case "conjure" -> List.of(item("soul_lantern", Items.SOUL_LANTERN, 1), item("amethyst_shard", Items.AMETHYST_SHARD, 2));
             case "curse" -> List.of(item("fermented_spider_eye", Items.FERMENTED_SPIDER_EYE, 1), item("wither_rose", Items.WITHER_ROSE, 1));
             case "dark" -> List.of(item("black_dye", Items.BLACK_DYE, 2), item("sculk", Items.SCULK, 1));

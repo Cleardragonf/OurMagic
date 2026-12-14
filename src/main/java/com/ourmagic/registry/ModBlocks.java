@@ -30,6 +30,7 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModBlocks {
     private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, OurMagic.MOD_ID);
 
+    public static final RegistryObject<Block> MAGICAL_CHEST = BLOCKS.register("magical_chest", () -> new com.ourmagic.block.MagicalChestBlock(BlockBehaviour.Properties.copy(Blocks.OBSIDIAN).strength(5.0F, 1200.0F).lightLevel(state -> 6).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Block> TEMPORARY_SHIELD = BLOCKS.register("temporary_shield",
             () -> new TemporaryShieldBlock(BlockBehaviour.Properties.copy(Blocks.LIGHT_BLUE_STAINED_GLASS)
                     .strength(-1.0F, 3600000.0F)

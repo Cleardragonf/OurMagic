@@ -27,6 +27,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.WARD_BOOK.get());
                 output.accept(ModItems.WARD_TUNER.get());
                 output.accept(ModItems.WARD_DIAGRAM.get());
+                output.accept(ModItems.MAGICAL_CHEST.get());
                 output.accept(ModItems.MAGIC_LINKER.get());
                 output.accept(ModItems.CRACKED_CRYSTAL_DRIVE.get());
                 output.accept(ModItems.CLEAR_CRYSTAL_DRIVE.get());

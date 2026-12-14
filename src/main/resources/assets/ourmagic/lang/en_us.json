@@ -1,4 +1,6 @@
 {
+  "item.ourmagic.schematic": "Structure Schematic",
+  "block.ourmagic.magical_chest": "Magical Chest",
   "item.ourmagic.wand": "Magic Wand",
   "item.ourmagic.admin_wand": "Admin Wand",
   "item.ourmagic.spell_focus": "Spell Focus",

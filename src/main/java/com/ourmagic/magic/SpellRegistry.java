@@ -80,6 +80,7 @@ public final class SpellRegistry {
     private static final Map<String, ShapePart> SHAPES = new LinkedHashMap<>();
     private static List<ArcaneKnowledgeRecipe> arcaneKnowledgeRecipes;
     private static final Set<String> SOLO_PAYLOADS = Set.of(
+            "copy", "paste", "pack", "unpack",
             "blink",
             "cleanse",
             "conjure",
@@ -360,6 +361,10 @@ public final class SpellRegistry {
     }
 
     private static void registerParts() {
+        part("copy", () -> new com.ourmagic.magic.utility.UtilityPayload("copy"), shapes("target"), mana(2, 2), cooldown(10, 10));
+        part("paste", () -> new com.ourmagic.magic.utility.UtilityPayload("paste"), shapes("target"), mana(2, 2), cooldown(10, 10));
+        part("pack", () -> new com.ourmagic.magic.utility.UtilityPayload("pack"), shapes("target"), mana(2, 2), cooldown(10, 10));
+        part("unpack", () -> new com.ourmagic.magic.utility.UtilityPayload("unpack"), shapes("target"), mana(2, 2), cooldown(10, 10));
         part("anchor", AnchorPayload::new, shapes("target", "target_aoe", "aoe"), mana(14, 28), cooldown(42, 84));
         part("agility", AgilityPayload::new, shapes("self", "target", "ally_aoe", "ally_target_aoe"), mana(12, 23), cooldown(42, 84));
         part("arrow", ArrowPayload::new, shapes("target", "target_aoe", "aoe"), mana(7, 14), cooldown(10, 20), true);
@@ -474,6 +479,10 @@ public final class SpellRegistry {
     }
 
     private static void registerDefaults() {
+        registerRecipe("copy@target");
+        registerRecipe("paste@target");
+        registerRecipe("pack@target");
+        registerRecipe("unpack@target");
         registerRecipe("missile@self");
         registerRecipe("push@target");
         registerRecipe("arrow@target");
@@ -628,7 +637,9 @@ public final class SpellRegistry {
         }
 
         PayloadEffect payload = payloads.size() == 1 ? payloads.get(0) : new CompositePayload(payloads.toArray(PayloadEffect[]::new));
-        SpellShape spellShape = shape.factory().apply(particle);
+        SpellShape spellShape = parsed.payloads().size() == 1 && com.ourmagic.magic.utility.UtilityPayload.isUtility(parsed.payloads().get(0))
+                ? new SpellShape(context -> java.util.Optional.of(com.ourmagic.magic.spell.shapes.SpellTarget.point(context.player().position())), com.ourmagic.magic.spell.shapes.AreaSelectors.singleTarget())
+                : shape.factory().apply(particle);
         boolean physical = parsed.payloads().stream().map(PARTS::get).anyMatch(SpellPart::physical);
         return new PayloadSpell(key, Math.max(1, minManaCost), Math.max(1, maxManaCost), Math.max(1, minCooldownTicks), Math.max(1, maxCooldownTicks), spellShape, payload, particle, physical, focusEffect, upgrades.toArray(String[]::new));
     }

@@ -21,6 +21,8 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModBlockEntities {
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, OurMagic.MOD_ID);
 
+    public static final RegistryObject<BlockEntityType<com.ourmagic.block.entity.MagicalChestBlockEntity>> MAGICAL_CHEST = BLOCK_ENTITIES.register("magical_chest",
+            () -> BlockEntityType.Builder.of(com.ourmagic.block.entity.MagicalChestBlockEntity::new, ModBlocks.MAGICAL_CHEST.get()).build(null));
     public static final RegistryObject<BlockEntityType<WardStoneBlockEntity>> WARD_STONE = BLOCK_ENTITIES.register("ward_stone",
             () -> BlockEntityType.Builder.of(WardStoneBlockEntity::new, ModBlocks.WARD_STONE.get()).build(null));
     public static final RegistryObject<BlockEntityType<MagicFlowConverterBlockEntity>> MAGIC_FLOW_CONVERTER = BLOCK_ENTITIES.register("magic_flow_converter",
