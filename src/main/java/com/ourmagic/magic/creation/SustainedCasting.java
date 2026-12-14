@@ -55,7 +55,7 @@ public final class SustainedCasting {
         p.displayClientMessage(Component.literal("Focus established • "+blocks.size()+" blocks"),true);
         return true;
     }
-    static List<BlockPos> geometry(CreationSpell s,BlockPos anchor,Direction facing) {
+    public static List<BlockPos> geometry(CreationSpell s,BlockPos anchor,Direction facing) {
         int w=Math.abs(s.width()),h=Math.abs(s.height()),d=Math.abs(s.depth());
         Direction right=facing.getClockWise();
         List<BlockPos> result=new ArrayList<>();
