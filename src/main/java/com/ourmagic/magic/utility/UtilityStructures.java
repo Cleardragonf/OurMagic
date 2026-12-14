@@ -13,10 +13,13 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
+import net.minecraft.world.level.block.piston.PistonHeadBlock;
 import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.*;
@@ -127,7 +130,7 @@ public final class UtilityStructures {
             throw new IllegalArgumentException("Unsupported block at "+pos.toShortString()+": "+s.getBlock().getName().getString());
         if(!s.getFluidState().isEmpty()||s.getBlock() instanceof PistonBaseBlock||s.getBlock() instanceof PistonHeadBlock||s.is(Blocks.TNT)||s.is(Blocks.NETHER_PORTAL)||s.is(Blocks.END_PORTAL))
             throw new IllegalArgumentException("Fluids, pistons, TNT and portals are not supported in this version.");
-        if(!packing && (!(s.getBlock().asItem() instanceof BlockItem item)||item.getBlock()!=s.getBlock()||s.hasProperty(BlockStateProperties.AGE_7)||s.hasProperty(BlockStateProperties.AGE_15)||s.hasProperty(BlockStateProperties.HONEY_LEVEL)||s.is(Blocks.RESPAWN_ANCHOR)||s.is(Blocks.CAKE)))
+        if(!packing && (!(s.getBlock().asItem() instanceof BlockItem item)||item.getBlock()!=s.getBlock()||s.hasProperty(BlockStateProperties.AGE_7)||s.hasProperty(BlockStateProperties.AGE_15)||s.hasProperty(BeehiveBlock.HONEY_LEVEL)||s.is(Blocks.RESPAWN_ANCHOR)||s.is(Blocks.CAKE)))
             throw new IllegalArgumentException("Block has no safe schematic material: "+pos.toShortString());
     }
     private static Shape capture(ServerLevel level,ServerPlayer p,Region r,boolean packing){
@@ -231,7 +234,7 @@ public final class UtilityStructures {
     private static void validateDestination(ServerLevel level,ServerPlayer p,Shape shape,boolean packing,BlockPos chest){
         Region r=shape.region;
         if(chest!=null&&r.contains(chest))throw new IllegalArgumentException("The chest cannot be inside its destination.");
-        if(!level.getEntities(null,r.box(),e->!e.isSpectator()).isEmpty())throw new IllegalArgumentException("Destination occupied by an entity; clear it first.");
+        if(!level.getEntities((Entity)null,r.box(),e->!e.isSpectator()).isEmpty())throw new IllegalArgumentException("Destination occupied by an entity; clear it first.");
         for(int i=0;i<r.size();i++){
             BlockPos pos=r.at(i);Cell cell=shape.cells.get(i);checkAccess(level,p,pos);
             if(!level.getBlockState(pos).isAir())throw new IllegalArgumentException("Destination must be empty, including air spaces: "+pos.toShortString());
@@ -272,7 +275,7 @@ public final class UtilityStructures {
     }
     private static boolean pack(SpellContext c,ServerLevel level,Region r,BlockPos anchor,MagicalChestBlockEntity chest){
         ServerPlayer p=c.player();checkAccess(level,p,anchor);Shape shape=capture(level,p,r,true);
-        if(!level.getEntities(null,r.box(),e->!e.isSpectator()&&!(e instanceof ItemEntity)).isEmpty())return tell(p,"Move people, mobs, vehicles and other entities out of the selection first.");
+        if(!level.getEntities((Entity)null,r.box(),e->!e.isSpectator()&&!(e instanceof ItemEntity)).isEmpty())return tell(p,"Move people, mobs, vehicles and other entities out of the selection first.");
         List<ItemEntity> items=level.getEntitiesOfClass(ItemEntity.class,r.box());
         if(items.size()>128)return tell(p,"Too many dropped item stacks in this region.");
         for(ItemEntity item:items){
