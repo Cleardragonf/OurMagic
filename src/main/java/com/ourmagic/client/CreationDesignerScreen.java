@@ -19,10 +19,10 @@ public final class CreationDesignerScreen extends Screen {
         int x=width/2-Math.min(width-20,460)/2,w=Math.min(width-20,460);
         recipe=new EditBox(font,x,height/2-48,w,20,Component.literal("Creation recipe"));
         recipe.setMaxLength(256);
-        recipe.setValue("place{block=minecraft:dirt}@4x4{shape=plane,dir=player_facing}@sustain{speed=4,fallback=none}@target");
+        recipe.setValue("place{block=minecraft:dirt}@4x4{shape=plane,dir=player_facing}@sustain{speed=1,fallback=none}@target");
         addRenderableWidget(recipe);
-        addRenderableWidget(Button.builder(Component.literal("Place wall"),b->recipe.setValue("place{block=minecraft:dirt}@4x4{shape=plane,dir=player_facing}@sustain{speed=4,fallback=none}@target")).bounds(x,height/2-22,w/2-2,20).build());
-        addRenderableWidget(Button.builder(Component.literal("Dig volume"),b->recipe.setValue("dig{block=all}@-4x4x-4{shape=blob,dir=player_facing}@sustain{speed=4,fallback=health}@target")).bounds(x+w/2,height/2-22,w/2,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Place wall"),b->recipe.setValue("place{block=minecraft:dirt}@4x4{shape=plane,dir=player_facing}@sustain{speed=1,fallback=none}@target")).bounds(x,height/2-22,w/2-2,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Dig volume"),b->recipe.setValue("dig{block=all}@-4x4x-4{shape=blob,dir=player_facing}@sustain{speed=1,fallback=health}@target")).bounds(x+w/2,height/2-22,w/2,20).build());
         addRenderableWidget(Button.builder(Component.literal("Craft to wand"),b->craft(CraftSpellPacket.Target.WAND)).bounds(x,height/2+36,w/3-2,20).build());
         addRenderableWidget(Button.builder(Component.literal("Spell paper"),b->craft(CraftSpellPacket.Target.PAPER)).bounds(x+w/3,height/2+36,w/3-2,20).build());
         addRenderableWidget(Button.builder(Component.literal("Grimoire"),b->craft(CraftSpellPacket.Target.GRIMOIRE)).bounds(x+2*w/3,height/2+36,w/3,20).build());

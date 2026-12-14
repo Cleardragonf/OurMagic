@@ -28,7 +28,7 @@ public record CreationSpell(String key, String operation, Block block, String so
             if (block == Blocks.AIR || block == null && !(material.equals("all") && action.equals("dig"))) return null;
             String source = op.getOrDefault("source","inventory"), shape = geo.getOrDefault("shape","blob"), dir = geo.getOrDefault("dir","player_facing");
             String fallback = sustain.getOrDefault("fallback","none"), movement = sustain.getOrDefault("movement","stationary");
-            int w = Integer.parseInt(m.group(3)), h = Integer.parseInt(m.group(4)), d = m.group(5)==null?1:Integer.parseInt(m.group(5)), speed = Integer.parseInt(sustain.getOrDefault("speed","4"));
+            int w = Integer.parseInt(m.group(3)), h = Integer.parseInt(m.group(4)), d = m.group(5)==null?1:Integer.parseInt(m.group(5)), speed = Integer.parseInt(sustain.getOrDefault("speed","1"));
             if (w==0 || h==0 || d==0 || Math.abs((long)w)>16 || Math.abs((long)h)>16 || Math.abs((long)d)>16 || Math.abs(w*h*d)>1024 || speed<1 || speed>20) return null;
             if (!Set.of("inventory","magic").contains(source) || !Set.of("blob","plane","sphere","cylinder","hollow").contains(shape) || !Set.of("player_facing","north","south","east","west").contains(dir) || !Set.of("stationary","slow","walk","free").contains(movement)) return null;
             if (shape.equals("plane") && Math.abs(d)!=1) return null;
@@ -46,7 +46,7 @@ public record CreationSpell(String key, String operation, Block block, String so
         return values;
     }
     public boolean canCraft(ServerPlayer player) {
-        return player.hasPermissions(2) || (source.equals("inventory") || permittedMagic()) && speed <= 4 && movement.equals("stationary") && volume() <= 256;
+        return player.hasPermissions(2) || (source.equals("inventory") || permittedMagic()) && speed <= 1 && movement.equals("stationary") && volume() <= 256;
     }
     public boolean permittedMagic() { return block == Blocks.DIRT || block == Blocks.COBBLESTONE || block == Blocks.STONE || block == Blocks.SAND; }
     public int volume() { return Math.abs(width*height*depth); }
