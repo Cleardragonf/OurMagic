@@ -377,6 +377,8 @@ public final class SpellRegistry {
         part("fire_place", FirePlacementPayload::new, shapes("block"), mana(8, 16), cooldown(14, 28));
         part("fireball", FireballPayload::new, shapes("self", "target", "point", "target_aoe", "aoe"), mana(13, 24), cooldown(21, 42), true);
         part("fortify", FortifyPayload::new, shapes("self", "target", "ally_aoe", "ally_target_aoe"), mana(18, 35), cooldown(56, 112));
+        part("sand", com.ourmagic.magic.spell.payloads.WeatherMaterialPayload::sand, shapes("aoe", "target_aoe"), mana(10, 20), cooldown(20, 40));
+        part("water", com.ourmagic.magic.spell.payloads.WeatherMaterialPayload::water, shapes("aoe", "target_aoe"), mana(10, 20), cooldown(20, 40));
         part("world_effect", com.ourmagic.magic.spell.payloads.WorldEffectPayload::new, shapes("target_aoe", "aoe"), mana(18, 36), cooldown(100, 200));
         part("frost", FreezePayload::new, shapes("block", "target_aoe", "aoe", "water_target_aoe"), mana(10, 19), cooldown(17, 34), true);
         part("gather", GatherPayload::new, shapes("items_self_aoe"), mana(11, 20), cooldown(21, 42));
@@ -620,7 +622,7 @@ public final class SpellRegistry {
         }
 
         if (parsed.payloads().contains("world_effect")) {
-            particle = com.ourmagic.registry.ModParticles.FROST_SHARD.get();
+            particle = com.ourmagic.magic.spell.runtime.WeatherRecipe.type(parsed.payloads()).particle();
         }
         if (parsed.shape().contains("aoe")) {
             upgrades.add(Spell.UPGRADE_RADIUS);
@@ -704,7 +706,7 @@ public final class SpellRegistry {
         for (int i = start; i < payloads.size(); i++) {
             List<String> next = new ArrayList<>(selected);
             next.add(payloads.get(i));
-            if (isPayloadCombinationAllowed(next)) {
+            if (isPayloadCombinationAllowed(next) || next.size() < 3 && com.ourmagic.magic.spell.runtime.WeatherRecipe.partial(next)) {
                 addArcaneKnowledgeRecipes(recipes, excludedRecipes, payloads, next);
             }
         }
@@ -793,8 +795,9 @@ public final class SpellRegistry {
             return false;
         }
         if (payloads.contains("world_effect")) {
-            return payloads.size() == 2 && payloads.contains("frost");
+            return com.ourmagic.magic.spell.runtime.WeatherRecipe.valid(payloads);
         }
+        if (payloads.contains("sand") || payloads.contains("water")) return false;
         if (payloads.size() == 1) {
             return true;
         }

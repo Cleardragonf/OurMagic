@@ -13,6 +13,6 @@ public final class WorldEffectPayload implements PayloadEffect {
     @Override public boolean apply(SpellContext context, SpellTarget target) { return false; }
     @Override public ParticleOptions particle(SpellBuildContext context) { return ModParticles.FROST_SHARD.get(); }
     @Override public Set<String> supportedUpgrades(SpellBuildContext context) {
-        return Set.of(Spell.UPGRADE_DURATION, Spell.UPGRADE_RADIUS);
+        return Set.of(Spell.UPGRADE_DURATION, Spell.UPGRADE_RADIUS, Spell.UPGRADE_DAMAGE);
     }
 }

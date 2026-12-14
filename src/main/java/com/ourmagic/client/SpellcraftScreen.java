@@ -319,8 +319,8 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
         int contentX = 334;
         int contentW = 92;
         int centerY = 112;
-        int iconSize = 18;
-        int iconGap = 8;
+        int iconSize = 16;
+        int iconGap = 5;
 
         if (selectedEffects.isEmpty()) {
             graphics.drawCenteredString(font, "Select", contentX + contentW / 2, centerY - 5, COLOR_TEXT);
@@ -359,14 +359,15 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
     }
 
     private static Component worldEffectTooltip(String key) {
-        String anchor = SpellRegistry.shapeKey(key).equals("aoe") ? "Follows caster" : "Follows target or stays at aimed point";
-        return Component.literal("World Effect | Environmental component\n"
-                + "Combine Frost + AOE or Target AOE\n"
-                + anchor + "\n"
-                + "Base radius: 4 blocks (2-8 with scaling)\n"
-                + "Base duration: 6s (2-15s with scaling)\n"
-                + "Snow layers, temporary ice, Slowness II\n"
-                + "Allies spared; ward protections apply");
+        var parts = SpellRegistry.payloadParts(key);
+        String name = parts.contains("world_effect") ? com.ourmagic.magic.spell.runtime.WeatherRecipe.name(parts) : "Environmental component";
+        return Component.literal("World Effect | " + name + "\n"
+                + "Combine Frost, Fire, Lightning, Sand, Water, Push or Gravity with AOE\n"
+                + "Add Push for stronger winds where compatible\n"
+                + "Base radius: 4 blocks; duration: 6s\n"
+                + "Maximum radius: 8 blocks; duration: 15s\n"
+                + (parts.contains("world_effect") ? com.ourmagic.magic.spell.runtime.WeatherRecipe.description(parts) + "\n" : "")
+                + "Allies spared; shelter and ward protections apply");
     }
 
     private static String spellDisplayName(String key) {
@@ -397,7 +398,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
         String effect = effects.get(index);
         if (selectedEffects.contains(effect)) {
             selectedEffects.remove(effect);
-            if (effect.equals("frost")) selectedEffects.remove("world_effect");
+            if (!com.ourmagic.magic.spell.runtime.WeatherRecipe.valid(selectedEffects) && selectedEffects.contains("world_effect")) selectedEffects.remove("world_effect");
             return;
         }
         if (maxEffects() == 1) {
@@ -416,7 +417,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
         if (selectedEffects.contains(effect)) {
             return true;
         }
-        if (effect.equals("world_effect") && (maxEffects() < 2 || !selectedEffects.contains("frost"))) return false;
+        if (effect.equals("world_effect") && selectedEffects.isEmpty()) return false;
         if (maxEffects() == 1) {
             return true;
         }
@@ -425,7 +426,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
         }
         List<String> candidate = new ArrayList<>(selectedEffects);
         candidate.add(effect);
-        return !SpellRegistry.allowedShapesForPayloads(candidate).isEmpty();
+        return !SpellRegistry.allowedShapesForPayloads(candidate).isEmpty() || com.ourmagic.magic.spell.runtime.WeatherRecipe.partial(candidate);
     }
 
     private void craft(CraftSpellPacket.Target target) {
@@ -446,7 +447,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
     private List<String> craftableEffects() {
         List<String> discovered = SpellRegistry.payloadKeys().stream()
                 .filter(effect -> !effect.equals("ward"))
-                .filter(effect -> effect.equals("world_effect") || !SpellRegistry.allowedShapesForPayloads(List.of(effect)).isEmpty())
+                .filter(effect -> effect.equals("world_effect") || com.ourmagic.magic.spell.runtime.WeatherRecipe.partial(List.of(effect)) || !SpellRegistry.allowedShapesForPayloads(List.of(effect)).isEmpty())
                 .filter(this::hasAnyPayloadIngredient)
                 .toList();
         if (selectedEffects.isEmpty()) {
@@ -630,6 +631,8 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
             case "disarm", "reflect", "reflect_projectile" -> "shield";
             case "freeze", "frost", "thaw" -> "frost";
             case "world_effect" -> "world_effect";
+            case "sand" -> "gather";
+            case "water" -> "bubble";
             case "gravity", "overload", "weather" -> "lightning";
             case "light" -> "fire";
             case "mana_shield" -> "mana_shield";

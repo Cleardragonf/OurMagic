@@ -235,13 +235,13 @@ public final class SpellCastVfx {
             if (payload.contains("fire") || payload.equals("explode")) {
                 return Theme.FIRE;
             }
-            if (payload.equals("bubble") || payload.equals("air_bubble") || payload.equals("frost") || payload.equals("freeze")) {
+            if (payload.equals("water") || payload.equals("bubble") || payload.equals("air_bubble") || payload.equals("frost") || payload.equals("freeze")) {
                 return payload.equals("frost") || payload.equals("freeze") ? Theme.FROST : Theme.WATER;
             }
             if (payload.equals("push") || payload.equals("levitate") || payload.equals("fallguard") || payload.equals("agility")) {
                 return Theme.WIND;
             }
-            if (payload.equals("fortify") || payload.equals("transmute") || payload.equals("gather")) {
+            if (payload.equals("sand") || payload.equals("gravity") || payload.equals("fortify") || payload.equals("transmute") || payload.equals("gather")) {
                 return Theme.EARTH;
             }
             if (payload.equals("lightning") || payload.equals("overload")) {
