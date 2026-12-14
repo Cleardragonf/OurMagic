@@ -34,9 +34,9 @@ public final class SustainedCasting {
     private SustainedCasting() {}
     private static final class Job {
         final ServerLevel level; final ItemStack tool; final CreationSpell spell; final List<BlockPos> blocks;
-        Vec3 last; int cursor, changed, ticks, rank; boolean paying;
+        final Direction face; Vec3 last; int cursor, changed, ticks, rank; boolean paying;
         Job(ServerPlayer p,ItemStack tool,CreationSpell spell,List<BlockPos> blocks,int rank) {
-            level=p.serverLevel(); this.tool=tool; this.spell=spell; this.blocks=blocks; last=p.position(); this.rank=rank;
+            level=p.serverLevel(); this.tool=tool; this.spell=spell; this.blocks=blocks; last=p.position(); this.rank=rank; Vec3 eye=p.getEyePosition(); face=p.level().clip(new ClipContext(eye,eye.add(p.getLookAngle().scale(CreationGeometry.TARGET_RANGE)),ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,p)).getDirection();
         }
     }
     public static boolean active(ServerPlayer p) { return JOBS.containsKey(p.getUUID()); }
@@ -85,23 +85,56 @@ public final class SustainedCasting {
         if(!level.hasChunkAt(pos)||level.isOutsideBuildHeight(pos)||!level.getWorldBorder().isWithinBounds(pos)||!level.mayInteract(p,pos)||WorldWards.blocksCreation(level,pos,p)){cancel(p,"Protected or unavailable area");return;}
         BlockState old=level.getBlockState(pos);
         boolean dig=j.spell.operation().equals("dig");
+        ItemStack material=ItemStack.EMPTY;
+        ItemStack harvest=ItemStack.EMPTY;
+        List<CreationBlocks.Cell> plan=List.of();
+        List<BlockPos> affected=List.of(pos);
         if(dig){
             if(old.isAir()||j.spell.block()!=null&&!old.is(j.spell.block())){progress(p,j);return;}
-            if(old.hasBlockEntity()||old.getDestroySpeed(level,pos)<0||old.requiresCorrectToolForDrops()&&!p.getAbilities().instabuild){cancel(p,"Block requires a tool or is protected");return;}
-            if(MinecraftForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level,pos,old,p))){cancel(p,"Break denied");return;}
+            if(!CreationBlocks.safeEntity(old)||old.getDestroySpeed(level,pos)<0){cancel(p,"Protected block");return;}
+            harvest=CreationBlocks.harvestTool(p,old);
+            if(old.requiresCorrectToolForDrops()&&harvest.isEmpty()&&!p.getAbilities().instabuild){cancel(p,"Suitable harvesting tool required in inventory");return;}
+            affected=CreationBlocks.breakCells(level,pos,old);
         }else{
             if(!old.isAir()){progress(p,j);return;}
-            BlockState next=j.spell.block().defaultBlockState();
-            if(next.hasBlockEntity()||!next.canSurvive(level,pos)||!level.getEntities(null,new AABB(pos)).isEmpty()){progress(p,j);return;}
-            if(MinecraftForge.EVENT_BUS.post(new BlockEvent.EntityPlaceEvent(BlockSnapshot.create(level.dimension(),level,pos),level.getBlockState(pos.below()),p))){cancel(p,"Placement denied");return;}
+            plan=CreationBlocks.placement(level,p,pos,j.spell.block(),j.face);
+            if(plan.isEmpty()||plan.stream().anyMatch(c->!CreationBlocks.safeEntity(c.state()))){progress(p,j);return;}
+            affected=plan.stream().map(CreationBlocks.Cell::pos).toList();
+            if(j.spell.source().equals("inventory")&&!p.getAbilities().instabuild){
+                for(int i=0;i<p.getInventory().getContainerSize();i++){ItemStack stack=p.getInventory().getItem(i);if(stack.is(j.spell.block().asItem())){material=stack;break;}}
+                if(material.isEmpty()){cancel(p,"Out of materials");return;}
+            }
         }
-        ItemStack material=ItemStack.EMPTY;
-        if(!dig&&j.spell.source().equals("inventory")&&!p.getAbilities().instabuild){
-            for(int i=0;i<p.getInventory().getContainerSize();i++){ItemStack stack=p.getInventory().getItem(i);if(stack.is(j.spell.block().asItem())){material=stack;break;}}
-            if(material.isEmpty()){cancel(p,"Out of materials");return;}
+        for(BlockPos cell:affected){
+            if(!level.hasChunkAt(cell)||level.isOutsideBuildHeight(cell)||!level.getWorldBorder().isWithinBounds(cell)||!level.mayInteract(p,cell)||(!cell.equals(pos)&&WorldWards.blocksCreation(level,cell,p))){cancel(p,"Protected or unavailable area");return;}
+        }
+        if(dig){
+            for(BlockPos cell:affected)if(MinecraftForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level,cell,level.getBlockState(cell),p))){cancel(p,"Break denied");return;}
+        }else{
+            for(CreationBlocks.Cell cell:plan)if(MinecraftForge.EVENT_BUS.post(new BlockEvent.EntityPlaceEvent(BlockSnapshot.create(level.dimension(),level,cell.pos()),level.getBlockState(cell.pos().relative(j.face.getOpposite())),p))){cancel(p,"Placement denied");return;}
         }
         if(!pay(p,j)){cancel(p,"Out of casting resources");return;}
-        boolean changed=dig?level.destroyBlock(pos,!p.getAbilities().instabuild,p):level.setBlockAndUpdate(pos,j.spell.block().defaultBlockState());
+        boolean changed;
+        if(dig){
+            var entity=level.getBlockEntity(pos);
+            var drops=p.getAbilities().instabuild?List.<ItemStack>of():net.minecraft.world.level.block.Block.getDrops(old,level,pos,entity,p,harvest);
+            changed=level.destroyBlock(pos,false,p);
+            if(changed){
+                for(BlockPos cell:affected)if(!cell.equals(pos)&&level.getBlockState(cell).is(old.getBlock()))level.destroyBlock(cell,false,p);
+                for(ItemStack drop:drops)net.minecraft.world.level.block.Block.popResource(level,pos,drop);
+                if(!harvest.isEmpty()&&!p.getAbilities().instabuild)harvest.hurtAndBreak(1,p,player->{});
+            }
+        }else{
+            changed=true;
+            // Write both halves before notifying neighbors, so doors and beds remain intact.
+            for(CreationBlocks.Cell cell:plan)changed &= level.setBlock(cell.pos(),cell.state(),2|16);
+            if(changed){
+                for(CreationBlocks.Cell cell:plan){
+                    level.updateNeighborsAt(cell.pos(),cell.state().getBlock());
+                    level.updateNeighbourForOutputSignal(cell.pos(),cell.state().getBlock());
+                }
+            }
+        }
         if(changed){if(!material.isEmpty())material.shrink(1);j.changed++;level.sendParticles(ParticleTypes.ENCHANT,pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5,8,.3,.3,.3,.02);p.getInventory().setChanged();}
         progress(p,j);
     }

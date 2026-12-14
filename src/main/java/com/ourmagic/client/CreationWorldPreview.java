@@ -60,7 +60,7 @@ public final class CreationWorldPreview {
                 boolean invalid=!mc.level.hasChunkAt(pos)||mc.level.isOutsideBuildHeight(pos)||!mc.level.getWorldBorder().isWithinBounds(pos);
                 if(!invalid){
                     var state=mc.level.getBlockState(pos);
-                    invalid=dig?(state.isAir()||spell.block()!=null&&!state.is(spell.block())||state.hasBlockEntity()||state.getDestroySpeed(mc.level,pos)<0||state.requiresCorrectToolForDrops()&&!mc.player.getAbilities().instabuild):!state.isAir()||spell.block().defaultBlockState().hasBlockEntity()||!mc.level.getEntities(null,new net.minecraft.world.phys.AABB(pos)).isEmpty();
+                    invalid=dig?(state.isAir()||spell.block()!=null&&!state.is(spell.block())||!com.ourmagic.magic.creation.CreationBlocks.safeEntity(state)||state.getDestroySpeed(mc.level,pos)<0||state.requiresCorrectToolForDrops()&&!mc.player.getAbilities().instabuild&&com.ourmagic.magic.creation.CreationBlocks.harvestTool(mc.player,state).isEmpty()):!state.isAir()||!com.ourmagic.magic.creation.CreationBlocks.safeEntity(spell.block().defaultBlockState())||!mc.level.getEntities(null,new net.minecraft.world.phys.AABB(pos)).isEmpty();
                 }
                 if(invalid)blocked++;else candidates++;
                 boolean warning=invalid||checkMaterials&&candidates>materials;
