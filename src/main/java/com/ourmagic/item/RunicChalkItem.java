@@ -1,6 +1,7 @@
 package com.ourmagic.item;
 
 import com.ourmagic.magic.ritual.RitualDesign;
+import com.ourmagic.magic.ritual.WorldRituals;
 import com.ourmagic.magic.ritual.RitualLayout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -56,7 +57,8 @@ public class RunicChalkItem extends Item {
                 }
             }
         }
-        // Preview only: no chalk is spent until persistent inscription is implemented.
+        if (WorldRituals.confirmOrPreview(level, player, center, design, context.getHand())) return InteractionResult.CONSUME;
+        // First click previews; second click confirms.
         for (List<RitualLayout.Point> stroke : layout.strokes()) {
             for (int i = 1; i < stroke.size(); i++) {
                 RitualLayout.Point a = stroke.get(i-1), b = stroke.get(i);
@@ -68,13 +70,13 @@ public class RunicChalkItem extends Item {
                 }
             }
         }
-        player.displayClientMessage(Component.literal(design.label + " preview — inscription not yet available."), true);
+        player.displayClientMessage(Component.literal(design.label + " preview — click again to inscribe."), true);
         return InteractionResult.CONSUME;
     }
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.literal("Design: " + selected(stack).label));
         tooltip.add(Component.literal("Sneak + right-click floor: cycle design"));
-        tooltip.add(Component.literal("Right-click floor: preview (no chalk consumed)"));
+        tooltip.add(Component.literal("Right-click floor: preview; click again to inscribe"));
     }
 }

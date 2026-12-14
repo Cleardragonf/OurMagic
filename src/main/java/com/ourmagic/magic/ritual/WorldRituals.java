@@ -1,0 +1,183 @@
+package com.ourmagic.magic.ritual;
+
+import com.ourmagic.OurMagic;
+import com.ourmagic.item.RunicChalkItem;
+import com.ourmagic.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.joml.Vector3f;
+import java.util.*;
+
+@Mod.EventBusSubscriber(modid = OurMagic.MOD_ID)
+public final class WorldRituals extends SavedData {
+    private static final DustParticleOptions CHALK = new DustParticleOptions(new Vector3f(.86f,.84f,.78f), .65f);
+    private static final int MAX_CIRCLES = 128;
+    private final Map<BlockPos, Circle> circles = new HashMap<>();
+    private final Map<UUID, Preview> previews = new HashMap<>();
+    private final Map<UUID, Drawing> drawings = new HashMap<>();
+
+    private record Preview(BlockPos center, RitualDesign design, long expires) {}
+    private record Circle(BlockPos center, RitualDesign design, UUID owner, RitualCircleState state) {}
+    private record Step(double x, double z, boolean mark) {}
+    private static final class Drawing {
+        final BlockPos center;
+        final RitualDesign design;
+        final InteractionHand hand;
+        final List<Step> steps;
+        final ItemStack chalk;
+        int index;
+        Drawing(BlockPos center, RitualDesign design, InteractionHand hand, ItemStack chalk, List<Step> steps) {
+            this.center=center; this.design=design; this.hand=hand; this.chalk=chalk; this.steps=steps;
+        }
+    }
+
+    public static WorldRituals get(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(WorldRituals::load, WorldRituals::new, OurMagic.MOD_ID + "_rituals");
+    }
+
+    public static boolean confirmOrPreview(ServerLevel level, ServerPlayer player, BlockPos center, RitualDesign design, InteractionHand hand) {
+        WorldRituals data=get(level);
+        UUID id=player.getUUID();
+        if (data.drawings.containsKey(id)) return true;
+        Preview previous=data.previews.put(id,new Preview(center,design,level.getGameTime()+200));
+        if (previous==null || !previous.center.equals(center) || previous.design!=design || previous.expires<level.getGameTime()) return false;
+        data.previews.remove(id);
+        if (data.circles.size()+data.drawings.size()>=MAX_CIRCLES ||
+                data.circles.values().stream().anyMatch(c->overlap(center,design,c.center,c.design)) ||
+                data.drawings.values().stream().anyMatch(c->overlap(center,design,c.center,c.design))) {
+            player.displayClientMessage(Component.literal("Ritual overlaps another circle or the dimension limit is reached."),true);
+            return true;
+        }
+        if (!player.mayBuild() || player.isPassenger() || player.getAbilities().flying || player.isFallFlying()) {
+            player.displayClientMessage(Component.literal("Stand on the floor to inscribe a ritual."),true);
+            return true;
+        }
+        List<Step> steps=path(design.layout());
+        data.drawings.put(id,new Drawing(center,design,hand,player.getItemInHand(hand),steps));
+        player.displayClientMessage(Component.literal("Inscribing "+design.label+" — sneak to cancel."),true);
+        return true;
+    }
+
+    private static boolean overlap(BlockPos a,RitualDesign ad,BlockPos b,RitualDesign bd) {
+        long x=(long)a.getX()-b.getX(),z=(long)a.getZ()-b.getZ(),r=ad.radius+bd.radius+1;
+        return a.getY()==b.getY() && x*x+z*z<=r*r;
+    }
+
+    private static List<Step> path(RitualLayout layout) {
+        List<Step> result=new ArrayList<>();
+        RitualLayout.Point last=null;
+        for (List<RitualLayout.Point> stroke:layout.strokes()) {
+            for (int i=0;i<stroke.size();i++) {
+                RitualLayout.Point next=stroke.get(i);
+                if(last!=null) {
+                    int count=Math.max(1,(int)Math.ceil(Math.hypot(next.x()-last.x(),next.z()-last.z())/.18));
+                    for(int n=1;n<=count;n++) {
+                        double t=(double)n/count;
+                        result.add(new Step(last.x()+(next.x()-last.x())*t,last.z()+(next.z()-last.z())*t,i!=0));
+                    }
+                } else result.add(new Step(next.x(),next.z(),true));
+                last=next;
+            }
+        }
+        return result;
+    }
+
+    private static BlockPos at(BlockPos center,Step step) {
+        return BlockPos.containing(center.getX()+.5+step.x,center.getY(),center.getZ()+.5+step.z);
+    }
+    private static boolean dry(ServerLevel level,BlockPos pos) {
+        return level.getFluidState(pos).isEmpty() && level.getFluidState(pos.below()).isEmpty()
+                && level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP) && !level.isRainingAt(pos);
+    }
+    private static void mark(ServerLevel level,BlockPos center,Step step) {
+        level.sendParticles(CHALK,center.getX()+.5+step.x,center.getY()+.035,center.getZ()+.5+step.z,1,0,0,0,0);
+    }
+
+    @SubscribeEvent
+    public static void tick(TickEvent.LevelTickEvent event) {
+        if(event.phase!=TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) return;
+        get(level).advance(level);
+    }
+    private void advance(ServerLevel level) {
+        long time=level.getGameTime();
+        previews.values().removeIf(p->p.expires<time);
+        Iterator<Map.Entry<UUID,Drawing>> iter=drawings.entrySet().iterator();
+        while(iter.hasNext()) {
+            var entry=iter.next(); Drawing d=entry.getValue();
+            ServerPlayer player=level.getServer().getPlayerList().getPlayer(entry.getKey());
+            if(player==null || player.level()!=level || !player.isAlive() || player.isShiftKeyDown() ||
+                    player.hurtTime>0 || player.getItemInHand(d.hand)!=d.chalk || !d.chalk.is(ModItems.RUNIC_CHALK.get()) ||
+                    RunicChalkItem.selected(d.chalk)!=d.design || player.distanceToSqr(d.center.getX()+.5,d.center.getY(),d.center.getZ()+.5)>225) {
+                iter.remove(); continue;
+            }
+            Step step=d.steps.get(d.index); BlockPos pos=at(d.center,step);
+            if(!level.hasChunkAt(pos) || !dry(level,pos) || !level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir()) {
+                player.displayClientMessage(Component.literal("Inscription interrupted: floor no longer clear and dry."),true);
+                iter.remove(); continue;
+            }
+            if(step.mark) mark(level,d.center,step);
+            d.index++;
+            if(time%10==0) for(int i=0;i<d.index;i+=3) if(d.steps.get(i).mark) mark(level,d.center,d.steps.get(i));
+            if(d.index==d.steps.size()) {
+                if(!player.getAbilities().instabuild) d.chalk.shrink(1);
+                circles.put(d.center,new Circle(d.center,d.design,player.getUUID(),d.design.initialState().finishDrawing()));
+                setDirty(); iter.remove();
+                player.displayClientMessage(Component.literal(d.design.label+" circle inscribed."),true);
+            }
+        }
+        if(time%20!=0) return;
+        Iterator<Circle> existing=circles.values().iterator();
+        while(existing.hasNext()) {
+            Circle c=existing.next();
+            if(!level.hasChunkAt(c.center)) continue;
+            List<Step> steps=path(c.design.layout());
+            boolean ruined=false;
+            for(Step s:steps) if(s.mark) {
+                BlockPos pos=at(c.center,s);
+                if(level.hasChunkAt(pos) && !dry(level,pos)) { ruined=true; break; }
+            }
+            if(ruined) { existing.remove(); setDirty(); continue; }
+            if(level.players().stream().noneMatch(p->p.distanceToSqr(c.center.getX()+.5,c.center.getY(),c.center.getZ()+.5)<1024)) continue;
+            for(int i=0;i<steps.size();i+=2) {
+                Step s=steps.get(i); if(s.mark && level.hasChunkAt(at(c.center,s))) mark(level,c.center,s);
+            }
+        }
+    }
+
+    public static WorldRituals load(CompoundTag tag) {
+        WorldRituals data=new WorldRituals();
+        ListTag entries=tag.getList("Circles",10);
+        for(int i=0;i<entries.size() && data.circles.size()<MAX_CIRCLES;i++) {
+            CompoundTag entry=entries.getCompound(i);
+            try {
+                BlockPos center=BlockPos.of(entry.getLong("Center"));
+                RitualDesign design=RitualDesign.valueOf(entry.getString("Design"));
+                RitualCircleState state=new RitualCircleState(RitualCircleState.State.valueOf(entry.getString("State")),entry.getInt("Uses"));
+                if(state.state()==RitualCircleState.State.DORMANT) data.circles.put(center,new Circle(center,design,entry.getUUID("Owner"),state));
+            } catch(IllegalArgumentException ignored) {}
+        }
+        return data;
+    }
+    @Override public CompoundTag save(CompoundTag tag) {
+        ListTag entries=new ListTag();
+        for(Circle c:circles.values()) {
+            CompoundTag entry=new CompoundTag();
+            entry.putLong("Center",c.center.asLong()); entry.putString("Design",c.design.name());
+            entry.putUUID("Owner",c.owner); entry.putString("State",c.state.state().name()); entry.putInt("Uses",c.state.usesRemaining());
+            entries.add(entry);
+        }
+        tag.put("Circles",entries); return tag;
+    }
+}
