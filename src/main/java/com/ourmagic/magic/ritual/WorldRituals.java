@@ -3,6 +3,11 @@ package com.ourmagic.magic.ritual;
 import com.ourmagic.OurMagic;
 import com.ourmagic.item.RunicChalkItem;
 import com.ourmagic.registry.ModItems;
+import com.ourmagic.network.ModNetwork;
+import com.ourmagic.network.RitualDrawingPacket;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -38,6 +43,7 @@ public final class WorldRituals extends SavedData {
         final List<Step> steps;
         final ItemStack chalk;
         int index;
+        int stalled;
         Drawing(BlockPos center, RitualDesign design, InteractionHand hand, ItemStack chalk, List<Step> steps) {
             this.center=center; this.design=design; this.hand=hand; this.chalk=chalk; this.steps=steps;
         }
@@ -64,8 +70,13 @@ public final class WorldRituals extends SavedData {
             player.displayClientMessage(Component.literal("Stand on the floor to inscribe a ritual."),true);
             return true;
         }
+        if (!player.onGround() || Math.abs(player.getY()-center.getY()) > .15) {
+            player.displayClientMessage(Component.literal("Stand on the ritual floor before confirming."),true);
+            return true;
+        }
         List<Step> steps=path(design.layout());
         data.drawings.put(id,new Drawing(center,design,hand,player.getItemInHand(hand),steps));
+        visual(level,player,true);
         player.displayClientMessage(Component.literal("Inscribing "+design.label+" — sneak to cancel."),true);
         return true;
     }
@@ -118,14 +129,32 @@ public final class WorldRituals extends SavedData {
             var entry=iter.next(); Drawing d=entry.getValue();
             ServerPlayer player=level.getServer().getPlayerList().getPlayer(entry.getKey());
             if(player==null || player.level()!=level || !player.isAlive() || player.isShiftKeyDown() ||
-                    player.hurtTime>0 || player.getItemInHand(d.hand)!=d.chalk || !d.chalk.is(ModItems.RUNIC_CHALK.get()) ||
+                    player.isPassenger() || player.getAbilities().flying || player.isFallFlying() || player.hurtTime>0 || player.getItemInHand(d.hand)!=d.chalk || !d.chalk.is(ModItems.RUNIC_CHALK.get()) ||
                     RunicChalkItem.selected(d.chalk)!=d.design || player.distanceToSqr(d.center.getX()+.5,d.center.getY(),d.center.getZ()+.5)>225) {
+                if(player!=null && player.level()==level) visual(level,player,false);
                 iter.remove(); continue;
             }
+            if(time%10==0) visual(level,player,true);
             Step step=d.steps.get(d.index); BlockPos pos=at(d.center,step);
             if(!level.hasChunkAt(pos) || !dry(level,pos) || !level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir()) {
                 player.displayClientMessage(Component.literal("Inscription interrupted: floor no longer clear and dry."),true);
-                iter.remove(); continue;
+                visual(level,player,false); iter.remove(); continue;
+            }
+            double tx=d.center.getX()+.5+step.x, tz=d.center.getZ()+.5+step.z;
+            double dx=tx-player.getX(), dz=tz-player.getZ(), distance=Math.hypot(dx,dz);
+            if(Math.abs(player.getY()-d.center.getY())>.25 || !level.hasChunkAt(player.blockPosition()) || !dry(level,player.blockPosition())) {
+                visual(level,player,false); iter.remove(); continue;
+            }
+            if(distance>.035) {
+                double amount=Math.min(.12,distance);
+                float yaw=(float)Math.toDegrees(Math.atan2(-dx,dz));
+                Vec3 before=player.position();
+                player.move(MoverType.SELF,new Vec3(dx/distance*amount,0,dz/distance*amount));
+                if(player.position().distanceToSqr(before)<.0001) d.stalled++; else d.stalled=0;
+                if(d.stalled>20) { visual(level,player,false); iter.remove(); continue; }
+                player.setDeltaMovement(Vec3.ZERO);
+                player.connection.teleport(player.getX(),player.getY(),player.getZ(),yaw,48f);
+                if(distance>amount+.035) continue;
             }
             if(step.mark) mark(level,d.center,step);
             d.index++;
@@ -133,7 +162,7 @@ public final class WorldRituals extends SavedData {
             if(d.index==d.steps.size()) {
                 if(!player.getAbilities().instabuild) d.chalk.shrink(1);
                 circles.put(d.center,new Circle(d.center,d.design,player.getUUID(),d.design.initialState().finishDrawing()));
-                setDirty(); iter.remove();
+                setDirty(); visual(level,player,false); iter.remove();
                 player.displayClientMessage(Component.literal(d.design.label+" circle inscribed."),true);
             }
         }
@@ -153,6 +182,14 @@ public final class WorldRituals extends SavedData {
             for(int i=0;i<steps.size();i+=2) {
                 Step s=steps.get(i); if(s.mark && level.hasChunkAt(at(c.center,s))) mark(level,c.center,s);
             }
+        }
+    }
+
+    private static void visual(ServerLevel level,ServerPlayer player,boolean active) {
+        RitualDrawingPacket packet=new RitualDrawingPacket(player.getUUID(),active);
+        for(ServerPlayer viewer:level.players()) {
+            if(viewer==player || viewer.distanceToSqr(player)<4096)
+                ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->viewer),packet);
         }
     }
 
