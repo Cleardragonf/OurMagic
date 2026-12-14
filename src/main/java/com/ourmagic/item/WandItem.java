@@ -150,6 +150,16 @@ public class WandItem extends Item {
             manaCost = Math.max(1, Math.round(manaCost * chantingBonus.manaCostMultiplier()));
         }
         int cooldownTicks = data.activeCooldownTicks();
+        if (level instanceof ServerLevel ritualLevel && data.activeSpell().equals("transmute@block")) {
+            var ritual = com.ourmagic.magic.ritual.WorldRituals.tryTransmute(ritualLevel, player, manaCost);
+            if (ritual.isPresent()) {
+                if (ritual.get()) {
+                    if (chantingBonus != null) PlayerChanting.consume(player, spell);
+                    player.getCooldowns().addCooldown(stack.getItem(), cooldownTicks);
+                }
+                return ritual.get();
+            }
+        }
         if (!player.getAbilities().instabuild && !mana.has(manaCost)) {
             player.displayClientMessage(Component.translatable("message.ourmagic.no_mana").withStyle(ChatFormatting.RED), true);
             return false;

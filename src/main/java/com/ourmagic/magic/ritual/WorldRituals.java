@@ -19,6 +19,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.particles.ParticleTypes;
+import com.ourmagic.mana.PlayerMana;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -170,6 +175,68 @@ public final class WorldRituals extends SavedData {
             }
             if(ruined && releaseOfferings(level,c)) { existing.remove(); setDirty(); }
         }
+    }
+
+    /**
+     * Empty means no ritual was targeted; false means a ritual was targeted but rejected.
+     * Called before ordinary spell casting, so mana is charged exactly once.
+     */
+    public static Optional<Boolean> tryTransmute(ServerLevel level,ServerPlayer player,int baseMana) {
+        Vec3 eye=player.getEyePosition();
+        BlockHitResult hit=level.clip(new ClipContext(eye,eye.add(player.getLookAngle().scale(8)),
+                ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
+        if(hit.getType()!=HitResult.Type.BLOCK || hit.getDirection()!=Direction.UP) return Optional.empty();
+        WorldRituals data=get(level);
+        Circle c=data.circles.get(hit.getBlockPos().above());
+        if(c==null) return Optional.empty();
+        if(c.design!=RitualDesign.TRANSMUTATION) return rejected(player,"This is not a transmutation circle.");
+        if(!c.owner.equals(player.getUUID()) || !player.mayBuild()) return rejected(player,"Only the owner may activate this circle.");
+        if(c.state.state()!=RitualCircleState.State.DORMANT) return rejected(player,"Circle is not ready.");
+        for(RitualLayout.Step step:path(c.design.layout())) {
+            if(!step.mark()) continue;
+            BlockPos pos=at(c.center,step);
+            if(!level.hasChunkAt(pos) || !dry(level,pos) || !level.getBlockState(pos).isAir()
+                    || !level.mayInteract(player,pos.below())
+                    || com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(level,pos))
+                return rejected(player,"Circle must be dry, intact and unprotected by anti-magic.");
+        }
+        if(!level.getBlockState(c.center).isAir()) return rejected(player,"Clear the output center.");
+        var plan=TransmutationValues.plan(c.offerings);
+        if(plan.isEmpty()) return rejected(player,"Slot 1: one plain output sample. Other slots: exact equivalent plain materials.");
+        var exchange=plan.get();
+        int cost=Math.max(1,baseMana)+exchange.extraMana();
+        PlayerMana mana=PlayerMana.get(player);
+        if(!player.getAbilities().instabuild && !mana.has(cost)) return rejected(player,"Transmutation requires "+cost+" MP.");
+        // The output sample stays in its slot. Only input offerings are exchanged.
+        ItemEntity output=new ItemEntity(level,c.center.getX()+.5,c.center.getY()+.35,c.center.getZ()+.5,exchange.output());
+        output.setDefaultPickUpDelay();
+        if(!level.addFreshEntity(output)) return rejected(player,"Output could not be created; offerings retained.");
+        if(!player.getAbilities().instabuild) mana.spend(cost);
+        for(int i=1;i<c.offerings.size();i++) c.offerings.set(i,ItemStack.EMPTY);
+        RitualCircleState next=c.state.activate().complete();
+        data.circles.put(c.center,new Circle(c.center,c.design,c.owner,next,c.offerings));
+        data.setDirty();
+        ModNetwork.syncMana(player,mana);
+        data.syncMarkings(level);
+        // Cosmetic effects follow the committed exchange.
+        try {
+            var points=c.design.layout().offerings();
+            for(int i=1;i<points.size();i++) {
+                var point=points.get(i);
+                for(int frame=0;frame<12;frame++) {
+                    double t=frame/11.0;
+                    level.sendParticles(ParticleTypes.ENCHANT,c.center.getX()+.5+point.x()*(1-t),
+                            c.center.getY()+.2+Math.sin(t*Math.PI)*.6,c.center.getZ()+.5+point.z()*(1-t),1,0,0,0,0);
+                }
+            }
+            level.sendParticles(ParticleTypes.END_ROD,c.center.getX()+.5,c.center.getY()+.45,c.center.getZ()+.5,24,.25,.25,.25,.04);
+        } catch(RuntimeException e) { OurMagic.LOGGER.warn("Ritual visual failed after exchange",e); }
+        player.displayClientMessage(Component.literal("Transmutation complete: "+exchange.output().getCount()+" item(s), "+cost+" MP."),true);
+        return Optional.of(true);
+    }
+    private static Optional<Boolean> rejected(ServerPlayer player,String message) {
+        player.displayClientMessage(Component.literal(message),true);
+        return Optional.of(false);
     }
 
     private static List<ItemStack> visualOfferings(Circle c) {
