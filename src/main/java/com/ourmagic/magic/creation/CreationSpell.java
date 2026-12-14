@@ -26,6 +26,7 @@ public record CreationSpell(String key, String operation, Block block, String so
             String action = m.group(1), material = op.getOrDefault("block", "");
             Block block = material.equals("all") && action.equals("dig") ? null : ForgeRegistries.BLOCKS.getValue(new ResourceLocation(material));
             if (block == Blocks.AIR || block == null && !(material.equals("all") && action.equals("dig"))) return null;
+            if (block!=null&&CreationBlocks.forbidden(block)) return null;
             String source = op.getOrDefault("source","inventory"), shape = geo.getOrDefault("shape","blob"), dir = geo.getOrDefault("dir","player_facing");
             String fallback = sustain.getOrDefault("fallback","none"), movement = sustain.getOrDefault("movement","stationary");
             int w = Integer.parseInt(m.group(3)), h = Integer.parseInt(m.group(4)), d = m.group(5)==null?1:Integer.parseInt(m.group(5)), speed = Integer.parseInt(sustain.getOrDefault("speed","1"));

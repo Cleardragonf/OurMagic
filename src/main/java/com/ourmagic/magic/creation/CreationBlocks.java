@@ -21,6 +21,11 @@ public final class CreationBlocks {
     private CreationBlocks() {}
     public record Cell(BlockPos pos, BlockState state) {}
     public static List<Cell> placement(Level level, Player player, BlockPos pos, Block block, Direction preferredFace) {
+        if (forbidden(block)) return List.of();
+        if (liquid(block)) {
+            if (!level.getBlockState(pos).isAir() || block==Blocks.WATER&&level.dimensionType().ultraWarm()) return List.of();
+            return List.of(new Cell(pos,block.defaultBlockState()));
+        }
         if (!(block.asItem() instanceof BlockItem item) || item.getBlock()!=block || !level.getBlockState(pos).isAir()) return List.of();
         ItemStack stack=new ItemStack(item);
         List<Direction> faces=new ArrayList<>();
@@ -73,7 +78,19 @@ public final class CreationBlocks {
         return best;
     }
     public static boolean safeEntity(BlockState state){
-        // Allow simple beds, signs and banners; inventory-bearing or machine entities remain protected.
-        return !state.hasBlockEntity()||state.getBlock() instanceof BedBlock||state.getBlock() instanceof SignBlock||state.getBlock() instanceof AbstractBannerBlock;
+        return !forbidden(state.getBlock());
+    }
+    public static boolean forbidden(Block block){
+        return block instanceof CommandBlock || block==Blocks.STRUCTURE_BLOCK || block==Blocks.JIGSAW || block==Blocks.MOVING_PISTON;
+    }
+    public static boolean liquid(Block block){return block==Blocks.WATER||block==Blocks.LAVA;}
+    public static boolean sourceLiquid(BlockState state){return liquid(state.getBlock())&&state.getFluidState().isSource();}
+    public static net.minecraft.world.item.Item materialItem(Block block){
+        if(block==Blocks.WATER)return net.minecraft.world.item.Items.WATER_BUCKET;
+        if(block==Blocks.LAVA)return net.minecraft.world.item.Items.LAVA_BUCKET;
+        return block.asItem();
+    }
+    public static ItemStack bucketResult(Block block){
+        return new ItemStack(materialItem(block));
     }
 }

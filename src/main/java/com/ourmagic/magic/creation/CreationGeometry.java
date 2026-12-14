@@ -13,7 +13,7 @@ public final class CreationGeometry {
     public static final double TARGET_RANGE = 24;
     public static List<BlockPos> target(Player p, CreationSpell spell, float partialTick) {
         Vec3 eye=p.getEyePosition(partialTick);
-        BlockHitResult hit=p.level().clip(new ClipContext(eye,eye.add(p.getViewVector(partialTick).scale(TARGET_RANGE)),ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,p));
+        BlockHitResult hit=p.level().clip(new ClipContext(eye,eye.add(p.getViewVector(partialTick).scale(TARGET_RANGE)),ClipContext.Block.OUTLINE,spell.operation().equals("dig")?ClipContext.Fluid.ANY:ClipContext.Fluid.NONE,p));
         if(hit.getType()!=HitResult.Type.BLOCK) return List.of();
         Direction facing=spell.direction().equals("player_facing")?p.getDirection():Direction.byName(spell.direction());
         if(facing==null) return List.of();
