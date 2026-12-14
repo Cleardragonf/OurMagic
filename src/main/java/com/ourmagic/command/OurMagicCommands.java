@@ -208,6 +208,7 @@ public final class OurMagicCommands {
         // Payload order does not create a second copy of the same recipe.
         if (data.spells().stream().anyMatch(existing ->
                 SpellRegistry.shapeKey(existing.key()).equals(SpellRegistry.shapeKey(key))
+                && java.util.Objects.equals(SpellRegistry.worldEffect(existing.key()), SpellRegistry.worldEffect(key))
                 && SpellRegistry.payloadParts(existing.key()).size() == SpellRegistry.payloadParts(key).size()
                 && new java.util.HashSet<>(SpellRegistry.payloadParts(existing.key())).equals(
                         new java.util.HashSet<>(SpellRegistry.payloadParts(key))))) {

@@ -195,6 +195,8 @@ public final class SpellRegistry {
     }
 
     public static Spell get(String key) {
+        key = canonicalKey(key);
+        if (key.isEmpty()) return null;
         Spell spell = SPELLS.get(key);
         if (spell != null) {
             return spell;
@@ -228,6 +230,18 @@ public final class SpellRegistry {
                 .toList();
     }
 
+    public static com.ourmagic.magic.spell.runtime.WorldEffectParams worldEffect(String spellKey) {
+        Recipe recipe = Recipe.parse(spellKey);
+        return recipe == null ? null : recipe.world();
+    }
+
+    public static boolean hasWorldEffect(String spellKey) { return worldEffect(spellKey) != null; }
+
+    public static String canonicalKey(String spellKey) {
+        Recipe recipe = Recipe.parse(spellKey);
+        return recipe == null ? "" : recipe.key(recipe.shape());
+    }
+
     public static String payloadKey(String spellKey) {
         Recipe recipe = Recipe.parse(spellKey);
         return recipe == null ? "" : String.join("+", recipe.payloads());
@@ -245,17 +259,17 @@ public final class SpellRegistry {
 
     public static String withShape(String spellKey, String shape) {
         Recipe recipe = Recipe.parse(spellKey);
-        if (recipe == null || !isPayloadCombinationAllowed(recipe.payloads()) || !isShapeAllowed(recipe.payloads(), shape)) {
+        if (recipe == null || !isPayloadCombinationAllowed(recipe.components()) || !isShapeAllowed(recipe.components(), shape)) {
             return "";
         }
 
-        String key = String.join("+", recipe.payloads()) + "@" + shape;
+        String key = recipe.key(shape);
         return get(key) == null ? "" : key;
     }
 
     public static boolean isValidRecipe(String spellKey) {
         Recipe recipe = Recipe.parse(spellKey);
-        return recipe != null && isPayloadCombinationAllowed(recipe.payloads()) && isShapeAllowed(recipe.payloads(), recipe.shape()) && get(spellKey) != null;
+        return recipe != null && isPayloadCombinationAllowed(recipe.components()) && isShapeAllowed(recipe.components(), recipe.shape()) && get(spellKey) != null;
     }
 
     public static boolean isWardRecipe(String spellKey) {
@@ -292,7 +306,7 @@ public final class SpellRegistry {
 
     public static List<String> allowedShapes(String spellKey) {
         Recipe recipe = Recipe.parse(spellKey);
-        return recipe == null ? List.of() : allowedShapesForPayloads(recipe.payloads());
+        return recipe == null ? List.of() : allowedShapesForPayloads(recipe.components());
     }
 
     public static List<String> allowedShapesForPayloads(List<String> payloads) {
@@ -582,10 +596,10 @@ public final class SpellRegistry {
         if (parsed == null) {
             return null;
         }
-        if (!isPayloadCombinationAllowed(parsed.payloads())) {
+        if (!isPayloadCombinationAllowed(parsed.components())) {
             return null;
         }
-        if (!isShapeAllowed(parsed.payloads(), parsed.shape())) {
+        if (!isShapeAllowed(parsed.components(), parsed.shape())) {
             return null;
         }
 
@@ -621,8 +635,14 @@ public final class SpellRegistry {
             focusEffect = strongestFocusEffect(focusEffect, part.focusEffect());
         }
 
-        if (parsed.payloads().contains("world_effect")) {
+        if (parsed.world() != null) {
             particle = com.ourmagic.magic.spell.runtime.WeatherRecipe.type(parsed.payloads()).particle();
+            upgrades.addAll(Set.of(Spell.UPGRADE_RADIUS, Spell.UPGRADE_DURATION, Spell.UPGRADE_DAMAGE));
+            int scale = Math.max(1, (parsed.world().radius() + 3) / 4) * Math.max(1, (parsed.world().duration() + 5) / 6);
+            minManaCost += 18 * scale;
+            maxManaCost += 36 * scale;
+            minCooldownTicks += 100 * scale;
+            maxCooldownTicks += 200 * scale;
         }
         if (parsed.shape().contains("aoe")) {
             upgrades.add(Spell.UPGRADE_RADIUS);
@@ -718,7 +738,7 @@ public final class SpellRegistry {
                 continue;
             }
 
-            String key = String.join("+", payloads) + "@" + shape;
+            String key = canonicalKey(String.join("+", payloads) + "@" + shape);
             if (!excludedRecipes.contains(key) && get(key) != null) {
                 recipes.add(new ArcaneKnowledgeRecipe(key, arcaneKnowledgeWeight(payloads.size())));
             }
@@ -791,13 +811,13 @@ public final class SpellRegistry {
     }
 
     private static boolean isPayloadCombinationAllowed(List<String> payloads) {
-        if (payloads.isEmpty() || payloads.size() > 3 || payloads.stream().anyMatch(payload -> !PARTS.containsKey(payload))) {
+        if (payloads.isEmpty() || payloads.size() > 4 || payloads.stream().anyMatch(payload -> !PARTS.containsKey(payload))) {
             return false;
         }
         if (payloads.contains("world_effect")) {
             return com.ourmagic.magic.spell.runtime.WeatherRecipe.valid(payloads);
         }
-        if (payloads.contains("sand") || payloads.contains("water")) return false;
+        if (payloads.size() > 3 || payloads.contains("sand") || payloads.contains("water")) return false;
         if (payloads.size() == 1) {
             return true;
         }
@@ -866,23 +886,37 @@ public final class SpellRegistry {
     private record ArcaneKnowledgeRecipe(String key, int weight) {
     }
 
-    private record Recipe(List<String> payloads, String shape) {
+    private record Recipe(List<String> payloads, String shape, com.ourmagic.magic.spell.runtime.WorldEffectParams world) {
+        List<String> components() {
+            if (world == null) return payloads;
+            List<String> all = new ArrayList<>(payloads);
+            all.add("world_effect");
+            return all;
+        }
+        String key(String shape) {
+            return String.join("+", payloads) + (world == null ? "" : "@" + world.token()) + "@" + shape;
+        }
         private static Recipe parse(String recipe) {
-            String[] split = recipe.split("@", 2);
-            if (split.length != 2 || split[0].isBlank() || split[1].isBlank()) {
-                return null;
-            }
-
+            if (recipe == null || recipe.length() > 256) return null;
+            String[] split = recipe.split("@", -1);
+            if (split.length < 2 || split.length > 3) return null;
             List<String> payloads = new ArrayList<>();
-            for (String payload : split[0].split("\\+")) {
-                String normalized = payload.trim().toLowerCase();
-                if (normalized.isEmpty()) {
-                    return null;
-                }
-                payloads.add(normalized);
+            com.ourmagic.magic.spell.runtime.WorldEffectParams world = null;
+            for (String payload : split[0].split("\\+", -1)) {
+                String normalized = payload.trim().toLowerCase(java.util.Locale.ROOT);
+                if (normalized.isEmpty()) return null;
+                if (normalized.equals("world_effect")) {
+                    if (world != null || split.length == 3) return null;
+                    world = com.ourmagic.magic.spell.runtime.WorldEffectParams.DEFAULT;
+                } else payloads.add(normalized);
             }
-
-            return new Recipe(payloads, split[1].trim().toLowerCase());
+            if (split.length == 3) {
+                world = com.ourmagic.magic.spell.runtime.WorldEffectParams.parse(split[1]);
+                if (world == null) return null;
+            }
+            String shape = split[split.length - 1].trim().toLowerCase(java.util.Locale.ROOT);
+            if (payloads.isEmpty() || shape.isBlank()) return null;
+            return new Recipe(List.copyOf(payloads), shape, world);
         }
     }
 }

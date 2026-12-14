@@ -35,6 +35,9 @@ public final class SpellIngredients {
 
     public static List<Requirement> payloadRequirementsFor(String spellKey) {
         Map<String, Requirement> merged = new LinkedHashMap<>();
+        if (SpellRegistry.hasWorldEffect(spellKey)) {
+            for (Requirement requirement : baseRequirements("world_effect")) merged.merge(requirement.key(), requirement, Requirement::merge);
+        }
         for (String payload : SpellRegistry.payloadParts(spellKey)) {
             for (Requirement requirement : baseRequirements(payload)) {
                 merged.merge(requirement.key(), requirement, Requirement::merge);
@@ -144,7 +147,7 @@ public final class SpellIngredients {
     }
 
     public static boolean hasAnyPayloadRequirement(Container inventory, String payload) {
-        for (Requirement requirement : payloadRequirementsFor(payload + "@self")) {
+        for (Requirement requirement : baseRequirements(payload)) {
             if (count(inventory, requirement) > 0) {
                 return true;
             }

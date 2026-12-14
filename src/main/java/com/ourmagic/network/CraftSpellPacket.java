@@ -23,12 +23,12 @@ public record CraftSpellPacket(InteractionHand hand, String spellKey, Target tar
 
     public static void encode(CraftSpellPacket packet, FriendlyByteBuf buffer) {
         buffer.writeEnum(packet.hand);
-        buffer.writeUtf(packet.spellKey, 64);
+        buffer.writeUtf(packet.spellKey, 256);
         buffer.writeEnum(packet.target);
     }
 
     public static CraftSpellPacket decode(FriendlyByteBuf buffer) {
-        return new CraftSpellPacket(buffer.readEnum(InteractionHand.class), buffer.readUtf(64), buffer.readEnum(Target.class));
+        return new CraftSpellPacket(buffer.readEnum(InteractionHand.class), buffer.readUtf(256), buffer.readEnum(Target.class));
     }
 
     public static void handle(CraftSpellPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
@@ -53,6 +53,11 @@ public record CraftSpellPacket(InteractionHand hand, String spellKey, Target tar
             CraftCheck craftCheck = canCraftRecipe(packet.spellKey);
             if (!craftCheck.allowed()) {
                 context.getSender().displayClientMessage(Component.literal("Unsupported spell effect and shape recipe.").withStyle(ChatFormatting.RED), false);
+                return;
+            }
+            var world = SpellRegistry.worldEffect(packet.spellKey);
+            if (world != null && !world.equals(com.ourmagic.magic.spell.runtime.WorldEffectParams.DEFAULT) && !context.getSender().hasPermissions(2)) {
+                context.getSender().displayClientMessage(Component.literal("Custom World Effect parameters require operator permission."), false);
                 return;
             }
             boolean hasIngredients = SpellIngredients.has(context.getSender().getInventory(), packet.spellKey);

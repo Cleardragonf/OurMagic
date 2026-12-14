@@ -356,7 +356,7 @@ public class GrimoireScreen extends Screen {
             graphics.drawString(font, fitToWidth(spell.displayName(), contentW), x, y,
                     active ? 0xFF55E8FF : 0xFFFFD84A, false);
             y += 13;
-            graphics.drawString(font, fitToWidth((SpellRegistry.payloadParts(spell.key()).contains("world_effect") ? com.ourmagic.magic.spell.runtime.WeatherRecipe.name(SpellRegistry.payloadParts(spell.key())) : SpellRegistry.payloadKey(spell.key())) + " / "
+            graphics.drawString(font, fitToWidth((SpellRegistry.hasWorldEffect(spell.key()) ? com.ourmagic.magic.spell.runtime.WeatherRecipe.name(SpellRegistry.payloadParts(spell.key())) : SpellRegistry.payloadKey(spell.key())) + " / "
                     + titleCase(SpellRegistry.shapeKey(spell.key())), contentW), x, y, 0xFF55E8FF, false);
             y += 13;
             graphics.drawString(font, fitToWidth("M" + spell.manaCost() + "  •  "
@@ -375,7 +375,7 @@ public class GrimoireScreen extends Screen {
             graphics.drawString(font, fitToWidth(active ? "ACTIVE GRIMOIRE SPELL" : "Previewing stored roll", contentW), x, y,
                     active ? 0xFF55E8FF : 0xFF9B85AD, false);
             y += 14;
-            graphics.drawString(font, fitToWidth((SpellRegistry.payloadParts(spell.key()).contains("world_effect") ? com.ourmagic.magic.spell.runtime.WeatherRecipe.name(SpellRegistry.payloadParts(spell.key())) : SpellRegistry.payloadKey(spell.key())) + " / "
+            graphics.drawString(font, fitToWidth((SpellRegistry.hasWorldEffect(spell.key()) ? com.ourmagic.magic.spell.runtime.WeatherRecipe.name(SpellRegistry.payloadParts(spell.key())) : SpellRegistry.payloadKey(spell.key())) + " / "
                     + titleCase(SpellRegistry.shapeKey(spell.key())), contentW), x, y, 0xFF55E8FF, false);
             y += 14;
             graphics.drawString(font, fitToWidth("Mana " + spell.manaCost() + "  •  "
@@ -395,7 +395,7 @@ public class GrimoireScreen extends Screen {
 
         graphics.drawString(font, fitToWidth(spell.key(), contentW), x, y, 0xFFBFA7D8, false);
         y += 15;
-        graphics.drawString(font, fitToWidth(SpellRegistry.payloadParts(spell.key()).contains("world_effect") ? "World Effect: " + com.ourmagic.magic.spell.runtime.WeatherRecipe.name(SpellRegistry.payloadParts(spell.key())) : "Payload: " + SpellRegistry.payloadKey(spell.key()), contentW), x, y, 0xFF55E8FF, false);
+        graphics.drawString(font, fitToWidth(SpellRegistry.hasWorldEffect(spell.key()) ? "World Effect: " + com.ourmagic.magic.spell.runtime.WeatherRecipe.name(SpellRegistry.payloadParts(spell.key())) : "Payload: " + SpellRegistry.payloadKey(spell.key()), contentW), x, y, 0xFF55E8FF, false);
         y += 13;
         graphics.drawString(font, fitToWidth("Shape: " + titleCase(SpellRegistry.shapeKey(spell.key())), contentW), x, y, 0xFF67FF61, false);
         y += 17;

@@ -34,11 +34,12 @@ public final class WorldSpellEffects {
     public static boolean startFrost(SpellContext context, SpellTarget origin, double baseRadius) {
         if (!(context.level() instanceof ServerLevel level) || baseRadius <= 0) return false;
         var parts = SpellRegistry.payloadParts(context.spell().key());
-        if (!WeatherRecipe.valid(parts) || WorldWards.isMagicSuppressedAt(level, BlockPos.containing(origin.position()))) return false;
+        var params = SpellRegistry.worldEffect(context.spell().key());
+        if (params == null || WorldWards.isMagicSuppressedAt(level, BlockPos.containing(origin.position()))) return false;
         Key key = new Key(level, context.player().getUUID());
         Storm storm = new Storm(origin.entity().map(Entity::getUUID).orElse(null), origin.position(),
-                Math.max(2, Math.min(8, baseRadius * context.radiusMultiplier())),
-                Math.max(40, Math.min(300, Math.round(120 * context.durationMultiplier()))),
+                Math.max(2, Math.min(32, params.radius() * baseRadius / 4 * context.radiusMultiplier())),
+                Math.max(20, Math.min(1200, Math.round(params.duration() * 20 * context.durationMultiplier()))),
                 WeatherRecipe.type(parts), parts.contains("push"), Math.max(0.5F, Math.min(8F, context.damagePower())));
         ACTIVE.put(key, storm);
         pulse(key, storm, 0);

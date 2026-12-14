@@ -352,7 +352,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
     }
 
     private static String previewDescription(String key) {
-        if (SpellRegistry.payloadParts(key).contains("world_effect")) return "4b / 6s base";
+        if (SpellRegistry.hasWorldEffect(key)) { var params = SpellRegistry.worldEffect(key); return params.radius() + "b / " + params.duration() + "s base"; }
         String shape = titleCase(SpellRegistry.shapeKey(key));
         int payloadCount = SpellRegistry.payloadParts(key).size();
         return payloadCount + " payload" + (payloadCount == 1 ? "" : "s") + " via " + shape;
@@ -360,13 +360,13 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
 
     private static Component worldEffectTooltip(String key) {
         var parts = SpellRegistry.payloadParts(key);
-        String name = parts.contains("world_effect") ? com.ourmagic.magic.spell.runtime.WeatherRecipe.name(parts) : "Environmental component";
+        String name = SpellRegistry.hasWorldEffect(key) ? com.ourmagic.magic.spell.runtime.WeatherRecipe.name(parts) : "Environmental component";
         return Component.literal("World Effect | " + name + "\n"
                 + "Combine Frost, Fire, Lightning, Sand, Water, Push or Gravity with AOE\n"
                 + "Add Push for stronger winds where compatible\n"
                 + "Base radius: 4 blocks; duration: 6s\n"
-                + "Maximum radius: 8 blocks; duration: 15s\n"
-                + (parts.contains("world_effect") ? com.ourmagic.magic.spell.runtime.WeatherRecipe.description(parts) + "\n" : "")
+                + "Crafting uses default parameters; admins may customize\n"
+                + (SpellRegistry.hasWorldEffect(key) ? com.ourmagic.magic.spell.runtime.WeatherRecipe.description(parts) + "\n" : "")
                 + "Allies spared; shelter and ward protections apply");
     }
 
@@ -441,7 +441,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
         if (selectedEffects.isEmpty() || shapes.isEmpty()) {
             return "";
         }
-        return String.join("+", selectedEffects) + "@" + shapes.get(selectedShape);
+        return SpellRegistry.canonicalKey(String.join("+", selectedEffects) + "@" + shapes.get(selectedShape));
     }
 
     private List<String> craftableEffects() {
