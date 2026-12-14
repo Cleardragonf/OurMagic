@@ -8,3 +8,12 @@ Base: feature/creation-spells. Uses its region limits/protection concepts, multi
 - Unpack@target: place the packed chest, cast at it. Destination is the original relative cuboid, including air, and must be empty. Consumes the stored UUID once; chest is reusable.
 - Limit: 32 each axis, 4096 volume; no unloaded/protected regions, entities in destination, fluids, mod blocks, pistons, TNT, portals or unsupported block entities. No overwrite/rotation. Source selection expires after ten minutes; changing operation resets it.
 - This is an initial implementation, not a crash-atomic world transaction. Do not use on important worlds before testing and backup. Verify Forge build, protection callbacks, container NBT, multi-blocks, server restart, breaking/placing chest, copied token replay, material/mana depletion, and failures. Includes a client-only wireframe preview for selection, paste, and unpack. Pack/unpack emit sampled arcane trails; server authority still applies. No full textured ghost or animated physical block travel yet.
+
+## Manual verification checklist (not yet run)
+1. Build with Java 17 and Forge 1.20.1: `./gradlew clean build` (Windows: `gradlew.bat clean build`).
+2. Copy a small house with doors, beds, stairs, slabs and an occupied chest; inspect paper consumption, uses, facing and empty copied inventories.
+3. Paste with one missing resource, low mana, an occupied destination air cell, and a protected cell: no blocks or charges should be lost. A successful paste should spend materials and one use.
+4. Pack a house with a double chest, a furnace with pending smelting XP, and loose items. Verify source contents do not spill and chest retains its token on break.
+5. Restart the server, move the chest and unpack; verify container contents, original offset and facing, and absence of extra dropped items or XP.
+6. Clone a packed chest token in a disposable creative world; unpack the first and verify the second cannot redeem the structure.
+7. Exercise failed pack/unpack and external block updates, including neighboring supports, before using in a survival world.

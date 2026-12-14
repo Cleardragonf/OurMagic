@@ -13,7 +13,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
-import net.minecraft.world.Clearable;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.*;
@@ -240,8 +239,10 @@ public final class UtilityStructures {
             if(!cell.state.isAir()&&MinecraftForge.EVENT_BUS.post(new BlockEvent.EntityPlaceEvent(BlockSnapshot.create(level.dimension(),level,pos),level.getBlockState(pos.below()),p)))throw new IllegalArgumentException("Placement denied.");
         }
     }
-    private static void clearEntity(ServerLevel level,BlockPos pos){
-        BlockEntity be=level.getBlockEntity(pos);if(be!=null)Clearable.tryClear(be);
+    private static void detachEntity(ServerLevel level,BlockPos pos){
+        // Detach before setBlock: vanilla container/furnace onRemove otherwise drops
+        // inventory or stored smelting XP even when normal block loot is suppressed.
+        if(level.getBlockEntity(pos)!=null)level.removeBlockEntity(pos);
     }
     private static void notifyNeighbors(ServerLevel level,Region r){
         for(int i=0;i<r.size();i++){BlockPos pos=r.at(i);Block block=level.getBlockState(pos).getBlock();level.updateNeighborsAt(pos,block);level.updateNeighbourForOutputSignal(pos,block);}
@@ -263,7 +264,7 @@ public final class UtilityStructures {
             // Reject unsupported blocks before neighbor updates can break them and drop items.
             for(int i=0;i<r.size();i++){Cell c=shape.cells.get(i);BlockPos pos=r.at(i);if(!c.state.isAir()&&!c.state.canSurvive(level,pos))throw new IllegalStateException("Unsupported placement");}
         }catch(RuntimeException ex){
-            for(BlockPos pos:placed)clearEntity(level,pos);
+            for(BlockPos pos:placed)detachEntity(level,pos);
             for(BlockPos pos:placed)level.setBlock(pos,Blocks.AIR.defaultBlockState(),FLAGS);
             notifyNeighbors(level,r);return false;
         }
@@ -291,9 +292,9 @@ public final class UtilityStructures {
         for(ItemEntity item:items)if(!item.isAlive())return tell(p,"Dropped items changed; try again.");
         BlockPos offset=r.min.subtract(anchor);CompoundTag encoded=encode(shape,offset);
         PackedStructures storage=PackedStructures.get(level);UUID token=storage.add(encoded);
-        // Clear vanilla container contents before removal; retain full snapshots for rollback.
+        // Detach allowlisted block entities before removal; retain full snapshots for rollback.
         try{
-            for(int i=0;i<r.size();i++)if(shape.cells.get(i).entity!=null)clearEntity(level,r.at(i));
+            for(int i=0;i<r.size();i++)if(shape.cells.get(i).entity!=null)detachEntity(level,r.at(i));
             for(int i=r.size()-1;i>=0;i--){
                 BlockPos pos=r.at(i);
                 if(!level.getBlockState(pos).isAir()&&!level.setBlock(pos,Blocks.AIR.defaultBlockState(),FLAGS)&&!level.getBlockState(pos).isAir())
@@ -308,8 +309,12 @@ public final class UtilityStructures {
                 if(!level.getBlockState(pos).equals(cell.state))level.setBlock(pos,cell.state,FLAGS);
             }
             for(int i=0;i<r.size();i++){
-                Cell cell=shape.cells.get(i);BlockEntity be=level.getBlockEntity(r.at(i));
-                if(cell.entity!=null&&be!=null){be.load(cell.entity.copy());be.setChanged();}
+                Cell cell=shape.cells.get(i);BlockPos pos=r.at(i);BlockEntity be=level.getBlockEntity(pos);
+                if(cell.entity==null)continue;
+                if(be==null&&cell.state.getBlock() instanceof EntityBlock factory){
+                    be=factory.newBlockEntity(pos,cell.state);if(be!=null)level.setBlockEntity(be);
+                }
+                if(be!=null){be.load(cell.entity.copy());be.setChanged();}
             }
             notifyNeighbors(level,r);return tell(p,"Packing failed; source restoration attempted. Inspect the region.");
         }
