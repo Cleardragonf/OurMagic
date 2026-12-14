@@ -9,6 +9,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.item.ItemDisplayContext;
+import com.mojang.math.Axis;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -68,6 +72,27 @@ public final class ClientRitualMarkings {
                 }
             }
             buffers.endBatch(type);
+            for(var entry:entries) {
+                if(entry.progress()>=0) continue;
+                var points=entry.design().layout().offerings();
+                for(int i=0;i<entry.offerings().size();i++) {
+                    var stack=entry.offerings().get(i);
+                    if(stack.isEmpty()) continue;
+                    var point=points.get(i);
+                    double x=entry.center().getX()+.5+point.x(),z=entry.center().getZ()+.5+point.z();
+                    BlockPos pos=BlockPos.containing(x,entry.center().getY(),z);
+                    if(!mc.level.hasChunkAt(pos)) continue;
+                    pose.pushPose();
+                    try {
+                        pose.translate(x,entry.center().getY()+.18,z);
+                        pose.mulPose(Axis.XP.rotationDegrees(90));
+                        pose.scale(.65f,.65f,.65f);
+                        mc.getItemRenderer().renderStatic(stack,ItemDisplayContext.FIXED,
+                                LevelRenderer.getLightColor(mc.level,pos),OverlayTexture.NO_OVERLAY,pose,buffers,mc.level,i);
+                    } finally { pose.popPose(); }
+                }
+            }
+            buffers.endBatch();
         } finally { pose.popPose(); }
     }
     private static void ribbon(PoseStack pose,VertexConsumer vertices,BlockPos center,

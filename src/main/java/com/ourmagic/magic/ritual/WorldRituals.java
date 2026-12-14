@@ -21,6 +21,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.core.NonNullList;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Vector3f;
@@ -35,7 +39,7 @@ public final class WorldRituals extends SavedData {
     private final Map<UUID, Drawing> drawings = new HashMap<>();
 
     private record Preview(BlockPos center, RitualDesign design, long expires) {}
-    private record Circle(BlockPos center, RitualDesign design, UUID owner, RitualCircleState state) {}
+    private record Circle(BlockPos center, RitualDesign design, UUID owner, RitualCircleState state, NonNullList<ItemStack> offerings) {}
     
     private static final class Drawing {
         final BlockPos center;
@@ -147,7 +151,7 @@ public final class WorldRituals extends SavedData {
 
             if(d.index==d.steps.size()) {
                 if(!player.getAbilities().instabuild) d.chalk.shrink(1);
-                circles.put(d.center,new Circle(d.center,d.design,player.getUUID(),d.design.initialState().finishDrawing()));
+                circles.put(d.center,new Circle(d.center,d.design,player.getUUID(),d.design.initialState().finishDrawing(),NonNullList.withSize(d.design.slots,ItemStack.EMPTY)));
                 setDirty(); visual(level,player,false); iter.remove();
                 player.displayClientMessage(Component.literal(d.design.label+" circle inscribed."),true);
             }
@@ -164,7 +168,72 @@ public final class WorldRituals extends SavedData {
                 BlockPos pos=at(c.center,s);
                 if(level.hasChunkAt(pos) && !dry(level,pos)) { ruined=true; break; }
             }
-            if(ruined) { existing.remove(); setDirty(); continue; }
+            if(ruined && releaseOfferings(level,c)) { existing.remove(); setDirty(); }
+        }
+    }
+
+    private static List<ItemStack> visualOfferings(Circle c) {
+        // Send item identity only, not inventories, custom NBT, or private contents.
+        return c.offerings.stream().map(s->s.isEmpty()?ItemStack.EMPTY:new ItemStack(s.getItem(),1)).toList();
+    }
+
+    private boolean releaseOfferings(ServerLevel level,Circle c) {
+        // Keep custody of any stack whose drop cannot be spawned.
+        if(!level.hasChunkAt(c.center)) return false;
+        boolean released=true;
+        for(int i=0;i<c.offerings.size();i++) {
+            ItemStack stack=c.offerings.get(i);
+            if(stack.isEmpty()) continue;
+            ItemEntity drop=new ItemEntity(level,c.center.getX()+.5,c.center.getY()+.25,c.center.getZ()+.5,stack.copy());
+            drop.setDefaultPickUpDelay();
+            if(level.addFreshEntity(drop)) { c.offerings.set(i,ItemStack.EMPTY); setDirty(); }
+            else released=false;
+        }
+        return released;
+    }
+
+    @SubscribeEvent
+    public static void offer(PlayerInteractEvent.RightClickBlock event) {
+        if(!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof ServerPlayer player)
+                || event.getHand()!=InteractionHand.MAIN_HAND || event.getFace()!=Direction.UP
+                || player.isSpectator()) return;
+        ItemStack held=player.getMainHandItem();
+        // Chalk and casting tools keep their own interactions.
+        if(held.is(ModItems.RUNIC_CHALK.get()) || held.getItem() instanceof com.ourmagic.item.WandItem) return;
+        WorldRituals data=get(level);
+        Vec3 hit=event.getHitVec().getLocation();
+        for(Circle c:data.circles.values()) {
+            if(c.center.getY()!=event.getPos().getY()+1 || c.state.state()!=RitualCircleState.State.DORMANT) continue;
+            if(player.distanceToSqr(hit)>36) continue;
+            List<RitualLayout.Point> points=c.design.layout().offerings();
+            for(int i=0;i<points.size();i++) {
+                RitualLayout.Point point=points.get(i);
+                double x=c.center.getX()+.5+point.x(), z=c.center.getZ()+.5+point.z();
+                if(Math.hypot(hit.x-x,hit.z-z)>.4) continue;
+                event.setCanceled(true); event.setCancellationResult(InteractionResult.SUCCESS);
+                if(!player.mayBuild() || !level.mayInteract(player,event.getPos()) || !c.owner.equals(player.getUUID())) {
+                    player.displayClientMessage(Component.literal("Only the circle's owner may manage offerings."),true); return;
+                }
+                if(!dry(level,event.getPos().above())) return;
+                ItemStack stored=c.offerings.get(i);
+                if(!stored.isEmpty()) {
+                    if(!held.isEmpty() && !player.isShiftKeyDown()) {
+                        player.displayClientMessage(Component.literal("Offering occupied — empty hand or sneak to retrieve."),true); return;
+                    }
+                    ItemStack remainder=stored.copy();
+                    player.getInventory().add(remainder);
+                    c.offerings.set(i,remainder.isEmpty()?ItemStack.EMPTY:remainder);
+                    data.setDirty();
+                    if(!remainder.isEmpty()) player.displayClientMessage(Component.literal("Inventory full; remaining offering retained."),true);
+                } else if(!held.isEmpty()) {
+                    // Move actual inventory items, including their NBT, even in creative.
+                    int amount=player.isShiftKeyDown()?held.getCount():1;
+                    c.offerings.set(i,held.split(amount));
+                    data.setDirty();
+                }
+                data.syncMarkings(level);
+                return;
+            }
         }
     }
 
@@ -173,11 +242,11 @@ public final class WorldRituals extends SavedData {
             List<RitualMarkingsPacket.Entry> entries=new ArrayList<>();
             for(Circle c:circles.values()) {
                 if(visible(level,player,c.center))
-                    entries.add(new RitualMarkingsPacket.Entry(c.center,c.design,-1));
+                    entries.add(new RitualMarkingsPacket.Entry(c.center,c.design,-1,visualOfferings(c)));
             }
             for(Drawing d:drawings.values()) {
                 if(visible(level,player,d.center))
-                    entries.add(new RitualMarkingsPacket.Entry(d.center,d.design,d.index));
+                    entries.add(new RitualMarkingsPacket.Entry(d.center,d.design,d.index,List.of()));
             }
             ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->player),
                     new RitualMarkingsPacket(level.dimension().location().toString(),entries));
@@ -205,7 +274,16 @@ public final class WorldRituals extends SavedData {
                 BlockPos center=BlockPos.of(entry.getLong("Center"));
                 RitualDesign design=RitualDesign.valueOf(entry.getString("Design"));
                 RitualCircleState state=new RitualCircleState(RitualCircleState.State.valueOf(entry.getString("State")),entry.getInt("Uses"));
-                if(state.state()==RitualCircleState.State.DORMANT) data.circles.put(center,new Circle(center,design,entry.getUUID("Owner"),state));
+                if(state.state()==RitualCircleState.State.DORMANT) {
+                    NonNullList<ItemStack> offerings=NonNullList.withSize(design.slots,ItemStack.EMPTY);
+                    ListTag stored=entry.getList("Offerings",10);
+                    for(int j=0;j<stored.size();j++) {
+                        CompoundTag slot=stored.getCompound(j);
+                        int index=slot.getInt("Slot");
+                        if(index>=0 && index<offerings.size()) offerings.set(index,ItemStack.of(slot.getCompound("Item")));
+                    }
+                    data.circles.put(center,new Circle(center,design,entry.getUUID("Owner"),state,offerings));
+                }
             } catch(IllegalArgumentException ignored) {}
         }
         return data;
@@ -216,6 +294,13 @@ public final class WorldRituals extends SavedData {
             CompoundTag entry=new CompoundTag();
             entry.putLong("Center",c.center.asLong()); entry.putString("Design",c.design.name());
             entry.putUUID("Owner",c.owner); entry.putString("State",c.state.state().name()); entry.putInt("Uses",c.state.usesRemaining());
+            ListTag stored=new ListTag();
+            for(int i=0;i<c.offerings.size();i++) {
+                if(c.offerings.get(i).isEmpty()) continue;
+                CompoundTag slot=new CompoundTag(); slot.putInt("Slot",i);
+                slot.put("Item",c.offerings.get(i).save(new CompoundTag())); stored.add(slot);
+            }
+            entry.put("Offerings",stored);
             entries.add(entry);
         }
         tag.put("Circles",entries); return tag;
