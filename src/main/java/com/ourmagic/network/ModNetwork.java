@@ -12,7 +12,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "5";
+    private static final String PROTOCOL_VERSION = "6";
     private static int packetId;
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
@@ -170,6 +170,11 @@ public final class ModNetwork {
                 .encoder(ArcaneQuarryControlPacket::encode)
                 .decoder(ArcaneQuarryControlPacket::decode)
                 .consumerMainThread(ArcaneQuarryControlPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(UtilityTransferPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(UtilityTransferPacket::encode)
+                .decoder(UtilityTransferPacket::decode)
+                .consumerMainThread(UtilityTransferPacket::handle)
                 .add();
     }
 

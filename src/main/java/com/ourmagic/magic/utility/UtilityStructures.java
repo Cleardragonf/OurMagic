@@ -326,17 +326,13 @@ public final class UtilityStructures {
         return done(c,anchor,"Packed "+r.size()+" cells. Break the magical chest to move it.");
     }
     private static void transfer(ServerLevel level,Shape shape,BlockPos anchor,boolean packing){
-        Vec3 chest=Vec3.atCenterOf(anchor);
-        int step=Math.max(1,shape.region.size()/32);
-        for(int i=0;i<shape.region.size();i+=step){
-            if(shape.cells.get(i).state.isAir())continue;
-            Vec3 block=Vec3.atCenterOf(shape.region.at(i));
-            Vec3 from=packing?block:chest,to=packing?chest:block;
-            for(int frame=0;frame<5;frame++){
-                Vec3 v=from.lerp(to,frame/4.0);
-                level.sendParticles(com.ourmagic.registry.ModParticles.ARCANE_SPARK.get(),v.x,v.y,v.z,2,.12,.12,.12,.02);
-            }
+        // Snapshot state IDs before sending; this never spawns a real item or falling block.
+        List<com.ourmagic.network.UtilityTransferPacket.Cell> solid=new ArrayList<>();
+        for(int i=0;i<shape.region.size();i++){
+            BlockState state=shape.cells.get(i).state;
+            if(!state.isAir())solid.add(new com.ourmagic.network.UtilityTransferPacket.Cell(shape.region.at(i),Block.getId(state)));
         }
+        com.ourmagic.magic.utility.UtilityTransferEffects.send(level,anchor,packing,solid);
     }
     private static boolean unpack(SpellContext c,ServerLevel level,BlockPos anchor){
         ServerPlayer p=c.player();checkAccess(level,p,anchor);
