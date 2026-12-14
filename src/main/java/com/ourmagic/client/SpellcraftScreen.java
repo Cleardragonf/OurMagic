@@ -608,6 +608,8 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
             case "anti_decay", "fertility", "grow" -> "regenerate";
             case "air", "air_bubble" -> "bubble";
             case "alarm", "echo", "reveal", "scry" -> "nullify";
+            case "copy", "paste" -> "conjure";
+            case "pack", "unpack" -> "gather";
             case "camouflage", "illusion", "phase" -> "blink";
             case "charm", "cleanse", "sanctuary" -> "heal";
             case "conjure", "summon", "summon_random", "summon_undead", "summon_beast", "summon_guardian",

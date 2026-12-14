@@ -21,6 +21,11 @@
                   "source": "Bounds",
                   "target": "BlockEntityTag.Bounds",
                   "op": "replace"
+                },
+                {
+                  "source": "Occupied",
+                  "target": "BlockEntityTag.Occupied",
+                  "op": "replace"
                 }
               ]
             }

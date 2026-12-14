@@ -22,7 +22,7 @@ public final class MagicalChestBlock extends BaseEntityBlock {
         super.setPlacedBy(level,pos,state,placer,stack);
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof MagicalChestBlockEntity chest && stack.hasTag()) {
             var tag = stack.getTag().getCompound("BlockEntityTag");
-            if (tag.hasUUID(MagicalChestBlockEntity.TOKEN)) chest.setPacked(tag.getUUID(MagicalChestBlockEntity.TOKEN), tag.getIntArray(MagicalChestBlockEntity.BOUNDS));
+            if (tag.hasUUID(MagicalChestBlockEntity.TOKEN)) chest.setPacked(tag.getUUID(MagicalChestBlockEntity.TOKEN), tag.getIntArray(MagicalChestBlockEntity.BOUNDS), tag.getLongArray(MagicalChestBlockEntity.MASK));
         }
     }
     @Override public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
@@ -38,6 +38,7 @@ public final class MagicalChestBlock extends BaseEntityBlock {
             var tag=stack.getOrCreateTagElement("BlockEntityTag");
             tag.putUUID(MagicalChestBlockEntity.TOKEN,chest.token());
             tag.putIntArray(MagicalChestBlockEntity.BOUNDS,chest.bounds());
+            tag.putLongArray(MagicalChestBlockEntity.MASK,chest.mask());
             Block.popResource(level,pos,stack);
         }
         super.playerWillDestroy(level,pos,state,player);

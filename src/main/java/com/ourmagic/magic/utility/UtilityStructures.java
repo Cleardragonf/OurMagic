@@ -31,7 +31,7 @@ import java.util.*;
 public final class UtilityStructures {
     public static final int MAX_SIDE=32, MAX_VOLUME=4096;
     private static final int FLAGS=2|16|32;
-    private static final String SELECTION="OurMagicUtilitySelection";
+    public static final String SELECTION="OurMagicUtilitySelection";
     private UtilityStructures() {}
     private record Region(BlockPos min,int w,int h,int d) {
         int size(){return w*h*d;}
@@ -221,7 +221,8 @@ public final class UtilityStructures {
         Shape shape=decode(stack.getTag().getCompound(SchematicItem.STRUCTURE),origin,false);
         Map<Item,Integer> required=materials(shape);
         validateDestination(level,p,shape,false,null);
-        if(!hasMaterials(p,required)||!canPay(c,cost(shape)))return tell(p,"Insufficient materials or mana for paste.");
+        if(!hasMaterials(p,required))return false;
+        if(!canPay(c,cost(shape)))return tell(p,"Insufficient mana for paste.");
         if(!install(level,shape))return tell(p,"Placement failed; nothing was consumed.");
         consume(p,required);pay(c,cost(shape));
         int uses=stack.getTag().getInt(SchematicItem.USES)-1;
@@ -280,16 +281,57 @@ public final class UtilityStructures {
         }
         int cost=cost(shape);if(!canPay(c,cost))return tell(p,"Not enough mana to pack.");
         // Recheck all cells after protection callbacks before taking custody.
-        for(int i=0;i<r.size();i++)if(!level.getBlockState(r.at(i)).equals(shape.cells.get(i).state))return tell(p,"Structure changed during validation; try again.");
+        for(int i=0;i<r.size();i++){
+            BlockPos pos=r.at(i);Cell original=shape.cells.get(i);
+            BlockEntity current=level.getBlockEntity(pos);
+            if(!level.getBlockState(pos).equals(original.state)||!Objects.equals(original.entity,current==null?null:current.saveWithFullMetadata()))
+                return tell(p,"Structure changed during validation; try again.");
+        }
+        if(level.getBlockEntity(anchor)!=chest||chest.token()!=null||!canPay(c,cost))return tell(p,"Chest or resources changed; try again.");
+        for(ItemEntity item:items)if(!item.isAlive())return tell(p,"Dropped items changed; try again.");
         BlockPos offset=r.min.subtract(anchor);CompoundTag encoded=encode(shape,offset);
         PackedStructures storage=PackedStructures.get(level);UUID token=storage.add(encoded);
-        // Clear container contents before replacement to avoid vanilla inventory drops.
-        for(int i=0;i<r.size();i++)if(shape.cells.get(i).entity!=null)clearEntity(level,r.at(i));
-        for(int i=0;i<r.size();i++){BlockPos pos=r.at(i);if(!level.getBlockState(pos).isAir())level.setBlock(pos,Blocks.AIR.defaultBlockState(),FLAGS);}
+        // Clear vanilla container contents before removal; retain full snapshots for rollback.
+        try{
+            for(int i=0;i<r.size();i++)if(shape.cells.get(i).entity!=null)clearEntity(level,r.at(i));
+            for(int i=r.size()-1;i>=0;i--){
+                BlockPos pos=r.at(i);
+                if(!level.getBlockState(pos).isAir()&&!level.setBlock(pos,Blocks.AIR.defaultBlockState(),FLAGS)&&!level.getBlockState(pos).isAir())
+                    throw new IllegalStateException("Removal rejected");
+            }
+            for(int i=0;i<r.size();i++)if(!level.getBlockState(r.at(i)).isAir())throw new IllegalStateException("Region was not fully removed");
+        }catch(RuntimeException ex){
+            // Do not issue a redeemable chest if the source was not completely removed.
+            storage.remove(token);
+            for(int i=0;i<r.size();i++){
+                BlockPos pos=r.at(i);Cell cell=shape.cells.get(i);
+                if(!level.getBlockState(pos).equals(cell.state))level.setBlock(pos,cell.state,FLAGS);
+            }
+            for(int i=0;i<r.size();i++){
+                Cell cell=shape.cells.get(i);BlockEntity be=level.getBlockEntity(r.at(i));
+                if(cell.entity!=null&&be!=null){be.load(cell.entity.copy());be.setChanged();}
+            }
+            notifyNeighbors(level,r);return tell(p,"Packing failed; source restoration attempted. Inspect the region.");
+        }
         for(ItemEntity item:items)item.discard();
-        chest.setPacked(token,new int[]{offset.getX(),offset.getY(),offset.getZ(),r.w,r.h,r.d});
+        BitSet mask=new BitSet(r.size());for(int i=0;i<r.size();i++)if(!shape.cells.get(i).state.isAir())mask.set(i);
+        chest.setPacked(token,new int[]{offset.getX(),offset.getY(),offset.getZ(),r.w,r.h,r.d},mask.toLongArray());
+        transfer(level,shape,anchor,true);
         notifyNeighbors(level,r);pay(c,cost);
         return done(c,anchor,"Packed "+r.size()+" cells. Break the magical chest to move it.");
+    }
+    private static void transfer(ServerLevel level,Shape shape,BlockPos anchor,boolean packing){
+        Vec3 chest=Vec3.atCenterOf(anchor);
+        int step=Math.max(1,shape.region.size()/32);
+        for(int i=0;i<shape.region.size();i+=step){
+            if(shape.cells.get(i).state.isAir())continue;
+            Vec3 block=Vec3.atCenterOf(shape.region.at(i));
+            Vec3 from=packing?block:chest,to=packing?chest:block;
+            for(int frame=0;frame<5;frame++){
+                Vec3 v=from.lerp(to,frame/4.0);
+                level.sendParticles(com.ourmagic.registry.ModParticles.ARCANE_SPARK.get(),v.x,v.y,v.z,2,.12,.12,.12,.02);
+            }
+        }
     }
     private static boolean unpack(SpellContext c,ServerLevel level,BlockPos anchor){
         ServerPlayer p=c.player();checkAccess(level,p,anchor);
@@ -301,6 +343,7 @@ public final class UtilityStructures {
         int cost=cost(shape);if(!canPay(c,cost))return tell(p,"Not enough mana to unpack.");
         if(!install(level,shape))return tell(p,"Unpack failed; the structure is still packed.");
         storage.remove(token);chest.clearPacked();
+        transfer(level,shape,anchor,false);
         for(int i=0;i<shape.items.size();i++){
             CompoundTag t=shape.items.getCompound(i);ItemStack stack=ItemStack.of(t.getCompound("Stack"));
             if(!stack.isEmpty())level.addFreshEntity(new ItemEntity(level,origin.getX()+t.getDouble("X"),origin.getY()+t.getDouble("Y"),origin.getZ()+t.getDouble("Z"),stack));
