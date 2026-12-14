@@ -138,6 +138,11 @@ public class WandItem extends Item {
             return false;
         }
 
+        if (com.ourmagic.magic.creation.SustainedCasting.active(player)) {
+            com.ourmagic.magic.creation.SustainedCasting.cancel(player, "Cancelled");
+            return true;
+        }
+        if (spell instanceof com.ourmagic.magic.creation.CreationSpell creation) return creation.cast(level, player, stack, data);
         PlayerChanting.Bonus chantingBonus = PlayerChanting.currentBonus(player, spell).orElse(null);
         PlayerMana mana = PlayerMana.get(player);
         int manaCost = data.activeManaCost();

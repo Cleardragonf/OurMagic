@@ -210,6 +210,10 @@ public record SpellInstance(String key, String displayName, int manaCost, int co
         }
 
         private static String roll(String key, RandomSource random) {
+            if (com.ourmagic.magic.creation.CreationSpell.matches(key)) {
+                var creation = com.ourmagic.magic.creation.CreationSpell.parse(key);
+                if (creation != null) return creation.operation().equals("dig") ? "Arcane Excavation" : "Arcane Construction";
+            }
             List<String> payloads = SpellRegistry.payloadParts(key);
             if (payloads.isEmpty()) {
                 return fallback(key);
@@ -229,6 +233,10 @@ public record SpellInstance(String key, String displayName, int manaCost, int co
         }
 
         private static String fallback(String key) {
+            if (com.ourmagic.magic.creation.CreationSpell.matches(key)) {
+                var creation = com.ourmagic.magic.creation.CreationSpell.parse(key);
+                if (creation != null) return creation.operation().equals("dig") ? "Arcane Excavation" : "Arcane Construction";
+            }
             List<String> payloads = SpellRegistry.payloadParts(key);
             if (payloads.isEmpty()) {
                 return titleCase(key);

@@ -195,6 +195,7 @@ public final class SpellRegistry {
     }
 
     public static Spell get(String key) {
+        if (com.ourmagic.magic.creation.CreationSpell.matches(key)) return com.ourmagic.magic.creation.CreationSpell.parse(key);
         Spell spell = SPELLS.get(key);
         if (spell != null) {
             return spell;
@@ -229,16 +230,19 @@ public final class SpellRegistry {
     }
 
     public static String payloadKey(String spellKey) {
+        if (com.ourmagic.magic.creation.CreationSpell.matches(spellKey)) return String.join("+", payloadParts(spellKey));
         Recipe recipe = Recipe.parse(spellKey);
         return recipe == null ? "" : String.join("+", recipe.payloads());
     }
 
     public static List<String> payloadParts(String spellKey) {
+        if (com.ourmagic.magic.creation.CreationSpell.matches(spellKey)) { var creation = com.ourmagic.magic.creation.CreationSpell.parse(spellKey); return creation == null ? List.of() : List.of(creation.operation()); }
         Recipe recipe = Recipe.parse(spellKey);
         return recipe == null ? List.of() : recipe.payloads();
     }
 
     public static String shapeKey(String spellKey) {
+        if (com.ourmagic.magic.creation.CreationSpell.matches(spellKey)) return "target";
         Recipe recipe = Recipe.parse(spellKey);
         return recipe == null ? "" : recipe.shape();
     }
@@ -254,6 +258,7 @@ public final class SpellRegistry {
     }
 
     public static boolean isValidRecipe(String spellKey) {
+        if (com.ourmagic.magic.creation.CreationSpell.matches(spellKey)) return com.ourmagic.magic.creation.CreationSpell.parse(spellKey) != null;
         Recipe recipe = Recipe.parse(spellKey);
         return recipe != null && isPayloadCombinationAllowed(recipe.payloads()) && isShapeAllowed(recipe.payloads(), recipe.shape()) && get(spellKey) != null;
     }

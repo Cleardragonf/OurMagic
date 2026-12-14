@@ -160,6 +160,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
         grimoireButton.setActionSprite(ACTION_GRIMOIRE_U);
         clearButton = actionButton(438, 196, "X", "Clear selection", b -> selectedEffects.clear());
         clearButton.setActionSprite(ACTION_CLEAR_U);
+        addRenderableWidget(Button.builder(Component.literal("Creation"), b -> minecraft.setScreen(new CreationDesignerScreen(this, menu.hand()))).bounds(leftPos + 318, topPos + 28, 104, 20).build());
     }
 
     private MagicButton actionButton(int x, int y, String label, String tooltip, Button.OnPress onPress) {
