@@ -9,6 +9,7 @@ import java.util.List;
  */
 public record RitualLayout(int radius, List<List<Point>> strokes, List<Point> offerings) {
     public record Point(double x, double z) {}
+    public record Step(double x, double z, boolean mark) {}
 
     public RitualLayout {
         if (radius < 2 || radius > 16) throw new IllegalArgumentException("Invalid radius");
@@ -37,6 +38,26 @@ public record RitualLayout(int radius, List<List<Point>> strokes, List<Point> of
         strokes.add(polygon);
         for (Point slot : offerings) strokes.add(ring(slot.x(), slot.z(), 0.35, 12));
         return new RitualLayout(radius, strokes, offerings);
+    }
+
+    /** Shared path indices guarantee client markings match server progress. */
+    public List<Step> path() {
+        List<Step> result=new ArrayList<>();
+        Point last=null;
+        for(List<Point> stroke:strokes) {
+            for(int i=0;i<stroke.size();i++) {
+                Point next=stroke.get(i);
+                if(last!=null) {
+                    int count=Math.max(1,(int)Math.ceil(Math.hypot(next.x()-last.x(),next.z()-last.z())/.18));
+                    for(int n=1;n<=count;n++) {
+                        double t=(double)n/count;
+                        result.add(new Step(last.x()+(next.x()-last.x())*t,last.z()+(next.z()-last.z())*t,i!=0));
+                    }
+                } else result.add(new Step(next.x(),next.z(),true));
+                last=next;
+            }
+        }
+        return List.copyOf(result);
     }
 
     private static List<Point> ring(double x, double z, double radius, int segments) {

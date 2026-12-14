@@ -1,0 +1,90 @@
+package com.ourmagic.client;
+
+import com.ourmagic.OurMagic;
+import com.ourmagic.magic.ritual.RitualDesign;
+import com.ourmagic.magic.ritual.RitualLayout;
+import com.ourmagic.network.RitualMarkingsPacket;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/** Thin, non-emissive floor ribbons. No physical blocks are placed by rendering. */
+@Mod.EventBusSubscriber(modid=OurMagic.MOD_ID,value=Dist.CLIENT)
+public final class ClientRitualMarkings {
+    private static final Map<RitualDesign,List<RitualLayout.Step>> PATHS=new EnumMap<>(RitualDesign.class);
+    private static List<RitualMarkingsPacket.Entry> entries=List.of();
+    private static ClientLevel snapshotLevel;
+    private static long received;
+    private ClientRitualMarkings() {}
+
+    public static void accept(RitualMarkingsPacket packet) {
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.level==null || !mc.level.dimension().location().toString().equals(packet.dimension())) return;
+        snapshotLevel=mc.level; received=mc.level.getGameTime(); entries=packet.entries();
+    }
+    @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event) {
+        if(event.phase!=TickEvent.Phase.END) return;
+        ClientLevel level=Minecraft.getInstance().level;
+        if(level!=snapshotLevel || level==null || level.getGameTime()-received>40) {
+            entries=List.of(); snapshotLevel=null;
+        }
+    }
+    @SubscribeEvent public static void render(RenderLevelStageEvent event) {
+        if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || entries.isEmpty()) return;
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.level==null || mc.level!=snapshotLevel) return;
+        Vec3 camera=event.getCamera().getPosition();
+        PoseStack pose=event.getPoseStack();
+        var buffers=mc.renderBuffers().bufferSource();
+        RenderType type=RenderType.debugQuads();
+        VertexConsumer vertices=buffers.getBuffer(type);
+        pose.pushPose();
+        pose.translate(-camera.x,-camera.y,-camera.z);
+        try {
+            for(var entry:entries) {
+                List<RitualLayout.Step> path=PATHS.computeIfAbsent(entry.design(),d->d.layout().path());
+                int end=entry.progress()<0?path.size():Math.min(entry.progress(),path.size());
+                BlockPos center=entry.center();
+                for(int i=1;i<end;i++) {
+                    var a=path.get(i-1); var b=path.get(i);
+                    if(!b.mark()) continue;
+                    double x=center.getX()+.5+b.x(), z=center.getZ()+.5+b.z();
+                    BlockPos pos=BlockPos.containing(x,center.getY(),z);
+                    if(!mc.level.hasChunkAt(pos) || !mc.level.getFluidState(pos).isEmpty()) continue;
+                    float light=.35f+.65f*mc.level.getMaxLocalRawBrightness(pos)/15f;
+                    ribbon(pose,vertices,center,a,b,light);
+                }
+            }
+            buffers.endBatch(type);
+        } finally { pose.popPose(); }
+    }
+    private static void ribbon(PoseStack pose,VertexConsumer vertices,BlockPos center,
+                               RitualLayout.Step a,RitualLayout.Step b,float light) {
+        double dx=b.x()-a.x(), dz=b.z()-a.z(), length=Math.hypot(dx,dz);
+        if(length<.00001) return;
+        double nx=-dz/length*.036,nz=dx/length*.036;
+        double ax=center.getX()+.5+a.x(),az=center.getZ()+.5+a.z();
+        double bx=center.getX()+.5+b.x(),bz=center.getZ()+.5+b.z();
+        double y=center.getY()+.012;
+        vertex(pose,vertices,ax+nx,y,az+nz,light);
+        vertex(pose,vertices,bx+nx,y,bz+nz,light);
+        vertex(pose,vertices,bx-nx,y,bz-nz,light);
+        vertex(pose,vertices,ax-nx,y,az-nz,light);
+    }
+    private static void vertex(PoseStack pose,VertexConsumer vertices,double x,double y,double z,float light) {
+        vertices.vertex(pose.last().pose(),(float)x,(float)y,(float)z)
+                .color(.88f*light,.86f*light,.80f*light,.94f).endVertex();
+    }
+}

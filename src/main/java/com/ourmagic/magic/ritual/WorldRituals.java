@@ -5,6 +5,7 @@ import com.ourmagic.item.RunicChalkItem;
 import com.ourmagic.registry.ModItems;
 import com.ourmagic.network.ModNetwork;
 import com.ourmagic.network.RitualDrawingPacket;
+import com.ourmagic.network.RitualMarkingsPacket;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.MoverType;
@@ -35,16 +36,16 @@ public final class WorldRituals extends SavedData {
 
     private record Preview(BlockPos center, RitualDesign design, long expires) {}
     private record Circle(BlockPos center, RitualDesign design, UUID owner, RitualCircleState state) {}
-    private record Step(double x, double z, boolean mark) {}
+    
     private static final class Drawing {
         final BlockPos center;
         final RitualDesign design;
         final InteractionHand hand;
-        final List<Step> steps;
+        final List<RitualLayout.Step> steps;
         final ItemStack chalk;
         int index;
         int stalled;
-        Drawing(BlockPos center, RitualDesign design, InteractionHand hand, ItemStack chalk, List<Step> steps) {
+        Drawing(BlockPos center, RitualDesign design, InteractionHand hand, ItemStack chalk, List<RitualLayout.Step> steps) {
             this.center=center; this.design=design; this.hand=hand; this.chalk=chalk; this.steps=steps;
         }
     }
@@ -74,7 +75,7 @@ public final class WorldRituals extends SavedData {
             player.displayClientMessage(Component.literal("Stand on the ritual floor before confirming."),true);
             return true;
         }
-        List<Step> steps=path(design.layout());
+        List<RitualLayout.Step> steps=path(design.layout());
         data.drawings.put(id,new Drawing(center,design,hand,player.getItemInHand(hand),steps));
         visual(level,player,true);
         player.displayClientMessage(Component.literal("Inscribing "+design.label+" — sneak to cancel."),true);
@@ -86,34 +87,19 @@ public final class WorldRituals extends SavedData {
         return a.getY()==b.getY() && x*x+z*z<=r*r;
     }
 
-    private static List<Step> path(RitualLayout layout) {
-        List<Step> result=new ArrayList<>();
-        RitualLayout.Point last=null;
-        for (List<RitualLayout.Point> stroke:layout.strokes()) {
-            for (int i=0;i<stroke.size();i++) {
-                RitualLayout.Point next=stroke.get(i);
-                if(last!=null) {
-                    int count=Math.max(1,(int)Math.ceil(Math.hypot(next.x()-last.x(),next.z()-last.z())/.18));
-                    for(int n=1;n<=count;n++) {
-                        double t=(double)n/count;
-                        result.add(new Step(last.x()+(next.x()-last.x())*t,last.z()+(next.z()-last.z())*t,i!=0));
-                    }
-                } else result.add(new Step(next.x(),next.z(),true));
-                last=next;
-            }
-        }
-        return result;
+    private static List<RitualLayout.Step> path(RitualLayout layout) {
+        return layout.path();
     }
 
-    private static BlockPos at(BlockPos center,Step step) {
-        return BlockPos.containing(center.getX()+.5+step.x,center.getY(),center.getZ()+.5+step.z);
+    private static BlockPos at(BlockPos center,RitualLayout.Step step) {
+        return BlockPos.containing(center.getX()+.5+step.x(),center.getY(),center.getZ()+.5+step.z());
     }
     private static boolean dry(ServerLevel level,BlockPos pos) {
         return level.getFluidState(pos).isEmpty() && level.getFluidState(pos.below()).isEmpty()
                 && level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP) && !level.isRainingAt(pos);
     }
-    private static void mark(ServerLevel level,BlockPos center,Step step) {
-        level.sendParticles(CHALK,center.getX()+.5+step.x,center.getY()+.035,center.getZ()+.5+step.z,1,0,0,0,0);
+    private static void mark(ServerLevel level,BlockPos center,RitualLayout.Step step) {
+        level.sendParticles(CHALK,center.getX()+.5+step.x(),center.getY()+.035,center.getZ()+.5+step.z(),1,0,0,0,0);
     }
 
     @SubscribeEvent
@@ -135,12 +121,12 @@ public final class WorldRituals extends SavedData {
                 iter.remove(); continue;
             }
             if(time%10==0) visual(level,player,true);
-            Step step=d.steps.get(d.index); BlockPos pos=at(d.center,step);
+            RitualLayout.Step step=d.steps.get(d.index); BlockPos pos=at(d.center,step);
             if(!level.hasChunkAt(pos) || !dry(level,pos) || !level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir()) {
                 player.displayClientMessage(Component.literal("Inscription interrupted: floor no longer clear and dry."),true);
                 visual(level,player,false); iter.remove(); continue;
             }
-            double tx=d.center.getX()+.5+step.x, tz=d.center.getZ()+.5+step.z;
+            double tx=d.center.getX()+.5+step.x(), tz=d.center.getZ()+.5+step.z();
             double dx=tx-player.getX(), dz=tz-player.getZ(), distance=Math.hypot(dx,dz);
             if(Math.abs(player.getY()-d.center.getY())>.25 || !level.hasChunkAt(player.blockPosition()) || !dry(level,player.blockPosition())) {
                 visual(level,player,false); iter.remove(); continue;
@@ -156,9 +142,9 @@ public final class WorldRituals extends SavedData {
                 player.connection.teleport(player.getX(),player.getY(),player.getZ(),yaw,48f);
                 if(distance>amount+.035) continue;
             }
-            if(step.mark) mark(level,d.center,step);
+            if(step.mark() && d.index%4==0) mark(level,d.center,step);
             d.index++;
-            if(time%10==0) for(int i=0;i<d.index;i+=3) if(d.steps.get(i).mark) mark(level,d.center,d.steps.get(i));
+
             if(d.index==d.steps.size()) {
                 if(!player.getAbilities().instabuild) d.chalk.shrink(1);
                 circles.put(d.center,new Circle(d.center,d.design,player.getUUID(),d.design.initialState().finishDrawing()));
@@ -166,23 +152,40 @@ public final class WorldRituals extends SavedData {
                 player.displayClientMessage(Component.literal(d.design.label+" circle inscribed."),true);
             }
         }
+        if(time%4==0) syncMarkings(level);
         if(time%20!=0) return;
         Iterator<Circle> existing=circles.values().iterator();
         while(existing.hasNext()) {
             Circle c=existing.next();
             if(!level.hasChunkAt(c.center)) continue;
-            List<Step> steps=path(c.design.layout());
+            List<RitualLayout.Step> steps=path(c.design.layout());
             boolean ruined=false;
-            for(Step s:steps) if(s.mark) {
+            for(RitualLayout.Step s:steps) if(s.mark()) {
                 BlockPos pos=at(c.center,s);
                 if(level.hasChunkAt(pos) && !dry(level,pos)) { ruined=true; break; }
             }
             if(ruined) { existing.remove(); setDirty(); continue; }
-            if(level.players().stream().noneMatch(p->p.distanceToSqr(c.center.getX()+.5,c.center.getY(),c.center.getZ()+.5)<1024)) continue;
-            for(int i=0;i<steps.size();i+=2) {
-                Step s=steps.get(i); if(s.mark && level.hasChunkAt(at(c.center,s))) mark(level,c.center,s);
-            }
         }
+    }
+
+    private void syncMarkings(ServerLevel level) {
+        for(ServerPlayer player:level.players()) {
+            List<RitualMarkingsPacket.Entry> entries=new ArrayList<>();
+            for(Circle c:circles.values()) {
+                if(visible(level,player,c.center))
+                    entries.add(new RitualMarkingsPacket.Entry(c.center,c.design,-1));
+            }
+            for(Drawing d:drawings.values()) {
+                if(visible(level,player,d.center))
+                    entries.add(new RitualMarkingsPacket.Entry(d.center,d.design,d.index));
+            }
+            ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->player),
+                    new RitualMarkingsPacket(level.dimension().location().toString(),entries));
+        }
+    }
+
+    private static boolean visible(ServerLevel level,ServerPlayer player,BlockPos center) {
+        return level.hasChunkAt(center) && player.distanceToSqr(center.getX()+.5,center.getY(),center.getZ()+.5)<4096;
     }
 
     private static void visual(ServerLevel level,ServerPlayer player,boolean active) {
