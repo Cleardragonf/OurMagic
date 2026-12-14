@@ -43,30 +43,15 @@ public final class SustainedCasting {
     public static boolean start(ServerPlayer p,ItemStack tool,WandData data,CreationSpell spell) {
         if (active(p) || p.isSpectator() || !p.getAbilities().mayBuild) return false;
         if (spell.source().equals("magic") && !spell.permittedMagic() && !p.hasPermissions(2)) return false;
-        Vec3 eye=p.getEyePosition();
-        BlockHitResult hit=p.level().clip(new ClipContext(eye,eye.add(p.getLookAngle().scale(24)),ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,p));
-        if(hit.getType()!=HitResult.Type.BLOCK) return false;
-        Direction facing=spell.direction().equals("player_facing")?p.getDirection():Direction.byName(spell.direction());
-        if(facing==null) return false;
-        BlockPos anchor=spell.operation().equals("dig")?hit.getBlockPos():hit.getBlockPos().relative(hit.getDirection());
-        List<BlockPos> blocks=geometry(spell,anchor,facing);
+        List<BlockPos> blocks=CreationGeometry.target(p,spell,1.0F);
+        if(blocks.isEmpty()) return false;
         int rank=Math.min(3,(data.activeSpellLevel()-1)/10+(data.wandLevel()-1)/10+(PlayerMana.get(p).magicLevel()-1)/10);
         JOBS.put(p.getUUID(),new Job(p,tool,spell,blocks,rank));
         p.displayClientMessage(Component.literal("Focus established • "+blocks.size()+" blocks"),true);
         return true;
     }
     public static List<BlockPos> geometry(CreationSpell s,BlockPos anchor,Direction facing) {
-        int w=Math.abs(s.width()),h=Math.abs(s.height()),d=Math.abs(s.depth());
-        Direction right=facing.getClockWise();
-        List<BlockPos> result=new ArrayList<>();
-        for(int y=0;y<h;y++) for(int z=0;z<d;z++) for(int x=0;x<w;x++){
-            double nx=(2*x+1-w)/(double)w,ny=(2*y+1-h)/(double)h,nz=(2*z+1-d)/(double)d;
-            if(s.shape().equals("sphere") && nx*nx+ny*ny+nz*nz>1 || s.shape().equals("cylinder") && nx*nx+nz*nz>1) continue;
-            if(s.shape().equals("hollow") && x>0 && x<w-1 && y>0 && y<h-1 && z>0 && z<d-1) continue;
-            int dx=x*Integer.signum(s.width()),dy=y*Integer.signum(s.height()),dz=z*Integer.signum(s.depth());
-            result.add(anchor.relative(right,dx).above(dy).relative(facing,dz));
-        }
-        return List.copyOf(result);
+        return CreationGeometry.geometry(s,anchor,facing);
     }
     public static void cancel(ServerPlayer p,String reason) {
         Job j=JOBS.remove(p.getUUID());
