@@ -205,6 +205,7 @@ public class GuideBookScreen extends ResponsiveScreen {
             case SPELLCRAFT_RECIPE, SPELLCRAFT_OUTPUTS, SHAPE_MAP -> 94;
             case GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI, UTILITY_MAP, CREATION_MAP -> 100;
             case RITUAL_MAP -> 108;
+            case GUIDE_INDEX, MANA_MAP, XP_MAP -> 100;
             case NONE -> 0;
         };
     }
@@ -299,7 +300,7 @@ public class GuideBookScreen extends ResponsiveScreen {
 
         graphics.fill(left + WIDTH / 2 - 4, top + 13, left + WIDTH / 2 + 4, top + HEIGHT - 13, 0xFF261125);
         graphics.fill(left + WIDTH / 2 - 1, top + 18, left + WIDTH / 2 + 1, top + HEIGHT - 18, 0x665C3560);
-        graphics.drawCenteredString(font, title, left + WIDTH / 2, top + 3, 0xFFE9C8FF);
+        graphics.drawCenteredString(font, "OurMagic Guide - Illustrated Ritual Edition", left + WIDTH / 2, top + 3, 0xFFE9C8FF);
     }
 
     private void drawPage(GuiGraphics graphics, int x, int y, boolean leftPage) {
@@ -312,7 +313,7 @@ public class GuideBookScreen extends ResponsiveScreen {
     }
 
     private void renderLeftPage(GuiGraphics graphics, int x, int y) {
-        drawPageHeader(graphics, "Chapters", "Click to jump", x, y);
+        drawPageHeader(graphics, "Chapters", "Scroll for more / click to jump", x, y);
         clampChapterScroll();
         int itemY = y + 44;
         int visible = visibleChapterRows();
@@ -413,7 +414,7 @@ public class GuideBookScreen extends ResponsiveScreen {
             case WAND_MODIFIER -> renderWandModifier(graphics, x, y);
             case MODIFIER_ITEMS -> renderModifierItems(graphics, x, y, mouseX, mouseY);
             case SPELLCRAFT_UI, SPELLCRAFT_RECIPE, SPELLCRAFT_OUTPUTS, SHAPE_MAP,
-                    GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI, RITUAL_MAP, UTILITY_MAP, CREATION_MAP ->
+                    GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI, RITUAL_MAP, UTILITY_MAP, CREATION_MAP, GUIDE_INDEX, MANA_MAP, XP_MAP ->
                     GuideBookIllustrations.render(graphics, font, visual, x + TEXT_X, y, mouseX, mouseY,
                             tooltip -> hoveredTooltip = tooltip);
             case NONE -> y;

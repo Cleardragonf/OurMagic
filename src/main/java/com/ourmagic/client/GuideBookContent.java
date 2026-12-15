@@ -16,7 +16,7 @@ final class GuideBookContent {
         WAND_MODIFIER,
         MODIFIER_ITEMS,
         SPELLCRAFT_UI, SPELLCRAFT_RECIPE, SPELLCRAFT_OUTPUTS, SHAPE_MAP,
-        GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI, RITUAL_MAP, UTILITY_MAP, CREATION_MAP
+        GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI, RITUAL_MAP, UTILITY_MAP, CREATION_MAP, GUIDE_INDEX, MANA_MAP, XP_MAP
     }
 
     record Page(String title, String summary, List<String> lines, Visual visual) {
@@ -30,6 +30,12 @@ final class GuideBookContent {
 
     static final List<Chapter> CHAPTERS = List.of(
         new Chapter("Welcome", "Start here", List.of(
+            new Page("Visual Guide", "Updated ritual edition", List.of(
+                    "Hover the illustrated panels for help. Click a chapter on the left or scroll for more chapters.",
+                    "Spellcraft: effects, shape, recipe preview and output buttons.",
+                    "Upgrades: wand, player and Grimoire screens. Learning: Ward Crafter.",
+                    "Creation, Utility and Ritual Magic have dedicated illustrated chapters."
+            ), Visual.GUIDE_INDEX),
             new Page("Welcome", "What OurMagic is", List.of(
                     "OurMagic is a wand-and-spell mod. You cast spells with a wand, design your own spells at an enchanting table, and build magical machines and permanent wards.",
                     "# Three pillars",
@@ -72,7 +78,7 @@ final class GuideBookContent {
                     "Creative-mode players do not spend mana.",
                     "Mana, levels and allies are kept when you die.",
                     "Max Mana and Mana Regeneration can be upgraded with magic points (see Upgrades)."
-            )),
+            ), Visual.MANA_MAP),
             new Page("Three Kinds of XP", "What levels what", List.of(
                     "Every successful cast earns 5 spell XP (more with Wisdom modifiers).",
                     "The same cast gives the wand the same XP, and gives you magic XP equal to about one tenth of it (at least 1).",
@@ -82,7 +88,7 @@ final class GuideBookContent {
                     "The wand levels too, up to 100. The next level needs 80 + 20 x current level XP.",
                     "# Magic level",
                     "Your player level. 50 XP per level for levels 1-10, 100 for 11-20, 200 for 21-30 and so on. Every level gives 1 magic point."
-            )),
+            ), Visual.XP_MAP),
             new Page("What Levels Give", "Rewards", List.of(
                     "# Spell level",
                     "Spell damage rises by 1.5 percent per level and utility strength by 1 percent per level. Spell points buy spell upgrades.",

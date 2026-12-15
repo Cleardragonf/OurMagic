@@ -195,6 +195,45 @@ final class GuideBookIllustrations {
                 hit(mx,my,x+142,y+15,62,50,tooltip,"Sustain","Speed, movement and fallback.");
                 return y+100;
             }
+            case GUIDE_INDEX -> {
+                board(g,x,y,212,92);
+                center(g,f,"ILLUSTRATED GUIDE",x+106,y+5,WHITE);
+                String[] labels={"Spellcraft","Upgrades","Ward Crafter","Creation","Utility","Rituals"};
+                String[] tips={"Effects, shape and output buttons","Wand and player upgrades; Grimoire","Find in Learning","Material, geometry and sustain","Copy, paste, pack and unpack","Chalk, offerings and activation"};
+                for(int j=0;j<6;j++){
+                    int px=x+6+(j%3)*67,py=y+19+(j/3)*34;
+                    tile(g,f,px,py,64,30,labels[j],j<3?CYAN:GOLD);
+                    hit(mx,my,px,py,64,30,tooltip,labels[j],tips[j]);
+                }
+                return y+100;
+            }
+            case MANA_MAP -> {
+                board(g,x,y,212,92);
+                center(g,f,"YOUR MANA RESERVE",x+106,y+7,WHITE);
+                g.fill(x+12,y+23,x+200,y+39,0xFF49324F);
+                g.fill(x+13,y+24,x+199,y+38,0xFF316BBC);
+                center(g,f,"50 / 50 MP",x+106,y+27,WHITE);
+                tile(g,f,x+9,y+50,94,30,"+5 MP / sec",GREEN);
+                tile(g,f,x+109,y+50,94,30,"Cast = -MP",GOLD);
+                hit(mx,my,x+12,y+23,188,16,tooltip,"Mana","Starting reserve: 50 MP.");
+                hit(mx,my,x+9,y+50,94,30,tooltip,"Regeneration","Starting recovery: 5 MP per second.");
+                hit(mx,my,x+109,y+50,94,30,tooltip,"Casting","The HUD shows spell cost.");
+                return y+100;
+            }
+            case XP_MAP -> {
+                board(g,x,y,212,92);
+                center(g,f,"SUCCESSFUL CAST",x+106,y+7,GOLD);
+                String[] labels={"Spell XP","Wand XP","Magic XP"};
+                String[] values={"5 XP","5 XP","1+ XP"};
+                for(int j=0;j<3;j++){
+                    int px=x+6+j*67;
+                    g.fill(px+32,y+19,px+33,y+30,GOLD);
+                    tile(g,f,px,y+30,64,32,labels[j],j==2?GREEN:CYAN);
+                    center(g,f,values[j],px+32,y+70,WHITE);
+                    hit(mx,my,px,y+30,64,48,tooltip,labels[j],"Base gain; modifiers can change XP.");
+                }
+                return y+100;
+            }
             default -> { return y; }
         }
     }
