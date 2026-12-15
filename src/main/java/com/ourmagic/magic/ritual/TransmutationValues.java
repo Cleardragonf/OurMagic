@@ -15,7 +15,19 @@ public final class TransmutationValues {
             Items.IRON_BLOCK,288, Items.GOLD_BLOCK,576, Items.COPPER_BLOCK,144,
             Items.DIAMOND_BLOCK,4608);
     private TransmutationValues() {}
-    public record Exchange(List<ItemStack> outputs,int count,int extraMana) {}
+    public record Exchange(Item item,int unit,long totalValue,int extraMana) {
+        public int count(){return (int)(totalValue/unit);}
+        public int fundedCount(int energy){return (int)Math.min(16384L,Math.min(totalValue,64L*Math.max(0,energy))/unit);}
+        public List<ItemStack> outputs(int count) {
+            java.util.ArrayList<ItemStack> outputs=new java.util.ArrayList<>();
+            for(int left=count;left>0;) {
+                int amount=Math.min(left,new ItemStack(item).getMaxStackSize());
+                outputs.add(new ItemStack(item,amount));
+                left-=amount;
+            }
+            return List.copyOf(outputs);
+        }
+    }
     public static Optional<Exchange> plan(List<OfferingSlot> offerings) {
         if(offerings.size()<2) return Optional.empty();
         ItemStack sample=offerings.get(0).portion(2);
@@ -30,15 +42,7 @@ public final class TransmutationValues {
             if(value==null || stack.hasTag() || stack.is(sample.getItem())) return Optional.empty();
             total+=(long)value*offerings.get(i).count();
         }
-        if(total<unit || total/unit>16384) return Optional.empty();
-        // Integer division deliberately discards fractional output value.
-        int count=(int)(total/unit);
-        java.util.ArrayList<ItemStack> outputs=new java.util.ArrayList<>();
-        for(int left=count;left>0;) {
-            int amount=Math.min(left,sample.getMaxStackSize());
-            outputs.add(new ItemStack(sample.getItem(),amount));
-            left-=amount;
-        }
-        return Optional.of(new Exchange(List.copyOf(outputs),count,(int)((total+63)/64)));
+        if(total<unit) return Optional.empty();
+        return Optional.of(new Exchange(sample.getItem(),unit,total,(int)((total+63)/64)));
     }
 }

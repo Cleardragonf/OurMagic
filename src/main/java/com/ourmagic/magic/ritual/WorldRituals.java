@@ -219,11 +219,24 @@ public final class WorldRituals extends SavedData {
         var exchange=plan.get();
         int cost=Math.max(1,baseMana)+exchange.extraMana();
         PlayerMana mana=PlayerMana.get(player);
-        if(!player.getAbilities().instabuild && !mana.has(cost)) return rejected(player,"Transmutation requires "+cost+" MP.");
-        // Queue legal-sized output stacks with the input debit in the same saved record.
+        // Once committed, the ritual consumes all inputs, even when underfunded.
         if(data.pendingOutputs.containsKey(c.center)) return rejected(player,"Previous output is still materializing.");
-        data.pendingOutputs.put(c.center,new ArrayList<>(exchange.outputs()));
-        if(!player.getAbilities().instabuild) mana.spend(cost);
+        int manaDraw=0,lifeDraw=0,paid=cost;
+        if(!player.getAbilities().instabuild) {
+            manaDraw=Math.min(cost,Math.max(0,mana.mana()));
+            // Match Creation health fallback: 1 health point provides 2 MP.
+            // Never reduce the caster below one health point (half a heart).
+            int lifeCapacity=(int)Math.floor(Math.max(0f,player.getHealth()-1f)*2f);
+            lifeDraw=Math.min(cost-manaDraw,lifeCapacity);
+            paid=manaDraw+lifeDraw;
+        }
+        int produced=exchange.fundedCount(Math.max(0,paid-Math.max(1,baseMana)));
+        var outputs=exchange.outputs(produced);
+        if(!outputs.isEmpty()) data.pendingOutputs.put(c.center,new ArrayList<>(outputs));
+        if(!player.getAbilities().instabuild) {
+            mana.spend(manaDraw);
+            if(lifeDraw>0) player.setHealth(Math.max(1f,player.getHealth()-lifeDraw*.5f));
+        }
         for(int i=1;i<c.offerings.size();i++) c.offerings.get(i).clear();
         RitualCircleState next=c.state.activate().complete();
         data.circles.put(c.center,new Circle(c.center,c.design,c.owner,next,c.offerings));
@@ -242,8 +255,16 @@ public final class WorldRituals extends SavedData {
                 }
             }
             level.sendParticles(ParticleTypes.END_ROD,c.center.getX()+.5,c.center.getY()+.45,c.center.getZ()+.5,24,.25,.25,.25,.04);
+            if(lifeDraw>0) {
+                Vec3 from=player.position().add(0,1,0),to=Vec3.atCenterOf(c.center);
+                for(int i=0;i<=16;i++){
+                    Vec3 p=from.lerp(to,i/16.0);
+                    level.sendParticles(ParticleTypes.SOUL,p.x,p.y,p.z,1,0,0,0,0);
+                }
+            }
+            if(produced<exchange.count()) level.sendParticles(ParticleTypes.SMOKE,c.center.getX()+.5,c.center.getY()+.6,c.center.getZ()+.5,64,.6,.8,.6,.04);
         } catch(RuntimeException e) { OurMagic.LOGGER.warn("Ritual visual failed after exchange",e); }
-        player.displayClientMessage(Component.literal("Transmutation complete: "+exchange.count()+" item(s), "+cost+" MP."),true);
+        player.displayClientMessage(Component.literal("Transmutation: "+produced+"/"+exchange.count()+" item(s); "+manaDraw+" MP, "+(lifeDraw*.5f)+" HP"+(produced<exchange.count()?"; excess dissipated.":".")),true);
         return Optional.of(true);
     }
     public static Optional<Boolean> tryOtherRitual(ServerLevel level,ServerPlayer player,String spell,int baseMana) {

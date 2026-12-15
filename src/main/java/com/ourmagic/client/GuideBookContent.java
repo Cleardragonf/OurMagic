@@ -347,7 +347,7 @@ final class GuideBookContent {
                     "North slot: one plain output sample. Remaining three slots: up to 16384 matching items per input rune with sufficient total value.",
                     "Cast TRANSMUTE + Block at the center floor block. The sample remains; inputs become the output.",
                     "TV: copper/amethyst 16, iron 32, gold 64, emerald 256, diamond 512. Copper, iron, gold and diamond blocks count as nine units.",
-                    "Output quantity rounds down; leftover value is lost. Mana = spell cost + one MP per 64 TV (rounded up). Floating counts show the stored quantities. Bulk output materializes in normal-sized stacks. Up to 16384 output items per cast."
+                    "Output rounds down. Mana = spell cost + one MP per 64 TV (rounded up). If mana is insufficient, the ritual drains health down to half a heart. All input offerings are consumed even if power runs out. Only funded output materializes; excess dissipates. Maximum 16384 output items per cast."
             ), Visual.RITUAL_MAP),
             new Page("Summoning", "One successful use", List.of(
                     "North: one bone (skeleton), rotten flesh (zombie), leather (wolf), or iron block (iron golem).",
