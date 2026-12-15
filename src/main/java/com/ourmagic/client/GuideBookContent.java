@@ -16,10 +16,11 @@ final class GuideBookContent {
         WAND_MODIFIER,
         MODIFIER_ITEMS,
         SPELLCRAFT_UI, SPELLCRAFT_RECIPE, SPELLCRAFT_OUTPUTS, SHAPE_MAP,
-        GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI, RITUAL_MAP, UTILITY_MAP, CREATION_MAP, GUIDE_INDEX, MANA_MAP, XP_MAP, GUIDE_RECIPE, WARD_CRAFTER_RECIPE, ENCHANTING_TABLE_RECIPE
+        GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI, RITUAL_MAP, UTILITY_MAP, CREATION_MAP, GUIDE_INDEX, MANA_MAP, XP_MAP, GUIDE_RECIPE, WARD_CRAFTER_RECIPE, ENCHANTING_TABLE_RECIPE, RECIPE, WARD_CORE_UI, WARLOCK_VIEW, WARLOCK_HUNT, SCRY_VIEW
     }
 
-    record Page(String title, String summary, List<String> lines, Visual visual) {
+    record Page(String title, String summary, List<String> lines, Visual visual, String recipeId) {
+        Page(String title,String summary,List<String> lines,Visual visual){this(title,summary,lines,visual, "");}
         Page(String title, String summary, List<String> lines) {
             this(title, summary, lines, Visual.NONE);
         }
@@ -421,6 +422,7 @@ final class GuideBookContent {
                     "A relay stores 100,000 per type and pushes up to 480 per type per tick.",
                     "It can link to 16 targets within 32 blocks, so it is a good junction between accumulators and consumers."
             )),
+            new Page("Magic Linker", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "magic_linker"),
             new Page("Magic Linker", "Connecting machines", List.of(
                     "Click a source (accumulator, battery, relay or converter) to select it.",
                     "Click a receiver to toggle a link. Click it again to remove the link.",
@@ -446,6 +448,7 @@ final class GuideBookContent {
                     "Use a crafting table. Arrange the ingredients exactly as shown.",
                     "Hover any ingredient or the result to see its item name."
             ), Visual.WARD_CRAFTER_RECIPE),
+            new Page("Ward Stone", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "ward_stone"),
             new Page("Ward Stones", "The Ward Core", List.of(
                     "A Ward Stone is the Ward Core of the stones touching it. Up to 128 touching stones form one multiblock.",
                     "Craft with Amethyst Shards, Pulse Talismans and Crying Obsidian.",
@@ -460,7 +463,7 @@ final class GuideBookContent {
                     "Outline shows the boundary.",
                     "Each module row has - / + level buttons (hold Shift to change 10 levels at once), an ON/OFF toggle and X to remove it. Live elemental mana costs are shown.",
                     "Refresh updates the screen. The header shows slots, flow stored and perimeter status."
-            )),
+            ), Visual.WARD_CORE_UI),
             new Page("Territory Shapes", "Where a ward works", List.of(
                     "Sphere: radius around the core.",
                     "Cube: cubic radius around the core.",
@@ -468,6 +471,8 @@ final class GuideBookContent {
                     "Sphere and Cube need no perimeter stones.",
                     "Biome-changing modules obey the true shape, not its bounding box."
             )),
+            new Page("Ward Tuner", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "ward_tuner"),
+            new Page("Ward Perimeter Stone", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "ward_perimeter_stone"),
             new Page("Perimeter & Tuner", "Custom territories", List.of(
                     "Craft a Ward Tuner and Ward Perimeter Stones (one craft makes 16).",
                     "Right-click a Ward Core with the tuner to bind it. Then click Ward Perimeter Stones to link them into the polygon.",
@@ -513,6 +518,7 @@ final class GuideBookContent {
                     "The Ward Book catalog lists every valid module, its category, recommended targeting, required mana types, costs and scaling.",
                     "The catalog is generated from the live spell registry, so stale combos never appear."
             )),
+            new Page("Ward Book", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "ward_book"),
             new Page("Ward Book", "Detailed handbook", List.of(
                     "Craft it shapeless from a Book, Paper, Amethyst Shard and Obsidian.",
                     "It has Basics, Targeting and Leveling pages and a searchable catalog of every ward module.",
@@ -542,6 +548,8 @@ final class GuideBookContent {
             ))
         )),
         new Chapter("Machines", "Quarry, storage, portals", List.of(
+            new Page("Arcane Quarry", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "arcane_quarry"),
+            new Page("Quarry Marker", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "quarry_marker"),
             new Page("Arcane Quarry", "Automatic mining", List.of(
                     "The quarry mines a box you mark and sends the drops to adjacent inventories.",
                     "One craft makes 2 Quarry Markers. Place both to mark opposite corners of the box, then place the quarry within 64 blocks of both.",
@@ -555,11 +563,16 @@ final class GuideBookContent {
                     "Sugar: speeds mining by 2 ticks per item (never faster than every 2 ticks).",
                     "Bedrock and unbreakable blocks are skipped. Items that do not fit are dropped above the quarry."
             )),
+            new Page("Quantum Storage Core", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "quantum_storage_core"),
+            new Page("Crystal Drive Bay", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "crystal_drive_bay"),
             new Page("Quantum Storage", "Networked storage", List.of(
                     "Quantum Storage Core: a terminal for every Crystal Drive Bay within 8 blocks.",
                     "Crystal Drive Bay: holds Crystal Drives. Right-click to insert or remove drives. Breaking a bay returns its drives.",
                     "Insert, extract and search items from the core screen."
             )),
+            new Page("Cracked Crystal Drive", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "cracked_crystal_drive"),
+            new Page("Clear Crystal Drive", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "clear_crystal_drive"),
+            new Page("Resonant Crystal Drive", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "resonant_crystal_drive"),
             new Page("Crystal Drives", "Capacity tiers", List.of(
                     "Cracked Crystal Drive: 4,096 items.",
                     "Clear Crystal Drive: 16,384 items (upgrade a Cracked drive).",
@@ -572,6 +585,7 @@ final class GuideBookContent {
                     "Click a member of the selected network to unlink it. Sneak-click clears the selected source.",
                     "Up to 32 cores per network. The creator or an operator manages the network."
             )),
+            new Page("Teleport Portal", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "teleport_portal"),
             new Page("Teleportation Portal", "Linked travel", List.of(
                     "Place two portals and link them: either with the Magic Linker (source portal, then target portal), or through the portal's management screen (right-click it).",
                     "Links are two-way and work within the same dimension. You can name portals in the screen.",
@@ -585,18 +599,18 @@ final class GuideBookContent {
                     "They cast real OurMagic spells: Missile, Arrow, Fireball, Blind, Bind, Hex and Stun at targets, plus Heal, Regenerate and Shield.",
                     "They dodge when threatened and shield themselves when badly hurt. Warlocks can heal wounded allies.",
                     "Warlock spawn eggs are in the creative tab."
-            )),
+            ), Visual.WARLOCK_VIEW),
             new Page("Warlock Hunts", "Hourly pressure", List.of(
                     "Overworld players on Easy, Normal or Hard can be hunted by warlocks.",
                     "Roughly every 10 minutes the game checks, and each check has a 35 percent chance, but a player is hunted at most about once per hour.",
                     "Hunts spawn warlocks 28-48 blocks away that immediately target you: 1 on Easy, 2 on Normal, 3 on Hard.",
                     "Creative and spectator players, sleepers and Peaceful difficulty are exempt."
-            )),
+            ), Visual.WARLOCK_HUNT),
             new Page("Scrying", "Distant sight", List.of(
                     "Scry spells can mark places or players and later look at them from afar.",
                     "You can keep up to 12 scry marks. A vision lasts about 12 seconds.",
                     "Use the selection screen to choose a mark."
-            )),
+            ), Visual.SCRY_VIEW),
             new Page("Allies", "Friend lists", List.of(
                     "Use `/ourmagic ally add <player>` to mark a player as your ally. This works for everyone.",
                     "Allies are protected from your hostile spells and your summons."
@@ -607,60 +621,48 @@ final class GuideBookContent {
                     "Wand: shapeless, 2 Stick + 1 Amethyst Shard + 1 Glowstone Dust. Random spells and power.",
                     "Wand + modifier item (shapeless): adds one level of that modifier. Redstone=Haste, Quartz=Focus, Diamond=Hardness, Netherite Ingot=Potency, Slime Ball=Elasticity, Lapis=Wisdom."
             )),
-            new Page("Books & Tools", "Guides and tools", List.of(
-                    "Guide Book: shapeless, Book + Paper + Amethyst Shard.",
-                    "Ward Book: shapeless, Book + Paper + Amethyst Shard + Obsidian.",
-                    "Grimoire: LAL / PBP / LAL  where A=Amethyst Shard, B=Book, L=Lapis Lazuli, P=Paper. (. = empty)",
-                    "Spell Focus: .A. / QLQ / .A.  where A=Amethyst Shard, L=Lapis Lazuli, Q=Quartz. (. = empty)",
-                    "Magic Linker: .A. / .R. / .S.  where A=Echo Shard, R=Redstone, S=Stick. (. = empty)",
-                    "Ward Tuner: .A. / ACA / .P.  where A=Amethyst Shard, C=Compass, P=Pulse Talisman. (. = empty)"
-            )),
-            new Page("Shape Talismans (1)", "Plus-shaped", List.of(
-                    "Anchor Talisman: .S. / CAC / .S.  where A=Amethyst Shard, C=Compass, S=String. (. = empty)",
-                    "Seeker Talisman: .R. / EAE / .R.  where A=Amethyst Shard, E=Ender Eye, R=Redstone. (. = empty)",
-                    "Waypoint Talisman: .R. / PAP / .G.  where A=Amethyst Shard, G=Gold Ingot, P=Ender Pearl, R=Redstone. (. = empty)",
-                    "Mason Talisman: .B. / IAI / .B.  where A=Amethyst Shard, B=Stone Bricks, I=Iron Ingot. (. = empty)",
-                    "Pulse Talisman: .R. / SAS / .R.  where A=Amethyst Shard, R=Redstone, S=Sculk. (. = empty)"
-            )),
-            new Page("Shape Talismans (2)", "Plus-shaped", List.of(
-                    "Stormcall Talisman: .C. / RAR / .G.  where A=Amethyst Shard, C=Copper Ingot, G=Gunpowder, R=Redstone. (. = empty)",
-                    "Conflux Talisman: .E. / RAR / .E.  where A=Amethyst Shard, E=Ender Pearl, R=Redstone. (. = empty)",
-                    "Sanctuary Talisman: .H. / GAG / .H.  where A=Amethyst Shard, G=Gold Ingot, H=Honeycomb. (. = empty)",
-                    "Beacon Talisman: .G. / CAC / .R.  where A=Amethyst Shard, C=Compass, G=Glowstone Dust, R=Redstone. (. = empty)",
-                    "Magnet Talisman: .I. / RAR / .H.  where A=Amethyst Shard, H=Hopper, I=Iron Ingot, R=Redstone. (. = empty)",
-                    "Tide Talisman: .P. / BAB / .K.  where A=Amethyst Shard, B=Water Bucket, K=Kelp, P=Prismarine Crystals. (. = empty)",
-                    "Lightning Talisman: .C. / RAR / .G.  where A=Amethyst Shard, C=Copper Ingot, G=Gold Ingot, R=Redstone. (. = empty)"
-            )),
-            new Page("Energy Machines (1)", "Accumulators", List.of(
-                    "Arcane Accumulator: .A. / ACA / .A.  where A=Amethyst Shard, C=Crying Obsidian. (. = empty)",
-                    "Dark Accumulator: .A. / ACA / .A.  where A=Amethyst Shard, C=Sculk. (. = empty)",
-                    "Fire Accumulator: .A. / ACA / .A.  where A=Amethyst Shard, C=Magma Block. (. = empty)",
-                    "Water Accumulator: .A. / ACA / .A.  where A=Amethyst Shard, C=Prismarine. (. = empty)",
-                    "Earth Accumulator: .A. / ACA / .A.  where A=Amethyst Shard, C=Deepslate Bricks. (. = empty)",
-                    "Life Accumulator: .A. / ACA / .A.  where A=Amethyst Shard, C=Moss Block. (. = empty)",
-                    "Storm Accumulator: .A. / ACA / .A.  where A=Amethyst Shard, C=Lightning Rod. (. = empty)"
-            )),
-            new Page("Energy Machines (2)", "Network blocks", List.of(
-                    "Magic Battery: ACA / CWC / ACA  where A=Amethyst Block, C=Crying Obsidian, W=Ward Stone. (. = empty)",
-                    "Magic Relay: RER / AMA / RER  where A=Amethyst Shard, E=Echo Shard, M=Magic Linker, R=Redstone. (. = empty)",
-                    "Magic Flow Converter: ARA / RCR / ARA  where A=Amethyst Shard, R=Redstone, C=Crying Obsidian. (. = empty)"
-            )),
-            new Page("Ward Blocks", "Wards", List.of(
-                    "Ward Stone: APA / POP / APA  where A=Amethyst Shard, P=Pulse Talisman, O=Crying Obsidian. (. = empty)",
-                    "Ward Crafter: APA / OWO / DCD  where A=Amethyst Shard, P=Pulse Talisman, O=Obsidian, W=Ward Stone, D=Deepslate Tiles, C=Crafting Table. (. = empty)",
-                    "Ward Perimeter Stone (makes 16): ADA / DPD / ADA  where A=Amethyst Shard, D=Deepslate Bricks, P=Pulse Talisman. (. = empty)",
-                    "Temporary Shield (makes 4): GAG / A.A / GAG  where G=Light Blue Stained Glass, A=Amethyst Shard. (. = empty)"
-            )),
-            new Page("Storage & Quarry", "Machines", List.of(
-                    "Crystal Drive Bay: OAO / RCR / OAO  where O=Obsidian, A=Amethyst Shard, R=Redstone, C=Chest. (. = empty)",
-                    "Quantum Storage Core: EAE / BDB / EAE  where E=Ender Eye, A=Amethyst Block, B=Magic Battery, D=Crystal Drive Bay. (. = empty)",
-                    "Cracked Crystal Drive: AEA / RCR / AQA  where A=Amethyst Shard, E=Ender Pearl, R=Redstone, C=Copper Ingot, Q=Quartz. (. = empty)",
-                    "Clear Crystal Drive: GEG / RDR / GQG  where G=Glass, E=Ender Pearl, R=Redstone, D=Cracked Crystal Drive, Q=Quartz. (. = empty)",
-                    "Resonant Crystal Drive: ESE / RDR / EGE  where E=Echo Shard, S=Nether Star, R=Redstone Block, D=Clear Crystal Drive, G=Gold Block. (. = empty)",
-                    "Arcane Quarry: APA / BDB / RBR  where A=Amethyst Shard, P=Diamond Pickaxe, B=Magic Battery, D=Diamond, R=Redstone Block. (. = empty)",
-                    "Quarry Marker (makes 2): .A. / .C. / .S.  where A=Amethyst Shard, C=Copper Ingot, S=Smooth Stone. (. = empty)",
-                    "Teleport Portal: EPE / LCL / EPE  where C=Ender Pearl, E=Echo Shard, L=Lapis Lazuli, P=Polished Deepslate. (. = empty)"
-            )),
+            new Page("Anchor Talisman", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "anchor_talisman"),
+            new Page("Arcane Accumulator", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "arcane_accumulator"),
+            new Page("Arcane Quarry", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "arcane_quarry"),
+            new Page("Beacon Talisman", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "beacon_talisman"),
+            new Page("Clear Crystal Drive", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "clear_crystal_drive"),
+            new Page("Conflux Talisman", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "conflux_talisman"),
+            new Page("Cracked Crystal Drive", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "cracked_crystal_drive"),
+            new Page("Crystal Drive Bay", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "crystal_drive_bay"),
+            new Page("Dark Accumulator", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "dark_accumulator"),
+            new Page("Earth Accumulator", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "earth_accumulator"),
+            new Page("Fire Accumulator", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "fire_accumulator"),
+            new Page("Grimoire", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "grimoire"),
+            new Page("Guide Book", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "guide_book"),
+            new Page("Life Accumulator", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "life_accumulator"),
+            new Page("Lightning Talisman", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "lightning_talisman"),
+            new Page("Magic Battery", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "magic_battery"),
+            new Page("Magic Flow Converter", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "magic_flow_converter"),
+            new Page("Magic Linker", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "magic_linker"),
+            new Page("Magic Relay", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "magic_relay"),
+            new Page("Magical Chest", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "magical_chest"),
+            new Page("Magnet Talisman", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "magnet_talisman"),
+            new Page("Mason Talisman", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "mason_talisman"),
+            new Page("Pulse Talisman", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "pulse_talisman"),
+            new Page("Quantum Storage Core", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "quantum_storage_core"),
+            new Page("Quarry Marker", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "quarry_marker"),
+            new Page("Resonant Crystal Drive", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "resonant_crystal_drive"),
+            new Page("Runic Chalk", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "runic_chalk"),
+            new Page("Sanctuary Talisman", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "sanctuary_talisman"),
+            new Page("Seeker Talisman", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "seeker_talisman"),
+            new Page("Spell Focus", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "spell_focus"),
+            new Page("Storm Accumulator", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "storm_accumulator"),
+            new Page("Stormcall Talisman", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "stormcall_talisman"),
+            new Page("Teleport Portal", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "teleport_portal"),
+            new Page("Temporary Shield", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "temporary_shield"),
+            new Page("Tide Talisman", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "tide_talisman"),
+            new Page("Ward Book", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "ward_book"),
+            new Page("Ward Crafter", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "ward_crafter"),
+            new Page("Ward Perimeter Stone", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "ward_perimeter_stone"),
+            new Page("Ward Stone", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "ward_stone"),
+            new Page("Ward Tuner", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "ward_tuner"),
+            new Page("Water Accumulator", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "water_accumulator"),
+            new Page("Waypoint Talisman", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "waypoint_talisman"),
             new Page("Not Craftable", "Creative only", List.of(
                     "Ward Diagram: made at the Ward Crafter.",
                     "Admin Wand, Creative RF Generator and Warlock Spawn Egg: creative tab or commands only.",

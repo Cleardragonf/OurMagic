@@ -198,6 +198,9 @@ public class GuideBookScreen extends ResponsiveScreen {
             case GUIDE_INDEX, XP_MAP -> 100;
             case MANA_MAP -> 151;
             case GUIDE_RECIPE -> 110;
+            case RECIPE -> 90;
+            case WARD_CORE_UI -> 154;
+            case WARLOCK_VIEW, WARLOCK_HUNT, SCRY_VIEW -> 124;
             case WARD_CRAFTER_RECIPE, ENCHANTING_TABLE_RECIPE -> 90;
             case NONE -> 0;
         };
@@ -324,7 +327,7 @@ public class GuideBookScreen extends ResponsiveScreen {
             int after=textY+leaf.rows().stream().mapToInt(Row::height).sum()+4;
             renderPageVisual(graphics,leaf.visual(),x,after,mx,my);
         }else{
-            if(leaf.visual()!=Visual.NONE)textY=renderPageVisual(graphics,leaf.visual(),x,textY,mx,my);
+            if(leaf.visual()!=Visual.NONE)textY=renderLeafVisual(graphics,leaf,x,textY,mx,my);
             drawRows(graphics,leaf.rows(),0,leaf.rows().size(),x,textY,mx,my);
         }
         drawPageFooter(graphics,CHAPTERS.get(chapter).title()+" • "+number,x,y);
@@ -383,6 +386,40 @@ public class GuideBookScreen extends ResponsiveScreen {
         graphics.drawString(font, text, textX, textY, INK, false);
     }
 
+    private int renderLeafVisual(GuiGraphics graphics,Leaf leaf,int x,int y,int mx,int my){
+        if(leaf.visual()==Visual.RECIPE)return renderLiveRecipe(graphics,x,y,leaf.page().recipeId());
+        return renderPageVisual(graphics,leaf.visual(),x,y,mx,my);
+    }
+
+    private int renderLiveRecipe(GuiGraphics g,int x,int y,String id){
+        int sx=centeredContentX(x,176);
+        g.blit(new net.minecraft.resources.ResourceLocation("minecraft","textures/gui/container/crafting_table.png"),sx,y,0,0,176,84);
+        g.drawString(font,"Crafting",sx+29,y+6,0xFF404040,false);
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.level==null)return y+90;
+        var recipe=mc.level.getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation("ourmagic",id)).orElse(null);
+        if(recipe==null){
+            g.drawString(font,"Recipe unavailable",sx+29,y+36,0xFFAA2222,false);
+            return y+90;
+        }
+        int width=recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped?shaped.getWidth():3;
+        var ingredients=recipe.getIngredients();
+        for(int k=0;k<ingredients.size()&&k<9;k++){
+            var choices=ingredients.get(k).getItems();
+            if(choices.length==0)continue;
+            ItemStack item=choices[(int)((System.currentTimeMillis()/1500)%choices.length)];
+            int px=sx+29+k%width*18,py=y+16+k/width*18;
+            g.renderFakeItem(item,px+1,py+1);
+            g.renderItemDecorations(font,item,px+1,py+1);
+            itemHover(item,px,py,18,18);
+        }
+        ItemStack output=recipe.getResultItem(mc.level.registryAccess());
+        g.renderFakeItem(output,sx+124,y+35);
+        g.renderItemDecorations(font,output,sx+124,y+35);
+        itemHover(output,sx+123,y+34,18,18);
+        return y+90;
+    }
+
     private int renderPageVisual(GuiGraphics graphics, Visual visual, int x, int y, int mouseX, int mouseY) {
         return switch (visual) {
             case WAND_SHAPELESS -> renderWandGrid(graphics, x, y);
@@ -397,6 +434,8 @@ public class GuideBookScreen extends ResponsiveScreen {
                     GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI, RITUAL_MAP, UTILITY_MAP, CREATION_MAP, GUIDE_INDEX, MANA_MAP, XP_MAP ->
                     GuideBookIllustrations.render(graphics, font, visual, x + TEXT_X, y, mouseX, mouseY,
                             tooltip -> hoveredTooltip = tooltip);
+            case RECIPE -> y;
+            case WARD_CORE_UI, WARLOCK_VIEW, WARLOCK_HUNT, SCRY_VIEW -> GuideBookExamples.render(graphics,font,visual,x+TEXT_X,y,mouseX,mouseY,tip->hoveredTooltip=tip);
             case NONE -> y;
         };
     }
