@@ -52,6 +52,8 @@ public final class WorldRituals extends SavedData {
     private final Map<BlockPos, List<ItemStack>> pendingOutputs = new HashMap<>();
     private final Map<UUID, Preview> previews = new HashMap<>();
     private final Map<UUID, Drawing> drawings = new HashMap<>();
+    private final Map<BlockPos, Gateway> gateways = new HashMap<>();
+    private record Gateway(UUID caster, ResourceKey<Level> destination, BlockPos arrival, long nextCharge) {}
 
     private record Preview(BlockPos center, RitualDesign design, long expires) {}
     private record Circle(BlockPos center, RitualDesign design, UUID owner, RitualCircleState state, List<OfferingSlot> offerings) {}
@@ -174,6 +176,7 @@ public final class WorldRituals extends SavedData {
                 player.displayClientMessage(Component.literal(d.design.label+" circle inscribed."),true);
             }
         }
+        advanceGateways(level,time);
         if(time%4==0) {
             deliverOutputs(level);
             syncMarkings(level);
@@ -189,7 +192,7 @@ public final class WorldRituals extends SavedData {
                 BlockPos pos=at(c.center,s);
                 if(level.hasChunkAt(pos) && !dry(level,pos)) { ruined=true; break; }
             }
-            if(ruined && releaseOfferings(level,c)) { existing.remove(); setDirty(); }
+            if(ruined && !gateways.containsKey(c.center) && releaseOfferings(level,c)) { existing.remove(); setDirty(); }
         }
     }
 
@@ -272,7 +275,8 @@ public final class WorldRituals extends SavedData {
     }
     public static Optional<Boolean> tryOtherRitual(ServerLevel level,ServerPlayer player,String spell,int baseMana) {
         boolean summon=spell.equals("summon_undead@point") || spell.equals("summon_beast@point") || spell.equals("summon_guardian@point") || spell.equals("summon_random@point");
-        boolean portal=spell.equals("warp@self");
+        boolean sustained=spell.equals("warp@target");
+        boolean portal=spell.equals("warp@self")||sustained;
         if(!summon && !portal) return Optional.empty();
         Vec3 eye=player.getEyePosition();
         BlockHitResult hit=level.clip(new ClipContext(eye,eye.add(player.getLookAngle().scale(8)),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
@@ -281,7 +285,7 @@ public final class WorldRituals extends SavedData {
         if(c==null) return Optional.empty();
         if(summon && c.design!=RitualDesign.SUMMONING || portal && c.design!=RitualDesign.LOCATION_PORTAL && c.design!=RitualDesign.REALM_GATEWAY)
             return rejected(player,"Wrong ritual design for this spell.");
-        if(!c.owner.equals(player.getUUID()) || !player.mayBuild() || c.state.state()!=RitualCircleState.State.DORMANT)
+        if(!c.owner.equals(player.getUUID()) || !player.mayBuild() || c.state.state()!=RitualCircleState.State.DORMANT || data.gateways.containsKey(c.center))
             return rejected(player,"Only the owner may activate a dormant ritual.");
         for(RitualLayout.Step step:path(c.design.layout())) {
             if(!step.mark()) continue;
@@ -341,6 +345,19 @@ public final class WorldRituals extends SavedData {
             }
             if(arrival==null) return rejected(player,"No safe arrival point; offerings retained.");
             if(com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(destination,arrival)) return rejected(player,"Destination suppresses magic.");
+            if(sustained) {
+                if(data.gateways.values().stream().anyMatch(p->p.caster.equals(player.getUUID())))
+                    return rejected(player,"You already sustain a ritual portal.");
+                if(destination==level && arrival.distSqr(c.center)<(c.design.radius+2)*(c.design.radius+2))
+                    return rejected(player,"Destination is too close to this circle.");
+                if(!player.getAbilities().instabuild) mana.spend(cost);
+                for(int i=0;i<c.offerings.size();i++) if(!(c.design==RitualDesign.LOCATION_PORTAL&&i==0)) c.offerings.get(i).clear();
+                data.gateways.put(c.center,new Gateway(player.getUUID(),destination.dimension(),arrival,level.getGameTime()+20));
+                data.circles.put(c.center,new Circle(c.center,c.design,c.owner,c.state.activate(),c.offerings));
+                data.setDirty(); ModNetwork.syncMana(player,mana); data.syncMarkings(level);
+                player.displayClientMessage(Component.literal("Portal open — 1 MP/s. Enter last to close it."),true);
+                return Optional.of(true);
+            }
             player.teleportTo(destination,arrival.getX()+.5,arrival.getY(),arrival.getZ()+.5,player.getYRot(),player.getXRot());
             if(player.level()!=destination || player.distanceToSqr(arrival.getX()+.5,arrival.getY(),arrival.getZ()+.5)>1)
                 return rejected(player,"Teleport did not complete; offerings retained.");
@@ -355,6 +372,96 @@ public final class WorldRituals extends SavedData {
         player.displayClientMessage(Component.literal(c.design.label+" complete. "+cost+" MP."),true);
         return Optional.of(true);
     }
+    private void advanceGateways(ServerLevel level,long time) {
+        for(BlockPos center:new ArrayList<>(gateways.keySet())) {
+            Gateway gate=gateways.get(center);
+            Circle circle=circles.get(center);
+            ServerPlayer caster=level.getServer().getPlayerList().getPlayer(gate.caster);
+            ServerLevel destination=level.getServer().getLevel(gate.destination);
+            if(circle==null || caster==null || !caster.isAlive() || caster.level()!=level || destination==null
+                    || !level.hasChunkAt(center) || !dry(level,center)
+                    || !level.getBlockState(center).isAir() || !level.getBlockState(center.above()).isAir()
+                    || com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(level,center)) {
+                closeGateway(level,center,caster);continue;
+            }
+            if(time>=gate.nextCharge) {
+                PlayerMana mana=PlayerMana.get(caster);
+                if(!caster.getAbilities().instabuild && !mana.spend(1)) {closeGateway(level,center,caster);continue;}
+                ModNetwork.syncMana(caster,mana);
+                gateways.put(center,new Gateway(gate.caster,gate.destination,gate.arrival,time+20));
+                boolean intact=true;
+                for(RitualLayout.Step step:path(circle.design.layout())) if(step.mark()) {
+                    BlockPos pos=at(center,step);
+                    if(!level.hasChunkAt(pos)||!dry(level,pos)||!level.getBlockState(pos).isAir()
+                            ||com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(level,pos)){intact=false;break;}
+                }
+                if(!intact){closeGateway(level,center,caster);continue;}
+            }
+            if(time%4==0){
+                for(int i=0;i<24;i++){
+                    double a=i*Math.PI/12+time*.04;
+                    level.sendParticles(ParticleTypes.END_ROD,center.getX()+.5+Math.cos(a)*circle.design.radius,center.getY()+.10,center.getZ()+.5+Math.sin(a)*circle.design.radius,1,0,0,0,0);
+                }
+                level.sendParticles(ParticleTypes.PORTAL,center.getX()+.5,center.getY()+.8,center.getZ()+.5,32,.5,.8,.5,.15);
+            }
+            // The central aperture is deliberately smaller than the outer inscription.
+            var box=new net.minecraft.world.phys.AABB(center).inflate(.6,0,.6).expandTowards(0,1,0);
+            var travelers=level.getEntities((net.minecraft.world.entity.Entity)null,box,
+                    entity->entity.isAlive()&&!entity.isSpectator()&&!entity.isPassenger()&&!entity.isVehicle()
+                            &&entity.position().distanceToSqr(Vec3.atBottomCenterOf(center))<2.25);
+            // Move the caster last when multiple travelers enter on the same tick.
+            travelers.sort(java.util.Comparator.comparing(entity->entity.getUUID().equals(gate.caster)));
+            for(var entity:travelers){
+                if(entity.level()!=level||!entity.isAlive())continue;
+                BlockPos arrival=findGatewayArrival(destination,caster,entity,gate.arrival);
+                if(arrival==null)continue;
+                double x=arrival.getX()+.5,y=arrival.getY(),z=arrival.getZ()+.5;
+                boolean moved;
+                if(entity instanceof ServerPlayer player){
+                    player.teleportTo(destination,x,y,z,player.getYRot(),player.getXRot());
+                    moved=player.level()==destination&&player.distanceToSqr(x,y,z)<1;
+                }else if(destination==level){
+                    entity.teleportTo(x,y,z);
+                    moved=entity.distanceToSqr(x,y,z)<1;
+                }else{
+                    // Forge teleporter preserves entity NBT (including villager professions and trades).
+                    var result=entity.changeDimension(destination,new net.minecraftforge.common.util.ITeleporter(){
+                        @Override public net.minecraft.world.level.portal.PortalInfo getPortalInfo(net.minecraft.world.entity.Entity e,ServerLevel dest,
+                                java.util.function.Function<ServerLevel,net.minecraft.world.level.portal.PortalInfo> fallback){
+                            return new net.minecraft.world.level.portal.PortalInfo(new Vec3(x,y,z),Vec3.ZERO,e.getYRot(),e.getXRot());
+                        }
+                    });
+                    moved=result!=null&&result.level()==destination;
+                }
+                if(moved&&entity.getUUID().equals(gate.caster)){closeGateway(level,center,caster);break;}
+            }
+        }
+    }
+
+    private static BlockPos findGatewayArrival(ServerLevel destination,ServerPlayer caster,net.minecraft.world.entity.Entity entity,BlockPos anchor){
+        for(int radius=0;radius<=4;radius++)for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++){
+            if(Math.max(Math.abs(dx),Math.abs(dz))!=radius)continue;
+            BlockPos pos=anchor.offset(dx,0,dz);
+            if(!safeArrival(destination,caster,pos)||com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(destination,pos))continue;
+            var bounds=entity.getBoundingBox().move(pos.getX()+.5-entity.getX(),pos.getY()-entity.getY(),pos.getZ()+.5-entity.getZ());
+            if(destination.noCollision(entity,bounds))return pos;
+        }
+        return null;
+    }
+
+    private void closeGateway(ServerLevel level,BlockPos center,ServerPlayer caster){
+        if(gateways.remove(center)==null)return;
+        Circle c=circles.get(center);
+        if(c!=null&&c.state.state()==RitualCircleState.State.ACTIVE){
+            RitualCircleState next=c.state.complete();
+            if(next.state()==RitualCircleState.State.CONSUMED)circles.remove(center);
+            else circles.put(center,new Circle(center,c.design,c.owner,next,c.offerings));
+            setDirty();
+        }
+        syncMarkings(level);
+        if(caster!=null)caster.displayClientMessage(Component.literal("Ritual portal closed."),true);
+    }
+
     private static boolean plain(ItemStack stack,net.minecraft.world.item.Item item,int count) {
         return stack.is(item)&&stack.getCount()==count&&!stack.hasTag();
     }
@@ -513,6 +620,7 @@ public final class WorldRituals extends SavedData {
                 BlockPos center=BlockPos.of(entry.getLong("Center"));
                 RitualDesign design=RitualDesign.valueOf(entry.getString("Design"));
                 RitualCircleState state=new RitualCircleState(RitualCircleState.State.valueOf(entry.getString("State")),entry.getInt("Uses"));
+                if(state.state()==RitualCircleState.State.ACTIVE) state=state.complete();
                 if(state.state()==RitualCircleState.State.DORMANT) {
                     List<OfferingSlot> offerings=newSlots(design.slots);
                     ListTag stored=entry.getList("Offerings",10);

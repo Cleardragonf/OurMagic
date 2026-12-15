@@ -359,7 +359,7 @@ final class GuideBookContent {
                     "Aim at the center and cast Summon Undead, Beast, Guardian or Random + Point, matching the essence.",
                     "The creature lasts 30 seconds. The circle and offerings are consumed on success."
             ), Visual.RITUAL_MAP),
-            new Page("Location Portal", "Reusable direct travel", List.of(
+            new Page("Location Portal", "Reusable travel", List.of(
                     "First (north) slot: one lodestone-bound compass in the current dimension.",
                     "Next clockwise: ender pearl, then amethyst shard. Leave other slots empty.",
                     "Aim at the center and cast WARP + Self. Destination lodestone must be loaded with safe adjacent space.",
@@ -371,6 +371,12 @@ final class GuideBookContent {
                     "Arrivals use a safe position near the destination spawn. Bring chalk and return ingredients.",
                     "The realm uses flower forest terrain in this first version. Test in a new disposable world."
             )),
+            new Page("Sustained Ritual Portals", "Travel together", List.of(
+                    "Aim Warp Target at the ritual center to open a glowing gateway instead of teleporting immediately.",
+                    "The portal costs 1 MP per second after activation. Walk villagers, animals and other players through the center first.",
+                    "The caster enters last; their successful crossing closes the gateway. Running out of mana also closes it.",
+                    "Each opening consumes one ritual use, not one use per traveler. Warp Self still provides immediate personal travel."
+            )),
             new Page("Ritual Commands", "Operator testing", List.of(
                     "`/give @s ourmagic:runic_chalk 1`",
                     "`/ourmagic spellwand transmute@block`",
@@ -378,6 +384,7 @@ final class GuideBookContent {
                     "`/ourmagic spellwand summon_beast@point`",
                     "`/ourmagic spellwand summon_guardian@point`",
                     "`/ourmagic spellwand warp@self`",
+                    "`/ourmagic spellwand warp@target`",
                     "! Ritual activation is an experimental feature; verify before using valuable materials."
             ))
         )),
