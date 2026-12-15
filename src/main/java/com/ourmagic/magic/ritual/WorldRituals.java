@@ -19,6 +19,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import com.ourmagic.magic.spell.payloads.SummonPayload;
 import net.minecraft.core.particles.ParticleTypes;
 import com.ourmagic.mana.PlayerMana;
 import net.minecraft.world.level.ClipContext;
@@ -234,6 +243,107 @@ public final class WorldRituals extends SavedData {
         player.displayClientMessage(Component.literal("Transmutation complete: "+exchange.output().getCount()+" item(s), "+cost+" MP."),true);
         return Optional.of(true);
     }
+    public static Optional<Boolean> tryOtherRitual(ServerLevel level,ServerPlayer player,String spell,int baseMana) {
+        boolean summon=spell.equals("summon_undead@point") || spell.equals("summon_beast@point") || spell.equals("summon_guardian@point") || spell.equals("summon_random@point");
+        boolean portal=spell.equals("warp@self");
+        if(!summon && !portal) return Optional.empty();
+        Vec3 eye=player.getEyePosition();
+        BlockHitResult hit=level.clip(new ClipContext(eye,eye.add(player.getLookAngle().scale(8)),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
+        if(hit.getType()!=HitResult.Type.BLOCK || hit.getDirection()!=Direction.UP) return Optional.empty();
+        WorldRituals data=get(level); Circle c=data.circles.get(hit.getBlockPos().above());
+        if(c==null) return Optional.empty();
+        if(summon && c.design!=RitualDesign.SUMMONING || portal && c.design!=RitualDesign.LOCATION_PORTAL && c.design!=RitualDesign.REALM_GATEWAY)
+            return rejected(player,"Wrong ritual design for this spell.");
+        if(!c.owner.equals(player.getUUID()) || !player.mayBuild() || c.state.state()!=RitualCircleState.State.DORMANT)
+            return rejected(player,"Only the owner may activate a dormant ritual.");
+        for(RitualLayout.Step step:path(c.design.layout())) {
+            if(!step.mark()) continue;
+            BlockPos pos=at(c.center,step);
+            if(!level.hasChunkAt(pos)||!dry(level,pos)||!level.getBlockState(pos).isAir()||!level.mayInteract(player,pos.below())
+                    ||com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(level,pos))
+                return rejected(player,"Circle must be intact, dry and outside anti-magic.");
+        }
+        if(!level.getBlockState(c.center).isAir() || !level.getBlockState(c.center.above()).isAir() || !dry(level,c.center))
+            return rejected(player,"Clear the center.");
+        int cost=Math.max(1,baseMana)+(summon?10:c.design==RitualDesign.LOCATION_PORTAL?15:25);
+        PlayerMana mana=PlayerMana.get(player);
+        if(!player.getAbilities().instabuild&&!mana.has(cost)) return rejected(player,"Ritual requires "+cost+" MP.");
+        if(summon) {
+            ItemStack essence=c.offerings.get(0);
+            EntityType<? extends Mob> type=null;
+            SummonPayload.Variant variant=SummonPayload.Variant.RANDOM;
+            if(plain(essence,Items.BONE,1) && (spell.equals("summon_undead@point")||spell.equals("summon_random@point"))) {type=EntityType.SKELETON;variant=SummonPayload.Variant.UNDEAD;}
+            if(plain(essence,Items.ROTTEN_FLESH,1) && (spell.equals("summon_undead@point")||spell.equals("summon_random@point"))) {type=EntityType.ZOMBIE;variant=SummonPayload.Variant.UNDEAD;}
+            if(plain(essence,Items.LEATHER,1) && (spell.equals("summon_beast@point")||spell.equals("summon_random@point"))) {type=EntityType.WOLF;variant=SummonPayload.Variant.BEAST;}
+            if(plain(essence,Items.IRON_BLOCK,1) && (spell.equals("summon_guardian@point")||spell.equals("summon_random@point"))) {type=EntityType.IRON_GOLEM;variant=SummonPayload.Variant.GUARDIAN;}
+            if(type==null || !plain(c.offerings.get(1),Items.AMETHYST_SHARD,1) || !plain(c.offerings.get(2),Items.GLOWSTONE_DUST,1) || !plain(c.offerings.get(3),Items.PAPER,1))
+                return rejected(player,"Summon: north essence, east amethyst, south glowstone, west paper (one each).");
+            if(!SummonPayload.ritualSummon(level,player,type,Vec3.atBottomCenterOf(c.center),variant))
+                return rejected(player,"Summon could not materialize; offerings retained.");
+        } else {
+            ServerLevel destination=level; BlockPos arrival=null;
+            if(c.design==RitualDesign.LOCATION_PORTAL) {
+                ItemStack compass=c.offerings.get(0);
+                CompoundTag tag=compass.getTag();
+                if(!compass.is(Items.COMPASS)||compass.getCount()!=1||tag==null||!tag.contains("LodestonePos",10)
+                        ||!tag.getString("LodestoneDimension").equals(level.dimension().location().toString())
+                        ||!plain(c.offerings.get(1),Items.ENDER_PEARL,1)||!plain(c.offerings.get(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
+                    return rejected(player,"Location: north lodestone compass, next pearl, next amethyst; other slots empty.");
+                BlockPos target=net.minecraft.nbt.NbtUtils.readBlockPos(tag.getCompound("LodestonePos"));
+                if(!level.hasChunkAt(target)||!level.getBlockState(target).is(net.minecraft.world.level.block.Blocks.LODESTONE))
+                    return rejected(player,"Destination lodestone must be loaded and intact.");
+                for(Direction dir:Direction.Plane.HORIZONTAL) {
+                    BlockPos candidate=target.relative(dir);
+                    if(safeArrival(level,player,candidate)) {arrival=candidate;break;}
+                }
+            } else {
+                if(!plain(c.offerings.get(0),Items.ENDER_EYE,1)||!plain(c.offerings.get(1),Items.DIAMOND,1)
+                        ||!plain(c.offerings.get(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
+                    return rejected(player,"Realm: north eye of ender, next diamond, next amethyst; other slots empty.");
+                ResourceKey<Level> realm=ResourceKey.create(Registries.DIMENSION,new ResourceLocation(OurMagic.MOD_ID,"arcane_realm"));
+                destination=level.getServer().getLevel(level.dimension().equals(realm)?Level.OVERWORLD:realm);
+                if(destination==null) return rejected(player,"Arcane realm not available in this world.");
+                BlockPos spawn=destination.getSharedSpawnPos();
+                destination.getChunk(spawn);
+                for(int dx=-4;dx<=4&&arrival==null;dx++) for(int dz=-4;dz<=4&&arrival==null;dz++) {
+                    BlockPos column=spawn.offset(dx,0,dz);
+                    if(!destination.hasChunkAt(column)) continue;
+                    BlockPos candidate=destination.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column);
+                    if(safeArrival(destination,player,candidate)) arrival=candidate;
+                }
+            }
+            if(arrival==null) return rejected(player,"No safe arrival point; offerings retained.");
+            if(com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(destination,arrival)) return rejected(player,"Destination suppresses magic.");
+            player.teleportTo(destination,arrival.getX()+.5,arrival.getY(),arrival.getZ()+.5,player.getYRot(),player.getXRot());
+            if(player.level()!=destination || player.distanceToSqr(arrival.getX()+.5,arrival.getY(),arrival.getZ()+.5)>1)
+                return rejected(player,"Teleport did not complete; offerings retained.");
+        }
+        if(!player.getAbilities().instabuild) mana.spend(cost);
+        for(int i=0;i<c.offerings.size();i++) if(!(c.design==RitualDesign.LOCATION_PORTAL&&i==0)) c.offerings.set(i,ItemStack.EMPTY);
+        RitualCircleState next=c.state.activate().complete();
+        if(next.state()==RitualCircleState.State.CONSUMED) data.circles.remove(c.center);
+        else data.circles.put(c.center,new Circle(c.center,c.design,c.owner,next,c.offerings));
+        data.setDirty(); ModNetwork.syncMana(player,mana); data.syncMarkings(level);
+        level.sendParticles(ParticleTypes.PORTAL,c.center.getX()+.5,c.center.getY()+.6,c.center.getZ()+.5,48,.7,.5,.7,.06);
+        player.displayClientMessage(Component.literal(c.design.label+" complete. "+cost+" MP."),true);
+        return Optional.of(true);
+    }
+    private static boolean plain(ItemStack stack,net.minecraft.world.item.Item item,int count) {
+        return stack.is(item)&&stack.getCount()==count&&!stack.hasTag();
+    }
+    private static boolean emptyAfter(Circle c,int index) {
+        for(int i=index;i<c.offerings.size();i++) if(!c.offerings.get(i).isEmpty()) return false;
+        return true;
+    }
+    private static boolean safeArrival(ServerLevel level,ServerPlayer player,BlockPos pos) {
+        return level.hasChunkAt(pos)&&level.isInWorldBounds(pos.above())&&level.getWorldBorder().isWithinBounds(pos)
+                &&level.getBlockState(pos).isAir()&&level.getBlockState(pos.above()).isAir()
+                &&level.getFluidState(pos).isEmpty()&&level.getFluidState(pos.below()).isEmpty()
+                &&level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP)
+                &&level.mayInteract(player,pos.below())
+                &&level.noCollision(player,new net.minecraft.world.phys.AABB(pos.getX()+.2,pos.getY(),pos.getZ()+.2,pos.getX()+.8,pos.getY()+1.8,pos.getZ()+.8));
+    }
+
     private static Optional<Boolean> rejected(ServerPlayer player,String message) {
         player.displayClientMessage(Component.literal(message),true);
         return Optional.of(false);
