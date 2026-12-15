@@ -49,6 +49,7 @@ public final class WorldRituals extends SavedData {
     private static final DustParticleOptions CHALK = new DustParticleOptions(new Vector3f(.86f,.84f,.78f), .65f);
     private static final int MAX_CIRCLES = 128;
     private final Map<BlockPos, Circle> circles = new HashMap<>();
+    private final Map<BlockPos, List<ItemStack>> pendingOutputs = new HashMap<>();
     private final Map<UUID, Preview> previews = new HashMap<>();
     private final Map<UUID, Drawing> drawings = new HashMap<>();
 
@@ -170,7 +171,10 @@ public final class WorldRituals extends SavedData {
                 player.displayClientMessage(Component.literal(d.design.label+" circle inscribed."),true);
             }
         }
-        if(time%4==0) syncMarkings(level);
+        if(time%4==0) {
+            deliverOutputs(level);
+            syncMarkings(level);
+        }
         if(time%20!=0) return;
         Iterator<Circle> existing=circles.values().iterator();
         while(existing.hasNext()) {
@@ -216,10 +220,9 @@ public final class WorldRituals extends SavedData {
         int cost=Math.max(1,baseMana)+exchange.extraMana();
         PlayerMana mana=PlayerMana.get(player);
         if(!player.getAbilities().instabuild && !mana.has(cost)) return rejected(player,"Transmutation requires "+cost+" MP.");
-        // The output sample stays in its slot. Only input offerings are exchanged.
-        ItemEntity output=new ItemEntity(level,c.center.getX()+.5,c.center.getY()+.35,c.center.getZ()+.5,exchange.output());
-        output.setDefaultPickUpDelay();
-        if(!level.addFreshEntity(output)) return rejected(player,"Output could not be created; offerings retained.");
+        // Queue legal-sized output stacks with the input debit in the same saved record.
+        if(data.pendingOutputs.containsKey(c.center)) return rejected(player,"Previous output is still materializing.");
+        data.pendingOutputs.put(c.center,new ArrayList<>(exchange.outputs()));
         if(!player.getAbilities().instabuild) mana.spend(cost);
         for(int i=1;i<c.offerings.size();i++) c.offerings.set(i,ItemStack.EMPTY);
         RitualCircleState next=c.state.activate().complete();
@@ -240,7 +243,7 @@ public final class WorldRituals extends SavedData {
             }
             level.sendParticles(ParticleTypes.END_ROD,c.center.getX()+.5,c.center.getY()+.45,c.center.getZ()+.5,24,.25,.25,.25,.04);
         } catch(RuntimeException e) { OurMagic.LOGGER.warn("Ritual visual failed after exchange",e); }
-        player.displayClientMessage(Component.literal("Transmutation complete: "+exchange.output().getCount()+" item(s), "+cost+" MP."),true);
+        player.displayClientMessage(Component.literal("Transmutation complete: "+exchange.count()+" item(s), "+cost+" MP."),true);
         return Optional.of(true);
     }
     public static Optional<Boolean> tryOtherRitual(ServerLevel level,ServerPlayer player,String spell,int baseMana) {
@@ -347,6 +350,23 @@ public final class WorldRituals extends SavedData {
     private static Optional<Boolean> rejected(ServerPlayer player,String message) {
         player.displayClientMessage(Component.literal(message),true);
         return Optional.of(false);
+    }
+
+    private void deliverOutputs(ServerLevel level) {
+        Iterator<Map.Entry<BlockPos,List<ItemStack>>> iterator=pendingOutputs.entrySet().iterator();
+        while(iterator.hasNext()) {
+            var entry=iterator.next(); BlockPos pos=entry.getKey();
+            if(!level.hasChunkAt(pos) || !level.getBlockState(pos).isAir() || !level.getFluidState(pos).isEmpty()) continue;
+            if(level.players().stream().noneMatch(p->p.distanceToSqr(pos.getX()+.5,pos.getY(),pos.getZ()+.5)<256)) continue;
+            List<ItemStack> stacks=entry.getValue();
+            for(int i=0;i<4&&!stacks.isEmpty();i++) {
+                ItemEntity output=new ItemEntity(level,pos.getX()+.5,pos.getY()+.35,pos.getZ()+.5,stacks.get(0).copy());
+                output.setDefaultPickUpDelay();
+                if(!level.addFreshEntity(output)) break;
+                stacks.remove(0); setDirty();
+            }
+            if(stacks.isEmpty()) {iterator.remove();setDirty();}
+        }
     }
 
     private static List<ItemStack> visualOfferings(Circle c) {
@@ -463,6 +483,17 @@ public final class WorldRituals extends SavedData {
                 }
             } catch(IllegalArgumentException ignored) {}
         }
+        ListTag pending=tag.getList("PendingOutputs",10);
+        for(int i=0;i<pending.size();i++) {
+            CompoundTag record=pending.getCompound(i);
+            ListTag items=record.getList("Items",10);
+            List<ItemStack> stacks=new ArrayList<>();
+            for(int j=0;j<items.size();j++) {
+                ItemStack stack=ItemStack.of(items.getCompound(j));
+                if(!stack.isEmpty()) stacks.add(stack);
+            }
+            if(!stacks.isEmpty()) data.pendingOutputs.put(BlockPos.of(record.getLong("Center")),stacks);
+        }
         return data;
     }
     @Override public CompoundTag save(CompoundTag tag) {
@@ -480,6 +511,15 @@ public final class WorldRituals extends SavedData {
             entry.put("Offerings",stored);
             entries.add(entry);
         }
-        tag.put("Circles",entries); return tag;
+        tag.put("Circles",entries);
+        ListTag pending=new ListTag();
+        for(var output:pendingOutputs.entrySet()) {
+            CompoundTag record=new CompoundTag();
+            record.putLong("Center",output.getKey().asLong());
+            ListTag items=new ListTag();
+            for(ItemStack stack:output.getValue()) items.add(stack.save(new CompoundTag()));
+            record.put("Items",items); pending.add(record);
+        }
+        tag.put("PendingOutputs",pending); return tag;
     }
 }

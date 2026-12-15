@@ -11,9 +11,11 @@ import java.util.Optional;
 public final class TransmutationValues {
     private static final Map<Item,Integer> VALUES=Map.of(
             Items.COPPER_INGOT,16, Items.IRON_INGOT,32, Items.GOLD_INGOT,64,
-            Items.DIAMOND,512, Items.EMERALD,256, Items.AMETHYST_SHARD,16);
+            Items.DIAMOND,512, Items.EMERALD,256, Items.AMETHYST_SHARD,16,
+            Items.IRON_BLOCK,288, Items.GOLD_BLOCK,576, Items.COPPER_BLOCK,144,
+            Items.DIAMOND_BLOCK,4608);
     private TransmutationValues() {}
-    public record Exchange(ItemStack output,int extraMana) {}
+    public record Exchange(List<ItemStack> outputs,int count,int extraMana) {}
     public static Optional<Exchange> plan(List<ItemStack> offerings) {
         if(offerings.size()<2) return Optional.empty();
         ItemStack sample=offerings.get(0);
@@ -28,7 +30,14 @@ public final class TransmutationValues {
             if(value==null || stack.hasTag() || stack.is(sample.getItem())) return Optional.empty();
             total+=(long)value*stack.getCount();
         }
-        if(total==0 || total%unit!=0 || total/unit>sample.getMaxStackSize()) return Optional.empty();
-        return Optional.of(new Exchange(new ItemStack(sample.getItem(),(int)(total/unit)),(int)((total+63)/64)));
+        if(total==0 || total%unit!=0 || total/unit>16384) return Optional.empty();
+        int count=(int)(total/unit);
+        java.util.ArrayList<ItemStack> outputs=new java.util.ArrayList<>();
+        for(int left=count;left>0;) {
+            int amount=Math.min(left,sample.getMaxStackSize());
+            outputs.add(new ItemStack(sample.getItem(),amount));
+            left-=amount;
+        }
+        return Optional.of(new Exchange(List.copyOf(outputs),count,(int)((total+63)/64)));
     }
 }
