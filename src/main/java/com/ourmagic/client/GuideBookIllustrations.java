@@ -209,8 +209,14 @@ final class GuideBookIllustrations {
             }
             case MANA_MAP -> {
                 WandHudOverlay.renderGuideMana(g,net.minecraft.client.Minecraft.getInstance(),x+22,y);
-                hit(mx,my,x+22,y,168,105,tooltip,"Actual wand HUD","Mana orb: available MP. XP on the left; cooldown on the right.","Example values, not your live stats.");
-                hit(mx,my,x+43,y+115,126,36,tooltip,"Assigned spells","Six hot slots for your spells.");
+                int hx=x+22;
+                hit(mx,my,hx+6,y+4,156,12,tooltip,"Spell name and level","Your currently selected spell and its individual level.");
+                hit(mx,my,hx+54,y+16,60,10,tooltip,"Mana cost","MP required to cast this spell.");
+                hit(mx,my,hx+4,y+25,44,80,tooltip,"Spell XP","Gold gauge: earned XP toward the next spell level.","21 XP remaining in this example.");
+                hit(mx,my,hx+50,y+26,68,64,tooltip,"Current mana","40 of 50 MP available in this example.");
+                hit(mx,my,hx+120,y+25,44,80,tooltip,"Cooldown / readiness","READY means the cooldown is complete.","You must also have enough mana.");
+                hit(mx,my,hx+48,y+91,72,14,tooltip,"Mana regeneration","+5 MP every second in this example.");
+                hit(mx,my,hx+21,y+115,126,36,tooltip,"Quick spell list","Six assigned spell slots. Press 1–6 using wand controls.");
                 return y+151;
             }
             case XP_MAP -> {

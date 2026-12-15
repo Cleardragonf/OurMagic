@@ -47,6 +47,7 @@ public class GuideBookScreen extends ResponsiveScreen {
 
     private int chapter;
     private int page;
+    private int pointerX,pointerY;
     private boolean chapterMenu;
     private int menuSelection;
     
@@ -110,7 +111,7 @@ public class GuideBookScreen extends ResponsiveScreen {
                 List<Row> rows=layoutRows(p);
                 List<Row> current=new ArrayList<>();
                 Visual visual=p.visual();
-                int used=visualHeight(visual);
+                int used=visualHeight(visual)+(visual==Visual.GUIDE_RECIPE?4:0);
                 int capacity=TEXT_AREA_H;
                 for(Row row:rows){
                     if(row.text()==null&&current.isEmpty())continue;
@@ -126,6 +127,7 @@ public class GuideBookScreen extends ResponsiveScreen {
                 trimTrailingGap(current);
                 if(!current.isEmpty()||visual!=Visual.NONE)leaves.add(new Leaf(p,visual,List.copyOf(current)));
             }
+            // Never pair leaves across chapter boundaries: an odd final page has a blank facing page.
             List<Sheet> spreads=new ArrayList<>();
             for(int k=0;k<leaves.size();k+=2)
                 spreads.add(new Sheet(leaves.get(k),k+1<leaves.size()?leaves.get(k+1):null));
@@ -172,7 +174,7 @@ public class GuideBookScreen extends ResponsiveScreen {
 
     private static int visualHeight(Visual visual) {
         return switch (visual) {
-            case WAND_COMBINE, WAND_MODIFIER -> 43;
+            case WAND_COMBINE, WAND_MODIFIER -> 90;
             case WAND_SHAPELESS -> 67;
             case WAND_GRID -> 67;
             case MODIFIER_ITEMS -> 72;
@@ -252,6 +254,7 @@ public class GuideBookScreen extends ResponsiveScreen {
         renderBackground(graphics);
         int designMouseX = designMouseX(mouseX);
         int designMouseY = designMouseY(mouseY);
+        pointerX=designMouseX;pointerY=designMouseY;
         int left = bookLeft();
         int top = layoutTop();
         pushResponsivePose(graphics);
@@ -302,8 +305,14 @@ public class GuideBookScreen extends ResponsiveScreen {
         if(leaf==null)return;
         drawPageHeader(graphics,leaf.page().title(),leaf.page().summary(),x,y);
         int textY=y+TEXT_TOP;
-        if(leaf.visual()!=Visual.NONE)textY=renderPageVisual(graphics,leaf.visual(),x,textY,mx,my);
-        drawRows(graphics,leaf.rows(),0,leaf.rows().size(),x,textY,mx,my);
+        if(leaf.visual()==Visual.GUIDE_RECIPE){
+            drawRows(graphics,leaf.rows(),0,leaf.rows().size(),x,textY,mx,my);
+            int after=textY+leaf.rows().stream().mapToInt(Row::height).sum()+4;
+            renderPageVisual(graphics,leaf.visual(),x,after,mx,my);
+        }else{
+            if(leaf.visual()!=Visual.NONE)textY=renderPageVisual(graphics,leaf.visual(),x,textY,mx,my);
+            drawRows(graphics,leaf.rows(),0,leaf.rows().size(),x,textY,mx,my);
+        }
         drawPageFooter(graphics,CHAPTERS.get(chapter).title()+" • "+number,x,y);
     }
 
@@ -404,26 +413,46 @@ public class GuideBookScreen extends ResponsiveScreen {
         return y + 67;
     }
 
-    private int renderWandCombine(GuiGraphics graphics, int x, int y) {
-        int startX = centeredContentX(x, 110);
-        drawItemBox(graphics, new ItemStack(ModItems.WAND.get()), startX, y);
-        drawPlus(graphics, startX + 23, y + 5);
-        drawItemBox(graphics, new ItemStack(ModItems.WAND.get()), startX + 36, y);
-        drawArrow(graphics, startX + 64, y + 7);
-        drawItemBox(graphics, new ItemStack(ModItems.WAND.get()), startX + 88, y);
-        drawCenteredPlain(graphics, "anvil merge", x + PAGE_W / 2, y + 25, MUTED_INK);
-        return y + 43;
+    private void itemHover(ItemStack stack,int x,int y,int w,int h){
+        if(pointerX>=x&&pointerX<x+w&&pointerY>=y&&pointerY<y+h)
+            hoveredTooltip=stack.getTooltipLines(Minecraft.getInstance().player,net.minecraft.world.item.TooltipFlag.Default.NORMAL);
     }
 
-    private int renderWandModifier(GuiGraphics graphics, int x, int y) {
-        int startX = centeredContentX(x, 110);
-        drawItemBox(graphics, new ItemStack(ModItems.WAND.get()), startX, y);
-        drawPlus(graphics, startX + 23, y + 5);
-        drawItemBox(graphics, new ItemStack(Items.REDSTONE), startX + 36, y);
-        drawArrow(graphics, startX + 64, y + 7);
-        drawItemBox(graphics, new ItemStack(ModItems.WAND.get()), startX + 88, y);
-        drawCenteredPlain(graphics, "wand + modifier", x + PAGE_W / 2, y + 25, MUTED_INK);
-        return y + 43;
+    private void exampleHover(int x,int y,String... lines){
+        if(pointerX>=x&&pointerX<x+18&&pointerY>=y&&pointerY<y+18)
+            hoveredTooltip=java.util.Arrays.stream(lines).map(line->(Component)Component.literal(line)).toList();
+    }
+
+    private int renderWandCombine(GuiGraphics graphics,int x,int y){
+        int start=centeredContentX(x,176);
+        // The vanilla anvil texture, cropped to the input/result portion (no inventory).
+        graphics.blit(new net.minecraft.resources.ResourceLocation("minecraft","textures/gui/container/anvil.png"),start,y,0,0,176,84);
+        graphics.drawString(font,"Repair & Name",start+8,y+6,0xFF404040,false);
+        graphics.drawString(font,"Combined Wand",start+63,y+24,0xFFE0E0E0,false);
+        ItemStack wand=new ItemStack(ModItems.WAND.get());
+        graphics.renderFakeItem(wand,start+27,y+47);
+        graphics.renderFakeItem(wand,start+76,y+47);
+        graphics.renderFakeItem(wand,start+134,y+47);
+        graphics.drawString(font,"Cost: 1 (refunded)",start+55,y+71,0xFF407F20,false);
+        exampleHover(start+26,y+46,"Wand 1 (example)","Known spell: Lightning");
+        exampleHover(start+75,y+46,"Wand 2 (example)","Known spell: Rain");
+        exampleHover(start+133,y+46,"Combined Wand (example)","Known spells: Lightning, Rain","Both spell lists are merged.");
+        return y+90;
+    }
+
+    private int renderWandModifier(GuiGraphics graphics,int x,int y){
+        int start=centeredContentX(x,176);
+        // Modifiers are actually a shapeless crafting recipe, not an AnvilUpdateEvent.
+        graphics.blit(new net.minecraft.resources.ResourceLocation("minecraft","textures/gui/container/crafting_table.png"),start,y,0,0,176,84);
+        graphics.drawString(font,"Crafting",start+29,y+6,0xFF404040,false);
+        ItemStack wand=new ItemStack(ModItems.WAND.get());
+        graphics.renderFakeItem(wand,start+30,y+17);
+        graphics.renderFakeItem(new ItemStack(Items.REDSTONE),start+48,y+17);
+        graphics.renderFakeItem(wand,start+124,y+35);
+        exampleHover(start+29,y+16,"Wand (example)","Known spell: Lightning","Free modifier slot");
+        exampleHover(start+47,y+16,"Redstone Dust","Haste modifier","Cooldown: 0.92x at level I");
+        exampleHover(start+123,y+34,"Modified Wand (example)","Known spell: Lightning","Haste I","Cooldown: 0.92x");
+        return y+90;
     }
 
     private int renderModifierItems(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
@@ -479,6 +508,7 @@ public class GuideBookScreen extends ResponsiveScreen {
         graphics.fill(x, y, x + 18, y + 18, 0x664B3420);
         graphics.fill(x + 1, y + 1, x + 17, y + 17, 0x33FFFFFF);
         if (!stack.isEmpty()) {
+            itemHover(stack,x,y,18,18);
             graphics.renderFakeItem(stack, x + 1, y + 1);
             graphics.renderItemDecorations(font, stack, x + 1, y + 1);
         }
@@ -487,6 +517,7 @@ public class GuideBookScreen extends ResponsiveScreen {
     private void drawItemBox(GuiGraphics graphics, ItemStack stack, int x, int y) {
         graphics.fill(x - 2, y - 2, x + 20, y + 20, 0x664B3420);
         graphics.fill(x - 1, y - 1, x + 19, y + 19, 0x33FFFFFF);
+        itemHover(stack,x-2,y-2,22,22);
         graphics.renderFakeItem(stack, x + 1, y + 1);
         graphics.renderItemDecorations(font, stack, x + 1, y + 1);
     }

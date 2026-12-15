@@ -31,18 +31,11 @@ final class GuideBookContent {
     static final List<Chapter> CHAPTERS = List.of(
         new Chapter("Welcome", "Start here", List.of(
             new Page("Visual Guide", "Updated ritual edition", List.of(
-                    "Hover the illustrated panels for help. Click the ribbon bookmark on the right edge to choose a chapter.",
-                    "Spellcraft: effects, shape, recipe preview and output buttons.",
-                    "Upgrades: wand, player and Grimoire screens. Learning: Ward Crafter.",
-                    "Creation, Utility and Ritual Magic have dedicated illustrated chapters."
+                    "OurMagic brings spellcasting, wards and magical machines to your world.",
+                    "Hover illustrations for help. Click the ribbon bookmark to choose a chapter."
             ), Visual.GUIDE_INDEX),
             new Page("Welcome", "What OurMagic is", List.of(
-                    "OurMagic is a wand-and-spell mod. You cast spells with a wand, design your own spells at an enchanting table, and build magical machines and permanent wards.",
-                    "# Three pillars",
-                    "Casting: wands, mana, spells, talismans, the Grimoire.",
-                    "Wards: Ward Stones create protected territories powered by Magic Flow.",
-                    "Machines: the Magic Energy network, Arcane Quarry, Quantum Storage and Teleportation Portals.",
-                    "You receive this guide automatically the first time you join a world. Craft another using the shapeless recipe shown opposite."
+                    "You receive this guide automatically the first time you join a world. Craft another using the shapeless recipe below."
             ), Visual.GUIDE_RECIPE),
             new Page("Using This Book", "Navigation", List.of(
                     "Both pages can contain illustrations, crafting recipes and instructions. Read from left to right.",
@@ -74,11 +67,7 @@ final class GuideBookContent {
         )),
         new Chapter("Mana & Levels", "Your magic stats", List.of(
             new Page("Mana", "The cost of casting", List.of(
-                    "Mana is your personal casting resource. You start with 50 maximum mana and regenerate 5 mana every second.",
-                    "Each spell has a mana cost shown on the HUD. If you lack the mana, the spell does not cast.",
-                    "Creative-mode players do not spend mana.",
-                    "Mana, levels and allies are kept when you die.",
-                    "Max Mana and Mana Regeneration can be upgraded with magic points (see Upgrades)."
+                    "You start with 50 MP and regain 5 MP/s. Hover each part of the HUD to learn what it does."
             ), Visual.MANA_MAP),
             new Page("Three Kinds of XP", "What levels what", List.of(
                     "Every successful cast earns 5 spell XP (more with Wisdom modifiers).",
@@ -126,13 +115,13 @@ final class GuideBookContent {
                     "Wizard villagers also sell random wands for diamonds."
             )),
             new Page("Combining", "Anvil wand merging", List.of(
-                    "Put two wands in an anvil to create a combined wand.",
+                    "Open an anvil with an empty hand, then place both wands in its input slots.",
                     "The result keeps known spells from both wands when possible.",
                     "The anvil level cost is refunded, so merging wands is effectively free.",
                     "This is the easiest way to build one wand with many options."
             ), Visual.WAND_COMBINE),
             new Page("Modifiers", "Crafting upgrades", List.of(
-                    "Craft a wand together with one modifier item to add that modifier.",
+                    "Use a crafting grid, not an anvil, to add a modifier. Example: a wand and Redstone add Haste I.",
                     "The wand keeps its spells and gains one level of that modifier.",
                     "A new modifier type needs a free modifier slot. Raising a modifier you already have needs no new slot.",
                     "Each modifier can reach level 25."
