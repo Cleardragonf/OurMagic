@@ -16,7 +16,7 @@ final class GuideBookContent {
         WAND_MODIFIER,
         MODIFIER_ITEMS,
         SPELLCRAFT_UI, SPELLCRAFT_RECIPE, SPELLCRAFT_OUTPUTS, SHAPE_MAP,
-        GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI, RITUAL_MAP, UTILITY_MAP, CREATION_MAP, GUIDE_INDEX, MANA_MAP, XP_MAP
+        GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI, RITUAL_MAP, UTILITY_MAP, CREATION_MAP, GUIDE_INDEX, MANA_MAP, XP_MAP, GUIDE_RECIPE
     }
 
     record Page(String title, String summary, List<String> lines, Visual visual) {
@@ -31,7 +31,7 @@ final class GuideBookContent {
     static final List<Chapter> CHAPTERS = List.of(
         new Chapter("Welcome", "Start here", List.of(
             new Page("Visual Guide", "Updated ritual edition", List.of(
-                    "Hover the illustrated panels for help. Click a chapter on the left or scroll for more chapters.",
+                    "Hover the illustrated panels for help. Use the numbered tabs above the book to choose a chapter.",
                     "Spellcraft: effects, shape, recipe preview and output buttons.",
                     "Upgrades: wand, player and Grimoire screens. Learning: Ward Crafter.",
                     "Creation, Utility and Ritual Magic have dedicated illustrated chapters."
@@ -42,18 +42,19 @@ final class GuideBookContent {
                     "Casting: wands, mana, spells, talismans, the Grimoire.",
                     "Wards: Ward Stones create protected territories powered by Magic Flow.",
                     "Machines: the Magic Energy network, Arcane Quarry, Quantum Storage and Teleportation Portals.",
-                    "You receive this guide automatically the first time you join a world. Craft another with a Book, Paper and an Amethyst Shard (shapeless)."
-            )),
+                    "You receive this guide automatically the first time you join a world. Craft another using the shapeless recipe shown opposite."
+            ), Visual.GUIDE_RECIPE),
             new Page("Using This Book", "Navigation", List.of(
-                    "The left page is the chapter list. Click a chapter, or use the numbered tabs on the left edge of the book.",
-                    "Use the mouse wheel over the left page to scroll the chapter list.",
+                    "The left page contains illustrations or additional text. The right page contains instructions.",
+                    "Choose a chapter using the numbered tabs above the book. Hover a tab to see its title.",
                     "Use the < and > buttons to turn pages. Long topics continue automatically onto extra pages.",
                     "The creative tab named OurMagic lists every item and block in the mod.",
                     "Ward modules have their own detailed handbook: the Ward Book (shapeless: Book + Paper + Amethyst Shard + Obsidian)."
             )),
             new Page("Quick Start", "Your first minutes", List.of(
                     "# 1. Get a wand",
-                    "Craft 2 Sticks + 1 Amethyst Shard + 1 Glowstone Dust (shapeless). Find Amethyst Shards by mining amethyst geodes.",
+                    "Find Amethyst Shards by mining amethyst geodes.",
+                    "@ Wand Recipe",
                     "# 2. Cast",
                     "Hold the wand and right-click. The HUD shows your spell, mana cost, cooldown and mana.",
                     "# 3. Learn",

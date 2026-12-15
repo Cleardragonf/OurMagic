@@ -160,6 +160,31 @@ public final class WandHudOverlay {
         g.drawCenteredString(mc.font, "+" + ClientManaData.regen() + "/s", cx, hudTop + 100, 0xFF83ECFF);
     }
 
+    static void renderGuideMana(GuiGraphics g, Minecraft mc,int x,int y) {
+        int cx=x+84, cy=y+57;
+        ArcaneUi.hudFrame(g,x,y,168,105,0xFFB77BFF);
+        g.drawCenteredString(mc.font,"Level 1 Example Spell",cx,y+7,0xFFEBD6FF);
+        g.drawCenteredString(mc.font,"Cost 10",cx,y+18,0xFFE7C477);
+        drawSpellGauge(g,cx-62,y+36,12,42,.4,0xFFEDCF85,0xFF9B6A30);
+        drawSpellGauge(g,cx+50,y+36,12,42,1,0xFF91FFB2,0xFF228B54);
+        g.drawCenteredString(mc.font,"XP",cx-56,y+25,0xFFE7C477);
+        g.drawCenteredString(mc.font,"CD",cx+56,y+25,0xFFDCC7F5);
+        g.drawCenteredString(mc.font,"21 XP",cx-56,y+81,0xFFE7C477);
+        g.drawCenteredString(mc.font,"to level",cx-56,y+92,0xFFBFA7D8);
+        g.drawCenteredString(mc.font,"READY",cx+56,y+81,0xFF91FFB2);
+        ManaOrbArt.draw(g,mc,cx,cy,68,.8,0,System.nanoTime());
+        g.drawCenteredString(mc.font,"40/50",cx,cy-4,0xFFFFFFFF);
+        g.drawCenteredString(mc.font,"+5/s",cx,y+92,0xFF83ECFF);
+        ArcaneUi.hudFrame(g,x+21,y+115,126,36,0xFFB77BFF);
+        for(int k=0;k<6;k++){
+            int sx=x+25+k*20;
+            g.fill(sx,y+119,sx+18,y+137,0x702B1841);
+            ArcaneUi.border(g,sx,y+119,18,18,k==0?0xFF83ECFF:0xCCAB70E0);
+            if(k==0)g.drawString(mc.font,"E",sx+6,y+124,0xFFFFFFFF,true);
+            g.drawString(mc.font,String.valueOf(k+1),sx+7,y+139,0xFFFFFFFF,false);
+        }
+    }
+
     private static void drawSpellGauge(GuiGraphics g, int x, int y, int w, int h,
                                        double fraction, int bright, int dark) {
         g.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0x3821132F);

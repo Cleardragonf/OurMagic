@@ -208,17 +208,10 @@ final class GuideBookIllustrations {
                 return y+100;
             }
             case MANA_MAP -> {
-                board(g,x,y,212,92);
-                center(g,f,"YOUR MANA RESERVE",x+106,y+7,WHITE);
-                g.fill(x+12,y+23,x+200,y+39,0xFF49324F);
-                g.fill(x+13,y+24,x+199,y+38,0xFF316BBC);
-                center(g,f,"50 / 50 MP",x+106,y+27,WHITE);
-                tile(g,f,x+9,y+50,94,30,"+5 MP / sec",GREEN);
-                tile(g,f,x+109,y+50,94,30,"Cast = -MP",GOLD);
-                hit(mx,my,x+12,y+23,188,16,tooltip,"Mana","Starting reserve: 50 MP.");
-                hit(mx,my,x+9,y+50,94,30,tooltip,"Regeneration","Starting recovery: 5 MP per second.");
-                hit(mx,my,x+109,y+50,94,30,tooltip,"Casting","The HUD shows spell cost.");
-                return y+100;
+                WandHudOverlay.renderGuideMana(g,net.minecraft.client.Minecraft.getInstance(),x+22,y);
+                hit(mx,my,x+22,y,168,105,tooltip,"Actual wand HUD","Mana orb: available MP. XP on the left; cooldown on the right.","Example values, not your live stats.");
+                hit(mx,my,x+43,y+115,126,36,tooltip,"Assigned spells","Six hot slots for your spells.");
+                return y+151;
             }
             case XP_MAP -> {
                 board(g,x,y,212,92);
