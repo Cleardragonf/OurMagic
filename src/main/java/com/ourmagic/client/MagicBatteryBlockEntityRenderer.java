@@ -26,6 +26,15 @@ public class MagicBatteryBlockEntityRenderer implements BlockEntityRenderer<Magi
     }
 
     @Override
+    public boolean shouldRender(MagicBatteryBlockEntity blockEntity, net.minecraft.world.phys.Vec3 cameraPos) {
+        var bounds = blockEntity.getRenderBoundingBox();
+        double dx = Math.max(0, Math.max(bounds.minX - cameraPos.x, cameraPos.x - bounds.maxX));
+        double dy = Math.max(0, Math.max(bounds.minY - cameraPos.y, cameraPos.y - bounds.maxY));
+        double dz = Math.max(0, Math.max(bounds.minZ - cameraPos.z, cameraPos.z - bounds.maxZ));
+        return dx * dx + dy * dy + dz * dz <= (double)getViewDistance() * getViewDistance();
+    }
+
+    @Override
     public int getViewDistance() {
         return 128;
     }
