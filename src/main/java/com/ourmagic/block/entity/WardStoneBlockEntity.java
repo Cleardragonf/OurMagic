@@ -57,6 +57,20 @@ public class WardStoneBlockEntity extends BlockEntity implements MagicEnergyRece
         return true;
     }
 
+    /** The master renders the complete merged ward, not just its own block. */
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
+        if (level == null) return new net.minecraft.world.phys.AABB(worldPosition);
+        var network = ConnectedBlockNetworkCache.resolve(level, worldPosition,
+                ModBlocks.WARD_STONE.get(), MAX_MULTIBLOCK_STONES, MASTER_ORDER);
+        if (network.isEmpty()) return new net.minecraft.world.phys.AABB(worldPosition);
+        net.minecraft.world.phys.AABB bounds = new net.minecraft.world.phys.AABB(worldPosition);
+        for (long member : network.get().members()) {
+            bounds = bounds.minmax(new net.minecraft.world.phys.AABB(BlockPos.of(member)));
+        }
+        return bounds.inflate(0.01);
+    }
+
     public static Optional<WardStoneBlockEntity> getOrCreate(ServerLevel level, BlockPos pos) {
         Optional<WardMultiblock> multiblock = findMultiblock(level, pos);
         if (multiblock.isEmpty()) {
