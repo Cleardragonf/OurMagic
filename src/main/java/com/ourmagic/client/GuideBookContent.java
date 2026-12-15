@@ -31,7 +31,7 @@ final class GuideBookContent {
     static final List<Chapter> CHAPTERS = List.of(
         new Chapter("Welcome", "Start here", List.of(
             new Page("Visual Guide", "Updated ritual edition", List.of(
-                    "Hover the illustrated panels for help. Use the numbered tabs above the book to choose a chapter.",
+                    "Hover the illustrated panels for help. Click the ribbon bookmark on the right edge to choose a chapter.",
                     "Spellcraft: effects, shape, recipe preview and output buttons.",
                     "Upgrades: wand, player and Grimoire screens. Learning: Ward Crafter.",
                     "Creation, Utility and Ritual Magic have dedicated illustrated chapters."
@@ -46,7 +46,7 @@ final class GuideBookContent {
             ), Visual.GUIDE_RECIPE),
             new Page("Using This Book", "Navigation", List.of(
                     "Both pages can contain illustrations, crafting recipes and instructions. Read from left to right.",
-                    "Choose a chapter using the numbered tabs above the book. Hover a tab to see its title.",
+                    "Click the right-edge ribbon to open the chapter menu. Select a chapter by name.",
                     "Use the < and > buttons to turn pages. Long topics continue automatically onto extra pages.",
                     "The creative tab named OurMagic lists every item and block in the mod.",
                     "Ward modules have their own detailed handbook: the Ward Book (shapeless: Book + Paper + Amethyst Shard + Obsidian)."

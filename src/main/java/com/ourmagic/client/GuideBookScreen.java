@@ -47,6 +47,8 @@ public class GuideBookScreen extends ResponsiveScreen {
 
     private int chapter;
     private int page;
+    private boolean chapterMenu;
+    private int menuSelection;
     
     private record LinkRegion(int x,int y,int w) {}
     private final List<LinkRegion> links = new ArrayList<>();
@@ -54,7 +56,7 @@ public class GuideBookScreen extends ResponsiveScreen {
     private List<List<Sheet>> sheets = List.of();
 
     private GuideBookScreen() {
-        super(Component.literal("OurMagic Guide"), RESPONSIVE_WIDTH, HEIGHT + 32);
+        super(Component.literal("OurMagic Guide"), RESPONSIVE_WIDTH, HEIGHT);
     }
 
     public static void open() {
@@ -72,20 +74,12 @@ public class GuideBookScreen extends ResponsiveScreen {
         clearWidgets();
         clampPage();
         int left = bookLeft();
-        int top = layoutTop() + 26;
-        int count = Math.max(1, CHAPTERS.size());
-        int spacing = (WIDTH - 24) / count;
-        int tabHeight = 20;
-        for (int i = 0; i < CHAPTERS.size(); i++) {
-            int index = i;
-            BookmarkButton tab = new BookmarkButton(left + 12 + i * spacing, top - 17, tabHeight, index, b -> {
-                chapter = index;
-                page = 0;
-                rebuildButtons();
-            });
-            tab.setTooltip(Tooltip.create(Component.literal(CHAPTERS.get(index).title())));
-            addRenderableWidget(tab);
-        }
+        int top = layoutTop();
+        BookmarkButton bookmark=new BookmarkButton(left+WIDTH-8,top+44,b->{
+            chapterMenu=!chapterMenu; menuSelection=chapter;
+        });
+        bookmark.setTooltip(Tooltip.create(Component.literal("Choose chapter")));
+        addRenderableWidget(bookmark);
 
         addRenderableWidget(new PageArrowButton(left + 44, top + HEIGHT - 25, false, b -> {
             previousPage();
@@ -199,6 +193,15 @@ public class GuideBookScreen extends ResponsiveScreen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if(chapterMenu){
+            if(keyCode==GLFW.GLFW_KEY_ESCAPE){chapterMenu=false;return true;}
+            if(keyCode==GLFW.GLFW_KEY_UP||keyCode==GLFW.GLFW_KEY_DOWN){
+                menuSelection=Math.max(0,Math.min(CHAPTERS.size()-1,menuSelection+(keyCode==GLFW.GLFW_KEY_UP?-1:1)));
+                return true;
+            }
+            if(keyCode==GLFW.GLFW_KEY_ENTER||keyCode==GLFW.GLFW_KEY_KP_ENTER){chooseChapter(menuSelection);return true;}
+            return true;
+        }
         if (keyCode == GLFW.GLFW_KEY_RIGHT || keyCode == GLFW.GLFW_KEY_PAGE_DOWN) {
             nextPage();
             rebuildButtons();
@@ -216,6 +219,14 @@ public class GuideBookScreen extends ResponsiveScreen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         double designX = designMouse(mouseX);
         double designY = designMouse(mouseY);
+        if(chapterMenu){
+            if(button==0){
+                int index=chapterAt(designX,designY);
+                if(index>=0)chooseChapter(index);
+                else chapterMenu=false;
+            }
+            return true;
+        }
         if (button == 0) {
             for (LinkRegion link : links) {
                 if (designX >= link.x() && designX < link.x()+link.w() && designY >= link.y() && designY < link.y()+LINE_H) {
@@ -242,12 +253,13 @@ public class GuideBookScreen extends ResponsiveScreen {
         int designMouseX = designMouseX(mouseX);
         int designMouseY = designMouseY(mouseY);
         int left = bookLeft();
-        int top = layoutTop() + 26;
+        int top = layoutTop();
         pushResponsivePose(graphics);
         drawBook(graphics, left, top);
         renderLeftPage(graphics, left + LEFT_PAGE_X, top + CONTENT_Y, designMouseX, designMouseY);
         renderRightPage(graphics, left + RIGHT_PAGE_X, top + CONTENT_Y, designMouseX, designMouseY);
         super.render(graphics, designMouseX, designMouseY, partialTick);
+        if(chapterMenu){hoveredTooltip=List.of();renderChapterMenu(graphics,designMouseX,designMouseY);}
         popResponsivePose(graphics);
         if (!hoveredTooltip.isEmpty()) {
             graphics.renderComponentTooltip(font, hoveredTooltip, mouseX, mouseY);
@@ -256,6 +268,7 @@ public class GuideBookScreen extends ResponsiveScreen {
 
     @Override
     public boolean mouseScrolled(double mouseX,double mouseY,double delta) {
+        if(chapterMenu)return true;
         return screenMouseScrolled(designMouse(mouseX),designMouse(mouseY),delta);
     }
 
@@ -537,20 +550,57 @@ public class GuideBookScreen extends ResponsiveScreen {
     private record Sheet(Leaf left, Leaf right) {
     }
 
-    private final class BookmarkButton extends Button {
-        private final int index;
-
-        private BookmarkButton(int x, int y, int tabHeight, int index, OnPress onPress) {
-            super(x, y, 24, tabHeight, Component.literal(String.valueOf(index + 1)), onPress, DEFAULT_NARRATION);
-            this.index = index;
+    private static final int MENU_W=428, MENU_ROW=24, MENU_HEADER=34;
+    private int menuX(){return bookLeft()+(WIDTH-MENU_W)/2;}
+    private int menuRows(){return (CHAPTERS.size()+1)/2;}
+    private int menuH(){return MENU_HEADER+menuRows()*MENU_ROW+12;}
+    private int menuY(){return layoutTop()+(HEIGHT-menuH())/2;}
+    private int chapterAt(double mx,double my){
+        int x=menuX()+10,y=menuY()+MENU_HEADER;
+        if(mx<x||mx>=x+MENU_W-20||my<y||my>=y+menuRows()*MENU_ROW)return -1;
+        int col=(int)((mx-x)/((MENU_W-20)/2));
+        int row=(int)((my-y)/MENU_ROW);
+        int index=col*menuRows()+row;
+        return index<CHAPTERS.size()?index:-1;
+    }
+    private void chooseChapter(int index){
+        chapter=index;page=0;chapterMenu=false;rebuildButtons();
+    }
+    private void renderChapterMenu(GuiGraphics g,int mx,int my){
+        int x=menuX(),y=menuY(),h=menuH(),colW=(MENU_W-20)/2;
+        g.pose().pushPose();
+        g.pose().translate(0,0,400);
+        g.fill(bookLeft(),layoutTop(),bookLeft()+WIDTH,layoutTop()+HEIGHT,0x880D0715);
+        ArcaneUi.frame(g,x,y,MENU_W,h,0xFFE7C477);
+        g.drawCenteredString(font,"Choose a chapter",x+MENU_W/2,y+8,0xFFF0D5FF);
+        g.drawCenteredString(font,"Select a chapter  •  Esc to close",x+MENU_W/2,y+21,0xFFBFA7D8);
+        int hover=chapterAt(mx,my);
+        for(int j=0;j<CHAPTERS.size();j++){
+            int px=x+10+(j/menuRows())*colW,py=y+MENU_HEADER+(j%menuRows())*MENU_ROW;
+            boolean selected=j==chapter, highlighted=j==hover||j==menuSelection;
+            g.fill(px,py,px+colW-4,py+MENU_ROW-3,selected?0xFF60416D:highlighted?0xFF4B345C:0xFF30213C);
+            g.fill(px,py,px+2,py+MENU_ROW-3,selected?0xFFE7C477:0xFF9365B1);
+            g.drawString(font,ArcaneUi.fit(font,(j+1)+". "+CHAPTERS.get(j).title(),colW-14),px+7,py+7,selected?0xFFFFD88A:0xFFEBD6FF,false);
         }
+        g.pose().popPose();
+    }
 
+    private final class BookmarkButton extends Button {
+        private BookmarkButton(int x,int y,OnPress onPress){
+            super(x,y,36,32,Component.literal("Chapters"),onPress,DEFAULT_NARRATION);
+        }
         @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-            int color = index == chapter ? 0xFFE9B85A : isHoveredOrFocused() ? 0xFFD080C8 : 0xFF7C3E96;
-            graphics.fill(getX(), getY(), getX() + width, getY() + height, 0xFF2A1734);
-            graphics.fill(getX() + 2, getY() + 2, getX() + width, getY() + height - 2, color);
-            graphics.drawCenteredString(font, getMessage(), getX() + width / 2 + 1, getY() + (height - 8) / 2, 0xFF1C1020);
+        protected void renderWidget(GuiGraphics g,int mx,int my,float partialTick){
+            int x=getX(),y=getY();
+            int color=chapterMenu||isHoveredOrFocused()?0xFFB267CA:0xFF783C92;
+            g.fill(x,y,x+24,y+32,0xFF2A1734);
+            for(int i=0;i<12;i++){
+                g.fill(x+24+i,y+i,x+25+i,y+32-i,0xFF2A1734);
+                if(i<10)g.fill(x+24+i,y+i+2,x+25+i,y+30-i,color);
+            }
+            g.fill(x+2,y+2,x+24,y+30,color);
+            g.fill(x+3,y+3,x+24,y+4,0xFFE7C477);
+            for(int i=0;i<3;i++)g.fill(x+8,y+9+i*6,x+22,y+11+i*6,0xFFFFE2A3);
         }
     }
 
