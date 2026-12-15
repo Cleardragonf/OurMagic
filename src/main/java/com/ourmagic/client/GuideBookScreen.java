@@ -201,6 +201,9 @@ public class GuideBookScreen extends ResponsiveScreen {
             case WAND_SHAPELESS, WAND_COMBINE, WAND_MODIFIER -> 43;
             case WAND_GRID -> 67;
             case MODIFIER_ITEMS -> 72;
+            case SPELLCRAFT_UI -> 135;
+            case SPELLCRAFT_RECIPE, SPELLCRAFT_OUTPUTS, SHAPE_MAP -> 94;
+            case GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI -> 100;
             case NONE -> 0;
         };
     }
@@ -262,10 +265,10 @@ public class GuideBookScreen extends ResponsiveScreen {
         renderLeftPage(graphics, left + LEFT_PAGE_X, top + CONTENT_Y);
         renderRightPage(graphics, left + RIGHT_PAGE_X, top + CONTENT_Y, designMouseX, designMouseY);
         super.render(graphics, designMouseX, designMouseY, partialTick);
-        if (!hoveredTooltip.isEmpty()) {
-            graphics.renderComponentTooltip(font, hoveredTooltip, designMouseX, designMouseY);
-        }
         popResponsivePose(graphics);
+        if (!hoveredTooltip.isEmpty()) {
+            graphics.renderComponentTooltip(font, hoveredTooltip, mouseX, mouseY);
+        }
     }
 
     @Override
@@ -319,6 +322,11 @@ public class GuideBookScreen extends ResponsiveScreen {
             }
             Chapter entry = CHAPTERS.get(i);
             int color = i == chapter ? PURPLE : INK;
+            int cardX = x + 30;
+            graphics.fill(cardX, itemY - 3, x + PAGE_W - 32, itemY + 21,
+                    i == chapter ? 0x335B147F : 0x22FFFFFF);
+            graphics.fill(cardX, itemY - 3, cardX + 2, itemY + 21,
+                    i == chapter ? PURPLE : 0x669B6B24);
             graphics.drawString(font, (i + 1) + ". " + entry.title(), x + 40, itemY, color, false);
             graphics.drawString(font, entry.summary(), x + 52, itemY + 11, MUTED_INK, false);
             itemY += CHAPTER_ROW_H;
@@ -403,6 +411,10 @@ public class GuideBookScreen extends ResponsiveScreen {
             case WAND_COMBINE -> renderWandCombine(graphics, x, y);
             case WAND_MODIFIER -> renderWandModifier(graphics, x, y);
             case MODIFIER_ITEMS -> renderModifierItems(graphics, x, y, mouseX, mouseY);
+            case SPELLCRAFT_UI, SPELLCRAFT_RECIPE, SPELLCRAFT_OUTPUTS, SHAPE_MAP,
+                    GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI ->
+                    GuideBookIllustrations.render(graphics, font, visual, x + TEXT_X, y, mouseX, mouseY,
+                            tooltip -> hoveredTooltip = tooltip);
             case NONE -> y;
         };
     }

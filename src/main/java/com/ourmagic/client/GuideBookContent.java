@@ -14,7 +14,9 @@ final class GuideBookContent {
         WAND_GRID,
         WAND_COMBINE,
         WAND_MODIFIER,
-        MODIFIER_ITEMS
+        MODIFIER_ITEMS,
+        SPELLCRAFT_UI, SPELLCRAFT_RECIPE, SPELLCRAFT_OUTPUTS, SHAPE_MAP,
+        GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI
     }
 
     record Page(String title, String summary, List<String> lines, Visual visual) {
@@ -209,6 +211,11 @@ final class GuideBookContent {
                     "Paper is helpful when you are not ready to commit a spell to your main wand.",
                     "Spells pulled out of a wand become paper with their level and upgrades intact."
             )),
+            new Page("Ward Crafter", "Interface at a glance", List.of(
+                    "Choose payloads and a compatible target.",
+                    "Environmental effects apply to the territory.",
+                    "Check requirements, then make a diagram."
+            ), Visual.WARD_CRAFTER_UI),
             new Page("Ward Diagrams", "Ward-only recipes", List.of(
                     "Ward recipes are crafted into Ward Diagrams at a Ward Crafter. They are not taught to wands and not stored in Grimoires.",
                     "Right-click a Ward Core while holding a Diagram to install it as a permanent module. The Diagram is consumed when installation succeeds.",
@@ -217,11 +224,17 @@ final class GuideBookContent {
         )),
         new Chapter("Spellcraft", "Building spells", List.of(
             new Page("Opening", "Where to craft", List.of(
-                    "Right-click an enchanting table while holding a wand to open Spellcraft.",
-                    "Choose one or more effects, then a shape. The preview shows what you are making.",
-                    "Reagents are taken from your inventory. Green counts are covered; red counts are missing.",
-                    "A spell is available if you carry all its reagents, or if a book or charged Grimoire in your inventory knows it."
-            )),
+                    "Right-click an enchanting table with a wand.",
+                    "1. Effects  2. Shape  3. Preview",
+                    "4. Output buttons  5. Inventory",
+                    "! Hover the numbered regions to explore."
+            ), Visual.SPELLCRAFT_UI),
+            new Page("Build a Spell", "Example: Heal + Self", List.of(
+                    "Pick Heal, then Self if available.",
+                    "Check the preview and reagent counts.",
+                    "Green = enough; red = missing.",
+                    "! Effects depend on knowledge and ingredients."
+            ), Visual.SPELLCRAFT_RECIPE),
             new Page("Effects", "What the spell does", List.of(
                     "Effects are payloads such as Arrow, Lightning, Heal, Fortify or Shield.",
                     "A spell can hold several effects when your recipe knowledge and wand allow it.",
@@ -243,7 +256,7 @@ final class GuideBookContent {
                     "# Allies and special",
                     "Ally AOE: players within 4 blocks of you. Ally Target AOE: players within 4 blocks of the ally you look at (18 blocks). Items AOE: dropped items within 10 blocks. Water Target AOE: water at the target (18 blocks).",
                     "Only shapes compatible with your effects are offered."
-            )),
+            ), Visual.SHAPE_MAP),
             new Page("Shape Talismans", "Keys for shapes", List.of(
                     "Each shape needs talismans in your inventory.",
                     "Self: 1 Anchor. Target: 1 Seeker. Point: 1 Waypoint. Block: 1 Mason.",
@@ -263,7 +276,7 @@ final class GuideBookContent {
                     "Add to Grimoire stores the spell in a Grimoire. This costs 25 Grimoire magic charge.",
                     "Ward modules are not made here. Use a Ward Crafter to make Ward Diagrams.",
                     "If a button is disabled, you are missing reagents or the combination is invalid. Hover item icons for exact counts."
-            ))
+            ), Visual.SPELLCRAFT_OUTPUTS)
         )),
         new Chapter("Upgrades", "Growing stronger", List.of(
             new Page("Spell Upgrades", "Main-hand wand at an anvil", List.of(
@@ -272,7 +285,7 @@ final class GuideBookContent {
                     "Possible upgrades depend on the spell: damage, healing, range, radius, duration, targeting, explosion power and radius, chaining, multistrike, and summon health, defense, armor, attack and speed.",
                     "Targeting lets a spell change to another allowed shape.",
                     "Each spell level earns one point, so level your favorites."
-            )),
+            ), Visual.WAND_UPGRADE_UI),
             new Page("Chaining & Multistrike", "Special upgrades", List.of(
                     "Chaining makes an effect jump to nearby creatures. Sub-upgrades tune the number of entities, jump radius and chain damage.",
                     "Multistrike repeats a cast. Sub-upgrades add extra casts.",
@@ -283,13 +296,13 @@ final class GuideBookContent {
                     "Spend magic points: Max Mana +10 for 1 point, Mana Regeneration +1 per second for 2 points.",
                     "These stay with your character, even if you swap wands.",
                     "Max Mana helps with expensive spells. Regeneration helps frequent casting."
-            )),
+            ), Visual.PLAYER_UPGRADE_UI),
             new Page("The Grimoire", "A spell library", List.of(
                     "Craft a Grimoire with 4 Lapis Lazuli, 2 Amethyst Shards, 2 Paper and 1 Book (see Recipes).",
                     "It stores exact spell rolls. Two Missile spells can coexist if their mana, cooldown, name, level or upgrades differ.",
                     "Right-click to open the library. Search, group by All, Payloads, Shapes or Recipes, then press Use Selected Spell to make that exact roll active.",
                     "Hold a wand in the other hand and right-click to copy the selected spell to the wand."
-            )),
+            ), Visual.GRIMOIRE_UI),
             new Page("Grimoire Charge", "Magic reserves", List.of(
                     "A Grimoire holds up to 1000 magic charge.",
                     "Using its knowledge in Spellcraft costs 25 charge.",
