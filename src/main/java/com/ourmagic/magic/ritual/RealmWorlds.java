@@ -22,13 +22,21 @@ import java.util.*;
 /** Runtime level stems are persisted in level.dat; the portal is not the world's power supply. */
 public final class RealmWorlds {
     private RealmWorlds(){}
-    public record Profile(String biome,String terrain,String environment,String features){}
-    public static Profile profile(ItemStack biome,ItemStack terrain,ItemStack environment,ItemStack features){
+    public record Profile(String biome,String terrain,String environment,String features,List<String> extraBiomes){}
+    public static Profile profile(ItemStack biome,ItemStack terrain,ItemStack environment,ItemStack features,ItemStack extraOne,ItemStack extraTwo){
         String b=biome(biome),t=terrain(terrain),e=environment(environment),f=features(features);
         if(b==null||t==null||e==null||f==null)return null;
         if(t.equals("flat")&&f.equals("mixed"))return null;
         if(!t.equals("flat")&&(f.equals("villages")||f.equals("barren")||f.equals("lakes")))return null;
-        return new Profile(b,t,e,f);
+        List<String> extra=new ArrayList<>();
+        for(ItemStack item:List.of(extraOne,extraTwo)){
+            if(item.isEmpty())continue;
+            String value=biome(item);
+            if(value==null)return null;
+            if(!value.equals(b)&&!extra.contains(value))extra.add(value);
+        }
+        if(t.equals("flat")&&!extra.isEmpty())return null;
+        return new Profile(b,t,e,f,List.copyOf(extra));
     }
     private static String biome(ItemStack stack){
         if(stack.isEmpty())return "plains";
@@ -111,9 +119,10 @@ public final class RealmWorlds {
         tag.putString("OurMagicRealm",key.location().toString());
         tag.putString("RealmBiome",profile.biome());tag.putString("RealmTerrain",profile.terrain());
         tag.putString("RealmEnvironment",profile.environment());tag.putString("RealmFeatures",profile.features());
+        tag.putString("RealmExtraBiomes",String.join(", ",profile.extraBiomes()));
         stack.setHoverName(Component.literal("Realm Address: "+key.location().getPath().substring(6)));
         net.minecraft.nbt.ListTag lore=new net.minecraft.nbt.ListTag();
-        for(String line:List.of("Address: "+key.location(),"Biome: "+profile.biome(),"Terrain: "+profile.terrain(),"Environment: "+profile.environment(),"Features: "+profile.features(),"Reusable gateway offering"))
+        for(String line:List.of("Address: "+key.location(),"Biome: "+profile.biome(),"Terrain: "+profile.terrain(),"Environment: "+profile.environment(),"Features: "+profile.features(),"Extra biomes: "+(profile.extraBiomes().isEmpty()?"None":String.join(", ",profile.extraBiomes())),"Reusable gateway offering"))
             lore.add(net.minecraft.nbt.StringTag.valueOf(Component.Serializer.toJson(Component.literal(line))));
         stack.getOrCreateTagElement("display").put("Lore",lore);
         return stack;
@@ -155,10 +164,10 @@ public final class RealmWorlds {
         }else{
             var settings=access.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(ResourceKey.create(Registries.NOISE_SETTINGS,new ResourceLocation("minecraft",profile.terrain())));
             BiomeSource source=new FixedBiomeSource(biome);
-            if(profile.features().equals("mixed")){
+            if(profile.features().equals("mixed")||!profile.extraBiomes().isEmpty()){
                 var pool=new ArrayList<Holder<Biome>>();
                 pool.add(biome);
-                for(String name:List.of("plains","forest","desert","taiga","mountains","ocean")){
+                for(String name:profile.extraBiomes().isEmpty()?List.of("plains","forest","desert","taiga","windswept_hills","ocean"):profile.extraBiomes()){
                     var holder=access.registryOrThrow(Registries.BIOME).getHolder(ResourceKey.create(Registries.BIOME,new ResourceLocation("minecraft",name)));
                     holder.ifPresent(h->{if(!pool.contains(h))pool.add(h);});
                 }

@@ -373,36 +373,37 @@ final class GuideBookContent {
             )),
             new Page("Realm Creation", "Create a dimension", List.of(
                     "In the Overworld, inscribe a radius-8 Realm Creation circle.",
-                    "North slot: Nether Star. Next clockwise: Eye of Ender, Diamond Block, Amethyst Block. Slots 5-8 are optional biome, terrain, environment and features influences.",
-                    "Cast Warp Target at the center. Cost: spell MP + 100. A unique Realm Address paper enters your inventory, or drops if full.",
+                    "North (slot 1): Nether Star. South (slot 5): Amethyst Shard. Drop an Eye of Ender into the center with Q (do not right-click the eye).",
+                    "Aim Warp Target at the floor beneath the dropped eye. Cost: spell MP + 100. A unique Realm Address paper enters your inventory, or drops if full.",
                     "Every creation has its own dimension ID. Realms persist without mana; only portals need power."
             )),
-            new Page("Realm Biomes", "Slot 5", List.of(
+            new Page("Realm Biomes", "Slots 2, 7 and 8", List.of(
                     "Grass Block: plains; Sand: desert; Snow Block: snowy plains; Jungle Sapling: jungle; Mycelium: mushroom fields.",
                     "Oak Sapling: forest; Blue Ice: ice spikes; Acacia Sapling: savanna; Cherry Sapling: cherry grove; Cactus: badlands.",
                     "Spruce Sapling: taiga; Dark Oak Sapling: dark forest; Birch Sapling: birch forest; Mangrove Propagule: mangrove swamp; Lily Pad: swamp.",
                     "Bamboo: bamboo jungle; Sunflower: sunflower plains; Poppy: flower forest; Red Sand: eroded badlands; Goat Horn: meadow."
             )),
-            new Page("Exotic Biomes", "Slot 5 continued", List.of(
+            new Page("Exotic Biomes", "Biome choices continued", List.of(
                     "Packed Ice: frozen ocean; Kelp: ocean; Tropical Fish: warm ocean; Prismarine: deep ocean.",
                     "Moss Block: lush caves; Dripstone Block: dripstone caves; Sculk: deep dark.",
                     "Netherrack: nether wastes; Crimson Fungus: crimson forest; Warped Fungus: warped forest; Soul Sand: soul sand valley; Basalt: basalt deltas; End Stone: end highlands.",
                     "Unusual biome and terrain combinations may lack safe landing sites."
             )),
-            new Page("Realm Terrain", "Slot 6", List.of(
+            new Page("Realm Terrain", "Slot 3", List.of(
                     "Stone or Dirt: normal terrain; Deepslate: amplified; Feather: End-style islands; Obsidian: Nether-style terrain; Smooth Stone: flat terrain.",
                     "Empty defaults to normal terrain."
             )),
-            new Page("Realm Environment", "Slot 7", List.of(
+            new Page("Realm Environment", "Slot 4", List.of(
                     "Clock or empty: normal day/night cycle.",
                     "Sunflower: fixed noon; Coal: fixed midnight; Glowstone Dust: fixed noon with high ambient light; Soul Torch: fixed midnight with low ambient light.",
                     "These affect dimension lighting and sky time, not independent weather."
             )),
-            new Page("Realm Features", "Slot 8", List.of(
+            new Page("Realm Features", "Slot 6", List.of(
                     "Empty or Bone Meal: natural features.",
                     "Compass: checkerboard mixed biomes (noise terrain only).",
                     "Flat terrain only: Emerald enables village structures in compatible biomes; Glass removes structures and decoration; Water Bucket enables lava lake features.",
-                    "Incompatible offerings are rejected before creation."
+                    "Incompatible offerings are rejected before creation.",
+                    "Slots 7 and 8 optionally add two more biome offerings from the biome list. Noise terrain uses a checkerboard of the selected biomes; flat terrain requires a single biome."
             )),
             new Page("Realm Addresses", "Reopen any realm", List.of(
                     "Use a Realm Gateway circle. Put the address paper in the north slot, then a diamond and amethyst shard clockwise.",

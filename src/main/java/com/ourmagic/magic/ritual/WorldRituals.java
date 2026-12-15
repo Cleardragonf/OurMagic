@@ -337,18 +337,29 @@ public final class WorldRituals extends SavedData {
                 }
             } else if(creation) {
                 if(!plain(c.offerings.get(0).portion(2),Items.NETHER_STAR,1)
-                        ||!plain(c.offerings.get(1).portion(2),Items.ENDER_EYE,1)
-                        ||!plain(c.offerings.get(2).portion(2),Items.DIAMOND_BLOCK,1)
-                        ||!plain(c.offerings.get(3).portion(2),Items.AMETHYST_BLOCK,1))
-                    return rejected(player,"Creation: star, eye, diamond block, amethyst block, optional biome, terrain, environment and features offerings.");
-                var profile=RealmWorlds.profile(c.offerings.get(4).portion(1),c.offerings.get(5).portion(1),c.offerings.get(6).portion(1),c.offerings.get(7).portion(1));
+                        ||!plain(c.offerings.get(4).portion(2),Items.AMETHYST_SHARD,1))
+                    return rejected(player,"Creation requires a Nether Star in slot 1 and an Amethyst Shard in slot 5.");
+                var profile=RealmWorlds.profile(c.offerings.get(1).portion(1),c.offerings.get(2).portion(1),
+                        c.offerings.get(3).portion(1),c.offerings.get(5).portion(1),
+                        c.offerings.get(6).portion(1),c.offerings.get(7).portion(1));
                 if(profile==null)return rejected(player,"Unknown or incompatible realm influence. See Guidebook.");
+                // Q-drop the eye on the center; do not use the vanilla Eye of Ender throwing action.
+                Vec3 catalystCenter=Vec3.atBottomCenterOf(c.center);
+                ItemEntity catalyst=level.getEntitiesOfClass(ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(c.center).inflate(.35,.25,.35),
+                        item->item.isAlive()&&item.getItem().is(Items.ENDER_EYE)&&!item.getItem().hasTag()
+                                &&Math.abs(item.getY()-c.center.getY())<.75
+                                &&Math.hypot(item.getX()-catalystCenter.x,item.getZ()-catalystCenter.z)<.65)
+                        .stream().min(java.util.Comparator.comparingDouble(item->item.distanceToSqr(catalystCenter))).orElse(null);
+                if(catalyst==null)return rejected(player,"Drop an Eye of Ender onto the center, then cast Warp Target at it.");
                 try{
                     destination=RealmWorlds.create(level.getServer(),profile);
                 }catch(RuntimeException failure){
                     OurMagic.LOGGER.error("Realm creation failed",failure);
                     return rejected(player,"Realm creation failed; see server log.");
                 }
+                catalyst.getItem().shrink(1);
+                if(catalyst.getItem().isEmpty())catalyst.discard();
                 // Creation is committed independently of whether a safe portal landing exists.
                 ItemStack paper=RealmWorlds.paper(destination.dimension(),profile);
                 if(!player.getInventory().add(paper))player.drop(paper,false);
