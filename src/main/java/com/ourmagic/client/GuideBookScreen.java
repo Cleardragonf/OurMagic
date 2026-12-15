@@ -60,6 +60,12 @@ public class GuideBookScreen extends ResponsiveScreen {
         super(Component.literal("OurMagic Guide"), RESPONSIVE_WIDTH, HEIGHT);
     }
 
+    @Override
+    public void removed(){
+        GuideBookExamples.clearPreview();
+        super.removed();
+    }
+
     public static void open() {
         Minecraft.getInstance().setScreen(new GuideBookScreen());
     }
@@ -96,6 +102,7 @@ public class GuideBookScreen extends ResponsiveScreen {
     }
 
     private void clampPage() {
+        links.clear();
         if (sheets.isEmpty()) {
             return;
         }
@@ -374,9 +381,9 @@ public class GuideBookScreen extends ResponsiveScreen {
         int w = PAGE_W - 36;
         graphics.fill(x, y, x + w, y + 26, HEADER_BG);
         graphics.fill(x, y + 25, x + w, y + 26, 0x66734824);
-        graphics.drawString(font, Component.literal(heading), x + 8, y + 5, PURPLE, false);
+        graphics.drawString(font, ArcaneUi.fit(font,heading,w-16), x + 8, y + 5, PURPLE, false);
         if (!subheading.isEmpty()) {
-            graphics.drawString(font, Component.literal(subheading), x + 8, y + 16, GOLD, false);
+            graphics.drawString(font, ArcaneUi.fit(font,subheading,w-16), x + 8, y + 16, GOLD, false);
         }
     }
 

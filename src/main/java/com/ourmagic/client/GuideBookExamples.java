@@ -9,6 +9,14 @@ import java.util.List;
 import java.util.function.Consumer;
 
 final class GuideBookExamples {
+    private static net.minecraft.world.level.Level previewLevel;
+    private static com.ourmagic.entity.WarlockEntity previewWarlock;
+    static void clearPreview(){previewWarlock=null;previewLevel=null;}
+    private static com.ourmagic.entity.WarlockEntity warlock(Minecraft mc){
+        if(previewLevel!=mc.level){clearPreview();previewLevel=mc.level;}
+        if(previewWarlock==null&&mc.level!=null)previewWarlock=com.ourmagic.registry.ModEntities.WARLOCK.get().create(mc.level);
+        return previewWarlock;
+    }
     private static final int WHITE=0xFFEBD6FF,GOLD=0xFFFFD66B,CYAN=0xFF55E8FF,GREEN=0xFF80FFAA;
     private static void text(GuiGraphics g,Font f,String s,int x,int y,int color){g.drawString(f,s,x,y,color,false);}
     private static void button(GuiGraphics g,Font f,String s,int x,int y,int w,int h){
@@ -76,7 +84,7 @@ final class GuideBookExamples {
                 g.fill(x+4,y+70,x+208,y+112,0xFF34462C);
             }
             if(mc.level!=null){
-                var mob=com.ourmagic.registry.ModEntities.WARLOCK.get().create(mc.level);
+                var mob=warlock(mc);
                 if(mob!=null){
                     if(v==GuideBookContent.Visual.WARLOCK_VIEW)InventoryScreen.renderEntityInInventoryFollowsMouse(g,x+106,y+105,43,0,0,mob);
                     else{

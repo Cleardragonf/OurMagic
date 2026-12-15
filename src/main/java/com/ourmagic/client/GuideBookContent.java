@@ -458,11 +458,7 @@ final class GuideBookContent {
                     "+1 module slot, +2 maximum radius (cap 15) and +100,000 capacity per type."
             )),
             new Page("Ward Core Screen", "Managing a ward", List.of(
-                    "Right-click the core with an empty hand (or any item that is not a Ward Diagram).",
-                    "Shape button: Sphere, Cube or Custom. - / + change radius up to your maximum.",
-                    "Outline shows the boundary.",
-                    "Each module row has - / + level buttons (hold Shift to change 10 levels at once), an ON/OFF toggle and X to remove it. Live elemental mana costs are shown.",
-                    "Refresh updates the screen. The header shows slots, flow stored and perimeter status."
+                    "Right-click the core with an empty hand. Hover each control in this illustration to learn its purpose."
             ), Visual.WARD_CORE_UI),
             new Page("Territory Shapes", "Where a ward works", List.of(
                     "Sphere: radius around the core.",
@@ -609,7 +605,9 @@ final class GuideBookContent {
             new Page("Scrying", "Distant sight", List.of(
                     "Scry spells can mark places or players and later look at them from afar.",
                     "You can keep up to 12 scry marks. A vision lasts about 12 seconds.",
-                    "Use the selection screen to choose a mark."
+                    "Cast Scry Target at a location or player to save a mark. Cast Scry Self to open the selection screen.",
+                    "During a vision, 1 selects the previous mark, 2 the next, 3 renews and 4 exits.",
+                    "Your body remains vulnerable. Disturbance or damage can end the vision."
             ), Visual.SCRY_VIEW),
             new Page("Allies", "Friend lists", List.of(
                     "Use `/ourmagic ally add <player>` to mark a player as your ally. This works for everyone.",
@@ -618,9 +616,9 @@ final class GuideBookContent {
         )),
         new Chapter("Recipes", "Crafting reference", List.of(
             new Page("Wand", "Special recipe", List.of(
-                    "Wand: shapeless, 2 Stick + 1 Amethyst Shard + 1 Glowstone Dust. Random spells and power.",
-                    "Wand + modifier item (shapeless): adds one level of that modifier. Redstone=Haste, Quartz=Focus, Diamond=Hardness, Netherite Ingot=Potency, Slime Ball=Elasticity, Lapis=Wisdom."
-            )),
+                    "Shapeless. The crafted wand rolls random spells and power."
+            ), Visual.WAND_GRID),
+            new Page("Wand Modifiers", "Special recipe", List.of("Combine a wand and a modifier item in a crafting grid."), Visual.WAND_MODIFIER),
             new Page("Anchor Talisman", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "anchor_talisman"),
             new Page("Arcane Accumulator", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "arcane_accumulator"),
             new Page("Arcane Quarry", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "arcane_quarry"),
