@@ -371,6 +371,18 @@ final class GuideBookContent {
                     "Arrivals use a safe position near the destination spawn. Bring chalk and return ingredients.",
                     "The realm uses flower forest terrain in this first version. Test in a new disposable world."
             )),
+            new Page("Realm Creation", "Personal dimensions", List.of(
+                    "In the Overworld, cycle Runic Chalk to Realm Creation. Inscribe a radius-8 circle.",
+                    "First opening: north Nether Star, then clockwise Eye of Ender, Diamond Block and Amethyst Block. Leave four slots empty.",
+                    "Aim Warp Target at the center to create and open your personal realm. The first opening costs the spell's MP plus 100.",
+                    "Later openings use an Eye of Ender, Diamond and Amethyst Shard and cost the spell's MP plus 25.",
+                    "You may draw another creation circle to revisit your realm. One realm per creator; eight slots per world."
+            )),
+            new Page("Returning from Personal Realms", "Travel back", List.of(
+                    "Use a standard Realm Gateway inside the personal realm to return to the Overworld spawn.",
+                    "Bring Runic Chalk and return offerings. Use Warp Target to take villagers through before the caster.",
+                    "Your realm stays saved when the gateway closes. Other travelers can visit through your open portal."
+            )),
             new Page("Sustained Ritual Portals", "Travel together", List.of(
                     "Aim Warp Target at the ritual center to open a glowing gateway instead of teleporting immediately.",
                     "The portal costs 1 MP per second after activation. Walk villagers, animals and other players through the center first.",

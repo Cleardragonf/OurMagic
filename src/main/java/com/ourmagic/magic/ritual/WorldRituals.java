@@ -283,7 +283,7 @@ public final class WorldRituals extends SavedData {
         if(hit.getType()!=HitResult.Type.BLOCK || hit.getDirection()!=Direction.UP) return Optional.empty();
         WorldRituals data=get(level); Circle c=data.circles.get(hit.getBlockPos().above());
         if(c==null) return Optional.empty();
-        if(summon && c.design!=RitualDesign.SUMMONING || portal && c.design!=RitualDesign.LOCATION_PORTAL && c.design!=RitualDesign.REALM_GATEWAY)
+        if(summon && c.design!=RitualDesign.SUMMONING || portal && c.design!=RitualDesign.LOCATION_PORTAL && c.design!=RitualDesign.REALM_GATEWAY && c.design!=RitualDesign.REALM_CREATION)
             return rejected(player,"Wrong ritual design for this spell.");
         if(!c.owner.equals(player.getUUID()) || !player.mayBuild() || c.state.state()!=RitualCircleState.State.DORMANT || data.gateways.containsKey(c.center))
             return rejected(player,"Only the owner may activate a dormant ritual.");
@@ -296,7 +296,12 @@ public final class WorldRituals extends SavedData {
         }
         if(!level.getBlockState(c.center).isAir() || !level.getBlockState(c.center.above()).isAir() || !dry(level,c.center))
             return rejected(player,"Clear the center.");
-        int cost=Math.max(1,baseMana)+(summon?10:c.design==RitualDesign.LOCATION_PORTAL?15:25);
+        boolean creation=c.design==RitualDesign.REALM_CREATION;
+        if(creation && !level.dimension().equals(Level.OVERWORLD))
+            return rejected(player,"Realm Creation must be performed in the Overworld.");
+        RealmClaims claims=creation?RealmClaims.get(level.getServer()):null;
+        boolean newRealm=creation&&claims.slot(player.getUUID())<0;
+        int cost=Math.max(1,baseMana)+(summon?10:c.design==RitualDesign.LOCATION_PORTAL?15:newRealm?100:25);
         PlayerMana mana=PlayerMana.get(player);
         if(!player.getAbilities().instabuild&&!mana.has(cost)) return rejected(player,"Ritual requires "+cost+" MP.");
         if(summon) {
@@ -327,12 +332,28 @@ public final class WorldRituals extends SavedData {
                     BlockPos candidate=target.relative(dir);
                     if(safeArrival(level,player,candidate)) {arrival=candidate;break;}
                 }
+            } else if(creation) {
+                if(newRealm) {
+                    if(!plain(c.offerings.get(0).portion(2),Items.NETHER_STAR,1)
+                            ||!plain(c.offerings.get(1).portion(2),Items.ENDER_EYE,1)
+                            ||!plain(c.offerings.get(2).portion(2),Items.DIAMOND_BLOCK,1)
+                            ||!plain(c.offerings.get(3).portion(2),Items.AMETHYST_BLOCK,1)||!emptyAfter(c,4))
+                        return rejected(player,"Creation: north nether star, next eye of ender, diamond block, amethyst block. Other slots empty.");
+                } else if(!plain(c.offerings.get(0).portion(2),Items.ENDER_EYE,1)
+                        ||!plain(c.offerings.get(1).portion(2),Items.DIAMOND,1)
+                        ||!plain(c.offerings.get(2).portion(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
+                    return rejected(player,"Reopen: north eye of ender, next diamond, next amethyst shard. Other slots empty.");
+                int slot=newRealm?claims.availableSlot():claims.slot(player.getUUID());
+                if(slot<0)return rejected(player,"All personal realm slots are claimed.");
+                destination=level.getServer().getLevel(RealmClaims.key(slot));
+                if(destination==null)return rejected(player,"Personal realm dimension is unavailable.");
+                arrival=realmSpawn(destination,player);
             } else {
                 if(!plain(c.offerings.get(0).portion(2),Items.ENDER_EYE,1)||!plain(c.offerings.get(1).portion(2),Items.DIAMOND,1)
                         ||!plain(c.offerings.get(2).portion(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
                     return rejected(player,"Realm: north eye of ender, next diamond, next amethyst; other slots empty.");
                 ResourceKey<Level> realm=ResourceKey.create(Registries.DIMENSION,new ResourceLocation(OurMagic.MOD_ID,"arcane_realm"));
-                destination=level.getServer().getLevel(level.dimension().equals(realm)?Level.OVERWORLD:realm);
+                destination=level.getServer().getLevel((level.dimension().equals(realm)||RealmClaims.isPersonal(level.dimension()))?Level.OVERWORLD:realm);
                 if(destination==null) return rejected(player,"Arcane realm not available in this world.");
                 BlockPos spawn=destination.getSharedSpawnPos();
                 destination.getChunk(spawn);
@@ -350,6 +371,8 @@ public final class WorldRituals extends SavedData {
                     return rejected(player,"You already sustain a ritual portal.");
                 if(destination==level && arrival.distSqr(c.center)<(c.design.radius+2)*(c.design.radius+2))
                     return rejected(player,"Destination is too close to this circle.");
+                if(newRealm && !claims.claim(player.getUUID(),destination.dimension()))
+                    return rejected(player,"Realm claim could not be saved.");
                 if(!player.getAbilities().instabuild) mana.spend(cost);
                 for(int i=0;i<c.offerings.size();i++) if(!(c.design==RitualDesign.LOCATION_PORTAL&&i==0)) c.offerings.get(i).clear();
                 data.gateways.put(c.center,new Gateway(player.getUUID(),destination.dimension(),arrival,level.getGameTime()+20));
@@ -361,6 +384,7 @@ public final class WorldRituals extends SavedData {
             player.teleportTo(destination,arrival.getX()+.5,arrival.getY(),arrival.getZ()+.5,player.getYRot(),player.getXRot());
             if(player.level()!=destination || player.distanceToSqr(arrival.getX()+.5,arrival.getY(),arrival.getZ()+.5)>1)
                 return rejected(player,"Teleport did not complete; offerings retained.");
+            if(newRealm) claims.claim(player.getUUID(),destination.dimension());
         }
         if(!player.getAbilities().instabuild) mana.spend(cost);
         for(int i=0;i<c.offerings.size();i++) if(!(c.design==RitualDesign.LOCATION_PORTAL&&i==0)) c.offerings.get(i).clear();
@@ -460,6 +484,19 @@ public final class WorldRituals extends SavedData {
         }
         syncMarkings(level);
         if(caster!=null)caster.displayClientMessage(Component.literal("Ritual portal closed."),true);
+    }
+
+    private static BlockPos realmSpawn(ServerLevel destination,ServerPlayer player){
+        BlockPos spawn=destination.getSharedSpawnPos();
+        destination.getChunk(spawn);
+        for(int r=0;r<=12;r++)for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){
+            if(Math.max(Math.abs(dx),Math.abs(dz))!=r)continue;
+            BlockPos column=spawn.offset(dx,0,dz);
+            if(!destination.hasChunkAt(column))continue;
+            BlockPos candidate=destination.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column);
+            if(safeArrival(destination,player,candidate)&&!com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(destination,candidate))return candidate;
+        }
+        return null;
     }
 
     private static boolean plain(ItemStack stack,net.minecraft.world.item.Item item,int count) {
