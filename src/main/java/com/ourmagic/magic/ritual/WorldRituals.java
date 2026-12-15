@@ -215,7 +215,7 @@ public final class WorldRituals extends SavedData {
         }
         if(!level.getBlockState(c.center).isAir()) return rejected(player,"Clear the output center.");
         var plan=TransmutationValues.plan(c.offerings);
-        if(plan.isEmpty()) return rejected(player,"Slot 1: one plain output sample. Other slots: exact equivalent plain materials.");
+        if(plan.isEmpty()) return rejected(player,"Slot 1: one plain output sample. Other slots: enough plain materials for at least one output. Fractional value is discarded.");
         var exchange=plan.get();
         int cost=Math.max(1,baseMana)+exchange.extraMana();
         PlayerMana mana=PlayerMana.get(player);

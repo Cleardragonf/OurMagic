@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Conservative starter values. No arbitrary items, NBT, or fractional output. */
+/** Conservative starter values. No arbitrary items or NBT. Fractional output is rounded down. */
 public final class TransmutationValues {
     private static final Map<Item,Integer> VALUES=Map.of(
             Items.COPPER_INGOT,16, Items.IRON_INGOT,32, Items.GOLD_INGOT,64,
@@ -30,7 +30,8 @@ public final class TransmutationValues {
             if(value==null || stack.hasTag() || stack.is(sample.getItem())) return Optional.empty();
             total+=(long)value*offerings.get(i).count();
         }
-        if(total==0 || total%unit!=0 || total/unit>16384) return Optional.empty();
+        if(total<unit || total/unit>16384) return Optional.empty();
+        // Integer division deliberately discards fractional output value.
         int count=(int)(total/unit);
         java.util.ArrayList<ItemStack> outputs=new java.util.ArrayList<>();
         for(int left=count;left>0;) {
