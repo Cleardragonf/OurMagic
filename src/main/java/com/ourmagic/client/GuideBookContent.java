@@ -341,13 +341,13 @@ final class GuideBookContent {
                     "Craft bone meal + calcite + amethyst shard (shapeless).",
                     "Sneak + right-click the floor to cycle designs. Right-click to preview, then repeat to inscribe.",
                     "The player follows the drawing path. Sneak to cancel. Water, rain and broken floor can ruin a circle.",
-                    "The owner places one item with right-click, a stack with sneak + right-click. Empty hand retrieves."
+                    "Left-click an offering rune to deposit one item; sneak + left-click deposits the held stack. Right-click withdraws one; sneak + right-click withdraws a stack."
             )),
             new Page("Transmutation", "Reusable equivalent exchange", List.of(
-                    "North slot: one plain output sample. Remaining three slots: up to three full stacks of plain input materials of exact equivalent value.",
+                    "North slot: one plain output sample. Remaining three slots: up to 16384 matching items per input rune of exact equivalent value.",
                     "Cast TRANSMUTE + Block at the center floor block. The sample remains; inputs become the output.",
                     "TV: copper/amethyst 16, iron 32, gold 64, emerald 256, diamond 512. Copper, iron, gold and diamond blocks count as nine units.",
-                    "Mana = spell cost + one MP per 64 TV (rounded up). Bulk output materializes in normal-sized stacks. Up to 16384 output items per cast."
+                    "Mana = spell cost + one MP per 64 TV (rounded up). Floating counts show the stored quantities. Bulk output materializes in normal-sized stacks. Up to 16384 output items per cast."
             ), Visual.RITUAL_MAP),
             new Page("Summoning", "One successful use", List.of(
                     "North: one bone (skeleton), rotten flesh (zombie), leather (wolf), or iron block (iron golem).",

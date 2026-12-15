@@ -54,7 +54,7 @@ public final class WorldRituals extends SavedData {
     private final Map<UUID, Drawing> drawings = new HashMap<>();
 
     private record Preview(BlockPos center, RitualDesign design, long expires) {}
-    private record Circle(BlockPos center, RitualDesign design, UUID owner, RitualCircleState state, NonNullList<ItemStack> offerings) {}
+    private record Circle(BlockPos center, RitualDesign design, UUID owner, RitualCircleState state, List<OfferingSlot> offerings) {}
     
     private static final class Drawing {
         final BlockPos center;
@@ -166,7 +166,7 @@ public final class WorldRituals extends SavedData {
 
             if(d.index==d.steps.size()) {
                 if(!player.getAbilities().instabuild) d.chalk.shrink(1);
-                circles.put(d.center,new Circle(d.center,d.design,player.getUUID(),d.design.initialState().finishDrawing(),NonNullList.withSize(d.design.slots,ItemStack.EMPTY)));
+                circles.put(d.center,new Circle(d.center,d.design,player.getUUID(),d.design.initialState().finishDrawing(),newSlots(d.design.slots)));
                 setDirty(); visual(level,player,false); iter.remove();
                 player.displayClientMessage(Component.literal(d.design.label+" circle inscribed."),true);
             }
@@ -224,7 +224,7 @@ public final class WorldRituals extends SavedData {
         if(data.pendingOutputs.containsKey(c.center)) return rejected(player,"Previous output is still materializing.");
         data.pendingOutputs.put(c.center,new ArrayList<>(exchange.outputs()));
         if(!player.getAbilities().instabuild) mana.spend(cost);
-        for(int i=1;i<c.offerings.size();i++) c.offerings.set(i,ItemStack.EMPTY);
+        for(int i=1;i<c.offerings.size();i++) c.offerings.get(i).clear();
         RitualCircleState next=c.state.activate().complete();
         data.circles.put(c.center,new Circle(c.center,c.design,c.owner,next,c.offerings));
         data.setDirty();
@@ -272,25 +272,25 @@ public final class WorldRituals extends SavedData {
         PlayerMana mana=PlayerMana.get(player);
         if(!player.getAbilities().instabuild&&!mana.has(cost)) return rejected(player,"Ritual requires "+cost+" MP.");
         if(summon) {
-            ItemStack essence=c.offerings.get(0);
+            ItemStack essence=c.offerings.get(0).portion(2);
             EntityType<? extends Mob> type=null;
             SummonPayload.Variant variant=SummonPayload.Variant.RANDOM;
             if(plain(essence,Items.BONE,1) && (spell.equals("summon_undead@point")||spell.equals("summon_random@point"))) {type=EntityType.SKELETON;variant=SummonPayload.Variant.UNDEAD;}
             if(plain(essence,Items.ROTTEN_FLESH,1) && (spell.equals("summon_undead@point")||spell.equals("summon_random@point"))) {type=EntityType.ZOMBIE;variant=SummonPayload.Variant.UNDEAD;}
             if(plain(essence,Items.LEATHER,1) && (spell.equals("summon_beast@point")||spell.equals("summon_random@point"))) {type=EntityType.WOLF;variant=SummonPayload.Variant.BEAST;}
             if(plain(essence,Items.IRON_BLOCK,1) && (spell.equals("summon_guardian@point")||spell.equals("summon_random@point"))) {type=EntityType.IRON_GOLEM;variant=SummonPayload.Variant.GUARDIAN;}
-            if(type==null || !plain(c.offerings.get(1),Items.AMETHYST_SHARD,1) || !plain(c.offerings.get(2),Items.GLOWSTONE_DUST,1) || !plain(c.offerings.get(3),Items.PAPER,1))
+            if(type==null || !plain(c.offerings.get(1).portion(2),Items.AMETHYST_SHARD,1) || !plain(c.offerings.get(2).portion(2),Items.GLOWSTONE_DUST,1) || !plain(c.offerings.get(3).portion(2),Items.PAPER,1))
                 return rejected(player,"Summon: north essence, east amethyst, south glowstone, west paper (one each).");
             if(!SummonPayload.ritualSummon(level,player,type,Vec3.atBottomCenterOf(c.center),variant))
                 return rejected(player,"Summon could not materialize; offerings retained.");
         } else {
             ServerLevel destination=level; BlockPos arrival=null;
             if(c.design==RitualDesign.LOCATION_PORTAL) {
-                ItemStack compass=c.offerings.get(0);
+                ItemStack compass=c.offerings.get(0).portion(2);
                 CompoundTag tag=compass.getTag();
                 if(!compass.is(Items.COMPASS)||compass.getCount()!=1||tag==null||!tag.contains("LodestonePos",10)
                         ||!tag.getString("LodestoneDimension").equals(level.dimension().location().toString())
-                        ||!plain(c.offerings.get(1),Items.ENDER_PEARL,1)||!plain(c.offerings.get(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
+                        ||!plain(c.offerings.get(1).portion(2),Items.ENDER_PEARL,1)||!plain(c.offerings.get(2).portion(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
                     return rejected(player,"Location: north lodestone compass, next pearl, next amethyst; other slots empty.");
                 BlockPos target=net.minecraft.nbt.NbtUtils.readBlockPos(tag.getCompound("LodestonePos"));
                 if(!level.hasChunkAt(target)||!level.getBlockState(target).is(net.minecraft.world.level.block.Blocks.LODESTONE))
@@ -300,8 +300,8 @@ public final class WorldRituals extends SavedData {
                     if(safeArrival(level,player,candidate)) {arrival=candidate;break;}
                 }
             } else {
-                if(!plain(c.offerings.get(0),Items.ENDER_EYE,1)||!plain(c.offerings.get(1),Items.DIAMOND,1)
-                        ||!plain(c.offerings.get(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
+                if(!plain(c.offerings.get(0).portion(2),Items.ENDER_EYE,1)||!plain(c.offerings.get(1).portion(2),Items.DIAMOND,1)
+                        ||!plain(c.offerings.get(2).portion(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
                     return rejected(player,"Realm: north eye of ender, next diamond, next amethyst; other slots empty.");
                 ResourceKey<Level> realm=ResourceKey.create(Registries.DIMENSION,new ResourceLocation(OurMagic.MOD_ID,"arcane_realm"));
                 destination=level.getServer().getLevel(level.dimension().equals(realm)?Level.OVERWORLD:realm);
@@ -322,7 +322,7 @@ public final class WorldRituals extends SavedData {
                 return rejected(player,"Teleport did not complete; offerings retained.");
         }
         if(!player.getAbilities().instabuild) mana.spend(cost);
-        for(int i=0;i<c.offerings.size();i++) if(!(c.design==RitualDesign.LOCATION_PORTAL&&i==0)) c.offerings.set(i,ItemStack.EMPTY);
+        for(int i=0;i<c.offerings.size();i++) if(!(c.design==RitualDesign.LOCATION_PORTAL&&i==0)) c.offerings.get(i).clear();
         RitualCircleState next=c.state.activate().complete();
         if(next.state()==RitualCircleState.State.CONSUMED) data.circles.remove(c.center);
         else data.circles.put(c.center,new Circle(c.center,c.design,c.owner,next,c.offerings));
@@ -369,69 +369,84 @@ public final class WorldRituals extends SavedData {
         }
     }
 
-    private static List<ItemStack> visualOfferings(Circle c) {
+    private static List<RitualMarkingsPacket.Offering> visualOfferings(Circle c) {
         // Send item identity only, not inventories, custom NBT, or private contents.
-        return c.offerings.stream().map(s->s.isEmpty()?ItemStack.EMPTY:new ItemStack(s.getItem(),1)).toList();
+        return c.offerings.stream().map(s->new RitualMarkingsPacket.Offering(s.isEmpty()?-1:net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(s.item().getItem()),s.count())).toList();
+    }
+
+    private static List<OfferingSlot> newSlots(int count) {
+        List<OfferingSlot> slots=new ArrayList<>();
+        for(int i=0;i<count;i++) slots.add(new OfferingSlot());
+        return slots;
     }
 
     private boolean releaseOfferings(ServerLevel level,Circle c) {
-        // Keep custody of any stack whose drop cannot be spawned.
         if(!level.hasChunkAt(c.center)) return false;
-        boolean released=true;
-        for(int i=0;i<c.offerings.size();i++) {
-            ItemStack stack=c.offerings.get(i);
-            if(stack.isEmpty()) continue;
-            ItemEntity drop=new ItemEntity(level,c.center.getX()+.5,c.center.getY()+.25,c.center.getZ()+.5,stack.copy());
-            drop.setDefaultPickUpDelay();
-            if(level.addFreshEntity(drop)) { c.offerings.set(i,ItemStack.EMPTY); setDirty(); }
-            else released=false;
+        int budget=8;
+        for(OfferingSlot slot:c.offerings) {
+            while(!slot.isEmpty() && budget-->0) {
+                ItemStack stack=slot.portion(64);
+                ItemEntity drop=new ItemEntity(level,c.center.getX()+.5,c.center.getY()+.25,c.center.getZ()+.5,stack);
+                drop.setDefaultPickUpDelay();
+                if(!level.addFreshEntity(drop)) return false;
+                slot.remove(stack.getCount()); setDirty();
+            }
+            if(!slot.isEmpty()) return false;
         }
-        return released;
+        return true;
+    }
+
+    @SubscribeEvent
+    public static void offerLeft(PlayerInteractEvent.LeftClickBlock event) {
+        if(event.getAction()!=PlayerInteractEvent.LeftClickBlock.Action.START) return;
+        if(!(event.getLevel() instanceof ServerLevel level)||!(event.getEntity() instanceof ServerPlayer player))return;
+        Vec3 eye=player.getEyePosition();
+        BlockHitResult hit=level.clip(new ClipContext(eye,eye.add(player.getLookAngle().scale(6)),
+                ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
+        if(hit.getType()!=HitResult.Type.BLOCK||!hit.getBlockPos().equals(event.getPos()))return;
+        if(interactOffering(level,player,hit,true)) event.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void offer(PlayerInteractEvent.RightClickBlock event) {
-        if(!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof ServerPlayer player)
-                || event.getHand()!=InteractionHand.MAIN_HAND || event.getFace()!=Direction.UP
-                || player.isSpectator()) return;
+        if(!(event.getLevel() instanceof ServerLevel level)||!(event.getEntity() instanceof ServerPlayer player)
+                ||event.getHand()!=InteractionHand.MAIN_HAND)return;
+        if(interactOffering(level,player,event.getHitVec(),false)){
+            event.setCanceled(true);event.setCancellationResult(InteractionResult.SUCCESS);
+        }
+    }
+
+    private static boolean interactOffering(ServerLevel level,ServerPlayer player,BlockHitResult hit,boolean deposit) {
+        if(hit.getDirection()!=Direction.UP||player.isSpectator()||player.distanceToSqr(hit.getLocation())>36)return false;
         ItemStack held=player.getMainHandItem();
-        // Chalk and casting tools keep their own interactions.
-        if(held.is(ModItems.RUNIC_CHALK.get()) || held.getItem() instanceof com.ourmagic.item.WandItem) return;
+        if(held.is(ModItems.RUNIC_CHALK.get())||held.getItem() instanceof com.ourmagic.item.WandItem)return false;
         WorldRituals data=get(level);
-        Vec3 hit=event.getHitVec().getLocation();
+        Vec3 at=hit.getLocation();
         for(Circle c:data.circles.values()) {
-            if(c.center.getY()!=event.getPos().getY()+1 || c.state.state()!=RitualCircleState.State.DORMANT) continue;
-            if(player.distanceToSqr(hit)>36) continue;
-            List<RitualLayout.Point> points=c.design.layout().offerings();
+            if(c.center.getY()!=hit.getBlockPos().getY()+1||c.state.state()!=RitualCircleState.State.DORMANT)continue;
+            var points=c.design.layout().offerings();
             for(int i=0;i<points.size();i++) {
-                RitualLayout.Point point=points.get(i);
-                double x=c.center.getX()+.5+point.x(), z=c.center.getZ()+.5+point.z();
-                if(Math.hypot(hit.x-x,hit.z-z)>.4) continue;
-                event.setCanceled(true); event.setCancellationResult(InteractionResult.SUCCESS);
-                if(!player.mayBuild() || !level.mayInteract(player,event.getPos()) || !c.owner.equals(player.getUUID())) {
-                    player.displayClientMessage(Component.literal("Only the circle's owner may manage offerings."),true); return;
+                var point=points.get(i);
+                if(Math.hypot(at.x-c.center.getX()-.5-point.x(),at.z-c.center.getZ()-.5-point.z())>.4)continue;
+                if(!player.mayBuild()||!level.mayInteract(player,hit.getBlockPos())||!c.owner.equals(player.getUUID()))return true;
+                if(!dry(level,hit.getBlockPos().above()))return true;
+                OfferingSlot slot=c.offerings.get(i);
+                if(deposit) {
+                    int limit=c.design==RitualDesign.TRANSMUTATION&&i>0?OfferingSlot.LIMIT:1;
+                    int moved=slot.deposit(held,player.isShiftKeyDown()?held.getCount():1,limit);
+                    if(moved==0&&!held.isEmpty()) player.displayClientMessage(Component.literal("Offering full or different item."),true);
+                } else {
+                    ItemStack portion=slot.portion(player.isShiftKeyDown()?64:1);
+                    int before=portion.getCount();
+                    if(before>0){player.getInventory().add(portion);slot.remove(before-portion.getCount());}
                 }
-                if(!dry(level,event.getPos().above())) return;
-                ItemStack stored=c.offerings.get(i);
-                if(!stored.isEmpty()) {
-                    if(!held.isEmpty() && !player.isShiftKeyDown()) {
-                        player.displayClientMessage(Component.literal("Offering occupied — empty hand or sneak to retrieve."),true); return;
-                    }
-                    ItemStack remainder=stored.copy();
-                    player.getInventory().add(remainder);
-                    c.offerings.set(i,remainder.isEmpty()?ItemStack.EMPTY:remainder);
-                    data.setDirty();
-                    if(!remainder.isEmpty()) player.displayClientMessage(Component.literal("Inventory full; remaining offering retained."),true);
-                } else if(!held.isEmpty()) {
-                    // Move actual inventory items, including their NBT, even in creative.
-                    int amount=player.isShiftKeyDown()?held.getCount():1;
-                    c.offerings.set(i,held.split(amount));
-                    data.setDirty();
-                }
-                data.syncMarkings(level);
-                return;
+                player.getInventory().setChanged();player.containerMenu.broadcastChanges();
+                data.setDirty(); data.syncMarkings(level);
+                player.displayClientMessage(Component.literal("Offering "+(i+1)+": "+slot.count()),true);
+                return true;
             }
         }
+        return false;
     }
 
     private void syncMarkings(ServerLevel level) {
@@ -472,12 +487,15 @@ public final class WorldRituals extends SavedData {
                 RitualDesign design=RitualDesign.valueOf(entry.getString("Design"));
                 RitualCircleState state=new RitualCircleState(RitualCircleState.State.valueOf(entry.getString("State")),entry.getInt("Uses"));
                 if(state.state()==RitualCircleState.State.DORMANT) {
-                    NonNullList<ItemStack> offerings=NonNullList.withSize(design.slots,ItemStack.EMPTY);
+                    List<OfferingSlot> offerings=newSlots(design.slots);
                     ListTag stored=entry.getList("Offerings",10);
                     for(int j=0;j<stored.size();j++) {
                         CompoundTag slot=stored.getCompound(j);
                         int index=slot.getInt("Slot");
-                        if(index>=0 && index<offerings.size()) offerings.set(index,ItemStack.of(slot.getCompound("Item")));
+                        if(index>=0 && index<offerings.size()) {
+                            ItemStack prototype=ItemStack.of(slot.getCompound("Item"));
+                            offerings.get(index).restore(prototype,slot.contains("Quantity")?slot.getInt("Quantity"):prototype.getCount());
+                        }
                     }
                     data.circles.put(center,new Circle(center,design,entry.getUUID("Owner"),state,offerings));
                 }
@@ -506,7 +524,7 @@ public final class WorldRituals extends SavedData {
             for(int i=0;i<c.offerings.size();i++) {
                 if(c.offerings.get(i).isEmpty()) continue;
                 CompoundTag slot=new CompoundTag(); slot.putInt("Slot",i);
-                slot.put("Item",c.offerings.get(i).save(new CompoundTag())); stored.add(slot);
+                slot.put("Item",c.offerings.get(i).item().save(new CompoundTag())); slot.putInt("Quantity",c.offerings.get(i).count()); stored.add(slot);
             }
             entry.put("Offerings",stored);
             entries.add(entry);

@@ -16,19 +16,19 @@ public final class TransmutationValues {
             Items.DIAMOND_BLOCK,4608);
     private TransmutationValues() {}
     public record Exchange(List<ItemStack> outputs,int count,int extraMana) {}
-    public static Optional<Exchange> plan(List<ItemStack> offerings) {
+    public static Optional<Exchange> plan(List<OfferingSlot> offerings) {
         if(offerings.size()<2) return Optional.empty();
-        ItemStack sample=offerings.get(0);
+        ItemStack sample=offerings.get(0).portion(2);
         if(sample.isEmpty() || sample.getCount()!=1 || sample.hasTag()) return Optional.empty();
         Integer unit=VALUES.get(sample.getItem());
         if(unit==null) return Optional.empty();
         long total=0;
         for(int i=1;i<offerings.size();i++) {
-            ItemStack stack=offerings.get(i);
+            ItemStack stack=offerings.get(i).item();
             if(stack.isEmpty()) continue;
             Integer value=VALUES.get(stack.getItem());
             if(value==null || stack.hasTag() || stack.is(sample.getItem())) return Optional.empty();
-            total+=(long)value*stack.getCount();
+            total+=(long)value*offerings.get(i).count();
         }
         if(total==0 || total%unit!=0 || total/unit>16384) return Optional.empty();
         int count=(int)(total/unit);

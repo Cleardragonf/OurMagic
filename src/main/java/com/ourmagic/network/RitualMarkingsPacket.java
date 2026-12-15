@@ -15,7 +15,8 @@ import java.util.function.Supplier;
 
 /** Dimension-local visual snapshot. Progress -1 denotes a finished inscription. */
 public record RitualMarkingsPacket(String dimension,List<Entry> entries) {
-    public record Entry(BlockPos center,RitualDesign design,int progress,List<ItemStack> offerings) {
+    public record Offering(int itemId,int count) {}
+    public record Entry(BlockPos center,RitualDesign design,int progress,List<Offering> offerings) {
         public Entry { offerings=List.copyOf(offerings); }
     }
     public RitualMarkingsPacket { entries=List.copyOf(entries); }
@@ -24,7 +25,7 @@ public record RitualMarkingsPacket(String dimension,List<Entry> entries) {
         for(Entry e:packet.entries) {
             buf.writeBlockPos(e.center); buf.writeEnum(e.design); buf.writeVarInt(e.progress);
             buf.writeVarInt(e.offerings.size());
-            for(ItemStack stack:e.offerings) buf.writeVarInt(stack.isEmpty()?-1:BuiltInRegistries.ITEM.getId(stack.getItem()));
+            for(Offering slot:e.offerings) {buf.writeVarInt(slot.itemId());buf.writeVarInt(slot.count());}
         }
     }
     public static RitualMarkingsPacket decode(FriendlyByteBuf buf) {
@@ -38,10 +39,12 @@ public record RitualMarkingsPacket(String dimension,List<Entry> entries) {
             if(progress< -1 || progress>8192) throw new IllegalArgumentException("Invalid ritual progress");
             int slots=buf.readVarInt();
             if(slots<0 || slots>8 || (progress<0?slots!=design.slots:slots!=0)) throw new IllegalArgumentException("Invalid offering count");
-            List<ItemStack> offerings=new ArrayList<>(slots);
+            List<Offering> offerings=new ArrayList<>(slots);
             for(int j=0;j<slots;j++) {
                 int id=buf.readVarInt();
-                offerings.add(id<0?ItemStack.EMPTY:new ItemStack(BuiltInRegistries.ITEM.byId(id)));
+                int quantity=buf.readVarInt();
+                if(quantity<0||quantity>16384)throw new IllegalArgumentException("Invalid offering quantity");
+                offerings.add(new Offering(id,quantity));
             }
             entries.add(new Entry(center,design,progress,offerings));
         }

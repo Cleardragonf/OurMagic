@@ -76,8 +76,9 @@ public final class ClientRitualMarkings {
                 if(entry.progress()>=0) continue;
                 var points=entry.design().layout().offerings();
                 for(int i=0;i<entry.offerings().size();i++) {
-                    var stack=entry.offerings().get(i);
-                    if(stack.isEmpty()) continue;
+                    var offering=entry.offerings().get(i);
+                    if(offering.count()==0||offering.itemId()<0) continue;
+                    var stack=new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.byId(offering.itemId()));
                     var point=points.get(i);
                     double x=entry.center().getX()+.5+point.x(),z=entry.center().getZ()+.5+point.z();
                     BlockPos pos=BlockPos.containing(x,entry.center().getY(),z);
@@ -90,6 +91,17 @@ public final class ClientRitualMarkings {
                         mc.getItemRenderer().renderStatic(stack,ItemDisplayContext.FIXED,
                                 LevelRenderer.getLightColor(mc.level,pos),OverlayTexture.NO_OVERLAY,pose,buffers,mc.level,i);
                     } finally { pose.popPose(); }
+                    if(camera.distanceToSqr(x,entry.center().getY(),z)<256) {
+                        pose.pushPose();
+                        try {
+                            pose.translate(x,entry.center().getY()+.65,z);
+                            pose.mulPose(event.getCamera().rotation());
+                            pose.scale(-.025f,-.025f,.025f);
+                            String label=Integer.toString(offering.count());
+                            mc.font.drawInBatch(label,-mc.font.width(label)/2f,0,0xFFFFFF,false,
+                                    pose.last().pose(),buffers,net.minecraft.client.gui.Font.DisplayMode.NORMAL,0x70000000,0xF000F0);
+                        } finally {pose.popPose();}
+                    }
                 }
             }
             buffers.endBatch();
