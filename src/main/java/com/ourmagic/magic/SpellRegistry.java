@@ -101,7 +101,7 @@ public final class SpellRegistry {
             "summon_arcane",
             "summon_swarm",
             "transmute",
-            "warp"
+            "warp", "realm_creation"
     );
     private static final Map<String, Set<String>> PAYLOAD_COMBOS = payloadCombos();
     private static final List<RandomSpellRecipe> RANDOM_RECIPES = List.of(
@@ -453,6 +453,7 @@ public final class SpellRegistry {
         part("stasis", () -> new WardAreaPayload(WardAreaPayload.Variant.STASIS), shapes("target"), mana(18, 36), cooldown(70, 140));
         part("fertility", () -> new WardAreaPayload(WardAreaPayload.Variant.FERTILITY), shapes("target"), mana(14, 28), cooldown(60, 120));
         part("camouflage", () -> new WardAreaPayload(WardAreaPayload.Variant.CAMOUFLAGE), shapes("target"), mana(18, 36), cooldown(70, 140));
+        part("realm_creation", () -> (context,target) -> false, shapes("target"), mana(28, 54), cooldown(100, 160));
         part("warp", WarpPayload::new, shapes("self", "target"), mana(28, 54), cooldown(84, 168));
     }
 
@@ -501,6 +502,7 @@ public final class SpellRegistry {
         registerRecipe("stun@target");
         registerRecipe("warp@self");
         registerRecipe("warp@target");
+        registerRecipe("realm_creation@target");
         registerRecipe("fire_place@block");
         registerRecipe("gather@items_self_aoe");
         registerRecipe("regenerate@ally_aoe");

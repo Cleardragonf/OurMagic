@@ -374,8 +374,8 @@ final class GuideBookContent {
             new Page("Realm Creation", "Create a dimension", List.of(
                     "In the Overworld, inscribe a radius-8 Realm Creation circle.",
                     "North (slot 1): Nether Star. South (slot 5): Amethyst Shard. Drop an Eye of Ender into the center with Q (do not right-click the eye).",
-                    "Aim Warp Target at the floor beneath the dropped eye. Cost: spell MP + 100. A unique Realm Address paper enters your inventory, or drops if full.",
-                    "Every creation has its own dimension ID. Realms persist without mana; only portals need power."
+                    "Cast Realm Creation + Target anywhere inside the circle. Cost: spell MP + 100. The circle weaves a new dimension, glows green and issues its address.",
+                    "Creation never opens a portal. Take the address to a separate Realm Gateway. Realms persist without mana."
             )),
             new Page("Realm Biomes", "Slots 2, 7 and 8", List.of(
                     "Grass Block: plains; Sand: desert; Snow Block: snowy plains; Jungle Sapling: jungle; Mycelium: mushroom fields.",
@@ -424,6 +424,7 @@ final class GuideBookContent {
                     "`/ourmagic spellwand summon_guardian@point`",
                     "`/ourmagic spellwand warp@self`",
                     "`/ourmagic spellwand warp@target`",
+                    "`/ourmagic spellwand realm_creation@target`",
                     "! Ritual activation is an experimental feature; verify before using valuable materials."
             ))
         )),

@@ -36,7 +36,7 @@ public record RitualMarkingsPacket(String dimension,List<Entry> entries) {
         for(int i=0;i<count;i++) {
             BlockPos center=buf.readBlockPos(); RitualDesign design=buf.readEnum(RitualDesign.class);
             int progress=buf.readVarInt();
-            if(progress< -1 || progress>8192) throw new IllegalArgumentException("Invalid ritual progress");
+            if(progress< -3 || progress>8192) throw new IllegalArgumentException("Invalid ritual progress");
             int slots=buf.readVarInt();
             if(slots<0 || slots>8 || (progress<0?slots!=design.slots:slots!=0)) throw new IllegalArgumentException("Invalid offering count");
             List<Offering> offerings=new ArrayList<>(slots);

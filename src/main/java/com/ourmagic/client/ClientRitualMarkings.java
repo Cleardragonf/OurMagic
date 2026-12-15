@@ -68,7 +68,7 @@ public final class ClientRitualMarkings {
                     BlockPos pos=BlockPos.containing(x,center.getY(),z);
                     if(!mc.level.hasChunkAt(pos) || !mc.level.getFluidState(pos).isEmpty()) continue;
                     float light=.35f+.65f*mc.level.getMaxLocalRawBrightness(pos)/15f;
-                    ribbon(pose,vertices,center,a,b,light);
+                    ribbon(pose,vertices,center,a,b,light,entry.progress(),mc.level.getGameTime());
                 }
             }
             buffers.endBatch(type);
@@ -108,20 +108,23 @@ public final class ClientRitualMarkings {
         } finally { pose.popPose(); }
     }
     private static void ribbon(PoseStack pose,VertexConsumer vertices,BlockPos center,
-                               RitualLayout.Step a,RitualLayout.Step b,float light) {
+                               RitualLayout.Step a,RitualLayout.Step b,float light,int phase,long time) {
         double dx=b.x()-a.x(), dz=b.z()-a.z(), length=Math.hypot(dx,dz);
         if(length<.00001) return;
         double nx=-dz/length*.036,nz=dx/length*.036;
         double ax=center.getX()+.5+a.x(),az=center.getZ()+.5+a.z();
         double bx=center.getX()+.5+b.x(),bz=center.getZ()+.5+b.z();
         double y=center.getY()+.012;
-        vertex(pose,vertices,ax+nx,y,az+nz,light);
-        vertex(pose,vertices,bx+nx,y,bz+nz,light);
-        vertex(pose,vertices,bx-nx,y,bz-nz,light);
-        vertex(pose,vertices,ax-nx,y,az-nz,light);
+        vertex(pose,vertices,ax+nx,y,az+nz,light,phase,time);
+        vertex(pose,vertices,bx+nx,y,bz+nz,light,phase,time);
+        vertex(pose,vertices,bx-nx,y,bz-nz,light,phase,time);
+        vertex(pose,vertices,ax-nx,y,az-nz,light,phase,time);
     }
-    private static void vertex(PoseStack pose,VertexConsumer vertices,double x,double y,double z,float light) {
-        vertices.vertex(pose.last().pose(),(float)x,(float)y,(float)z)
-                .color(.88f*light,.86f*light,.80f*light,.94f).endVertex();
+    private static void vertex(PoseStack pose,VertexConsumer vertices,double x,double y,double z,float light,int phase,long time) {
+        float pulse=.72f+.28f*(float)Math.sin(time*.25);
+        float r=phase==-3?.12f:phase==-2?.65f*pulse:.88f*light;
+        float g=phase==-3?1f:phase==-2?.35f*pulse:.86f*light;
+        float b=phase==-3?.28f:phase==-2?1f:.80f*light;
+        vertices.vertex(pose.last().pose(),(float)x,(float)y,(float)z).color(r,g,b,.94f).endVertex();
     }
 }
