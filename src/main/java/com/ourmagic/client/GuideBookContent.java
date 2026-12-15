@@ -407,12 +407,12 @@ final class GuideBookContent {
             )),
             new Page("Realm Addresses", "Reopen any realm", List.of(
                     "Use a Realm Gateway circle. Put the address paper in the north slot, then a diamond and amethyst shard clockwise.",
-                    "Cast Warp Target to open a sustained portal. The address is reusable; retrieve it after the gateway closes.",
+                    "Cast Warp Target to open a visible 3x3 starfield portal in the center. Walk or jump onto the surface. The address is reusable; retrieve it when the gateway closes.",
                     "A regular gateway with an Eye of Ender instead of an address returns from a created realm to the Overworld."
             )),
             new Page("Sustained Ritual Portals", "Travel together", List.of(
                     "Aim Warp Target at the ritual center to open a glowing gateway instead of teleporting immediately.",
-                    "The portal costs 1 MP per second after activation. Walk villagers, animals and other players through the center first.",
+                    "The portal costs 1 MP per second after activation. Lead villagers, animals and other players onto the visible portal surface first.",
                     "The caster enters last; their successful crossing closes the gateway. Running out of mana also closes it.",
                     "Each opening consumes one ritual use, not one use per traveler. Warp Self still provides immediate personal travel."
             )),

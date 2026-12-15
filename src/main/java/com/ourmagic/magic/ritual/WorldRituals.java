@@ -379,7 +379,12 @@ public final class WorldRituals extends SavedData {
         if(!player.getAbilities().instabuild) mana.spend(cost);
         for(int i=0;i<c.offerings.size();i++) if(!((c.design==RitualDesign.LOCATION_PORTAL||address!=null)&&i==0)) c.offerings.get(i).clear();
         RitualCircleState next=c.state.activate().complete();
-        if(next.state()==RitualCircleState.State.CONSUMED) data.circles.remove(c.center);
+        if(next.state()==RitualCircleState.State.CONSUMED){
+            List<ItemStack> retained=new ArrayList<>();
+            for(OfferingSlot slot:c.offerings)if(!slot.isEmpty())retained.add(slot.portion(64));
+            if(!retained.isEmpty())data.pendingOutputs.computeIfAbsent(c.center,k->new ArrayList<>()).addAll(retained);
+            data.circles.remove(c.center);
+        }
         else data.circles.put(c.center,new Circle(c.center,c.design,c.owner,next,c.offerings));
         data.setDirty(); ModNetwork.syncMana(player,mana); data.syncMarkings(level);
         level.sendParticles(ParticleTypes.PORTAL,c.center.getX()+.5,c.center.getY()+.6,c.center.getZ()+.5,48,.7,.5,.7,.06);
@@ -562,22 +567,28 @@ public final class WorldRituals extends SavedData {
                 }
                 level.sendParticles(ParticleTypes.PORTAL,center.getX()+.5,center.getY()+.8,center.getZ()+.5,32,.5,.8,.5,.15);
             }
-            // The central aperture is deliberately smaller than the outer inscription.
-            var box=new net.minecraft.world.phys.AABB(center).inflate(.6,0,.6).expandTowards(0,1,0);
-            var travelers=level.getEntities((net.minecraft.world.entity.Entity)null,box,
+            // The same footprint is rendered as a horizontal End-style portal on the client.
+            var box=RitualPortalGeometry.entrance(center);
+            var travelers=new ArrayList<>(level.getEntities((net.minecraft.world.entity.Entity)null,box,
                     entity->entity.isAlive()&&!entity.isSpectator()&&!entity.isPassenger()&&!entity.isVehicle()
-                            &&entity.position().distanceToSqr(Vec3.atBottomCenterOf(center))<2.25);
+                            &&(entity instanceof net.minecraft.world.entity.LivingEntity || entity instanceof ItemEntity)));
             // Move the caster last when multiple travelers enter on the same tick.
             travelers.sort(java.util.Comparator.comparing(entity->entity.getUUID().equals(gate.caster)));
             for(var entity:travelers){
                 if(entity.level()!=level||!entity.isAlive())continue;
                 BlockPos arrival=findGatewayArrival(destination,caster,entity,gate.arrival);
-                if(arrival==null)continue;
+                if(arrival==null){
+                    if(entity instanceof ServerPlayer player&&time%20==0)
+                        player.displayClientMessage(Component.literal("Portal blocked: no safe landing space at destination."),true);
+                    continue;
+                }
                 double x=arrival.getX()+.5,y=arrival.getY(),z=arrival.getZ()+.5;
                 boolean moved;
                 if(entity instanceof ServerPlayer player){
                     player.teleportTo(destination,x,y,z,player.getYRot(),player.getXRot());
                     moved=player.level()==destination&&player.distanceToSqr(x,y,z)<1;
+                    if(moved){player.setDeltaMovement(Vec3.ZERO);player.fallDistance=0;}
+                    else if(time%20==0)player.displayClientMessage(Component.literal("Portal travel was cancelled by the server."),true);
                 }else if(destination==level){
                     entity.teleportTo(x,y,z);
                     moved=entity.distanceToSqr(x,y,z)<1;
@@ -591,20 +602,37 @@ public final class WorldRituals extends SavedData {
                     });
                     moved=result!=null&&result.level()==destination;
                 }
+                if(moved)destination.sendParticles(ParticleTypes.PORTAL,x,y+.7,z,24,.4,.6,.4,.08);
                 if(moved&&entity.getUUID().equals(gate.caster)){closeGateway(level,center,caster);break;}
             }
         }
     }
 
     private static BlockPos findGatewayArrival(ServerLevel destination,ServerPlayer caster,net.minecraft.world.entity.Entity entity,BlockPos anchor){
-        for(int radius=0;radius<=4;radius++)for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++){
+        // A destination is frequently unloaded by the time someone enters a sustained gateway.
+        // Load its anchor chunk before checking collisions; unloaded is not the same as unsafe.
+        destination.getChunk(anchor);
+        for(int radius=0;radius<=6;radius++)for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++){
             if(Math.max(Math.abs(dx),Math.abs(dz))!=radius)continue;
-            BlockPos pos=anchor.offset(dx,0,dz);
-            if(!safeArrival(destination,caster,pos)||com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(destination,pos))continue;
-            var bounds=entity.getBoundingBox().move(pos.getX()+.5-entity.getX(),pos.getY()-entity.getY(),pos.getZ()+.5-entity.getZ());
-            if(destination.noCollision(entity,bounds))return pos;
+            BlockPos column=anchor.offset(dx,0,dz);
+            if(!destination.hasChunkAt(column))destination.getChunk(column);
+            BlockPos surface=destination.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column);
+            for(BlockPos pos:List.of(column,surface)){
+                if(Math.abs(pos.getY()-anchor.getY())>12)continue;
+                if(!safeGatewayGround(destination,pos)||com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(destination,pos))continue;
+                var bounds=entity.getBoundingBox().move(pos.getX()+.5-entity.getX(),pos.getY()-entity.getY(),pos.getZ()+.5-entity.getZ());
+                if(destination.noCollision(entity,bounds))return pos;
+            }
         }
         return null;
+    }
+
+    private static boolean safeGatewayGround(ServerLevel level,BlockPos pos){
+        // Travelling does not edit the destination floor; spawn build permissions are not travel permissions.
+        return level.hasChunkAt(pos)&&level.isInWorldBounds(pos.above())&&level.getWorldBorder().isWithinBounds(pos)
+                &&level.getBlockState(pos).isAir()&&level.getBlockState(pos.above()).isAir()
+                &&level.getFluidState(pos).isEmpty()&&level.getFluidState(pos.below()).isEmpty()
+                &&level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP);
     }
 
     private void closeGateway(ServerLevel level,BlockPos center,ServerPlayer caster){
@@ -612,7 +640,13 @@ public final class WorldRituals extends SavedData {
         Circle c=circles.get(center);
         if(c!=null&&c.state.state()==RitualCircleState.State.ACTIVE){
             RitualCircleState next=c.state.complete();
-            if(next.state()==RitualCircleState.State.CONSUMED)circles.remove(center);
+            if(next.state()==RitualCircleState.State.CONSUMED){
+                // Keep reusable address papers even when the final chalk use expires.
+                List<ItemStack> retained=new ArrayList<>();
+                for(OfferingSlot slot:c.offerings)if(!slot.isEmpty())retained.add(slot.portion(64));
+                if(!retained.isEmpty())pendingOutputs.computeIfAbsent(center,k->new ArrayList<>()).addAll(retained);
+                circles.remove(center);
+            }
             else circles.put(center,new Circle(center,c.design,c.owner,next,c.offerings));
             setDirty();
         }
@@ -628,7 +662,7 @@ public final class WorldRituals extends SavedData {
             BlockPos column=spawn.offset(dx,0,dz);
             if(!destination.hasChunkAt(column))continue;
             BlockPos candidate=destination.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column);
-            if(safeArrival(destination,player,candidate)&&!com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(destination,candidate))return candidate;
+            if(safeGatewayGround(destination,candidate)&&destination.noCollision(player,new net.minecraft.world.phys.AABB(candidate.getX()+.2,candidate.getY(),candidate.getZ()+.2,candidate.getX()+.8,candidate.getY()+1.8,candidate.getZ()+.8))&&!com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(destination,candidate))return candidate;
         }
         return null;
     }
@@ -756,7 +790,7 @@ public final class WorldRituals extends SavedData {
             List<RitualMarkingsPacket.Entry> entries=new ArrayList<>();
             for(Circle c:circles.values()) {
                 if(visible(level,player,c.center))
-                    entries.add(new RitualMarkingsPacket.Entry(c.center,c.design,creations.containsKey(c.center)?-2:creationGlow.containsKey(c.center)?-3:-1,visualOfferings(c)));
+                    entries.add(new RitualMarkingsPacket.Entry(c.center,c.design,creations.containsKey(c.center)?-2:creationGlow.containsKey(c.center)?-3:gateways.containsKey(c.center)?-4:-1,visualOfferings(c)));
             }
             for(Drawing d:drawings.values()) {
                 if(visible(level,player,d.center))

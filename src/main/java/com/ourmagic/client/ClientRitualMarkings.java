@@ -3,6 +3,7 @@ package com.ourmagic.client;
 import com.ourmagic.OurMagic;
 import com.ourmagic.magic.ritual.RitualDesign;
 import com.ourmagic.magic.ritual.RitualLayout;
+import com.ourmagic.magic.ritual.RitualPortalGeometry;
 import com.ourmagic.network.RitualMarkingsPacket;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -72,6 +73,16 @@ public final class ClientRitualMarkings {
                 }
             }
             buffers.endBatch(type);
+            // The vanilla End portal shader supplies an animated, opaque starfield without
+            // placing a vanilla portal block (which would send travelers to the End).
+            RenderType portalType=RenderType.endPortal();
+            for(var entry:entries){
+                if(entry.progress()!=-4)continue;
+                BlockPos center=entry.center();
+                if(!mc.level.hasChunkAt(center))continue;
+                drawPortal(pose,buffers.getBuffer(portalType),center);
+            }
+            buffers.endBatch(portalType);
             for(var entry:entries) {
                 if(entry.progress()>=0) continue;
                 var points=entry.design().layout().offerings();
@@ -107,6 +118,17 @@ public final class ClientRitualMarkings {
             buffers.endBatch();
         } finally { pose.popPose(); }
     }
+    private static void drawPortal(PoseStack pose,VertexConsumer vertices,BlockPos center){
+        float x=(float)(center.getX()+.5),z=(float)(center.getZ()+.5);
+        float y=(float)(center.getY()+RitualPortalGeometry.SURFACE_Y);
+        float r=(float)RitualPortalGeometry.HALF_WIDTH;
+        var matrix=pose.last().pose();
+        // Top face, wound like the vanilla End portal renderer.
+        vertices.vertex(matrix,x-r,y,z+r).endVertex();
+        vertices.vertex(matrix,x+r,y,z+r).endVertex();
+        vertices.vertex(matrix,x+r,y,z-r).endVertex();
+        vertices.vertex(matrix,x-r,y,z-r).endVertex();
+    }
     private static void ribbon(PoseStack pose,VertexConsumer vertices,BlockPos center,
                                RitualLayout.Step a,RitualLayout.Step b,float light,int phase,long time) {
         double dx=b.x()-a.x(), dz=b.z()-a.z(), length=Math.hypot(dx,dz);
@@ -122,9 +144,9 @@ public final class ClientRitualMarkings {
     }
     private static void vertex(PoseStack pose,VertexConsumer vertices,double x,double y,double z,float light,int phase,long time) {
         float pulse=.72f+.28f*(float)Math.sin(time*.25);
-        float r=phase==-3?.12f:phase==-2?.65f*pulse:.88f*light;
-        float g=phase==-3?1f:phase==-2?.35f*pulse:.86f*light;
-        float b=phase==-3?.28f:phase==-2?1f:.80f*light;
+        float r=phase==-4?.60f*pulse:phase==-3?.12f:phase==-2?.65f*pulse:.88f*light;
+        float g=phase==-4?.24f*pulse:phase==-3?1f:phase==-2?.35f*pulse:.86f*light;
+        float b=phase==-4?1f:phase==-3?.28f:phase==-2?1f:.80f*light;
         vertices.vertex(pose.last().pose(),(float)x,(float)y,(float)z).color(r,g,b,.94f).endVertex();
     }
 }

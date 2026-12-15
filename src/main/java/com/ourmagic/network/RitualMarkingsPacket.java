@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** Dimension-local visual snapshot. Progress -1 denotes a finished inscription. */
+/** Dimension-local visual snapshot. Progress -1 is dormant, -2 creating, -3 complete, -4 an open gateway. */
 public record RitualMarkingsPacket(String dimension,List<Entry> entries) {
     public record Offering(int itemId,int count) {}
     public record Entry(BlockPos center,RitualDesign design,int progress,List<Offering> offerings) {
@@ -36,7 +36,7 @@ public record RitualMarkingsPacket(String dimension,List<Entry> entries) {
         for(int i=0;i<count;i++) {
             BlockPos center=buf.readBlockPos(); RitualDesign design=buf.readEnum(RitualDesign.class);
             int progress=buf.readVarInt();
-            if(progress< -3 || progress>8192) throw new IllegalArgumentException("Invalid ritual progress");
+            if(progress< -4 || progress>8192) throw new IllegalArgumentException("Invalid ritual progress");
             int slots=buf.readVarInt();
             if(slots<0 || slots>8 || (progress<0?slots!=design.slots:slots!=0)) throw new IllegalArgumentException("Invalid offering count");
             List<Offering> offerings=new ArrayList<>(slots);
