@@ -339,10 +339,10 @@ public final class WorldRituals extends SavedData {
                 if(!plain(c.offerings.get(0).portion(2),Items.NETHER_STAR,1)
                         ||!plain(c.offerings.get(1).portion(2),Items.ENDER_EYE,1)
                         ||!plain(c.offerings.get(2).portion(2),Items.DIAMOND_BLOCK,1)
-                        ||!plain(c.offerings.get(3).portion(2),Items.AMETHYST_BLOCK,1)||!emptyAfter(c,6))
-                    return rejected(player,"Creation: star, eye, diamond block, amethyst block, optional biome and terrain offerings.");
-                var profile=RealmWorlds.profile(c.offerings.get(4).portion(1),c.offerings.get(5).portion(1));
-                if(profile==null)return rejected(player,"Unknown biome or terrain offering. See Guidebook.");
+                        ||!plain(c.offerings.get(3).portion(2),Items.AMETHYST_BLOCK,1))
+                    return rejected(player,"Creation: star, eye, diamond block, amethyst block, optional biome, terrain, environment and features offerings.");
+                var profile=RealmWorlds.profile(c.offerings.get(4).portion(1),c.offerings.get(5).portion(1),c.offerings.get(6).portion(1),c.offerings.get(7).portion(1));
+                if(profile==null)return rejected(player,"Unknown or incompatible realm influence. See Guidebook.");
                 try{
                     destination=RealmWorlds.create(level.getServer(),profile);
                 }catch(RuntimeException failure){

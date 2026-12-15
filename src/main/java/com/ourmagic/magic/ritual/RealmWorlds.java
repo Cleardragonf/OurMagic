@@ -22,16 +22,78 @@ import java.util.*;
 /** Runtime level stems are persisted in level.dat; the portal is not the world's power supply. */
 public final class RealmWorlds {
     private RealmWorlds(){}
-    public record Profile(String biome,String terrain){}
-    public static Profile profile(ItemStack biome,ItemStack terrain){
-        String b=biome.isEmpty()?"plains":biome.is(Items.GRASS_BLOCK)?"plains":biome.is(Items.SAND)?"desert":
-                biome.is(Items.SNOW_BLOCK)?"snowy_plains":biome.is(Items.JUNGLE_SAPLING)?"jungle":
-                biome.is(Items.MYCELIUM)?"mushroom_fields":biome.is(Items.OAK_SAPLING)?"forest":
-                biome.is(Items.BLUE_ICE)?"ice_spikes":biome.is(Items.ACACIA_SAPLING)?"savanna":
-                biome.is(Items.CHERRY_SAPLING)?"cherry_grove":biome.is(Items.CACTUS)?"badlands":null;
-        String t=terrain.isEmpty()||terrain.is(Items.STONE)?"overworld":terrain.is(Items.FEATHER)?"end":
-                terrain.is(Items.DEEPSLATE)?"amplified":terrain.is(Items.DIRT)?"overworld":null;
-        return b==null||t==null?null:new Profile(b,t);
+    public record Profile(String biome,String terrain,String environment,String features){}
+    public static Profile profile(ItemStack biome,ItemStack terrain,ItemStack environment,ItemStack features){
+        String b=biome(biome),t=terrain(terrain),e=environment(environment),f=features(features);
+        if(b==null||t==null||e==null||f==null)return null;
+        if(t.equals("flat")&&f.equals("mixed"))return null;
+        if(!t.equals("flat")&&(f.equals("villages")||f.equals("barren")||f.equals("lakes")))return null;
+        return new Profile(b,t,e,f);
+    }
+    private static String biome(ItemStack stack){
+        if(stack.isEmpty())return "plains";
+        if(stack.is(Items.GRASS_BLOCK))return "plains";
+        if(stack.is(Items.SAND))return "desert";
+        if(stack.is(Items.SNOW_BLOCK))return "snowy_plains";
+        if(stack.is(Items.JUNGLE_SAPLING))return "jungle";
+        if(stack.is(Items.MYCELIUM))return "mushroom_fields";
+        if(stack.is(Items.OAK_SAPLING))return "forest";
+        if(stack.is(Items.BLUE_ICE))return "ice_spikes";
+        if(stack.is(Items.ACACIA_SAPLING))return "savanna";
+        if(stack.is(Items.CHERRY_SAPLING))return "cherry_grove";
+        if(stack.is(Items.CACTUS))return "badlands";
+        if(stack.is(Items.SPRUCE_SAPLING))return "taiga";
+        if(stack.is(Items.DARK_OAK_SAPLING))return "dark_forest";
+        if(stack.is(Items.BIRCH_SAPLING))return "birch_forest";
+        if(stack.is(Items.MANGROVE_PROPAGULE))return "mangrove_swamp";
+        if(stack.is(Items.LILY_PAD))return "swamp";
+        if(stack.is(Items.BAMBOO))return "bamboo_jungle";
+        if(stack.is(Items.SUNFLOWER))return "sunflower_plains";
+        if(stack.is(Items.POPPY))return "flower_forest";
+        if(stack.is(Items.PACKED_ICE))return "frozen_ocean";
+        if(stack.is(Items.KELP))return "ocean";
+        if(stack.is(Items.TROPICAL_FISH))return "warm_ocean";
+        if(stack.is(Items.PRISMARINE))return "deep_ocean";
+        if(stack.is(Items.RED_SAND))return "eroded_badlands";
+        if(stack.is(Items.GOAT_HORN))return "meadow";
+        if(stack.is(Items.MOSS_BLOCK))return "lush_caves";
+        if(stack.is(Items.DRIPSTONE_BLOCK))return "dripstone_caves";
+        if(stack.is(Items.SCULK))return "deep_dark";
+        if(stack.is(Items.NETHERRACK))return "nether_wastes";
+        if(stack.is(Items.CRIMSON_FUNGUS))return "crimson_forest";
+        if(stack.is(Items.WARPED_FUNGUS))return "warped_forest";
+        if(stack.is(Items.SOUL_SAND))return "soul_sand_valley";
+        if(stack.is(Items.BASALT))return "basalt_deltas";
+        if(stack.is(Items.END_STONE))return "end_highlands";
+        return null;
+    }
+    private static String terrain(ItemStack stack){
+        if(stack.isEmpty())return "overworld";
+        if(stack.is(Items.STONE))return "overworld";
+        if(stack.is(Items.DIRT))return "overworld";
+        if(stack.is(Items.DEEPSLATE))return "amplified";
+        if(stack.is(Items.FEATHER))return "end";
+        if(stack.is(Items.OBSIDIAN))return "nether";
+        if(stack.is(Items.SMOOTH_STONE))return "flat";
+        return null;
+    }
+    private static String environment(ItemStack stack){
+        if(stack.isEmpty())return "normal";
+        if(stack.is(Items.CLOCK))return "normal";
+        if(stack.is(Items.SUNFLOWER))return "day";
+        if(stack.is(Items.GLOWSTONE_DUST))return "bright";
+        if(stack.is(Items.COAL))return "night";
+        if(stack.is(Items.SOUL_TORCH))return "dark";
+        return null;
+    }
+    private static String features(ItemStack stack){
+        if(stack.isEmpty())return "natural";
+        if(stack.is(Items.COMPASS))return "mixed";
+        if(stack.is(Items.EMERALD))return "villages";
+        if(stack.is(Items.GLASS))return "barren";
+        if(stack.is(Items.WATER_BUCKET))return "lakes";
+        if(stack.is(Items.BONE_MEAL))return "natural";
+        return null;
     }
     public static boolean isCreated(ResourceKey<Level> key){
         return key.location().getNamespace().equals(OurMagic.MOD_ID)&&key.location().getPath().startsWith("realm/");
@@ -48,9 +110,10 @@ public final class RealmWorlds {
         CompoundTag tag=stack.getOrCreateTag();
         tag.putString("OurMagicRealm",key.location().toString());
         tag.putString("RealmBiome",profile.biome());tag.putString("RealmTerrain",profile.terrain());
+        tag.putString("RealmEnvironment",profile.environment());tag.putString("RealmFeatures",profile.features());
         stack.setHoverName(Component.literal("Realm Address: "+key.location().getPath().substring(6)));
         net.minecraft.nbt.ListTag lore=new net.minecraft.nbt.ListTag();
-        for(String line:List.of("Address: "+key.location(),"Biome: "+profile.biome(),"Terrain: "+profile.terrain(),"Reusable gateway offering"))
+        for(String line:List.of("Address: "+key.location(),"Biome: "+profile.biome(),"Terrain: "+profile.terrain(),"Environment: "+profile.environment(),"Features: "+profile.features(),"Reusable gateway offering"))
             lore.add(net.minecraft.nbt.StringTag.valueOf(Component.Serializer.toJson(Component.literal(line))));
         stack.getOrCreateTagElement("display").put("Lore",lore);
         return stack;
@@ -61,9 +124,49 @@ public final class RealmWorlds {
         ResourceKey<Level> key=ResourceKey.create(Registries.DIMENSION,id);
         var access=server.registryAccess();
         var biome=access.registryOrThrow(Registries.BIOME).getHolderOrThrow(ResourceKey.create(Registries.BIOME,new ResourceLocation("minecraft",profile.biome())));
-        var settings=access.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(ResourceKey.create(Registries.NOISE_SETTINGS,new ResourceLocation("minecraft",profile.terrain())));
-        var type=access.registryOrThrow(Registries.DIMENSION_TYPE).getHolderOrThrow(BuiltinDimensionTypes.OVERWORLD);
-        var stem=new LevelStem(type,new NoiseBasedChunkGenerator(new FixedBiomeSource(biome),settings));
+        var typeKey=profile.environment().equals("normal")?BuiltinDimensionTypes.OVERWORLD:
+                ResourceKey.create(Registries.DIMENSION_TYPE,new ResourceLocation(OurMagic.MOD_ID,"realm_"+profile.environment()));
+        var type=access.registryOrThrow(Registries.DIMENSION_TYPE).getHolderOrThrow(typeKey);
+        net.minecraft.world.level.chunk.ChunkGenerator generator;
+        if(profile.terrain().equals("flat")){
+            var structures=access.registryOrThrow(Registries.STRUCTURE_SET);
+            java.util.List<Holder<net.minecraft.world.level.levelgen.structure.StructureSet>> allowed=new ArrayList<>();
+            if(profile.features().equals("villages"))
+                allowed.add(structures.getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE_SET,new ResourceLocation("minecraft","villages"))));
+            var flat=new net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings(
+                    Optional.of(HolderSet.direct(allowed)),biome,List.of());
+            flat.getLayersInfo().add(new net.minecraft.world.level.levelgen.flat.FlatLayerInfo(1,net.minecraft.world.level.block.Blocks.BEDROCK));
+            flat.getLayersInfo().add(new net.minecraft.world.level.levelgen.flat.FlatLayerInfo(60,net.minecraft.world.level.block.Blocks.STONE));
+            flat.getLayersInfo().add(new net.minecraft.world.level.levelgen.flat.FlatLayerInfo(3,net.minecraft.world.level.block.Blocks.DIRT));
+            flat.getLayersInfo().add(new net.minecraft.world.level.levelgen.flat.FlatLayerInfo(1,net.minecraft.world.level.block.Blocks.GRASS_BLOCK));
+            if(profile.features().equals("natural")||profile.features().equals("villages"))flat.setDecoration();
+            if(profile.features().equals("lakes")){
+                var placed=access.registryOrThrow(Registries.PLACED_FEATURE);
+                flat=new net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings(Optional.of(HolderSet.direct(allowed)),biome,
+                    List.of(placed.getHolderOrThrow(ResourceKey.create(Registries.PLACED_FEATURE,new ResourceLocation("minecraft","lake_lava_underground"))),
+                            placed.getHolderOrThrow(ResourceKey.create(Registries.PLACED_FEATURE,new ResourceLocation("minecraft","lake_lava_surface")))));
+                flat.getLayersInfo().add(new net.minecraft.world.level.levelgen.flat.FlatLayerInfo(1,net.minecraft.world.level.block.Blocks.BEDROCK));
+                flat.getLayersInfo().add(new net.minecraft.world.level.levelgen.flat.FlatLayerInfo(63,net.minecraft.world.level.block.Blocks.STONE));
+                flat.getLayersInfo().add(new net.minecraft.world.level.levelgen.flat.FlatLayerInfo(1,net.minecraft.world.level.block.Blocks.GRASS_BLOCK));
+                flat.setAddLakes();
+            }
+            flat.updateLayers();
+            generator=new net.minecraft.world.level.levelgen.FlatLevelSource(flat);
+        }else{
+            var settings=access.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(ResourceKey.create(Registries.NOISE_SETTINGS,new ResourceLocation("minecraft",profile.terrain())));
+            BiomeSource source=new FixedBiomeSource(biome);
+            if(profile.features().equals("mixed")){
+                var pool=new ArrayList<Holder<Biome>>();
+                pool.add(biome);
+                for(String name:List.of("plains","forest","desert","taiga","mountains","ocean")){
+                    var holder=access.registryOrThrow(Registries.BIOME).getHolder(ResourceKey.create(Registries.BIOME,new ResourceLocation("minecraft",name)));
+                    holder.ifPresent(h->{if(!pool.contains(h))pool.add(h);});
+                }
+                source=new CheckerboardColumnBiomeSource(HolderSet.direct(pool),4);
+            }
+            generator=new NoiseBasedChunkGenerator(source,settings);
+        }
+        var stem=new LevelStem(type,generator);
         // Replace the frozen stem registry so vanilla saves the generator with the world.
         var old=access.registryOrThrow(Registries.LEVEL_STEM);
         var replacement=new MappedRegistry<LevelStem>(Registries.LEVEL_STEM,old.registryLifecycle(),false);

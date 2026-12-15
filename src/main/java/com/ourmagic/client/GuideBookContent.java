@@ -373,13 +373,36 @@ final class GuideBookContent {
             )),
             new Page("Realm Creation", "Create a dimension", List.of(
                     "In the Overworld, inscribe a radius-8 Realm Creation circle.",
-                    "North slot: Nether Star. Next clockwise: Eye of Ender, Diamond Block, Amethyst Block. Slots 5 and 6 are optional generator influences. Leave 7 and 8 empty.",
+                    "North slot: Nether Star. Next clockwise: Eye of Ender, Diamond Block, Amethyst Block. Slots 5-8 are optional biome, terrain, environment and features influences.",
                     "Cast Warp Target at the center. Cost: spell MP + 100. A unique Realm Address paper enters your inventory, or drops if full.",
                     "Every creation has its own dimension ID. Realms persist without mana; only portals need power."
             )),
-            new Page("Realm Influences", "Choose terrain", List.of(
-                    "Slot 5 biome: grass plains, sand desert, snow block snowy plains, jungle sapling jungle, mycelium mushroom fields, oak sapling forest, blue ice ice spikes, acacia sapling savanna, cherry sapling cherry grove, cactus badlands.",
-                    "Slot 6 terrain: stone normal, deepslate amplified, feather End-style islands. Empty slots default to plains and normal terrain."
+            new Page("Realm Biomes", "Slot 5", List.of(
+                    "Grass Block: plains; Sand: desert; Snow Block: snowy plains; Jungle Sapling: jungle; Mycelium: mushroom fields.",
+                    "Oak Sapling: forest; Blue Ice: ice spikes; Acacia Sapling: savanna; Cherry Sapling: cherry grove; Cactus: badlands.",
+                    "Spruce Sapling: taiga; Dark Oak Sapling: dark forest; Birch Sapling: birch forest; Mangrove Propagule: mangrove swamp; Lily Pad: swamp.",
+                    "Bamboo: bamboo jungle; Sunflower: sunflower plains; Poppy: flower forest; Red Sand: eroded badlands; Goat Horn: meadow."
+            )),
+            new Page("Exotic Biomes", "Slot 5 continued", List.of(
+                    "Packed Ice: frozen ocean; Kelp: ocean; Tropical Fish: warm ocean; Prismarine: deep ocean.",
+                    "Moss Block: lush caves; Dripstone Block: dripstone caves; Sculk: deep dark.",
+                    "Netherrack: nether wastes; Crimson Fungus: crimson forest; Warped Fungus: warped forest; Soul Sand: soul sand valley; Basalt: basalt deltas; End Stone: end highlands.",
+                    "Unusual biome and terrain combinations may lack safe landing sites."
+            )),
+            new Page("Realm Terrain", "Slot 6", List.of(
+                    "Stone or Dirt: normal terrain; Deepslate: amplified; Feather: End-style islands; Obsidian: Nether-style terrain; Smooth Stone: flat terrain.",
+                    "Empty defaults to normal terrain."
+            )),
+            new Page("Realm Environment", "Slot 7", List.of(
+                    "Clock or empty: normal day/night cycle.",
+                    "Sunflower: fixed noon; Coal: fixed midnight; Glowstone Dust: fixed noon with high ambient light; Soul Torch: fixed midnight with low ambient light.",
+                    "These affect dimension lighting and sky time, not independent weather."
+            )),
+            new Page("Realm Features", "Slot 8", List.of(
+                    "Empty or Bone Meal: natural features.",
+                    "Compass: checkerboard mixed biomes (noise terrain only).",
+                    "Flat terrain only: Emerald enables village structures in compatible biomes; Glass removes structures and decoration; Water Bucket enables lava lake features.",
+                    "Incompatible offerings are rejected before creation."
             )),
             new Page("Realm Addresses", "Reopen any realm", List.of(
                     "Use a Realm Gateway circle. Put the address paper in the north slot, then a diamond and amethyst shard clockwise.",
