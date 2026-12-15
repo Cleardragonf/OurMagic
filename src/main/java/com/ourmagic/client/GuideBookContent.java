@@ -16,7 +16,7 @@ final class GuideBookContent {
         WAND_MODIFIER,
         MODIFIER_ITEMS,
         SPELLCRAFT_UI, SPELLCRAFT_RECIPE, SPELLCRAFT_OUTPUTS, SHAPE_MAP,
-        GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI, RITUAL_MAP, UTILITY_MAP, CREATION_MAP, GUIDE_INDEX, MANA_MAP, XP_MAP, GUIDE_RECIPE
+        GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI, RITUAL_MAP, UTILITY_MAP, CREATION_MAP, GUIDE_INDEX, MANA_MAP, XP_MAP, GUIDE_RECIPE, WARD_CRAFTER_RECIPE, ENCHANTING_TABLE_RECIPE
     }
 
     record Page(String title, String summary, List<String> lines, Visual visual) {
@@ -206,6 +206,10 @@ final class GuideBookContent {
                     "Paper is helpful when you are not ready to commit a spell to your main wand.",
                     "Spells pulled out of a wand become paper with their level and upgrades intact."
             )),
+            new Page("Crafting a Ward Crafter", "Shaped crafting recipe", List.of(
+                    "Use a crafting table. Arrange the ingredients exactly as shown.",
+                    "Hover any ingredient or the result to see its item name."
+            ), Visual.WARD_CRAFTER_RECIPE),
             new Page("Ward Crafter", "Interface at a glance", List.of(
                     "Choose payloads and a compatible target.",
                     "Environmental effects apply to the territory.",
@@ -218,6 +222,10 @@ final class GuideBookContent {
             ))
         )),
         new Chapter("Spellcraft", "Building spells", List.of(
+            new Page("Crafting an Enchanting Table", "Your spell crafting station", List.of(
+                    "Spellcraft uses the vanilla enchanting table, not a separate Spell Crafter block.",
+                    "Craft the enchanting table as shown, place it, then right-click it while holding your wand."
+            ), Visual.ENCHANTING_TABLE_RECIPE),
             new Page("Opening", "Where to craft", List.of(
                     "Right-click an enchanting table with a wand.",
                     "1. Effects  2. Shape  3. Preview",
@@ -434,6 +442,10 @@ final class GuideBookContent {
             ))
         )),
         new Chapter("Ward Core", "Permanent wards", List.of(
+            new Page("Crafting a Ward Crafter", "Shaped crafting recipe", List.of(
+                    "Use a crafting table. Arrange the ingredients exactly as shown.",
+                    "Hover any ingredient or the result to see its item name."
+            ), Visual.WARD_CRAFTER_RECIPE),
             new Page("Ward Stones", "The Ward Core", List.of(
                     "A Ward Stone is the Ward Core of the stones touching it. Up to 128 touching stones form one multiblock.",
                     "Craft with Amethyst Shards, Pulse Talismans and Crying Obsidian.",
@@ -463,7 +475,7 @@ final class GuideBookContent {
                     "Right-click air with the tuner to switch between PERIMETER and CAMOUFLAGE SELECT modes."
             )),
             new Page("Ward Crafter", "Making Diagrams", List.of(
-                    "The Ward Crafter is a crafting block (needs a Ward Stone and a Pulse Talisman).",
+                    "Craft the Ward Crafter using the recipe at the beginning of this chapter, place it, and open it.",
                     "Pick one or more effects. Trigger effects also ask for a target filter value such as a player or mob.",
                     "Press Make Ward Diagram. The reagents are taken from your inventory when it succeeds, like Spellcraft.",
                     "Environmental effects need no target."

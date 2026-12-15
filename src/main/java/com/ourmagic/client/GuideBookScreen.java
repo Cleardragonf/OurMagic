@@ -198,6 +198,7 @@ public class GuideBookScreen extends ResponsiveScreen {
             case GUIDE_INDEX, XP_MAP -> 100;
             case MANA_MAP -> 151;
             case GUIDE_RECIPE -> 110;
+            case WARD_CRAFTER_RECIPE, ENCHANTING_TABLE_RECIPE -> 90;
             case NONE -> 0;
         };
     }
@@ -386,6 +387,8 @@ public class GuideBookScreen extends ResponsiveScreen {
         return switch (visual) {
             case WAND_SHAPELESS -> renderWandGrid(graphics, x, y);
             case GUIDE_RECIPE -> renderGuideRecipe(graphics,x,y);
+            case WARD_CRAFTER_RECIPE -> renderStationRecipe(graphics,x,y,true);
+            case ENCHANTING_TABLE_RECIPE -> renderStationRecipe(graphics,x,y,false);
             case WAND_GRID -> renderWandGrid(graphics, x, y);
             case WAND_COMBINE -> renderWandCombine(graphics, x, y);
             case WAND_MODIFIER -> renderWandModifier(graphics, x, y);
@@ -396,6 +399,33 @@ public class GuideBookScreen extends ResponsiveScreen {
                             tooltip -> hoveredTooltip = tooltip);
             case NONE -> y;
         };
+    }
+
+    private int renderStationRecipe(GuiGraphics graphics,int x,int y,boolean ward) {
+        int start=centeredContentX(x,176);
+        graphics.blit(new net.minecraft.resources.ResourceLocation("minecraft","textures/gui/container/crafting_table.png"),start,y,0,0,176,84);
+        graphics.drawString(font,"Crafting",start+29,y+6,0xFF404040,false);
+        ItemStack a=new ItemStack(Items.AMETHYST_SHARD),o=new ItemStack(Items.OBSIDIAN),d=new ItemStack(Items.DEEPSLATE_TILES);
+        ItemStack[] ingredients=ward?new ItemStack[]{
+            a,new ItemStack(ModItems.PULSE_TALISMAN.get()),a,
+            o,new ItemStack(ModItems.WARD_STONE.get()),o,
+            d,new ItemStack(Items.CRAFTING_TABLE),d
+        }:new ItemStack[]{
+            ItemStack.EMPTY,new ItemStack(Items.BOOK),ItemStack.EMPTY,
+            new ItemStack(Items.DIAMOND),o,new ItemStack(Items.DIAMOND),
+            o,o,o
+        };
+        for(int k=0;k<9;k++){
+            int sx=start+29+k%3*18,sy=y+16+k/3*18;
+            if(!ingredients[k].isEmpty()){
+                graphics.renderFakeItem(ingredients[k],sx+1,sy+1);
+                itemHover(ingredients[k],sx,sy,18,18);
+            }
+        }
+        ItemStack output=ward?new ItemStack(ModItems.WARD_CRAFTER.get()):new ItemStack(Items.ENCHANTING_TABLE);
+        graphics.renderFakeItem(output,start+124,y+35);
+        itemHover(output,start+123,y+34,18,18);
+        return y+90;
     }
 
     private int renderGuideRecipe(GuiGraphics graphics,int x,int y) {
