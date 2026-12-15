@@ -346,7 +346,7 @@ final class GuideBookContent {
             new Page("Runic Chalk", "Draw on a dry floor", List.of(
                     "Craft bone meal + calcite + amethyst shard (shapeless).",
                     "Sneak + right-click the floor to cycle designs. Right-click to preview, then repeat to inscribe.",
-                    "The player follows the drawing path. Sneak to cancel. Water, rain and broken floor can ruin a circle.",
+                    "A fixed overhead camera shows the entire drawing path. Sneak to cancel; your previous view is restored. Water, rain and broken floor can ruin a circle.",
                     "Left-click an offering rune to deposit one item; sneak + left-click deposits the held stack. Right-click withdraws one; sneak + right-click withdraws a stack."
             )),
             new Page("Transmutation", "Reusable equivalent exchange", List.of(

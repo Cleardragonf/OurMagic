@@ -8,12 +8,12 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-public record RitualDrawingPacket(UUID player, boolean active) {
+public record RitualDrawingPacket(UUID player, boolean active, net.minecraft.core.BlockPos center, int radius) {
     public static void encode(RitualDrawingPacket packet,FriendlyByteBuf buf) {
-        buf.writeUUID(packet.player); buf.writeBoolean(packet.active);
+        buf.writeUUID(packet.player); buf.writeBoolean(packet.active); buf.writeBlockPos(packet.center); buf.writeVarInt(packet.radius);
     }
     public static RitualDrawingPacket decode(FriendlyByteBuf buf) {
-        return new RitualDrawingPacket(buf.readUUID(),buf.readBoolean());
+        return new RitualDrawingPacket(buf.readUUID(),buf.readBoolean(),buf.readBlockPos(),buf.readVarInt());
     }
     public static void handle(RitualDrawingPacket packet,Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context=supplier.get();

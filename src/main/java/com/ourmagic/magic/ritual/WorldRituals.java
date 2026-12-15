@@ -491,7 +491,10 @@ public final class WorldRituals extends SavedData {
     }
 
     private static void visual(ServerLevel level,ServerPlayer player,boolean active) {
-        RitualDrawingPacket packet=new RitualDrawingPacket(player.getUUID(),active);
+        Drawing drawing=active?get(level).drawings.get(player.getUUID()):null;
+        if(active&&drawing==null)return;
+        RitualDrawingPacket packet=new RitualDrawingPacket(player.getUUID(),active,
+                drawing==null?BlockPos.ZERO:drawing.center,drawing==null?0:drawing.design.radius);
         for(ServerPlayer viewer:level.players()) {
             if(viewer==player || viewer.distanceToSqr(player)<4096)
                 ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->viewer),packet);
