@@ -158,7 +158,10 @@ public final class WorldRituals extends SavedData {
                 if(player.position().distanceToSqr(before)<.0001) d.stalled++; else d.stalled=0;
                 if(d.stalled>20) { visual(level,player,false); iter.remove(); continue; }
                 player.setDeltaMovement(Vec3.ZERO);
-                player.connection.teleport(player.getX(),player.getY(),player.getZ(),yaw,48f);
+                player.setYRot(yaw);
+                player.setXRot(48f);
+                player.setYHeadRot(yaw);
+                if(time%10==0) player.connection.teleport(player.getX(),player.getY(),player.getZ(),yaw,48f);
                 if(distance>amount+.035) continue;
             }
             if(step.mark() && d.index%4==0) mark(level,d.center,step);

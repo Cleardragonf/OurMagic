@@ -14,6 +14,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.MovementInputUpdateEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -33,6 +34,7 @@ public final class ClientRitualDrawing {
     private static int anchorRadius;
     private static ClientLevel lastLevel;
     private static int clock;
+    private static boolean previousBob;
     private ClientRitualDrawing() {}
 
     public static void accept(RitualDrawingPacket packet) {
@@ -49,12 +51,12 @@ public final class ClientRitualDrawing {
         if(anchor!=null && mc.getCameraEntity()==anchor) {
             mc.setCameraEntity(previousEntity!=null&&previousEntity.level()==mc.level&&!previousEntity.isRemoved()?previousEntity:mc.player);
         }
-        if(previous!=null) mc.options.setCameraType(previous);
+        if(previous!=null) {mc.options.setCameraType(previous);mc.options.bobView().set(previousBob);}
         previous=null; previousEntity=null; anchor=null; anchorCenter=null;
     }
     private static void position(Minecraft mc,View view) {
         if(anchor==null||!view.center().equals(anchorCenter)||anchorRadius!=view.radius()) {
-            if(anchor==null) {previous=mc.options.getCameraType();previousEntity=mc.getCameraEntity();}
+            if(anchor==null) {previous=mc.options.getCameraType();previousEntity=mc.getCameraEntity();previousBob=mc.options.bobView().get();}
             anchor=new ArmorStand(EntityType.ARMOR_STAND,mc.level);
             anchor.setInvisible(true);
             anchor.setNoGravity(true);
@@ -68,6 +70,7 @@ public final class ClientRitualDrawing {
             anchor.xOld=x;anchor.yOld=y;anchor.zOld=z;
             anchor.yRotO=0;anchor.xRotO=pitch;
         }
+        mc.options.bobView().set(false);
         mc.options.setCameraType(CameraType.FIRST_PERSON);
         if(mc.getCameraEntity()!=anchor)mc.setCameraEntity(anchor);
     }
@@ -89,6 +92,11 @@ public final class ClientRitualDrawing {
         var input=event.getInput();
         input.forwardImpulse=0;input.leftImpulse=0;
         input.up=false;input.down=false;input.left=false;input.right=false;input.jumping=false;
+    }
+    @SubscribeEvent
+    public static void cameraAngles(ViewportEvent.ComputeCameraAngles event) {
+        if(anchor==null || Minecraft.getInstance().getCameraEntity()!=anchor)return;
+        event.setYaw(0f);event.setPitch(80f);event.setRoll(0f);
     }
     @SubscribeEvent
     public static void hand(RenderHandEvent event) {
