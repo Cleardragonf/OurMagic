@@ -45,7 +45,7 @@ final class GuideBookContent {
                     "You receive this guide automatically the first time you join a world. Craft another using the shapeless recipe shown opposite."
             ), Visual.GUIDE_RECIPE),
             new Page("Using This Book", "Navigation", List.of(
-                    "The left page contains illustrations or additional text. The right page contains instructions.",
+                    "Both pages can contain illustrations, crafting recipes and instructions. Read from left to right.",
                     "Choose a chapter using the numbered tabs above the book. Hover a tab to see its title.",
                     "Use the < and > buttons to turn pages. Long topics continue automatically onto extra pages.",
                     "The creative tab named OurMagic lists every item and block in the mod.",

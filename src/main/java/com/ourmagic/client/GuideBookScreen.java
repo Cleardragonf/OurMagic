@@ -111,35 +111,31 @@ public class GuideBookScreen extends ResponsiveScreen {
     private void buildSheets() {
         List<List<Sheet>> all=new ArrayList<>();
         for(Chapter c:CHAPTERS){
-            List<Sheet> list=new ArrayList<>();
+            List<Leaf> leaves=new ArrayList<>();
             for(Page p:c.pages()){
                 List<Row> rows=layoutRows(p);
-                List<List<Row>> columns=new ArrayList<>();
                 List<Row> current=new ArrayList<>();
-                int used=0;
+                Visual visual=p.visual();
+                int used=visualHeight(visual);
+                int capacity=TEXT_AREA_H;
                 for(Row row:rows){
                     if(row.text()==null&&current.isEmpty())continue;
                     int needed=row.heading()?row.height()*2:row.height();
-                    if(used+needed>TEXT_AREA_H&&!current.isEmpty()){
-                        trimTrailingGap(current);columns.add(List.copyOf(current));current.clear();used=0;
+                    if(used+needed>capacity&&(visual!=Visual.NONE||!current.isEmpty())){
+                        trimTrailingGap(current);
+                        leaves.add(new Leaf(p,visual,List.copyOf(current)));
+                        current.clear();used=0;visual=Visual.NONE;
                         if(row.text()==null)continue;
                     }
                     current.add(row);used+=row.height();
                 }
                 trimTrailingGap(current);
-                if(!current.isEmpty()||columns.isEmpty())columns.add(List.copyOf(current));
-                boolean illustrated=p.visual()!=Visual.NONE;
-                int stride=illustrated?1:2;
-                int parts=(columns.size()+stride-1)/stride;
-                for(int k=0;k<columns.size();k+=stride){
-                    List<Row> combined=new ArrayList<>();
-                    int split=0;
-                    if(!illustrated&&k+1<columns.size()){combined.addAll(columns.get(k));split=combined.size();combined.addAll(columns.get(k+1));}
-                    else combined.addAll(columns.get(k));
-                    list.add(new Sheet(p,k/stride,parts,List.copyOf(combined),split));
-                }
+                if(!current.isEmpty()||visual!=Visual.NONE)leaves.add(new Leaf(p,visual,List.copyOf(current)));
             }
-            all.add(list);
+            List<Sheet> spreads=new ArrayList<>();
+            for(int k=0;k<leaves.size();k+=2)
+                spreads.add(new Sheet(leaves.get(k),k+1<leaves.size()?leaves.get(k+1):null));
+            all.add(spreads);
         }
         sheets=all;
     }
@@ -182,7 +178,8 @@ public class GuideBookScreen extends ResponsiveScreen {
 
     private static int visualHeight(Visual visual) {
         return switch (visual) {
-            case WAND_SHAPELESS, WAND_COMBINE, WAND_MODIFIER -> 43;
+            case WAND_COMBINE, WAND_MODIFIER -> 43;
+            case WAND_SHAPELESS -> 67;
             case WAND_GRID -> 67;
             case MODIFIER_ITEMS -> 72;
             case SPELLCRAFT_UI -> 135;
@@ -224,7 +221,7 @@ public class GuideBookScreen extends ResponsiveScreen {
                 if (designX >= link.x() && designX < link.x()+link.w() && designY >= link.y() && designY < link.y()+LINE_H) {
                     chapter = 2;
                     List<Sheet> target = sheets.get(chapter);
-                    for (int k=0;k<target.size();k++) if(target.get(k).page().title().equals("Basic Wand")) {page=k;break;}
+                    for (int k=0;k<target.size();k++) if((target.get(k).left().page().title().equals("Basic Wand") || (target.get(k).right()!=null && target.get(k).right().page().title().equals("Basic Wand")))) {page=k;break;}
                     rebuildButtons();
                     return true;
                 }
@@ -245,7 +242,7 @@ public class GuideBookScreen extends ResponsiveScreen {
         int designMouseX = designMouseX(mouseX);
         int designMouseY = designMouseY(mouseY);
         int left = bookLeft();
-        int top = layoutTop();
+        int top = layoutTop() + 26;
         pushResponsivePose(graphics);
         drawBook(graphics, left, top);
         renderLeftPage(graphics, left + LEFT_PAGE_X, top + CONTENT_Y, designMouseX, designMouseY);
@@ -285,18 +282,16 @@ public class GuideBookScreen extends ResponsiveScreen {
     }
 
     private void renderLeftPage(GuiGraphics graphics,int x,int y,int mx,int my) {
-        List<Sheet> list=currentSheets();
-        if(list.isEmpty())return;
-        Sheet sheet=list.get(page);
-        drawPageHeader(graphics,CHAPTERS.get(chapter).title(),sheet.page().visual()==Visual.NONE?"Reading":"Illustrated reference",x,y);
-        if(sheet.page().visual()!=Visual.NONE) {
-            int height=visualHeight(sheet.page().visual());
-            int offset=Math.max(0,(TEXT_AREA_H-height)/2);
-            renderPageVisual(graphics,sheet.page().visual(),x,y+TEXT_TOP+offset,mx,my);
-        } else {
-            drawRows(graphics,sheet.rows(),0,sheet.split(),x,y+TEXT_TOP,mx,my);
-        }
-        drawPageFooter(graphics,"Chapter "+(chapter+1),x,y);
+        if(!currentSheets().isEmpty())renderLeaf(graphics,currentSheets().get(page).left(),x,y,mx,my,page*2+1);
+    }
+
+    private void renderLeaf(GuiGraphics graphics,Leaf leaf,int x,int y,int mx,int my,int number) {
+        if(leaf==null)return;
+        drawPageHeader(graphics,leaf.page().title(),leaf.page().summary(),x,y);
+        int textY=y+TEXT_TOP;
+        if(leaf.visual()!=Visual.NONE)textY=renderPageVisual(graphics,leaf.visual(),x,textY,mx,my);
+        drawRows(graphics,leaf.rows(),0,leaf.rows().size(),x,textY,mx,my);
+        drawPageFooter(graphics,CHAPTERS.get(chapter).title()+" • "+number,x,y);
     }
 
     private void drawRows(GuiGraphics graphics,List<Row> rows,int from,int to,int x,int y,int mx,int my) {
@@ -315,21 +310,8 @@ public class GuideBookScreen extends ResponsiveScreen {
         }
     }
 
-    private void renderRightPage(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
-        List<Sheet> chapterSheets = currentSheets();
-        if (chapterSheets.isEmpty()) {
-            return;
-        }
-        Chapter currentChapter = CHAPTERS.get(chapter);
-        Sheet sheet = chapterSheets.get(Math.min(page, chapterSheets.size() - 1));
-        Page current = sheet.page();
-        String subtitle = sheet.parts() > 1
-                ? current.summary() + "  (" + (sheet.part() + 1) + "/" + sheet.parts() + ")"
-                : current.summary();
-        drawPageHeader(graphics, current.title(), subtitle, x, y);
-
-        drawRows(graphics,sheet.rows(),sheet.split(),sheet.rows().size(),x,y+TEXT_TOP,mouseX,mouseY);
-        drawPageFooter(graphics, currentChapter.title() + " " + (page + 1) + "/" + chapterSheets.size(), x, y);
+    private void renderRightPage(GuiGraphics graphics,int x,int y,int mx,int my) {
+        if(!currentSheets().isEmpty())renderLeaf(graphics,currentSheets().get(page).right(),x,y,mx,my,page*2+2);
     }
 
     private void drawPageHeader(GuiGraphics graphics, String heading, String subheading, int pageX, int pageY) {
@@ -550,7 +532,9 @@ public class GuideBookScreen extends ResponsiveScreen {
     private record Row(FormattedCharSequence text, int color, int height, boolean heading, boolean link) {
     }
 
-    private record Sheet(Page page, int part, int parts, List<Row> rows, int split) {
+    private record Leaf(Page page, Visual visual, List<Row> rows) {}
+
+    private record Sheet(Leaf left, Leaf right) {
     }
 
     private final class BookmarkButton extends Button {
