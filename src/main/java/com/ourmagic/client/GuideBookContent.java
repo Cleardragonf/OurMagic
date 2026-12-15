@@ -371,17 +371,20 @@ final class GuideBookContent {
                     "Arrivals use a safe position near the destination spawn. Bring chalk and return ingredients.",
                     "The realm uses flower forest terrain in this first version. Test in a new disposable world."
             )),
-            new Page("Realm Creation", "Personal dimensions", List.of(
-                    "In the Overworld, cycle Runic Chalk to Realm Creation. Inscribe a radius-8 circle.",
-                    "First opening: north Nether Star, then clockwise Eye of Ender, Diamond Block and Amethyst Block. Leave four slots empty.",
-                    "Aim Warp Target at the center to create and open your personal realm. The first opening costs the spell's MP plus 100.",
-                    "Later openings use an Eye of Ender, Diamond and Amethyst Shard and cost the spell's MP plus 25.",
-                    "You may draw another creation circle to revisit your realm. One realm per creator; eight slots per world."
+            new Page("Realm Creation", "Create a dimension", List.of(
+                    "In the Overworld, inscribe a radius-8 Realm Creation circle.",
+                    "North slot: Nether Star. Next clockwise: Eye of Ender, Diamond Block, Amethyst Block. Slots 5 and 6 are optional generator influences. Leave 7 and 8 empty.",
+                    "Cast Warp Target at the center. Cost: spell MP + 100. A unique Realm Address paper enters your inventory, or drops if full.",
+                    "Every creation has its own dimension ID. Realms persist without mana; only portals need power."
             )),
-            new Page("Returning from Personal Realms", "Travel back", List.of(
-                    "Use a standard Realm Gateway inside the personal realm to return to the Overworld spawn.",
-                    "Bring Runic Chalk and return offerings. Use Warp Target to take villagers through before the caster.",
-                    "Your realm stays saved when the gateway closes. Other travelers can visit through your open portal."
+            new Page("Realm Influences", "Choose terrain", List.of(
+                    "Slot 5 biome: grass plains, sand desert, snow block snowy plains, jungle sapling jungle, mycelium mushroom fields, oak sapling forest, blue ice ice spikes, acacia sapling savanna, cherry sapling cherry grove, cactus badlands.",
+                    "Slot 6 terrain: stone normal, deepslate amplified, feather End-style islands. Empty slots default to plains and normal terrain."
+            )),
+            new Page("Realm Addresses", "Reopen any realm", List.of(
+                    "Use a Realm Gateway circle. Put the address paper in the north slot, then a diamond and amethyst shard clockwise.",
+                    "Cast Warp Target to open a sustained portal. The address is reusable; retrieve it after the gateway closes.",
+                    "A regular gateway with an Eye of Ender instead of an address returns from a created realm to the Overworld."
             )),
             new Page("Sustained Ritual Portals", "Travel together", List.of(
                     "Aim Warp Target at the ritual center to open a glowing gateway instead of teleporting immediately.",

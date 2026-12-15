@@ -12,7 +12,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "12";
+    private static final String PROTOCOL_VERSION = "13";
     private static int packetId;
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
@@ -26,6 +26,8 @@ public final class ModNetwork {
     }
 
     public static void register() {
+        CHANNEL.messageBuilder(RealmDimensionPacket.class,packetId++,NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(RealmDimensionPacket::encode).decoder(RealmDimensionPacket::decode).consumerMainThread(RealmDimensionPacket::handle).add();
         CHANNEL.messageBuilder(RitualMarkingsPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(RitualMarkingsPacket::encode).decoder(RitualMarkingsPacket::decode)
                 .consumerMainThread(RitualMarkingsPacket::handle).add();

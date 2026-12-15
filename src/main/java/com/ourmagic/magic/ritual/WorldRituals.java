@@ -299,8 +299,11 @@ public final class WorldRituals extends SavedData {
         boolean creation=c.design==RitualDesign.REALM_CREATION;
         if(creation && !level.dimension().equals(Level.OVERWORLD))
             return rejected(player,"Realm Creation must be performed in the Overworld.");
-        RealmClaims claims=creation?RealmClaims.get(level.getServer()):null;
-        boolean newRealm=creation&&claims.slot(player.getUUID())<0;
+        var address=RealmWorlds.address(c.offerings.get(0).portion(1));
+        boolean newRealm=creation;
+        if(creation&&!sustained)return rejected(player,"Use Warp Target to create a realm.");
+        if(creation&&data.gateways.values().stream().anyMatch(p->p.caster.equals(player.getUUID())))
+            return rejected(player,"You already sustain a ritual portal.");
         int cost=Math.max(1,baseMana)+(summon?10:c.design==RitualDesign.LOCATION_PORTAL?15:newRealm?100:25);
         PlayerMana mana=PlayerMana.get(player);
         if(!player.getAbilities().instabuild&&!mana.has(cost)) return rejected(player,"Ritual requires "+cost+" MP.");
@@ -333,27 +336,45 @@ public final class WorldRituals extends SavedData {
                     if(safeArrival(level,player,candidate)) {arrival=candidate;break;}
                 }
             } else if(creation) {
-                if(newRealm) {
-                    if(!plain(c.offerings.get(0).portion(2),Items.NETHER_STAR,1)
-                            ||!plain(c.offerings.get(1).portion(2),Items.ENDER_EYE,1)
-                            ||!plain(c.offerings.get(2).portion(2),Items.DIAMOND_BLOCK,1)
-                            ||!plain(c.offerings.get(3).portion(2),Items.AMETHYST_BLOCK,1)||!emptyAfter(c,4))
-                        return rejected(player,"Creation: north nether star, next eye of ender, diamond block, amethyst block. Other slots empty.");
-                } else if(!plain(c.offerings.get(0).portion(2),Items.ENDER_EYE,1)
-                        ||!plain(c.offerings.get(1).portion(2),Items.DIAMOND,1)
+                if(!plain(c.offerings.get(0).portion(2),Items.NETHER_STAR,1)
+                        ||!plain(c.offerings.get(1).portion(2),Items.ENDER_EYE,1)
+                        ||!plain(c.offerings.get(2).portion(2),Items.DIAMOND_BLOCK,1)
+                        ||!plain(c.offerings.get(3).portion(2),Items.AMETHYST_BLOCK,1)||!emptyAfter(c,6))
+                    return rejected(player,"Creation: star, eye, diamond block, amethyst block, optional biome and terrain offerings.");
+                var profile=RealmWorlds.profile(c.offerings.get(4).portion(1),c.offerings.get(5).portion(1));
+                if(profile==null)return rejected(player,"Unknown biome or terrain offering. See Guidebook.");
+                try{
+                    destination=RealmWorlds.create(level.getServer(),profile);
+                }catch(RuntimeException failure){
+                    OurMagic.LOGGER.error("Realm creation failed",failure);
+                    return rejected(player,"Realm creation failed; see server log.");
+                }
+                // Creation is committed independently of whether a safe portal landing exists.
+                ItemStack paper=RealmWorlds.paper(destination.dimension(),profile);
+                if(!player.getInventory().add(paper))player.drop(paper,false);
+                if(!player.getAbilities().instabuild)mana.spend(cost);
+                for(OfferingSlot slot:c.offerings)slot.clear();
+                data.setDirty();ModNetwork.syncMana(player,mana);
+                arrival=realmSpawn(destination,player);
+                if(arrival==null){
+                    data.syncMarkings(level);
+                    player.displayClientMessage(Component.literal("Realm created; address issued. No safe landing found. Reopen with a Realm Gateway."),true);
+                    return Optional.of(true);
+                }
+            } else if(address!=null) {
+                if(!plain(c.offerings.get(1).portion(2),Items.DIAMOND,1)
                         ||!plain(c.offerings.get(2).portion(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
-                    return rejected(player,"Reopen: north eye of ender, next diamond, next amethyst shard. Other slots empty.");
-                int slot=newRealm?claims.availableSlot():claims.slot(player.getUUID());
-                if(slot<0)return rejected(player,"All personal realm slots are claimed.");
-                destination=level.getServer().getLevel(RealmClaims.key(slot));
-                if(destination==null)return rejected(player,"Personal realm dimension is unavailable.");
+                    return rejected(player,"Address gateway: address paper, diamond, amethyst shard.");
+                destination=level.getServer().getLevel(address);
+                if(destination==null)return rejected(player,"Unknown or unavailable realm address.");
+                if(destination==level)return rejected(player,"You are already in that realm.");
                 arrival=realmSpawn(destination,player);
             } else {
                 if(!plain(c.offerings.get(0).portion(2),Items.ENDER_EYE,1)||!plain(c.offerings.get(1).portion(2),Items.DIAMOND,1)
                         ||!plain(c.offerings.get(2).portion(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
                     return rejected(player,"Realm: north eye of ender, next diamond, next amethyst; other slots empty.");
                 ResourceKey<Level> realm=ResourceKey.create(Registries.DIMENSION,new ResourceLocation(OurMagic.MOD_ID,"arcane_realm"));
-                destination=level.getServer().getLevel((level.dimension().equals(realm)||RealmClaims.isPersonal(level.dimension()))?Level.OVERWORLD:realm);
+                destination=level.getServer().getLevel((level.dimension().equals(realm)||RealmClaims.isPersonal(level.dimension())||RealmWorlds.isCreated(level.dimension()))?Level.OVERWORLD:realm);
                 if(destination==null) return rejected(player,"Arcane realm not available in this world.");
                 BlockPos spawn=destination.getSharedSpawnPos();
                 destination.getChunk(spawn);
@@ -371,10 +392,8 @@ public final class WorldRituals extends SavedData {
                     return rejected(player,"You already sustain a ritual portal.");
                 if(destination==level && arrival.distSqr(c.center)<(c.design.radius+2)*(c.design.radius+2))
                     return rejected(player,"Destination is too close to this circle.");
-                if(newRealm && !claims.claim(player.getUUID(),destination.dimension()))
-                    return rejected(player,"Realm claim could not be saved.");
-                if(!player.getAbilities().instabuild) mana.spend(cost);
-                for(int i=0;i<c.offerings.size();i++) if(!(c.design==RitualDesign.LOCATION_PORTAL&&i==0)) c.offerings.get(i).clear();
+                if(!creation&&!player.getAbilities().instabuild) mana.spend(cost);
+                for(int i=0;i<c.offerings.size();i++) if(!((c.design==RitualDesign.LOCATION_PORTAL||address!=null)&&i==0)) c.offerings.get(i).clear();
                 data.gateways.put(c.center,new Gateway(player.getUUID(),destination.dimension(),arrival,level.getGameTime()+20));
                 data.circles.put(c.center,new Circle(c.center,c.design,c.owner,c.state.activate(),c.offerings));
                 data.setDirty(); ModNetwork.syncMana(player,mana); data.syncMarkings(level);
@@ -384,10 +403,9 @@ public final class WorldRituals extends SavedData {
             player.teleportTo(destination,arrival.getX()+.5,arrival.getY(),arrival.getZ()+.5,player.getYRot(),player.getXRot());
             if(player.level()!=destination || player.distanceToSqr(arrival.getX()+.5,arrival.getY(),arrival.getZ()+.5)>1)
                 return rejected(player,"Teleport did not complete; offerings retained.");
-            if(newRealm) claims.claim(player.getUUID(),destination.dimension());
         }
         if(!player.getAbilities().instabuild) mana.spend(cost);
-        for(int i=0;i<c.offerings.size();i++) if(!(c.design==RitualDesign.LOCATION_PORTAL&&i==0)) c.offerings.get(i).clear();
+        for(int i=0;i<c.offerings.size();i++) if(!((c.design==RitualDesign.LOCATION_PORTAL||address!=null)&&i==0)) c.offerings.get(i).clear();
         RitualCircleState next=c.state.activate().complete();
         if(next.state()==RitualCircleState.State.CONSUMED) data.circles.remove(c.center);
         else data.circles.put(c.center,new Circle(c.center,c.design,c.owner,next,c.offerings));
