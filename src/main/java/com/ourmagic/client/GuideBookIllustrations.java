@@ -151,6 +151,50 @@ final class GuideBookIllustrations {
                 hit(mx,my,x+109,y+62,96,15,tooltip,"Make Diagram","Craft a ward diagram for installation.");
                 return y+100;
             }
+            case RITUAL_MAP -> {
+                board(g,x,y,212,100);
+                int cx=x+106,cy=y+48;
+                for(int a=0;a<360;a+=3) {
+                    double t=Math.toRadians(a);
+                    for(int r:new int[]{34,40}) dot(g,cx+(int)(r*Math.cos(t)),cy+(int)(r*Math.sin(t)),WHITE);
+                }
+                for(int n=0;n<4;n++) {
+                    double t=n*Math.PI/2-Math.PI/2;
+                    int sx=cx+(int)Math.round(26*Math.cos(t)),sy=cy+(int)Math.round(26*Math.sin(t));
+                    ArcaneUi.border(g,sx-6,sy-6,13,13,n==0?GOLD:CYAN);
+                    center(g,f,Integer.toString(n+1),sx,sy-4,WHITE);
+                    hit(mx,my,sx-7,sy-7,15,15,tooltip,"Slot "+(n+1),n==0?"North: first offering":"Clockwise offering");
+                }
+                dot(g,cx,cy,PURPLE);
+                hit(mx,my,cx-5,cy-5,11,11,tooltip,"Activation","Aim at center floor block.");
+                center(g,f,"North / slot 1",cx,y+3,GOLD);
+                center(g,f,"Cast at center",cx,y+89,WHITE);
+                return y+108;
+            }
+            case UTILITY_MAP -> {
+                board(g,x,y,212,92);
+                tile(g,f,x+8,y+15,56,48,"A to B",CYAN);
+                center(g,f,">",x+73,y+35,GOLD);
+                tile(g,f,x+82,y+15,52,48,"Store",GOLD);
+                center(g,f,">",x+144,y+35,GOLD);
+                tile(g,f,x+153,y+15,51,48,"Restore",GREEN);
+                center(g,f,"COPY / PACK > PASTE / UNPACK",x+106,y+75,WHITE);
+                hit(mx,my,x+8,y+15,56,48,tooltip,"Selection","Cast at both corners.");
+                hit(mx,my,x+82,y+15,52,48,tooltip,"Storage","Schematic or Magical Chest.");
+                hit(mx,my,x+153,y+15,51,48,tooltip,"Destination","Clear the previewed area.");
+                return y+100;
+            }
+            case CREATION_MAP -> {
+                board(g,x,y,212,92);
+                tile(g,f,x+8,y+15,62,50,"Material",CYAN);
+                tile(g,f,x+75,y+15,62,50,"Geometry",GOLD);
+                tile(g,f,x+142,y+15,62,50,"Sustain",GREEN);
+                center(g,f,"Choose > Preview > Cast",x+106,y+77,WHITE);
+                hit(mx,my,x+8,y+15,62,50,tooltip,"Material","Place, dig or fill; inventory or magic.");
+                hit(mx,my,x+75,y+15,62,50,tooltip,"Geometry","Shape, size and direction.");
+                hit(mx,my,x+142,y+15,62,50,tooltip,"Sustain","Speed, movement and fallback.");
+                return y+100;
+            }
             default -> { return y; }
         }
     }

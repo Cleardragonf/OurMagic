@@ -16,7 +16,7 @@ final class GuideBookContent {
         WAND_MODIFIER,
         MODIFIER_ITEMS,
         SPELLCRAFT_UI, SPELLCRAFT_RECIPE, SPELLCRAFT_OUTPUTS, SHAPE_MAP,
-        GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI
+        GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI, RITUAL_MAP, UTILITY_MAP, CREATION_MAP
     }
 
     record Page(String title, String summary, List<String> lines, Visual visual) {
@@ -308,6 +308,73 @@ final class GuideBookContent {
                     "Using its knowledge in Spellcraft costs 25 charge.",
                     "Place the Grimoire on a Lectern and it recharges 5 charge per second.",
                     "Right-click the lectern with an empty hand to take it back."
+            ))
+        )),
+        new Chapter("Creation Magic", "Build and excavate", List.of(
+            new Page("Creation Spells", "Place / Dig / Fill", List.of(
+                    "Creation spells use sustained casting to build or excavate a selected shape.",
+                    "Use the Creation designer in Spellcraft to choose material, source, shape, dimensions and direction.",
+                    "Inventory source uses carried materials; magic source conjures permitted blocks.",
+                    "Default speed is one block per second. Preview the target geometry before casting."
+            ), Visual.CREATION_MAP),
+            new Page("Working Safely", "Materials and cancellation", List.of(
+                    "Inventory excavation uses appropriate harvesting tools and can collect containers and bucket liquids.",
+                    "Cast again or use /ourmagic cancelcast to stop a sustained spell.",
+                    "Limits: 16 blocks per axis and 1024 cells per recipe. Permissions and material checks still apply."
+            ))
+        )),
+        new Chapter("Utility Magic", "Copy and relocate", List.of(
+            new Page("Copy and Paste", "Blueprints", List.of(
+                    "COPY + Target: cast at corner A, then corner B, with paper in your inventory.",
+                    "The schematic records the structure's block states. PASTE + Target uses inventory materials and spends a schematic use.",
+                    "Hold the schematic in your offhand or carry one unambiguous schematic."
+            ), Visual.UTILITY_MAP),
+            new Page("Pack and Unpack", "Move a structure", List.of(
+                    "PACK + Target: select corners A and B, then cast at an empty Magical Chest outside the selected region.",
+                    "UNPACK + Target: aim at the packed chest and clear the indicated destination.",
+                    "The animated blocks travel into or out of the chest. Limits: 32 per axis, 4096 cells.",
+                    "Test valuable container relocation in a disposable world first."
+            ))
+        )),
+        new Chapter("Ritual Magic", "Chalk, offerings and activation", List.of(
+            new Page("Runic Chalk", "Draw on a dry floor", List.of(
+                    "Craft bone meal + calcite + amethyst shard (shapeless).",
+                    "Sneak + right-click the floor to cycle designs. Right-click to preview, then repeat to inscribe.",
+                    "The player follows the drawing path. Sneak to cancel. Water, rain and broken floor can ruin a circle.",
+                    "The owner places one item with right-click, a stack with sneak + right-click. Empty hand retrieves."
+            )),
+            new Page("Transmutation", "Reusable equivalent exchange", List.of(
+                    "North slot: one plain output sample. Remaining slots: plain input materials of exact equivalent value.",
+                    "Cast TRANSMUTE + Block at the center floor block. The sample remains; inputs become the output.",
+                    "TV: copper/amethyst 16, iron 32, gold 64, emerald 256, diamond 512.",
+                    "Mana = spell cost + one MP per 64 TV (rounded up)."
+            ), Visual.RITUAL_MAP),
+            new Page("Summoning", "One successful use", List.of(
+                    "North: one bone (skeleton), rotten flesh (zombie), leather (wolf), or iron block (iron golem).",
+                    "East: amethyst shard. South: glowstone dust. West: paper. One of each.",
+                    "Aim at the center and cast Summon Undead, Beast, Guardian or Random + Point, matching the essence.",
+                    "The creature lasts 30 seconds. The circle and offerings are consumed on success."
+            ), Visual.RITUAL_MAP),
+            new Page("Location Portal", "Reusable direct travel", List.of(
+                    "First (north) slot: one lodestone-bound compass in the current dimension.",
+                    "Next clockwise: ender pearl, then amethyst shard. Leave other slots empty.",
+                    "Aim at the center and cast WARP + Self. Destination lodestone must be loaded with safe adjacent space.",
+                    "The compass remains; the pearl and shard are consumed. This is direct travel, not a standing portal."
+            )),
+            new Page("Realm Gateway", "Three successful uses", List.of(
+                    "First (north) slot: eye of ender. Next clockwise: diamond, then amethyst shard. Leave other slots empty.",
+                    "Aim at the center and cast WARP + Self. Travels to the Arcane Realm, or back to the Overworld from that realm.",
+                    "Arrivals use a safe position near the destination spawn. Bring chalk and return ingredients.",
+                    "The realm uses flower forest terrain in this first version. Test in a new disposable world."
+            )),
+            new Page("Ritual Commands", "Operator testing", List.of(
+                    "/give @s ourmagic:runic_chalk 1",
+                    "/ourmagic spellwand transmute@block",
+                    "/ourmagic spellwand summon_undead@point",
+                    "/ourmagic spellwand summon_beast@point",
+                    "/ourmagic spellwand summon_guardian@point",
+                    "/ourmagic spellwand warp@self",
+                    "! Ritual activation is an experimental feature; verify before using valuable materials."
             ))
         )),
         new Chapter("Magic Energy", "Power network", List.of(

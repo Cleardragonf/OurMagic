@@ -203,7 +203,8 @@ public class GuideBookScreen extends ResponsiveScreen {
             case MODIFIER_ITEMS -> 72;
             case SPELLCRAFT_UI -> 135;
             case SPELLCRAFT_RECIPE, SPELLCRAFT_OUTPUTS, SHAPE_MAP -> 94;
-            case GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI -> 100;
+            case GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI, UTILITY_MAP, CREATION_MAP -> 100;
+            case RITUAL_MAP -> 108;
             case NONE -> 0;
         };
     }
@@ -412,7 +413,7 @@ public class GuideBookScreen extends ResponsiveScreen {
             case WAND_MODIFIER -> renderWandModifier(graphics, x, y);
             case MODIFIER_ITEMS -> renderModifierItems(graphics, x, y, mouseX, mouseY);
             case SPELLCRAFT_UI, SPELLCRAFT_RECIPE, SPELLCRAFT_OUTPUTS, SHAPE_MAP,
-                    GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI ->
+                    GRIMOIRE_UI, WAND_UPGRADE_UI, PLAYER_UPGRADE_UI, WARD_CRAFTER_UI, RITUAL_MAP, UTILITY_MAP, CREATION_MAP ->
                     GuideBookIllustrations.render(graphics, font, visual, x + TEXT_X, y, mouseX, mouseY,
                             tooltip -> hoveredTooltip = tooltip);
             case NONE -> y;
