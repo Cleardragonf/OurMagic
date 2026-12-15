@@ -155,8 +155,7 @@ final class GuideBookContent {
                     "Each wand has six hot slots for the spells you use most.",
                     "Press 1-6 while holding a wand (either hand) to select the spell assigned to that slot. Your hotbar selection does not change.",
                     "Hold Shift to free the mouse cursor over the wand HUD. Click a spell in the list to pick it, then click a numbered slot to assign it. Clicking a slot with nothing picked selects that slot's spell.",
-                    "Drag the spell list or its scrollbar to scroll. Release Shift to return to normal camera control.",
-                    "While a Scrying vision is active, keys 1-4 become Previous, Next, Renew and Exit."
+                    "Drag the spell list or its scrollbar to scroll. Release Shift to return to normal camera control."
             )),
             new Page("Focus Cast", "Careful aiming", List.of(
                     "Hold Alt, then hold right-click with a wand to begin a Focus cast.",
@@ -173,7 +172,7 @@ final class GuideBookContent {
                     "Chants are consumed by the cast. Esc cancels. Switching away from the wand cancels."
             )),
             new Page("Spell Safety", "Allies and summons", List.of(
-                    "Allied players are protected from your hostile spells. Manage allies with /ourmagic ally (see Commands).",
+                    "Allied players are protected from your hostile spells. Manage allies with `/ourmagic ally` (see Commands).",
                     "Your summons never target you or your current allies, and friendly fire from summon-owned projectiles is blocked.",
                     "Ally status is checked live: removing an ally makes them a normal target again."
             ))
@@ -315,7 +314,7 @@ final class GuideBookContent {
             ), Visual.CREATION_MAP),
             new Page("Working Safely", "Materials and cancellation", List.of(
                     "Inventory excavation uses appropriate harvesting tools and can collect containers and bucket liquids.",
-                    "Cast again or use /ourmagic cancelcast to stop a sustained spell.",
+                    "Cast again or use `/ourmagic cancelcast` to stop a sustained spell.",
                     "Limits: 16 blocks per axis and 1024 cells per recipe. Permissions and material checks still apply."
             ))
         )),
@@ -364,12 +363,12 @@ final class GuideBookContent {
                     "The realm uses flower forest terrain in this first version. Test in a new disposable world."
             )),
             new Page("Ritual Commands", "Operator testing", List.of(
-                    "/give @s ourmagic:runic_chalk 1",
-                    "/ourmagic spellwand transmute@block",
-                    "/ourmagic spellwand summon_undead@point",
-                    "/ourmagic spellwand summon_beast@point",
-                    "/ourmagic spellwand summon_guardian@point",
-                    "/ourmagic spellwand warp@self",
+                    "`/give @s ourmagic:runic_chalk 1`",
+                    "`/ourmagic spellwand transmute@block`",
+                    "`/ourmagic spellwand summon_undead@point`",
+                    "`/ourmagic spellwand summon_beast@point`",
+                    "`/ourmagic spellwand summon_guardian@point`",
+                    "`/ourmagic spellwand warp@self`",
                     "! Ritual activation is an experimental feature; verify before using valuable materials."
             ))
         )),
@@ -587,7 +586,7 @@ final class GuideBookContent {
                     "Use the selection screen to choose a mark."
             )),
             new Page("Allies", "Friend lists", List.of(
-                    "Use /ourmagic ally add <player> to mark a player as your ally. This works for everyone.",
+                    "Use `/ourmagic ally add <player>` to mark a player as your ally. This works for everyone.",
                     "Allies are protected from your hostile spells and your summons."
             ))
         )),
@@ -775,14 +774,14 @@ final class GuideBookContent {
         )),
         new Chapter("Commands & Help", "Admin and FAQ", List.of(
             new Page("Player Commands", "Everyone", List.of(
-                    "/ourmagic ally list | add <player> | remove <player> | clear (also mark / unmark).",
+                    "`/ourmagic ally list | add <player> | remove <player> | clear` (also mark / unmark).",
                     "Most other commands need operator permission (level 2)."
             )),
             new Page("Admin Commands", "Operators", List.of(
-                    "/ourmagic wand [player] and /ourmagic give wand [player]: give a random wand.",
-                    "/ourmagic adminwand, /ourmagic spellwand <spell>, /ourmagic arcane_book [strong].",
-                    "/ourmagic ward stone | converter | rf_generator | tuner | perimeter <count> | paper <spell> | diagram <spell>.",
-                    "/ourmagic ward apply | clear | info | outline | biome | charge | link | unlink | count <pos ...>."
+                    "`/ourmagic wand [player]` and `/ourmagic give wand [player]`: give a random wand.",
+                    "`/ourmagic adminwand`, `/ourmagic spellwand <spell>`, `/ourmagic arcane_book [strong]`.",
+                    "`/ourmagic ward stone | converter | rf_generator | tuner | perimeter <count> | paper <spell> | diagram <spell>`.",
+                    "`/ourmagic ward apply | clear | info | outline | biome | charge | link | unlink | count <pos ...>`."
             )),
             new Page("Troubleshooting", "Common questions", List.of(
                     "# A spell will not cast",

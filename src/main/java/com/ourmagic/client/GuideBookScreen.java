@@ -160,7 +160,7 @@ public class GuideBookScreen extends ResponsiveScreen {
                 text=Component.literal(raw.substring(2)).withStyle(ChatFormatting.UNDERLINE);
                 color=PURPLE;
             } else {
-                text = Component.literal("• " + raw);
+                text = styledGuideText(raw.startsWith("`/") ? raw : "• " + raw);
             }
             for (FormattedCharSequence wrapped : font.split(text, TEXT_W)) {
                 rows.add(new Row(wrapped, color, LINE_H, heading, link));
@@ -170,6 +170,19 @@ public class GuideBookScreen extends ResponsiveScreen {
             }
         }
         return rows;
+    }
+
+    // Backtick-delimited commands retain their style even when Minecraft wraps the line.
+    private static final net.minecraft.network.chat.Style CODE_STYLE=net.minecraft.network.chat.Style.EMPTY
+            .withColor(0xFF51246B).withFont(new net.minecraft.resources.ResourceLocation("minecraft","uniform"));
+    private static Component styledGuideText(String raw) {
+        net.minecraft.network.chat.MutableComponent out=Component.empty();
+        String[] parts=raw.split("`",-1);
+        for(int i=0;i<parts.length;i++){
+            if(parts[i].isEmpty())continue;
+            out.append(i%2==1?Component.literal(parts[i]).withStyle(CODE_STYLE):Component.literal(parts[i]));
+        }
+        return out;
     }
 
     private static int visualHeight(Visual visual) {
@@ -320,6 +333,21 @@ public class GuideBookScreen extends ResponsiveScreen {
         for(int k=from;k<to;k++){
             Row row=rows.get(k);
             if(row.text()!=null){
+                // Draw a subtle code background only behind the styled command runs.
+                final int rowY=y;
+                final int[] pen={x+TEXT_X};
+                final int[] runStart={-1};
+                row.text().accept((index,style,cp)->{
+                    boolean code=style.getFont().equals(CODE_STYLE.getFont());
+                    if(code&&runStart[0]<0)runStart[0]=pen[0];
+                    if(!code&&runStart[0]>=0){
+                        graphics.fill(runStart[0]-1,rowY-1,pen[0]+1,rowY+9,0x225B147F);
+                        runStart[0]=-1;
+                    }
+                    pen[0]+=font.width(Component.literal(new String(Character.toChars(cp))).withStyle(style));
+                    return true;
+                });
+                if(runStart[0]>=0)graphics.fill(runStart[0]-1,rowY-1,pen[0]+1,rowY+9,0x225B147F);
                 graphics.drawString(font,row.text(),x+TEXT_X,y,row.color(),false);
                 if(row.link()){
                     int w=font.width(row.text());
