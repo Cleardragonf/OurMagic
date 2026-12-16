@@ -30,6 +30,11 @@ public final class ModItems {
     public static final RegistryObject<Item> SPELL_FOCUS = ITEMS.register("spell_focus", () -> new SpellFocusItem(new Item.Properties()));
     public static final RegistryObject<Item> GRIMOIRE = ITEMS.register("grimoire", () -> new GrimoireItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> GUIDE_BOOK = ITEMS.register("guide_book", () -> new GuideBookItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> GUIDE_BOOK_2 = ITEMS.register("guide_book_2", () -> new GuideBookItem(new Item.Properties().stacksTo(1), 1));
+    public static final RegistryObject<Item> GUIDE_BOOK_3 = ITEMS.register("guide_book_3", () -> new GuideBookItem(new Item.Properties().stacksTo(1), 2));
+    public static final RegistryObject<Item> GUIDE_BOOK_4 = ITEMS.register("guide_book_4", () -> new GuideBookItem(new Item.Properties().stacksTo(1), 3));
+    public static final RegistryObject<Item> GUIDE_BOOK_5 = ITEMS.register("guide_book_5", () -> new GuideBookItem(new Item.Properties().stacksTo(1), 4));
+    public static final RegistryObject<Item> GUIDE_BOOK_6 = ITEMS.register("guide_book_6", () -> new GuideBookItem(new Item.Properties().stacksTo(1), 5));
     public static final RegistryObject<Item> WARD_BOOK = ITEMS.register("ward_book", () -> new WardBookItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> WARD_TUNER = ITEMS.register("ward_tuner", () -> new WardTunerItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> WARD_DIAGRAM = ITEMS.register("ward_diagram", () -> new WardDiagramItem(new Item.Properties().stacksTo(1)));
