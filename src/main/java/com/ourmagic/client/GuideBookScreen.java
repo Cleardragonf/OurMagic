@@ -58,8 +58,10 @@ public class GuideBookScreen extends ResponsiveScreen {
     private List<Component> hoveredTooltip = List.of();
     private List<List<Sheet>> sheets = List.of();
 
-    private GuideBookScreen() {
-        super(Component.literal("OurMagic Guide"), RESPONSIVE_WIDTH, HEIGHT);
+    private GuideBookScreen(int volume) {
+        super(Component.literal(GuideVolumes.ALL.get(volume).label()), RESPONSIVE_WIDTH, HEIGHT);
+        volumeIndex=volume;
+        CHAPTERS=GuideVolumes.ALL.get(volume).chapters();
     }
 
     @Override
@@ -70,7 +72,11 @@ public class GuideBookScreen extends ResponsiveScreen {
     }
 
     public static void open() {
-        Minecraft.getInstance().setScreen(new GuideBookScreen());
+        open(0);
+    }
+
+    public static void open(int volume) {
+        Minecraft.getInstance().setScreen(new GuideBookScreen(volume));
     }
 
     @Override
@@ -90,9 +96,6 @@ public class GuideBookScreen extends ResponsiveScreen {
         });
         bookmark.setTooltip(Tooltip.create(Component.literal("Choose chapter")));
         addRenderableWidget(bookmark);
-        addRenderableWidget(ArcaneButton.arcane(Component.literal("Library"), b -> {
-            chapterMenu=true; volumeMenu=true; menuSelection=volumeIndex;
-        }).bounds(left + WIDTH / 2 - 122, top + HEIGHT - 27, 82, 20).build());
 
         addRenderableWidget(new PageArrowButton(left + 44, top + HEIGHT - 25, false, b -> {
             previousPage();
