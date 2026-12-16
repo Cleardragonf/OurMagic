@@ -36,7 +36,7 @@ public class ArcaneBookshelfEntity extends BlockEntity {
     }
     public void dropBooks(){for(int i=0;i<6;i++){ItemStack s=books.set(i,ItemStack.EMPTY);if(!s.isEmpty())Block.popResource(level,worldPosition,s);}setChanged();}
     @Override protected void saveAdditional(CompoundTag tag){super.saveAdditional(tag);ContainerHelper.saveAllItems(tag,books);}
-    @Override public void load(CompoundTag tag){super.load(tag);books.clear();ContainerHelper.loadAllItems(tag,books);}
+    @Override public void load(CompoundTag tag){super.load(tag);for(int i=0;i<6;i++)books.set(i,ItemStack.EMPTY);ContainerHelper.loadAllItems(tag,books);}
     @Override public CompoundTag getUpdateTag(){return saveWithoutMetadata();}
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){return ClientboundBlockEntityDataPacket.create(this);}
 }
