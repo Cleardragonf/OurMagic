@@ -9,7 +9,7 @@ import java.util.List;
  */
 final class GuideBookContent {
     enum Visual {
-        NONE, PREVIEW_SELF, PREVIEW_TARGET, PREVIEW_AREA, KNOWLEDGE_ITEM, SPELL_PAPER_ITEM, WIZARD_TRADES, MANA_SOURCES, BATTERY_NETWORK,
+        NONE, PREVIEW_SELF, PREVIEW_TARGET, PREVIEW_AREA, KNOWLEDGE_ITEM, SPELL_PAPER_ITEM, WIZARD_TRADES, MANA_SOURCES, BATTERY_NETWORK, WARD_NETWORK, WARD_SHAPES,
         WAND_SHAPELESS,
         WAND_GRID,
         WAND_COMBINE,
@@ -482,19 +482,15 @@ final class GuideBookContent {
             ))
         )),
         new Chapter("Ward Core", "Permanent wards", List.of(
-            new Page("Crafting a Ward Crafter", "Shaped crafting recipe", List.of(
-                    "Use a crafting table. Arrange the ingredients exactly as shown.",
-                    "Hover any ingredient or the result to see its item name."
-            ), Visual.WARD_CRAFTER_RECIPE),
             new Page("Ward Stone", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "ward_stone"),
             new Page("Ward Stones", "The Ward Core", List.of(
-                    "A Ward Stone is the Ward Core of the stones touching it. Up to 128 touching stones form one multiblock.",
+                    "Place Ward Stones so their faces touch. Up to 128 connected stones form one shared Ward Core.",
                     "Craft with Amethyst Shards, Pulse Talismans and Crying Obsidian.",
                     "# One stone gives",
                     "4 module slots, radius 8, and 100,000 Magic Flow capacity per type.",
                     "# Each extra touching stone adds",
                     "+1 module slot, +2 maximum radius (cap 15) and +100,000 capacity per type."
-            )),
+            ), Visual.WARD_NETWORK),
             new Page("Ward Core Screen", "Managing a ward", List.of(
                     "Right-click the core with an empty hand. Hover each control in this illustration to learn its purpose."
             ), Visual.WARD_CORE_UI),
@@ -504,7 +500,7 @@ final class GuideBookContent {
                     "Custom: an X/Z polygon from linked Ward Perimeter Stones. Radius sets the vertical reach.",
                     "Sphere and Cube need no perimeter stones.",
                     "Biome-changing modules obey the true shape, not its bounding box."
-            )),
+            ), Visual.WARD_SHAPES),
             new Page("Ward Tuner", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "ward_tuner"),
             new Page("Ward Perimeter Stone", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "ward_perimeter_stone"),
             new Page("Perimeter & Tuner", "Custom territories", List.of(
@@ -513,23 +509,11 @@ final class GuideBookContent {
                     "Click a linked stone again to unlink it.",
                     "Right-click air with the tuner to switch between PERIMETER and CAMOUFLAGE SELECT modes."
             )),
-            new Page("Ward Crafter", "Making Diagrams", List.of(
-                    "Craft the Ward Crafter using the recipe at the beginning of this chapter, place it, and open it.",
-                    "Pick one or more effects. Trigger effects also ask for a target filter value such as a player or mob.",
-                    "Press Make Ward Diagram. The reagents are taken from your inventory when it succeeds, like Spellcraft.",
-                    "Environmental effects need no target."
-            )),
             new Page("Installing Modules", "Using Diagrams", List.of(
                     "Hold the Diagram and right-click the Ward Core.",
                     "The Diagram is used up. Reinstalling the same module keeps its level.",
                     "A core can hold as many modules as it has slots.",
                     "Modules can be disabled, re-enabled or removed from the Ward Core screen."
-            )),
-            new Page("Ward Mana", "Powering a ward", List.of(
-                    "Wards draw directly from elemental mana stored in the Ward Core: Arcane, Dark, Fire, Water, Earth, Life and Storm. There is no universal MF tax.",
-                    "Each module has a mana recipe based on what it does. Simple wards may use one type; complex wards can require two or three types at once.",
-                    "RF through a Magic Flow Converter becomes Arcane ward mana. Typed Magic Energy delivered through the network keeps its original element.",
-                    "If required mana runs out, that module stops working. The Ward Book lists each module's exact passive and activation recipe."
             )),
             new Page("Module Levels", "Scaling", List.of(
                     "Scalable modules start at Lv.1 and have no gameplay cap. The + button works while the core has enough capacity for the increased elemental mana requirement.",
@@ -537,6 +521,22 @@ final class GuideBookContent {
                     "Spell power: x(1 + 0.12 x square root of (level - 1)), so returns diminish gently.",
                     "Many effects scale a specific property: drain, weakening strength, healing, growth speed or alarm response.",
                     "Binary protections stay at Lv.1 because they have nothing to strengthen."
+            )),
+            new Page("Ward Mana", "Powering a ward", List.of(
+                    "Wards draw directly from elemental mana stored in the Ward Core: Arcane, Dark, Fire, Water, Earth, Life and Storm. There is no universal MF tax.",
+                    "Each module has a mana recipe based on what it does. Simple wards may use one type; complex wards can require two or three types at once.",
+                    "RF through a Magic Flow Converter becomes Arcane ward mana. Typed Magic Energy delivered through the network keeps its original element.",
+                    "If required mana runs out, that module stops working. The Ward Book lists each module's exact passive and activation recipe."
+            )),
+            new Page("Crafting a Ward Crafter", "Shaped crafting recipe", List.of(
+                    "Use a crafting table. Arrange the ingredients exactly as shown.",
+                    "Hover any ingredient or the result to see its item name."
+            ), Visual.WARD_CRAFTER_RECIPE),
+            new Page("Ward Crafter", "Making Diagrams", List.of(
+                    "Craft the Ward Crafter using the recipe on the previous page, place it, and open it.",
+                    "Pick one or more effects. Trigger effects also ask for a target filter value such as a player or mob.",
+                    "Press Make Ward Diagram. The ingredients are taken from your inventory when it succeeds, like Spellcraft.",
+                    "Environmental effects need no target."
             )),
             new Page("Offline Owners", "Persistence", List.of(
                     "Permanent wards keep working while their owner is offline.",
