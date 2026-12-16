@@ -227,6 +227,8 @@ public class GuideBookScreen extends ResponsiveScreen {
             case PREVIEW_SELF, PREVIEW_TARGET, PREVIEW_AREA -> 124;
             case KNOWLEDGE_ITEM, SPELL_PAPER_ITEM -> 64;
             case WIZARD_TRADES -> 108;
+            case MANA_SOURCES -> 198;
+            case BATTERY_NETWORK -> 72;
             case NONE -> 0;
         };
     }
@@ -416,6 +418,7 @@ public class GuideBookScreen extends ResponsiveScreen {
     private int renderLeafVisual(GuiGraphics graphics,Leaf leaf,int x,int y,int mx,int my){
         if(leaf.visual()==Visual.RECIPE)return renderLiveRecipe(graphics,x,y,leaf.page().recipeId());
         if(leaf.visual()==Visual.WIZARD_TRADES)return renderWizardTrades(graphics,x,y,Integer.parseInt(leaf.page().recipeId()));
+        if(leaf.visual()==Visual.MANA_SOURCES)return renderManaSources(graphics,x,y,Integer.parseInt(leaf.page().recipeId()));
         return renderPageVisual(graphics,leaf.visual(),x,y,mx,my);
     }
 
@@ -466,9 +469,68 @@ public class GuideBookScreen extends ResponsiveScreen {
             case WARD_CORE_UI, WARLOCK_VIEW, WARLOCK_HUNT, SCRY_VIEW -> GuideBookExamples.render(graphics,font,visual,x+TEXT_X,y,mouseX,mouseY,tip->hoveredTooltip=tip);
             case PREVIEW_SELF, PREVIEW_TARGET, PREVIEW_AREA -> GuideSpellPreview.render(graphics,font,x+TEXT_X,y,visual);
             case KNOWLEDGE_ITEM, SPELL_PAPER_ITEM -> renderLearningItem(graphics,x,y,visual);
-            case WIZARD_TRADES -> y;
+            case WIZARD_TRADES, MANA_SOURCES -> y;
+            case BATTERY_NETWORK -> renderBatteryNetwork(graphics,x,y);
             case NONE -> y;
         };
+    }
+
+    private static final String[][] MANA_SOURCE_LABELS = {
+        {"Arcane", "Amethyst Block: 18", "Budding Amethyst: 18", "Crying Obsidian: 14", "Enchanting Table: 14", "Bookshelf: 5", "Chiseled Bookshelf: 5", "Lapis Block: 4"},
+        {"Dark", "Sculk / Catalyst / Shrieker: 16", "Soul Sand / Soil: 10", "Wither Rose: 10", "Obsidian: 5", "Crying Obsidian: 5", "Total darkness: 1"},
+        {"Fire", "Lava: 16", "Fire / Soul Fire: 10", "Magma Block: 10", "Campfire / Soul Campfire: 5", "Furnace / Blast Furnace: 5"},
+        {"Water", "Water: 10", "Ice / Packed / Blue Ice: 8", "Kelp: 5", "Seagrass: 5", "Sea Lantern: 5"},
+        {"Earth", "Iron / Copper Ore: 12", "Gold / Diamond Ore: 12", "Deepslate / Bricks: 5", "Tuff: 5", "Stone / Cobblestone: 3", "Granite / Diorite / Andesite: 3"},
+        {"Life", "Moss / Flowering Azalea: 8", "Spore Blossom: 8", "Wheat / Carrots: 6", "Potatoes / Beetroots: 6", "Grass Block / Farmland: 4", "Oak / Birch / Spruce Leaves: 4", "Jungle / Acacia / Dark Oak: 4", "Mangrove / Cherry Leaves: 4"},
+        {"Storm", "Lightning Rod: 18", "Copper Block: 6", "Exposed Copper: 6", "Weathered Copper: 6", "Oxidized Copper: 6", "Redstone Block / Target: 5"}
+    };
+
+    private int renderManaSources(GuiGraphics g,int x,int y,int index) {
+        int sx=x+TEXT_X, cardW=106, cardH=97;
+        for(int n=0;n<4;n++){
+            int type=index*4+n;
+            if(type>=MANA_SOURCE_LABELS.length)break;
+            String[] data=MANA_SOURCE_LABELS[type];
+            int px=sx+(n%2)*cardW, py=y+(n/2)*cardH;
+            g.fill(px+1,py+1,px+cardW-1,py+cardH-1,0x22A17C43);
+            ArcaneUi.border(g,px+1,py+1,cardW-2,cardH-2,0xFFB18B56);
+            g.drawCenteredString(font,data[0]+" Accumulator",px+cardW/2,py+4,INK);
+            var item=net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(
+                new net.minecraft.resources.ResourceLocation("ourmagic",data[0].toLowerCase(java.util.Locale.ROOT)+"_accumulator"));
+            if(item!=null)drawGridSlot(g,new ItemStack(item),px+44,py+16);
+            // Compact text is scaled to fit the four-panel layout. Hover to read the full list.
+            int lineY=py+38;
+            for(int k=1;k<data.length;k++){
+                g.pose().pushPose();
+                g.pose().translate(px+4,lineY,0);
+                float scale=Math.min(0.72f,98f/Math.max(1,font.width(data[k])));
+                g.pose().scale(scale,scale,1);
+                g.drawString(font,data[k],0,0,INK,false);
+                g.pose().popPose();
+                lineY+=7;
+            }
+            if(pointerX>=px&&pointerX<px+cardW&&pointerY>=py+35&&pointerY<py+cardH)
+                hoveredTooltip=java.util.Arrays.stream(data).map(v->(Component)Component.literal(v)).toList();
+        }
+        return y+198;
+    }
+
+    private int renderBatteryNetwork(GuiGraphics g,int x,int y){
+        int sx=x+TEXT_X;
+        var item=net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation("ourmagic","magic_battery"));
+        if(item==null)return y+72;
+        ItemStack battery=new ItemStack(item);
+        drawGridSlot(g,battery,sx+19,y+12);
+        drawGridSlot(g,battery,sx+88,y+12);
+        drawGridSlot(g,battery,sx+106,y+12);
+        for(int i=0;i<4;i++)drawGridSlot(g,battery,sx+164+(i%2)*18,y+3+(i/2)*18);
+        g.drawCenteredString(font,"1 block",sx+28,y+42,INK);
+        g.drawCenteredString(font,"2 blocks",sx+106,y+42,INK);
+        g.drawCenteredString(font,"4 blocks",sx+182,y+42,INK);
+        g.drawCenteredString(font,"500k",sx+28,y+54,GOLD);
+        g.drawCenteredString(font,"1 million",sx+106,y+54,GOLD);
+        g.drawCenteredString(font,"2 million",sx+182,y+54,GOLD);
+        return y+72;
     }
 
     private ItemStack knowledgeExample;
