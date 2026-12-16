@@ -9,6 +9,20 @@ import java.util.ArrayList;
 public final class GrimoireRealms {
     private static final String TAG="OurMagicRealmAddresses";
     public static final int LIMIT=128;
+    public static final String PORTAL_PREFIX="portal:";
+    public static boolean isPortal(Entry entry){return entry.address().startsWith(PORTAL_PREFIX);}
+    public static String portalAddress(net.minecraft.resources.ResourceLocation dimension,net.minecraft.core.BlockPos pos){
+        return PORTAL_PREFIX+dimension+"@"+pos.getX()+","+pos.getY()+","+pos.getZ();
+    }
+    public static void recordPortal(net.minecraft.world.entity.player.Player player,net.minecraft.resources.ResourceLocation dimension,net.minecraft.core.BlockPos pos,boolean realm){
+        ItemStack book=GrimoireKnowledge.researchBook(player);
+        String address=realm?dimension.toString():portalAddress(dimension,pos);
+        if(entries(book).stream().anyMatch(e->e.address().equals(address)))return;
+        if(put(book,address,realm?"Realm "+dimension.getPath():"Portal "+pos.getX()+", "+pos.getY()+", "+pos.getZ())){
+            player.getInventory().setChanged();
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal("Destination recorded in held grimoire."),false);
+        }
+    }
     private GrimoireRealms(){}
     public record Entry(String address,String name){}
     public static List<Entry> entries(ItemStack book){
