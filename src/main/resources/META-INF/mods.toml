@@ -22,9 +22,3 @@ versionRange="[1.20.1,1.20.2)"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.ourmagic]]
-modId="infiniverse"
-mandatory=true
-versionRange="[1.0.0.5,2)"
-ordering="AFTER"
-side="BOTH"
