@@ -13,6 +13,16 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid=OurMagic.MOD_ID)
 public final class ArcaneStudyEvents {
     private ArcaneStudyEvents() {}
+    @SubscribeEvent public static void crafted(net.minecraftforge.event.entity.player.PlayerEvent.ItemCraftedEvent event) {
+        if(event.getEntity().level().isClientSide) return;
+        var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(event.getCrafting().getItem());
+        if(id==null || !id.getNamespace().equals("ourmagic") || !id.getPath().endsWith("_talisman")) return;
+        String name=id.getPath().substring(0,id.getPath().length()-9);
+        if(GrimoireKnowledge.recordTalisman(GrimoireKnowledge.researchBook(event.getEntity()),name)){
+            event.getEntity().getInventory().setChanged();
+            event.getEntity().displayClientMessage(Component.literal("Talisman recipe recorded in your held grimoire."),true);
+        }
+    }
     @SubscribeEvent public static void study(PlayerInteractEvent.RightClickBlock event) {
         if(!event.getEntity().isShiftKeyDown() || !event.getItemStack().is(ModItems.GRIMOIRE.get())) return;
         if(!(event.getLevel().getBlockEntity(event.getPos()) instanceof LecternBlockEntity lectern) || !lectern.hasBook()) return;
