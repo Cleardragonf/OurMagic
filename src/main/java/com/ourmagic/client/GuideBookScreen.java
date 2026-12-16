@@ -36,7 +36,9 @@ public class GuideBookScreen extends ResponsiveScreen {
     private static final int GOLD = 0xFF6F430E;
     private static final int PURPLE = 0xFF5B147F;
     private static final int HEADER_BG = 0x22FFFFFF;
-    private static final List<Chapter> CHAPTERS = GuideBookContent.CHAPTERS;
+    private int volumeIndex;
+    private List<Chapter> CHAPTERS = GuideVolumes.ALL.get(0).chapters();
+    private boolean volumeMenu;
     private static final int TEXT_TOP = 46;
     private static final int TEXT_AREA_H = PAGE_H - 48 - TEXT_TOP;
     private static final int TEXT_X = 24;
@@ -84,10 +86,13 @@ public class GuideBookScreen extends ResponsiveScreen {
         int left = bookLeft();
         int top = layoutTop();
         BookmarkButton bookmark=new BookmarkButton(left+WIDTH-8,top+44,b->{
-            chapterMenu=!chapterMenu; menuSelection=chapter;
+            chapterMenu=!chapterMenu; volumeMenu=false; menuSelection=chapter;
         });
         bookmark.setTooltip(Tooltip.create(Component.literal("Choose chapter")));
         addRenderableWidget(bookmark);
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Library"), b -> {
+            chapterMenu=true; volumeMenu=true; menuSelection=volumeIndex;
+        }).bounds(left + WIDTH / 2 - 122, top + HEIGHT - 27, 82, 20).build());
 
         addRenderableWidget(new PageArrowButton(left + 44, top + HEIGHT - 25, false, b -> {
             previousPage();
@@ -222,12 +227,12 @@ public class GuideBookScreen extends ResponsiveScreen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if(chapterMenu){
-            if(keyCode==GLFW.GLFW_KEY_ESCAPE){chapterMenu=false;return true;}
+            if(keyCode==GLFW.GLFW_KEY_ESCAPE){chapterMenu=false;volumeMenu=false;return true;}
             if(keyCode==GLFW.GLFW_KEY_UP||keyCode==GLFW.GLFW_KEY_DOWN){
-                menuSelection=Math.max(0,Math.min(CHAPTERS.size()-1,menuSelection+(keyCode==GLFW.GLFW_KEY_UP?-1:1)));
+                menuSelection=Math.max(0,Math.min(menuCount()-1,menuSelection+(keyCode==GLFW.GLFW_KEY_UP?-1:1)));
                 return true;
             }
-            if(keyCode==GLFW.GLFW_KEY_ENTER||keyCode==GLFW.GLFW_KEY_KP_ENTER){chooseChapter(menuSelection);return true;}
+            if(keyCode==GLFW.GLFW_KEY_ENTER||keyCode==GLFW.GLFW_KEY_KP_ENTER){chooseMenuEntry(menuSelection);return true;}
             return true;
         }
         if (keyCode == GLFW.GLFW_KEY_RIGHT || keyCode == GLFW.GLFW_KEY_PAGE_DOWN) {
@@ -250,15 +255,17 @@ public class GuideBookScreen extends ResponsiveScreen {
         if(chapterMenu){
             if(button==0){
                 int index=chapterAt(designX,designY);
-                if(index>=0)chooseChapter(index);
-                else chapterMenu=false;
+                if(index>=0)chooseMenuEntry(index);
+                else {chapterMenu=false;volumeMenu=false;}
             }
             return true;
         }
         if (button == 0) {
             for (LinkRegion link : links) {
                 if (designX >= link.x() && designX < link.x()+link.w() && designY >= link.y() && designY < link.y()+LINE_H) {
-                    chapter = 2;
+                    selectVolume(0);
+                    for (int i=0;i<CHAPTERS.size();i++) if (CHAPTERS.get(i).title().equals("Wands")) {chapter=i;break;}
+                    page=0;
                     List<Sheet> target = sheets.get(chapter);
                     for (int k=0;k<target.size();k++) if((target.get(k).left().page().title().equals("Basic Wand") || (target.get(k).right()!=null && target.get(k).right().page().title().equals("Basic Wand")))) {page=k;break;}
                     rebuildButtons();
@@ -311,7 +318,7 @@ public class GuideBookScreen extends ResponsiveScreen {
 
         graphics.fill(left + WIDTH / 2 - 4, top + 13, left + WIDTH / 2 + 4, top + HEIGHT - 13, 0xFF261125);
         graphics.fill(left + WIDTH / 2 - 1, top + 18, left + WIDTH / 2 + 1, top + HEIGHT - 18, 0x665C3560);
-        graphics.drawCenteredString(font, "OurMagic Guide - Illustrated Ritual Edition", left + WIDTH / 2, top + 3, 0xFFE9C8FF);
+        graphics.drawCenteredString(font, GuideVolumes.ALL.get(volumeIndex).label(), left + WIDTH / 2, top + 3, 0xFFE9C8FF);
     }
 
     private void drawPage(GuiGraphics graphics, int x, int y, boolean leftPage) {
@@ -690,7 +697,8 @@ public class GuideBookScreen extends ResponsiveScreen {
 
     private static final int MENU_W=428, MENU_ROW=24, MENU_HEADER=34;
     private int menuX(){return bookLeft()+(WIDTH-MENU_W)/2;}
-    private int menuRows(){return (CHAPTERS.size()+1)/2;}
+    private int menuCount(){return volumeMenu?GuideVolumes.ALL.size():CHAPTERS.size();}
+    private int menuRows(){return (menuCount()+1)/2;}
     private int menuH(){return MENU_HEADER+menuRows()*MENU_ROW+12;}
     private int menuY(){return layoutTop()+(HEIGHT-menuH())/2;}
     private int chapterAt(double mx,double my){
@@ -699,10 +707,18 @@ public class GuideBookScreen extends ResponsiveScreen {
         int col=(int)((mx-x)/((MENU_W-20)/2));
         int row=(int)((my-y)/MENU_ROW);
         int index=col*menuRows()+row;
-        return index<CHAPTERS.size()?index:-1;
+        return index<menuCount()?index:-1;
     }
-    private void chooseChapter(int index){
-        chapter=index;page=0;chapterMenu=false;rebuildButtons();
+    private void selectVolume(int index){
+        volumeIndex=index;
+        CHAPTERS=GuideVolumes.ALL.get(index).chapters();
+        chapter=0;page=0;
+        buildSheets();
+    }
+    private void chooseMenuEntry(int index){
+        if(volumeMenu)selectVolume(index);
+        else {chapter=index;page=0;}
+        chapterMenu=false;volumeMenu=false;rebuildButtons();
     }
     private void renderChapterMenu(GuiGraphics g,int mx,int my){
         int x=menuX(),y=menuY(),h=menuH(),colW=(MENU_W-20)/2;
@@ -710,15 +726,15 @@ public class GuideBookScreen extends ResponsiveScreen {
         g.pose().translate(0,0,400);
         g.fill(bookLeft(),layoutTop(),bookLeft()+WIDTH,layoutTop()+HEIGHT,0x880D0715);
         ArcaneUi.frame(g,x,y,MENU_W,h,0xFFE7C477);
-        g.drawCenteredString(font,"Choose a chapter",x+MENU_W/2,y+8,0xFFF0D5FF);
-        g.drawCenteredString(font,"Select a chapter  •  Esc to close",x+MENU_W/2,y+21,0xFFBFA7D8);
+        g.drawCenteredString(font,volumeMenu?"Arcane Library":"Choose a chapter",x+MENU_W/2,y+8,0xFFF0D5FF);
+        g.drawCenteredString(font,volumeMenu?"Select a volume  •  Esc to close":"Select a chapter  •  Esc to close",x+MENU_W/2,y+21,0xFFBFA7D8);
         int hover=chapterAt(mx,my);
-        for(int j=0;j<CHAPTERS.size();j++){
+        for(int j=0;j<menuCount();j++){
             int px=x+10+(j/menuRows())*colW,py=y+MENU_HEADER+(j%menuRows())*MENU_ROW;
-            boolean selected=j==chapter, highlighted=j==hover||j==menuSelection;
+            boolean selected=j==(volumeMenu?volumeIndex:chapter), highlighted=j==hover||j==menuSelection;
             g.fill(px,py,px+colW-4,py+MENU_ROW-3,selected?0xFF60416D:highlighted?0xFF4B345C:0xFF30213C);
             g.fill(px,py,px+2,py+MENU_ROW-3,selected?0xFFE7C477:0xFF9365B1);
-            g.drawString(font,ArcaneUi.fit(font,(j+1)+". "+CHAPTERS.get(j).title(),colW-14),px+7,py+7,selected?0xFFFFD88A:0xFFEBD6FF,false);
+            g.drawString(font,ArcaneUi.fit(font,volumeMenu?GuideVolumes.ALL.get(j).label():(j+1)+". "+CHAPTERS.get(j).title(),colW-14),px+7,py+7,selected?0xFFFFD88A:0xFFEBD6FF,false);
         }
         g.pose().popPose();
     }
