@@ -69,6 +69,19 @@ public final class GrimoireKnowledge {
     public static int talismanSlotStage(ItemStack book,String name,int slot) {
         return stage(book,"talisman:"+name)>=3?3:stage(book,"talisman:"+name+":slot:"+slot);
     }
+    public static final int JOURNAL_PAGES=16, JOURNAL_LIMIT=240;
+    public static String journal(ItemStack book,int page){
+        if(page<0||page>=JOURNAL_PAGES||!book.hasTag())return "";
+        return book.getTag().getCompound("OurMagicJournal").getString(Integer.toString(page));
+    }
+    public static boolean writeJournal(ItemStack book,int page,String value){
+        if(!book.is(ModItems.GRIMOIRE.get())||page<0||page>=JOURNAL_PAGES||value.length()>JOURNAL_LIMIT)return false;
+        var root=book.getOrCreateTag();
+        var notes=root.getCompound("OurMagicJournal");
+        if(value.isBlank())notes.remove(Integer.toString(page));else notes.putString(Integer.toString(page),value);
+        root.put("OurMagicJournal",notes);
+        return true;
+    }
     private static final String TARGET = "OurMagicResearchTarget";
     public static String target(ItemStack book) {
         return book.hasTag()?book.getTag().getString(TARGET):"";
