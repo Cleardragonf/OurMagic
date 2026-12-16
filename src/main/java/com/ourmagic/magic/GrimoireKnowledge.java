@@ -55,6 +55,20 @@ public final class GrimoireKnowledge {
         if(key.contains("iron")||key.contains("gold")||key.contains("copper")||key.contains("redstone")) return "A mineral or crafted material from underground.";
         return stage>=2?"Look for a material that shares a property with this magic.":"Study the effect and try related materials.";
     }
+    public static java.util.List<String> studiedSpells(ItemStack book) {
+        Set<String> keys=new TreeSet<>();
+        for(String entry:entries(book)) if(entry.startsWith("spell:")){
+            int end=entry.lastIndexOf(':');
+            if(end>6) keys.add(entry.substring(6,end));
+        }
+        return java.util.List.copyOf(keys);
+    }
+    public static java.util.List<String> talismans() {
+        return java.util.List.of("anchor","seeker","waypoint","mason","stormcall","conflux","sanctuary","beacon","magnet","tide","pulse","lightning");
+    }
+    public static boolean recordTalisman(ItemStack book,String name) {
+        return talismans().contains(name) && learn(book,"talisman:"+name,3);
+    }
     public static ItemStack firstBook(Container inventory) {
         for(int i=0;i<inventory.getContainerSize();i++)
             if(inventory.getItem(i).is(ModItems.GRIMOIRE.get())) return inventory.getItem(i);
