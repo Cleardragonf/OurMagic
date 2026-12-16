@@ -91,23 +91,20 @@ final class GuideBookContent {
                     "The recipe is shapeless. Put the four items anywhere in a 2x2 or 3x3 grid.",
                     "No extra items may be in the grid, or the recipe will not match."
             ), Visual.WAND_SHAPELESS),
-            new Page("Example Layout", "One valid pattern", List.of(
-                    "Top left: amethyst shard. Top right: glowstone dust.",
-                    "Middle left: stick. Bottom left: stick.",
-                    "This is only an example. Any arrangement works if the item counts are correct."
-            ), Visual.WAND_GRID),
-            new Page("What Rolls", "Why wands differ", List.of(
-                    "A crafted wand rolls a starting spell and a power value, so some wands cast stronger than others.",
-                    "A small number of crafted wands start with extra known spells.",
-                    "Wand contents are decided once on the server and then stored on the item, so a wand never rerolls after you receive it.",
-                    "Craft more wands when you want a different starting spell. Spare wands can be merged later.",
+            new Page("Random Wands", "Why wands differ", List.of(
+                    "A crafted wand randomly chooses a starting spell and a power value. Some wands cast stronger spells than others.",
+                    "Some lucky wands start with more than one spell.",
+                    "Your wand keeps its starting spells and power after it is crafted. They do not change on their own.",
+                    "Craft more wands to discover different starting spells. You can combine spare wands later.",
                     "Wizard villagers also sell random wands for diamonds."
             )),
-            new Page("Combining", "Anvil wand merging", List.of(
-                    "Open an anvil with an empty hand, then place both wands in its input slots.",
-                    "The result keeps known spells from both wands when possible.",
-                    "The anvil level cost is refunded, so merging wands is effectively free.",
-                    "This is the easiest way to build one wand with many options."
+            new Page("Combining", "Making a better wand", List.of(
+                    "Open an anvil with an empty hand, then place one wand in each of its two input slots.",
+                    "The new wand keeps the known spells from both wands.",
+                    "The combined wand uses the stronger wand's power, plus a small bonus from the weaker wand. Power can reach a maximum of 2.0x.",
+                    "It keeps the higher wand level and experience from the two wands. It also keeps the better level of each modifier (upgrade), even if those upgrades come from different wands.",
+                    "The anvil gives back the experience levels it charges, so combining wands does not cost you experience levels.",
+                    "Try combining a wand with strong magic and a wand with useful spells to make an even better wand."
             ), Visual.WAND_COMBINE),
             new Page("Modifiers", "Crafting upgrades", List.of(
                     "Use a crafting grid, not an anvil, to add a modifier. Example: a wand and Redstone add Haste I.",
