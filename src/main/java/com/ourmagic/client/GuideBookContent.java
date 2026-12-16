@@ -70,7 +70,7 @@ final class GuideBookContent {
             ), Visual.XP_MAP),
             new Page("What Levels Give", "Rewards", List.of(
                     "# Spell level",
-                    "Spell damage rises by 1.5 percent per level and utility strength by 1 percent per level. Spell points buy spell upgrades.",
+                    "Spell damage rises by 1.5% per level and utility strength by 1% per level. Spell points buy spell upgrades.",
                     "# Wand level",
                     "Unlocks more modifier slots: 1 slot at levels 0-4, 2 at 5-9, 4 at 10-14, 7 at 15-19, 11 at 20-24, 16 at 25-29, and more beyond.",
                     "# Magic level",
@@ -117,12 +117,12 @@ final class GuideBookContent {
                     "The tooltip shows the per-level gain and the limit."
             ), Visual.MODIFIER_ITEMS),
             new Page("Modifier Effects", "What each one does", List.of(
-                    "Haste (redstone): cooldowns 8 percent shorter per level, down to 0.35x.",
-                    "Focus (quartz): mana cost 6 percent lower per level, down to 0.35x, and range +5 percent per level.",
-                    "Potency (netherite ingot): damage +12 percent per level.",
-                    "Hardness (diamond): duration of utility effects +10 percent per level.",
-                    "Elasticity (slime ball): radius +10 percent per level.",
-                    "Wisdom (lapis lazuli): spell XP +15 percent per level."
+                    "Haste (redstone): cooldowns 8% shorter per level, down to 0.35x.",
+                    "Focus (quartz): mana cost 6% lower per level, down to 0.35x, and range +5% per level.",
+                    "Potency (netherite ingot): damage +12% per level.",
+                    "Hardness (diamond): duration of utility effects +10% per level.",
+                    "Elasticity (slime ball): radius +10% per level.",
+                    "Wisdom (lapis lazuli): spell XP +15% per level."
             )),
             new Page("Spell Sources", "Adding, removing and creating spells", List.of(
                     "# Adding a spell to your wand",
@@ -162,7 +162,7 @@ final class GuideBookContent {
                     "Press Alt + C while holding a wand to open the Chant window.",
                     "Type the words shown. Completing a set of words raises your chant level, up to 5.",
                     "Your next chant-compatible cast within about 45 seconds gets extra power: x(1 + 1.5 per chant level).",
-                    "It also costs less mana: x(1 - 0.15 per chant level), never below 15 percent of normal.",
+                    "It also costs less mana: x(1 - 0.15 per chant level), never below 15% of normal.",
                     "Chants are consumed by the cast. Esc cancels. Switching away from the wand cancels."
             )),
             new Page("Spell Safety", "Allies and summons", List.of(
@@ -181,7 +181,7 @@ final class GuideBookContent {
             )),
             new Page("Arcane Knowledge", "Recipe books", List.of(
                     "A Book of Arcane Knowledge is a book that lists spells. Keep it in your inventory: while you carry it, Spellcraft treats those spells (and their effects) as known. It is not used up.",
-                    "Monsters can drop one when killed: about 5 percent for most mobs and 50 percent for magic users such as witches, evokers and illusioners.",
+                    "Monsters can drop one when killed: about 5% for most mobs and 50% for magic users such as witches, evokers and illusioners.",
                     "Normal drops hold 1 spell (sometimes 2 or 3). Books from Wizard villagers are stronger and hold 2-4.",
                     "Knowing the effects lets you combine them into new spells, as long as you also have the shape talisman."
             )),
@@ -607,26 +607,14 @@ final class GuideBookContent {
             new Page("Warlocks", "Hostile mages", List.of(
                     "Warlocks are hostile spellcasters with 32 health. They spawn naturally in the Overworld and attack players.",
                     "They cast real OurMagic spells: Missile, Arrow, Fireball, Blind, Bind, Hex and Stun at targets, plus Heal, Regenerate and Shield.",
-                    "They dodge when threatened and shield themselves when badly hurt. Warlocks can heal wounded allies.",
-                    "Warlock spawn eggs are in the creative tab."
+                    "They dodge when threatened and shield themselves when badly hurt. Warlocks can heal wounded allies."
             ), Visual.WARLOCK_VIEW),
             new Page("Warlock Hunts", "Hourly pressure", List.of(
                     "Overworld players on Easy, Normal or Hard can be hunted by warlocks.",
-                    "Roughly every 10 minutes the game checks, and each check has a 35 percent chance, but a player is hunted at most about once per hour.",
+                    "Roughly every 10 minutes the game checks, and each check has a 35% chance, but a player is hunted at most about once per hour.",
                     "Hunts spawn warlocks 28-48 blocks away that immediately target you: 1 on Easy, 2 on Normal, 3 on Hard.",
                     "Creative and spectator players, sleepers and Peaceful difficulty are exempt."
-            ), Visual.WARLOCK_HUNT),
-            new Page("Scrying", "Distant sight", List.of(
-                    "Scry spells can mark places or players and later look at them from afar.",
-                    "You can keep up to 12 scry marks. A vision lasts about 12 seconds.",
-                    "Cast Scry Target at a location or player to save a mark. Cast Scry Self to open the selection screen.",
-                    "During a vision, 1 selects the previous mark, 2 the next, 3 renews and 4 exits.",
-                    "Your body remains vulnerable. Disturbance or damage can end the vision."
-            ), Visual.SCRY_VIEW),
-            new Page("Allies", "Friend lists", List.of(
-                    "Use `/ourmagic ally add <player>` to mark a player as your ally. This works for everyone.",
-                    "Allies are protected from your hostile spells and your summons."
-            ))
+            ), Visual.WARLOCK_HUNT)
         )),
         new Chapter("Recipes", "Crafting reference", List.of(
             new Page("Wand", "Special recipe", List.of(
@@ -802,6 +790,10 @@ final class GuideBookContent {
             new Page("Player Commands", "Everyone", List.of(
                     "`/ourmagic ally list | add <player> | remove <player> | clear` (also mark / unmark).",
                     "Most other commands need operator permission (level 2)."
+            )),
+            new Page("Allies", "Friend lists", List.of(
+                    "Use `/ourmagic ally add <player>` to mark a player as your ally. This works for everyone.",
+                    "Allies are protected from your hostile spells and your summons."
             )),
             new Page("Admin Commands", "Operators", List.of(
                     "`/ourmagic wand [player]` and `/ourmagic give wand [player]`: give a random wand.",
