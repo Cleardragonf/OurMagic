@@ -30,7 +30,12 @@ public class ArcaneBookshelfBlock extends BaseEntityBlock {
         double x=hit.getLocation().x-pos.getX(),z=hit.getLocation().z-pos.getZ(),y=hit.getLocation().y-pos.getY();
         double across=switch(facing){case NORTH->1-x;case SOUTH->x;case WEST->z;case EAST->1-z;default->0;};
         int slot=(y>=0.5?0:3)+Math.max(0,Math.min(2,(int)(across*3)));
-        if(!level.isClientSide)shelf.interact(slot,player,hand);
+        if(!level.isClientSide){
+            if(player.isShiftKeyDown()&&player.getItemInHand(hand).isEmpty()){
+                var stored=shelf.book(slot);
+                player.displayClientMessage(stored.isEmpty()?net.minecraft.network.chat.Component.literal("Empty shelf slot"):stored.getHoverName(),true);
+            }else shelf.interact(slot,player,hand);
+        }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
     @Override public void onRemove(BlockState old,Level level,BlockPos pos,BlockState next,boolean moving){
