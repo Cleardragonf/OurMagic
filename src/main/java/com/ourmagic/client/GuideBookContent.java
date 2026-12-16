@@ -786,7 +786,7 @@ final class GuideBookContent {
                     "Weather: 1 Lightning Rod, 4 Glass."
             ))
         )),
-        new Chapter("Commands & Help", "Admin and FAQ", List.of(
+        new Chapter("Commands & Help", "Player commands and help", List.of(
             new Page("Player Commands", "Everyone", List.of(
                     "`/ourmagic ally list | add <player> | remove <player> | clear` (also mark / unmark).",
                     "Most other commands need operator permission (level 2)."
@@ -794,12 +794,6 @@ final class GuideBookContent {
             new Page("Allies", "Friend lists", List.of(
                     "Use `/ourmagic ally add <player>` to mark a player as your ally. This works for everyone.",
                     "Allies are protected from your hostile spells and your summons."
-            )),
-            new Page("Admin Commands", "Operators", List.of(
-                    "`/ourmagic wand [player]` and `/ourmagic give wand [player]`: give a random wand.",
-                    "`/ourmagic adminwand`, `/ourmagic spellwand <spell>`, `/ourmagic arcane_book [strong]`.",
-                    "`/ourmagic ward stone | converter | rf_generator | tuner | perimeter <count> | paper <spell> | diagram <spell>`.",
-                    "`/ourmagic ward apply | clear | info | outline | biome | charge | link | unlink | count <pos ...>`."
             )),
             new Page("Troubleshooting", "Common questions", List.of(
                     "# A spell will not cast",
@@ -810,12 +804,6 @@ final class GuideBookContent {
                     "Check Magic Flow, that the module is enabled, and that your target is inside the territory.",
                     "# Where are my machines' drops?",
                     "Machines drop themselves when mined. Drive Bays return drives."
-            )),
-            new Page("Tips", "Good habits", List.of(
-                    "Link accumulators to a Battery, then the Battery to consumers.",
-                    "Keep a spare wand for spell extraction experiments.",
-                    "Back up the world before updating a server that uses wards.",
-                    "Use the same OurMagic version on the server and every client."
             ))
         ))
     );
