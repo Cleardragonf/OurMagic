@@ -79,6 +79,8 @@ public class GrimoireItem extends Item {
         long talismans=com.ourmagic.magic.GrimoireKnowledge.talismans().stream().filter(k->com.ourmagic.magic.GrimoireKnowledge.stage(stack,"talisman:"+k)>=3).count();
         tooltip.add(Component.literal("Discovered spell ingredients: "+ingredients).withStyle(ChatFormatting.GREEN));
         tooltip.add(Component.literal("Talisman recipes: "+talismans+"/12").withStyle(ChatFormatting.GOLD));
+        String target=com.ourmagic.magic.GrimoireKnowledge.target(stack);
+        tooltip.add(Component.literal("Active research: "+(target.isEmpty()?"None":target.replace("spell:","").replace("talisman:","").replace('_',' ').replace("@"," / "))).withStyle(ChatFormatting.LIGHT_PURPLE));
         tooltip.add(Component.literal("Right click to browse research").withStyle(ChatFormatting.GRAY));
         if(flag.isAdvanced()){
             for(String spell:com.ourmagic.magic.GrimoireKnowledge.studiedSpells(stack).stream().limit(8).toList())
