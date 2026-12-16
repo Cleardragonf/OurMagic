@@ -54,7 +54,9 @@ public final class ArcaneStudyEvents {
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
         if(event.getLevel().isClientSide) return;
         int count=GrimoireKnowledge.copy(lectern.getBook(),event.getItemStack());
+        int addresses=com.ourmagic.magic.GrimoireRealms.copy(lectern.getBook(),event.getItemStack());
         event.getEntity().getInventory().setChanged();
+        if(addresses>0)event.getEntity().displayClientMessage(Component.literal("Copied "+addresses+" realm or portal addresses."),false);
         event.getEntity().displayClientMessage(Component.literal(count>0?"Copied "+count+" research entries into this grimoire.":"No new research to copy."),true);
     }
 }
