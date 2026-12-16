@@ -31,9 +31,29 @@ public final class GrimoireKnowledge {
         } else if(ArcaneKnowledgeBook.isKnowledgeBook(source)) {
             for(String spell:ArcaneKnowledgeBook.spellKeys(source))
                 for(var requirement:SpellIngredients.requirementsFor(spell))
-                    if(learn(destination,"spell:"+requirement.key(),1)) changed++;
+                    if(learn(destination,"spell:"+spell+":"+requirement.key(),1)) changed++;
         }
         return changed;
+    }
+    /** Choose one destination explicitly; never merge or synchronize carried books. */
+    public static ItemStack researchBook(net.minecraft.world.entity.player.Player player) {
+        ItemStack off=player.getOffhandItem(), main=player.getMainHandItem();
+        if(off.is(ModItems.GRIMOIRE.get())) return off;
+        if(main.is(ModItems.GRIMOIRE.get())) return main;
+        return ItemStack.EMPTY;
+    }
+    public static boolean discovered(ItemStack book,String spell,SpellIngredients.Requirement requirement) {
+        return stage(book,"spell:"+spell+":"+requirement.key())>=3;
+    }
+    public static String hint(String key,int stage) {
+        if(key.contains("potion")) return stage>=2?"Try brewing a potion with a related effect.":"Something made through alchemy.";
+        if(key.contains("talisman")) return "A magical focus associated with this effect or shape.";
+        if(key.contains("blaze")||key.contains("magma")||key.contains("fire")) return stage>=2?"Look for materials in the Nether.":"A material associated with heat.";
+        if(key.contains("ender")||key.contains("chorus")) return "A material associated with mysterious travel.";
+        if(key.contains("amethyst")||key.contains("echo")||key.contains("prismarine")) return "A crystalline material from the world.";
+        if(key.contains("bone")||key.contains("feather")||key.contains("leather")||key.contains("spider")) return "A material obtained from a creature.";
+        if(key.contains("iron")||key.contains("gold")||key.contains("copper")||key.contains("redstone")) return "A mineral or crafted material from underground.";
+        return stage>=2?"Look for a material that shares a property with this magic.":"Study the effect and try related materials.";
     }
     public static ItemStack firstBook(Container inventory) {
         for(int i=0;i<inventory.getContainerSize();i++)
@@ -41,6 +61,6 @@ public final class GrimoireKnowledge {
         return ItemStack.EMPTY;
     }
     public static void recordSpell(ItemStack book,String spell) {
-        for(var requirement:SpellIngredients.requirementsFor(spell)) learn(book,"spell:"+requirement.key(),3);
+        for(var requirement:SpellIngredients.requirementsFor(spell)) learn(book,"spell:"+spell+":"+requirement.key(),3);
     }
 }
