@@ -12,7 +12,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "14";
+    private static final String PROTOCOL_VERSION = "15";
     private static int packetId;
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
@@ -26,6 +26,9 @@ public final class ModNetwork {
     }
 
     public static void register() {
+        CHANNEL.messageBuilder(GrimoireTravelSelectPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(GrimoireTravelSelectPacket::encode).decoder(GrimoireTravelSelectPacket::decode)
+                .consumerMainThread(GrimoireTravelSelectPacket::handle).add();
         CHANNEL.messageBuilder(GrimoireRealmPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(GrimoireRealmPacket::encode).decoder(GrimoireRealmPacket::decode)
                 .consumerMainThread(GrimoireRealmPacket::handle).add();
