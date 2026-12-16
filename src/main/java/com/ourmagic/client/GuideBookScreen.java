@@ -36,7 +36,13 @@ public class GuideBookScreen extends ResponsiveScreen {
     private static final int GOLD = 0xFF6F430E;
     private static final int PURPLE = 0xFF5B147F;
     private static final int HEADER_BG = 0x22FFFFFF;
+    private static final int[] COVERS = {0xFF416749, 0xFF304F80, 0xFF684080, 0xFF873B3B, 0xFF285C62, 0xFF80552F};
     private int volumeIndex;
+    private int coverColor() { return COVERS[volumeIndex]; }
+    private int coverShade(float amount) {
+        int c=coverColor();
+        return 0xFF000000 | ((int)(((c>>16)&255)*amount)<<16) | ((int)(((c>>8)&255)*amount)<<8) | (int)((c&255)*amount);
+    }
     private List<Chapter> CHAPTERS = GuideVolumes.ALL.get(0).chapters();
     private boolean volumeMenu;
     private static final int TEXT_TOP = 46;
@@ -314,12 +320,12 @@ public class GuideBookScreen extends ResponsiveScreen {
     private void drawBook(GuiGraphics graphics, int left, int top) {
         graphics.fill(left + 2, top + 6, left + WIDTH - 2, top + HEIGHT, 0x88000000);
         ArcaneUi.frame(graphics, left + 8, top + 8, WIDTH - 16, HEIGHT - 16, 0xFFE7C477);
-        graphics.fill(left + 12, top + 12, left + WIDTH - 12, top + HEIGHT - 12, 0xFF2A1734);
+        graphics.fill(left + 12, top + 12, left + WIDTH - 12, top + HEIGHT - 12, coverShade(0.65f));
 
         drawPage(graphics, left + LEFT_PAGE_X, top + PAGE_Y, true);
         drawPage(graphics, left + RIGHT_PAGE_X, top + PAGE_Y, false);
 
-        graphics.fill(left + WIDTH / 2 - 4, top + 13, left + WIDTH / 2 + 4, top + HEIGHT - 13, 0xFF261125);
+        graphics.fill(left + WIDTH / 2 - 4, top + 13, left + WIDTH / 2 + 4, top + HEIGHT - 13, coverShade(0.5f));
         graphics.fill(left + WIDTH / 2 - 1, top + 18, left + WIDTH / 2 + 1, top + HEIGHT - 18, 0x665C3560);
         graphics.drawCenteredString(font, GuideVolumes.ALL.get(volumeIndex).label(), left + WIDTH / 2, top + 3, 0xFFE9C8FF);
     }
@@ -735,8 +741,8 @@ public class GuideBookScreen extends ResponsiveScreen {
         for(int j=0;j<menuCount();j++){
             int px=x+10+(j/menuRows())*colW,py=y+MENU_HEADER+(j%menuRows())*MENU_ROW;
             boolean selected=j==(volumeMenu?volumeIndex:chapter), highlighted=j==hover||j==menuSelection;
-            g.fill(px,py,px+colW-4,py+MENU_ROW-3,selected?0xFF60416D:highlighted?0xFF4B345C:0xFF30213C);
-            g.fill(px,py,px+2,py+MENU_ROW-3,selected?0xFFE7C477:0xFF9365B1);
+            g.fill(px,py,px+colW-4,py+MENU_ROW-3,selected?coverColor():highlighted?coverShade(0.85f):coverShade(0.55f));
+            g.fill(px,py,px+2,py+MENU_ROW-3,selected?0xFFE7C477:coverColor());
             g.drawString(font,ArcaneUi.fit(font,volumeMenu?GuideVolumes.ALL.get(j).label():(j+1)+". "+CHAPTERS.get(j).title(),colW-14),px+7,py+7,selected?0xFFFFD88A:0xFFEBD6FF,false);
         }
         g.pose().popPose();
@@ -749,10 +755,10 @@ public class GuideBookScreen extends ResponsiveScreen {
         @Override
         protected void renderWidget(GuiGraphics g,int mx,int my,float partialTick){
             int x=getX(),y=getY();
-            int color=chapterMenu||isHoveredOrFocused()?0xFFB267CA:0xFF783C92;
-            g.fill(x,y,x+24,y+32,0xFF2A1734);
+            int color=chapterMenu||isHoveredOrFocused()?0xFFD5B36D:coverColor();
+            g.fill(x,y,x+24,y+32,coverShade(0.65f));
             for(int i=0;i<12;i++){
-                g.fill(x+24+i,y+i,x+25+i,y+32-i,0xFF2A1734);
+                g.fill(x+24+i,y+i,x+25+i,y+32-i,coverShade(0.65f));
                 if(i<10)g.fill(x+24+i,y+i+2,x+25+i,y+30-i,color);
             }
             g.fill(x+2,y+2,x+24,y+30,color);
@@ -773,7 +779,7 @@ public class GuideBookScreen extends ResponsiveScreen {
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             boolean disabled = next ? !hasNextPage() : !hasPreviousPage();
             active = !disabled;
-            int color = disabled ? 0xFF7B6A59 : isHoveredOrFocused() ? 0xFFB070D0 : GOLD;
+            int color = disabled ? 0xFF7B6A59 : isHoveredOrFocused() ? coverColor() : GOLD;
             graphics.fill(getX(), getY(), getX() + width, getY() + height, 0x66302020);
             graphics.drawCenteredString(font, getMessage(), getX() + width / 2, getY() + 5, color);
         }
