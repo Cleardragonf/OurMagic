@@ -791,10 +791,6 @@ final class GuideBookContent {
                     "`/ourmagic ally list | add <player> | remove <player> | clear` (also mark / unmark).",
                     "Most other commands need operator permission (level 2)."
             )),
-            new Page("Allies", "Friend lists", List.of(
-                    "Use `/ourmagic ally add <player>` to mark a player as your ally. This works for everyone.",
-                    "Allies are protected from your hostile spells and your summons."
-            )),
             new Page("Troubleshooting", "Common questions", List.of(
                     "# A spell will not cast",
                     "Check mana, cooldown, silence, and whether an Anti-Magic ward covers you.",
