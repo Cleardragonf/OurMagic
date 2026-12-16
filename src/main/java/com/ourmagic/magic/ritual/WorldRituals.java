@@ -355,12 +355,14 @@ public final class WorldRituals extends SavedData {
                 data.gateways.put(c.center,new Gateway(player.getUUID(),destination.dimension(),arrival,level.getGameTime()+20));
                 data.circles.put(c.center,new Circle(c.center,c.design,c.owner,c.state.activate(),c.offerings));
                 data.setDirty(); ModNetwork.syncMana(player,mana); data.syncMarkings(level);
+                com.ourmagic.magic.GrimoireRealms.recordPortal(player,destination.dimension().location(),arrival,c.design==RitualDesign.REALM_GATEWAY);
                 player.displayClientMessage(Component.literal("Portal open — 1 MP/s. Enter last to close it."),true);
                 return Optional.of(true);
             }
             player.teleportTo(destination,arrival.getX()+.5,arrival.getY(),arrival.getZ()+.5,player.getYRot(),player.getXRot());
             if(player.level()!=destination || player.distanceToSqr(arrival.getX()+.5,arrival.getY(),arrival.getZ()+.5)>1)
                 return rejected(player,"Teleport did not complete; offerings retained.");
+            com.ourmagic.magic.GrimoireRealms.recordPortal(player,destination.dimension().location(),arrival,c.design==RitualDesign.REALM_GATEWAY);
         }
         if(!player.getAbilities().instabuild) mana.spend(cost);
         for(int i=0;i<c.offerings.size();i++) if(!(c.design==RitualDesign.LOCATION_PORTAL&&i==0)) c.offerings.get(i).clear();
