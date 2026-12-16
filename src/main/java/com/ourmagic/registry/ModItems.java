@@ -76,6 +76,8 @@ public final class ModItems {
     public static final RegistryObject<Item> TELEPORT_PORTAL = ITEMS.register("teleport_portal", () -> new BlockItem(ModBlocks.TELEPORT_PORTAL.get(), new Item.Properties()));
     public static final RegistryObject<Item> WARLOCK_SPAWN_EGG = ITEMS.register("warlock_spawn_egg", () -> new ForgeSpawnEggItem(ModEntities.WARLOCK, 0x2A1734, 0xC66CFF, new Item.Properties()));
 
+    public static final RegistryObject<Item> ARCANE_BOOKSHELF = ITEMS.register("arcane_bookshelf", () -> new BlockItem(ModBlocks.ARCANE_BOOKSHELF.get(), new Item.Properties()));
+
     private ModItems() {
     }
 
