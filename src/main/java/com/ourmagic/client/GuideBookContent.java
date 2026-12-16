@@ -545,41 +545,12 @@ final class GuideBookContent {
                     "Old saves migrate automatically. Ward data is stored once per core and cached, not recalculated every tick."
             ))
         )),
-        new Chapter("Ward Modules", "Special wards", List.of(
-            new Page("Environment vs Trigger", "Two categories", List.of(
-                    "Environmental modules work on the whole territory with no target: growth, light, water control, camouflage and so on.",
-                    "Trigger modules react to creatures: hostile, players, animals, a named player or an entity type.",
-                    "The Ward Book catalog lists every valid module, its category, recommended targeting, required mana types, costs and scaling.",
-                    "The catalog is generated from the live spell registry, so stale combos never appear."
+        new Chapter("Ward Modules", "Further reading", List.of(
+            new Page("Ward Book", "Your guide to wards", List.of(
+                    "For more information about the different types of wards, read the Ward Book.",
+                    "The Ward Book explains what each ward does, which targets it can affect, how much mana it needs and how it improves as it levels up."
             )),
-            new Page("Ward Book", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "ward_book"),
-            new Page("Ward Book", "Detailed handbook", List.of(
-                    "Craft it shapeless from a Book, Paper, Amethyst Shard and Obsidian.",
-                    "It has Basics, Targeting and Leveling pages and a searchable catalog of every ward module.",
-                    "Use it whenever you plan a new ward."
-            )),
-            new Page("Camouflage", "Hiding a base", List.of(
-                    "Camouflage hides everything inside an active, powered territory from viewers outside.",
-                    "Creatures inside are automatically hidden, including their shadows and particles. Outside mobs cannot target them.",
-                    "Blocks are hidden only when you choose them: bind a Ward Tuner, right-click air to enter CAMOUFLAGE SELECT, then click blocks inside the territory to toggle them.",
-                    "Connected Ward Stone and Battery multiblocks hide or reveal as one machine. All members must be inside the territory."
-            )),
-            new Page("Camouflage Details", "What to expect", List.of(
-                    "The server world is never changed. Hiding is a client-side view.",
-                    "Hidden blocks cannot be broken or used by outsiders through the cloak.",
-                    "Light, shadows and particles from hidden blocks are suppressed for outside viewers.",
-                    "Viewers inside the territory see everything normally.",
-                    "Selections outside a resized territory are removed automatically."
-            )),
-            new Page("Light & Air Bubble", "Environment modules", List.of(
-                    "Light ward: players inside the territory get a client-only torch-strength light that follows them. No light is placed on the server, so nothing glows outside the ward. Monster-spawn suppression still applies inside.",
-                    "Air Bubble: builds an invisible sealed shell once along the territory surface, then removes interior water once. Your solid blocks are never excavated.",
-                    "If the module is removed, power fails or the territory changes, the shell is removed and water may refill."
-            )),
-            new Page("Temporary Wards", "Wand wards", List.of(
-                    "Wards cast from a wand are temporary fields or traps. They are separate from permanent Ward Core modules.",
-                    "Anti-Magic wards suppress casting inside. Use them carefully near your own base."
-            ))
+            new Page("Ward Book", "Shapeless crafting recipe", List.of(), Visual.RECIPE, "ward_book")
         )),
         new Chapter("Machines", "Quarry, storage, portals", List.of(
             new Page("Arcane Quarry", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "arcane_quarry"),
