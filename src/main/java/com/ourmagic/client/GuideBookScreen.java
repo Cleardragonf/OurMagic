@@ -225,6 +225,8 @@ public class GuideBookScreen extends ResponsiveScreen {
             case WARLOCK_VIEW, WARLOCK_HUNT, SCRY_VIEW -> 124;
             case WARD_CRAFTER_RECIPE, ENCHANTING_TABLE_RECIPE -> 90;
             case PREVIEW_SELF, PREVIEW_TARGET, PREVIEW_AREA -> 124;
+            case KNOWLEDGE_ITEM, SPELL_PAPER_ITEM -> 64;
+            case WIZARD_TRADES -> 108;
             case NONE -> 0;
         };
     }
@@ -413,6 +415,7 @@ public class GuideBookScreen extends ResponsiveScreen {
 
     private int renderLeafVisual(GuiGraphics graphics,Leaf leaf,int x,int y,int mx,int my){
         if(leaf.visual()==Visual.RECIPE)return renderLiveRecipe(graphics,x,y,leaf.page().recipeId());
+        if(leaf.visual()==Visual.WIZARD_TRADES)return renderWizardTrades(graphics,x,y,Integer.parseInt(leaf.page().recipeId()));
         return renderPageVisual(graphics,leaf.visual(),x,y,mx,my);
     }
 
@@ -462,8 +465,59 @@ public class GuideBookScreen extends ResponsiveScreen {
             case RECIPE -> y;
             case WARD_CORE_UI, WARLOCK_VIEW, WARLOCK_HUNT, SCRY_VIEW -> GuideBookExamples.render(graphics,font,visual,x+TEXT_X,y,mouseX,mouseY,tip->hoveredTooltip=tip);
             case PREVIEW_SELF, PREVIEW_TARGET, PREVIEW_AREA -> GuideSpellPreview.render(graphics,font,x+TEXT_X,y,visual);
+            case KNOWLEDGE_ITEM, SPELL_PAPER_ITEM -> renderLearningItem(graphics,x,y,visual);
+            case WIZARD_TRADES -> y;
             case NONE -> y;
         };
+    }
+
+    private ItemStack knowledgeExample;
+    private ItemStack paperExample;
+    private final java.util.Map<Integer, List<net.minecraft.world.item.trading.MerchantOffer>> guideTradeExamples = new java.util.HashMap<>();
+
+    private int renderLearningItem(GuiGraphics g,int x,int y,Visual visual) {
+        boolean knowledge=visual==Visual.KNOWLEDGE_ITEM;
+        if(knowledgeExample==null)knowledgeExample=com.ourmagic.magic.ArcaneKnowledgeBook.create(net.minecraft.util.RandomSource.create(42L),false);
+        if(paperExample==null){
+            paperExample=new ItemStack(Items.PAPER);
+            com.ourmagic.magic.SpellInstance.fixed("arrow@target").writeToItem(paperExample);
+        }
+        ItemStack example=knowledge?knowledgeExample:paperExample;
+        int sx=x+TEXT_X;
+        g.fill(sx,y,sx+TEXT_W,y+58,0xFF30243A);
+        ArcaneUi.border(g,sx,y,TEXT_W,58,0xFFB18B56);
+        drawGridSlot(g,example,sx+10,y+20);
+        g.drawString(font,knowledge?"Book of Arcane Knowledge":"Spell Paper",sx+36,y+10,0xFFFFD66B,false);
+        g.drawString(font,knowledge?"Example recipe book":"Example: Arrow / Target",sx+36,y+25,0xFFEBD6FF,false);
+        g.drawString(font,"Hover the item to inspect it",sx+36,y+40,0xFFD1C2DE,false);
+        return y+64;
+    }
+
+    private int renderWizardTrades(GuiGraphics g,int x,int y,int level) {
+        int sx=x+TEXT_X;
+        List<net.minecraft.world.item.trading.MerchantOffer> offers=guideTradeExamples.computeIfAbsent(level,key -> {
+            var random=net.minecraft.util.RandomSource.create(100L+key);
+            return com.ourmagic.event.WizardTradeEvents.offersForLevel(key).stream()
+                    .map(listing -> listing.getOffer(null,random)).filter(java.util.Objects::nonNull).toList();
+        });
+        g.fill(sx,y,sx+TEXT_W,y+102,0xFF30243A);
+        ArcaneUi.border(g,sx,y,TEXT_W,102,0xFFB18B56);
+        g.drawCenteredString(font,"Wizard trades - Level "+level,sx+TEXT_W/2,y+7,0xFFFFD66B);
+        int row=0;
+        for(var offer:offers){
+            int ry=y+22+row++*31;
+            g.fill(sx+5,ry,sx+TEXT_W-5,ry+28,0xFF4A3B52);
+            ItemStack cost=offer.getBaseCostA(), result=offer.getResult();
+            drawGridSlot(g,cost,sx+9,ry+5);
+            g.drawString(font,Integer.toString(cost.getCount())+" diamonds",sx+31,ry+10,0xFFEBD6FF,false);
+            g.drawString(font,">",sx+91,ry+10,0xFFFFD66B,false);
+            drawGridSlot(g,result,sx+104,ry+5);
+            String name=result.getHoverName().getString();
+            var wrapped=font.split(Component.literal(name),78);
+            for(int i=0;i<Math.min(2,wrapped.size());i++)g.drawString(font,wrapped.get(i),sx+127,ry+4+i*10,0xFFEBD6FF,false);
+        }
+        g.drawCenteredString(font,"Base prices - hover items",sx+TEXT_W/2,y+88,0xFFD1C2DE);
+        return y+108;
     }
 
     private int renderStationRecipe(GuiGraphics graphics,int x,int y,boolean ward) {
