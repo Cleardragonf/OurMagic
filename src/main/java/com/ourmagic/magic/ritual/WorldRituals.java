@@ -316,23 +316,53 @@ public final class WorldRituals extends SavedData {
             if(c.design==RitualDesign.LOCATION_PORTAL) {
                 ItemStack compass=c.offerings.get(0).portion(2);
                 CompoundTag tag=compass.getTag();
-                if(!compass.is(Items.COMPASS)||compass.getCount()!=1||tag==null||!tag.contains("LodestonePos",10)
-                        ||!tag.getString("LodestoneDimension").equals(level.dimension().location().toString())
-                        ||!plain(c.offerings.get(1).portion(2),Items.ENDER_PEARL,1)||!plain(c.offerings.get(2).portion(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
-                    return rejected(player,"Location: north lodestone compass, next pearl, next amethyst; other slots empty.");
-                BlockPos target=net.minecraft.nbt.NbtUtils.readBlockPos(tag.getCompound("LodestonePos"));
-                if(!level.hasChunkAt(target)||!level.getBlockState(target).is(net.minecraft.world.level.block.Blocks.LODESTONE))
-                    return rejected(player,"Destination lodestone must be loaded and intact.");
-                for(Direction dir:Direction.Plane.HORIZONTAL) {
-                    BlockPos candidate=target.relative(dir);
-                    if(safeArrival(level,player,candidate)) {arrival=candidate;break;}
+                String selected=com.ourmagic.magic.GrimoireRealms.selected(com.ourmagic.magic.GrimoireKnowledge.researchBook(player));
+                if(!plain(c.offerings.get(1).portion(2),Items.ENDER_PEARL,1)||!plain(c.offerings.get(2).portion(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
+                    return rejected(player,"Location portal requires pearl and amethyst; other slots empty.");
+                if(!selected.isEmpty()){
+                    var target=com.ourmagic.magic.GrimoireRealms.parsePortal(selected);
+                    if(target==null||!target.dimension().equals(level.dimension().location()))
+                        return rejected(player,"Select a valid location portal in this dimension.");
+                    // Saved location addresses still require a nearby intact lodestone.
+                    if(!compass.isEmpty())return rejected(player,"Remove the compass to use the selected Grimoire address.");
+                    BlockPos anchor=target.position();
+                    if(!level.isInWorldBounds(anchor)||!level.getWorldBorder().isWithinBounds(anchor)||!level.hasChunkAt(anchor))
+                        return rejected(player,"Saved destination is outside the loaded world.");
+                    boolean lodestone=false;
+                    for(Direction dir:Direction.Plane.HORIZONTAL){
+                        BlockPos adjacent=anchor.relative(dir);
+                        if(level.hasChunkAt(adjacent)&&level.getBlockState(adjacent).is(net.minecraft.world.level.block.Blocks.LODESTONE))lodestone=true;
+                    }
+                    if(!lodestone)return rejected(player,"Saved destination lodestone is missing.");
+                    if(safeArrival(level,player,anchor))arrival=anchor;
+                }else{
+                    if(!compass.is(Items.COMPASS)||compass.getCount()!=1||tag==null||!tag.contains("LodestonePos",10)
+                            ||!tag.getString("LodestoneDimension").equals(level.dimension().location().toString()))
+                        return rejected(player,"Use a lodestone compass or a selected Grimoire portal address.");
+                    BlockPos target=net.minecraft.nbt.NbtUtils.readBlockPos(tag.getCompound("LodestonePos"));
+                    if(!level.hasChunkAt(target)||!level.getBlockState(target).is(net.minecraft.world.level.block.Blocks.LODESTONE))
+                        return rejected(player,"Destination lodestone must be loaded and intact.");
+                    for(Direction dir:Direction.Plane.HORIZONTAL){
+                        BlockPos candidate=target.relative(dir);
+                        if(safeArrival(level,player,candidate)){arrival=candidate;break;}
+                    }
                 }
             } else {
                 if(!plain(c.offerings.get(0).portion(2),Items.ENDER_EYE,1)||!plain(c.offerings.get(1).portion(2),Items.DIAMOND,1)
                         ||!plain(c.offerings.get(2).portion(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
                     return rejected(player,"Realm: north eye of ender, next diamond, next amethyst; other slots empty.");
                 ResourceKey<Level> realm=ResourceKey.create(Registries.DIMENSION,new ResourceLocation(OurMagic.MOD_ID,"arcane_realm"));
-                destination=level.getServer().getLevel(level.dimension().equals(realm)?Level.OVERWORLD:realm);
+                String selected=com.ourmagic.magic.GrimoireRealms.selected(com.ourmagic.magic.GrimoireKnowledge.researchBook(player));
+                ResourceKey<Level> target=level.dimension().equals(realm)?Level.OVERWORLD:realm;
+                if(!selected.isEmpty()){
+                    var id=ResourceLocation.tryParse(selected);
+                    if(id==null)return rejected(player,"Select a valid realm address.");
+                    target=ResourceKey.create(Registries.DIMENSION,id);
+                    // Until dynamic realm registration is available, retain the original allowed realm pair.
+                    if(!target.equals(realm)&&!target.equals(Level.OVERWORLD))
+                        return rejected(player,"This realm is not supported by the current gateway system.");
+                }
+                destination=level.getServer().getLevel(target);
                 if(destination==null) return rejected(player,"Arcane realm not available in this world.");
                 BlockPos spawn=destination.getSharedSpawnPos();
                 destination.getChunk(spawn);
