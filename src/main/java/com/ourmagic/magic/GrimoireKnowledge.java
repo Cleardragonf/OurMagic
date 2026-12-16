@@ -109,7 +109,7 @@ public final class GrimoireKnowledge {
             if(stage(book,"talisman:"+name)>=3)continue;
             var recipe=level.getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation("ourmagic",name+"_talisman")).orElse(null);
             if(recipe==null)continue;
-            var ingredients=recipe.getIngredients();
+            var ingredients=com.ourmagic.recipe.HiddenTalismanRecipe.researchIngredients(recipe);
             for(int i=0;i<ingredients.size();i++){
                 var ingredient=ingredients.get(i);
                 if(ingredient.isEmpty()||!ingredient.test(sample))continue;
