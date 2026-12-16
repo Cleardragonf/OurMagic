@@ -124,10 +124,18 @@ final class GuideBookContent {
                     "Elasticity (slime ball): radius +10 percent per level.",
                     "Wisdom (lapis lazuli): spell XP +15 percent per level."
             )),
-            new Page("Spell Sources", "Teaching a wand", List.of(
-                    "Hold a wand in one hand and a Spell Paper or a Grimoire with a selected spell in the other, then right-click to teach that spell to the wand.",
-                    "Hold a blank Paper in one hand and a wand in the other and right-click to pull the wand's active spell onto the paper. The wand must keep at least one spell.",
-                    "Use Spellcraft to create new spell papers or add spells directly."
+            new Page("Spell Sources", "Adding, removing and creating spells", List.of(
+                    "# Adding a spell to your wand",
+                    "Put your wand in your offhand and the Spell Paper or Grimoire in your main hand. If you are using a Grimoire, select the spell you want to teach your wand.",
+                    "Right-click to teach the spell to your wand.",
+                    "# Removing a spell from your wand",
+                    "Put your wand in your main hand and a blank piece of Paper in your offhand. Select the spell you want to remove, then right-click to transfer it onto the paper.",
+                    "Your wand must always keep at least one spell.",
+                    "# Creating your own spells with Spellcraft",
+                    "Spellcraft is a magical crafting menu where you can create your own spells. Choose what a spell does (its effect), how it reaches its target (its shape), and gather the ingredients it needs.",
+                    "To open Spellcraft, hold a wand and right-click an Enchanting Table.",
+                    "You can add the new spell directly to your wand, make a Spell Paper, or store it in a Grimoire.",
+                    "For more information about Spellcraft, spell effects, shapes and ingredients, read Volume V - Encyclopedia of Spells."
             ))
         )),
         new Chapter("Casting", "Using your spells", List.of(
