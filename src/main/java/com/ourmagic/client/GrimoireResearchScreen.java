@@ -32,9 +32,11 @@ public final class GrimoireResearchScreen extends Screen {
     }
     @Override protected void init(){
         panelW=Math.min(width-12,320);left=(width-panelW)/2;top=Math.max(5,(height-224)/2);
-        addRenderableWidget(ArcaneButton.arcane(Component.literal("Spells"),b->GrimoireScreen.open(book,hand)).bounds(left+8,top+24,58,20).build());
-        addRenderableWidget(ArcaneButton.arcane(Component.literal("Ingredients"),b->{talismans=false;page=0;}).bounds(left+70,top+24,90,20).build());
-        addRenderableWidget(ArcaneButton.arcane(Component.literal("Talismans"),b->{talismans=true;page=0;}).bounds(left+164,top+24,80,20).build());
+        int tabW=(panelW-28)/4;
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Spells"),b->GrimoireScreen.open(book,hand)).bounds(left+8,top+24,tabW,20).build());
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Ingredients"),b->{talismans=false;page=0;}).bounds(left+12+tabW,top+24,tabW,20).build());
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Talismans"),b->{talismans=true;page=0;}).bounds(left+16+2*tabW,top+24,tabW,20).build());
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Journal"),b->minecraft.setScreen(new GrimoireJournalScreen(book,hand))).bounds(left+20+3*tabW,top+24,tabW,20).build());
         search=new net.minecraft.client.gui.components.EditBox(font,left+8,top+48,panelW-16,18,Component.literal("Search research"));
         search.setHint(Component.literal("Search spell or talisman"));
         search.setResponder(value->page=0);
