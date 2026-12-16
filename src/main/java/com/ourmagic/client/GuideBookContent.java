@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * Text content for the OurMagic Guide. Plain data only so it can be edited without touching rendering code.
  * Line prefixes: "# " = sub-heading, "! " = tip, anything else is a bullet paragraph.
- * Recipe and reagent pages were generated from the mod's recipe JSON and SpellIngredients table.
+ * Equipment recipe pages reference the mod's recipe JSON. Spell ingredients are for players to discover.
  */
 final class GuideBookContent {
     enum Visual {
@@ -135,7 +135,7 @@ final class GuideBookContent {
                     "Spellcraft is a magical crafting menu where you can create your own spells. Choose what a spell does (its effect), how it reaches its target (its shape), and gather the ingredients it needs.",
                     "To open Spellcraft, hold a wand and right-click an Enchanting Table.",
                     "You can add the new spell directly to your wand, make a Spell Paper, or store it in a Grimoire.",
-                    "For more information about Spellcraft, spell effects, shapes and ingredients, read Volume V - Encyclopedia of Spells."
+                    "For more information about Spellcraft, spell effects and shapes, read Volume V - Encyclopedia of Spells."
             ))
         )),
         new Chapter("Casting", "Using your spells", List.of(
@@ -221,7 +221,7 @@ final class GuideBookContent {
             ), Visual.SPELLCRAFT_UI),
             new Page("Build a Spell", "Example: Heal + Self", List.of(
                     "Pick Heal, then Self if available.",
-                    "Check the preview and reagent counts.",
+                    "Check the preview to see whether the spell is ready to create.",
                     "Green = enough; red = missing.",
                     "! Effects depend on knowledge and ingredients."
             ), Visual.SPELLCRAFT_RECIPE),
@@ -229,14 +229,14 @@ final class GuideBookContent {
                     "Effects are payloads such as Arrow, Lightning, Heal, Fortify or Shield.",
                     "A spell can hold several effects when your recipe knowledge and wand allow it.",
                     "Combined effects share one shape, so pick effects that make sense together.",
-                    "Complex spells cost more reagents and often more mana.",
+                    "Complex spells can need more ingredients and mana.",
                     "Many effects such as Anti-Water, Air Bubble, Light, Dark, Camouflage and Lockdown are designed for permanent Ward Core modules. See the Ward Book."
             )),
             new Page("Defensive Effects", "Protective magic", List.of(
                     "Fortify, Fireguard, Fallguard, Blastguard, Agility, Mana Shield and Life Ward are defensive effects.",
                     "Some grant vanilla buffs. Mana Shield and Life Ward use OurMagic's own status logic.",
                     "Fallguard blocks fall damage. Blastguard blocks explosion damage.",
-                    "Shield places Temporary Shield blocks and needs one as a reagent."
+                    "Shield places Temporary Shield blocks."
             )),
             new Page("Shapes", "How the spell travels", List.of(
                     "# Single targets",
@@ -248,16 +248,12 @@ final class GuideBookContent {
                     "Only shapes compatible with your effects are offered."
             ), Visual.SHAPE_MAP),
             new Page("Shape Talismans", "Keys for shapes", List.of(
-                    "Each shape needs talismans in your inventory.",
-                    "Self: 1 Anchor. Target: 1 Seeker. Point: 1 Waypoint. Block: 1 Mason.",
-                    "Target AOE: 2 Stormcall. AOE: 2 Conflux. Ally AOE: 2 Sanctuary. Ally Target AOE: 2 Beacon. Items AOE: 2 Magnet. Water Target AOE: 2 Tide.",
-                    "Ward target filters need 2 Pulse Talismans.",
-                    "Lightning also needs a Lightning Talisman as its reagent.",
+                    "Different shapes may require talismans. Discover which ones you need as you learn spells.",
                     "! Keep spare talismans nearby. Wizard villagers sell several."
             )),
             new Page("Talisman Recipes", "See the Recipes chapter", List.of(
                     "Every talisman is a plus-shaped recipe with an Amethyst Shard in the middle. The exact outer ingredients for all twelve are listed in the Recipes chapter.",
-                    "Talismans are checked in your inventory and used up when you craft the spell, just like reagents.",
+                    "Talismans are used up when required to create a spell.",
                     "! Wizard villagers sell Anchor, Seeker, Lightning, Stormcall, Conflux and Sanctuary Talismans."
             )),
             new Page("Outputs", "Where the result goes", List.of(
@@ -265,7 +261,7 @@ final class GuideBookContent {
                     "Make Spell Paper creates a portable recipe.",
                     "Add to Grimoire stores the spell in a Grimoire. This costs 25 Grimoire magic charge.",
                     "Ward modules are not made here. Use a Ward Crafter to make Ward Diagrams.",
-                    "If a button is disabled, you are missing reagents or the combination is invalid. Hover item icons for exact counts."
+                    "If a button is disabled, you may be missing ingredients or the combination may not work."
             ), Visual.SPELLCRAFT_OUTPUTS)
         )),
         new Chapter("Live Spell Examples", "Animated targeting and effects", List.of(
@@ -657,122 +653,6 @@ final class GuideBookContent {
                     "Admin Wand, Creative RF Generator and Warlock Spawn Egg: creative tab or commands only.",
                     "Spell Paper: made in Spellcraft, or by extracting a wand spell onto blank Paper.",
                     "Arcane Knowledge: monster drops and Wizard villager trades."
-            ))
-        )),
-        new Chapter("Reagents", "Effect ingredients", List.of(
-            new Page("Reading Reagents", "How costs work", List.of(
-                    "These are the base reagents for each effect. Combined spells add their effects' reagents together.",
-                    "A shape also needs its talisman (see Spellcraft).",
-                    "The Spellcraft screen always shows the exact current list with green/red counts."
-            )),
-            new Page("Reagents A-A", "Per effect", List.of(
-                    "Agility: 1 Swiftness Potion, 1 Rabbit Foot, 2 Feather.",
-                    "Air: 3 Glass Bottle, 2 Feather.",
-                    "Air Bubble: 2 Sponge, 4 Glass, 2 Prismarine Crystals.",
-                    "Alarm: 1 Note Block, 2 Redstone.",
-                    "Anchor: 2 Chain, 1 Lodestone.",
-                    "Anti Decay: 2 Moss Block, 4 Bone Meal.",
-                    "Anti Explosion: 2 Obsidian, 2 Gunpowder, 1 Amethyst Shard.",
-                    "Anti Fire: 1 Fire Resistance Potion, 1 Blue Ice.",
-                    "Anti Grief: 1 Reinforced Deepslate, 2 Chain."
-            )),
-            new Page("Reagents A-B", "Per effect", List.of(
-                    "Anti Magic: 1 Echo Shard, 2 Amethyst Shard, 1 Crying Obsidian.",
-                    "Anti Projectile: 1 Shield, 4 Arrow.",
-                    "Anti Summon: 1 Soul Lantern, 4 Bone.",
-                    "Anti Teleport: 2 Ender Pearl, 2 Chain.",
-                    "Anti Water: 1 Sponge, 2 Prismarine Crystals.",
-                    "Arrow: 3 Arrow, 1 Feather.",
-                    "Bind: 1 Lead, 1 Ender Pearl, 1 Amethyst Shard.",
-                    "Blast: 1 Fire Charge, 2 Gunpowder.",
-                    "Blastguard: 2 Obsidian, 1 Shield, 2 Gunpowder."
-            )),
-            new Page("Reagents B-D", "Per effect", List.of(
-                    "Blind: 1 Ink Sac, 1 Fermented Spider Eye.",
-                    "Blink: 1 Ender Pearl, 2 Amethyst Shard.",
-                    "Bubble: 2 Prismarine Crystals, 1 Water Potion.",
-                    "Camouflage: 2 Moss Block, 2 Gray Dye, 2 Glass.",
-                    "Charm: 2 Poppy, 1 Honey Bottle.",
-                    "Cleanse: 1 Milk Bucket, 1 Honey Bottle.",
-                    "Conjure: 1 Soul Lantern, 2 Amethyst Shard.",
-                    "Curse: 1 Fermented Spider Eye, 1 Wither Rose.",
-                    "Dark: 2 Black Dye, 1 Sculk."
-            )),
-            new Page("Reagents D-F", "Per effect", List.of(
-                    "Disarm: 1 Tripwire Hook, 4 Iron Nugget.",
-                    "Dispel: 1 Echo Shard, 1 Milk Bucket.",
-                    "Echo: 1 Echo Shard, 1 Amethyst Shard.",
-                    "Entry Filter: 1 Iron Door, 1 Ender Pearl.",
-                    "Explode: 1 Tnt, 2 Gunpowder.",
-                    "Fallguard: 4 Feather, 1 Phantom Membrane, 1 Slime Ball.",
-                    "Fertility: 8 Bone Meal, 1 Moss Block.",
-                    "Fire: 1 Blaze Powder, 1 Fire Charge.",
-                    "Fire Place: 1 Flint, 1 Coal."
-            )),
-            new Page("Reagents F-H", "Per effect", List.of(
-                    "Fireball: 1 Blaze Powder, 1 Fire Charge.",
-                    "Fireguard: 1 Fire Resistance Potion, 1 Magma Cream.",
-                    "Fortify: 1 Shield, 2 Iron Ingot, 1 Amethyst Shard.",
-                    "Freeze: 2 Packed Ice, 4 Snowball.",
-                    "Frost: 4 Snowball, 1 Packed Ice.",
-                    "Gather: 1 Hopper, 2 Redstone.",
-                    "Gravity: 1 Ender Pearl, 1 Lodestone.",
-                    "Grow: 12 Bone Meal, 1 Golden Carrot.",
-                    "Heal: 1 Healing Potion, 1 Glistering Melon Slice."
-            )),
-            new Page("Reagents H-L", "Per effect", List.of(
-                    "Hex: 1 Spider Eye, 1 Glow Ink Sac.",
-                    "Illusion: 2 Glass, 1 Phantom Membrane.",
-                    "Item Guard: 1 Hopper, 1 Chest.",
-                    "Levitate: 2 Feather, 1 Phantom Membrane.",
-                    "Life Ward: 1 Totem Of Undying, 1 Ghast Tear, 1 Golden Apple.",
-                    "Lifedrain: 1 Ghast Tear, 1 Fermented Spider Eye.",
-                    "Light: 4 Glowstone Dust, 8 Torch.",
-                    "Lightning: 1 Lightning Talisman.",
-                    "Lockdown: 4 Iron Bars, 1 Ender Pearl, 2 Chain."
-            )),
-            new Page("Reagents M-R", "Per effect", List.of(
-                    "Mana Drain: 2 Soul Sand, 2 Amethyst Shard.",
-                    "Mana Shield: 1 Shield, 4 Lapis Lazuli, 2 Amethyst Shard.",
-                    "Manaburn: 1 Soul Sand, 1 Blaze Powder.",
-                    "Missile: 1 Amethyst Shard, 1 Gunpowder.",
-                    "Nullify: 1 Milk Bucket, 1 Echo Shard, 1 Amethyst Shard.",
-                    "Overload: 1 Redstone Block, 2 Glowstone Dust.",
-                    "Phase: 2 Phantom Membrane, 1 Ender Pearl.",
-                    "Push: 1 Piston, 1 Slime Ball.",
-                    "Recall: 1 Lodestone, 2 Ender Pearl, 1 Echo Shard."
-            )),
-            new Page("Reagents R-S", "Per effect", List.of(
-                    "Reflect: 4 Glass Pane, 1 Amethyst Shard.",
-                    "Reflect Projectile: 1 Shield, 4 Glass Pane, 1 Amethyst Shard.",
-                    "Regenerate: 1 Regeneration Potion, 1 Golden Apple.",
-                    "Reveal: 1 Glow Ink Sac, 1 Spyglass.",
-                    "Rune: 1 Chiseled Stone Bricks, 2 Redstone, 1 Amethyst Shard.",
-                    "Sanctuary: 1 Totem Of Undying, 1 Golden Apple.",
-                    "Scry: 1 Spyglass, 1 Glow Ink Sac.",
-                    "Shield: 1 Temporary Shield, 1 Amethyst Shard.",
-                    "Silence: 1 Sculk Sensor, 1 Ink Sac."
-            )),
-            new Page("Reagents S-S", "Per effect", List.of(
-                    "Stasis: 2 Packed Ice, 1 Clock.",
-                    "Storage Lock: 1 Chest, 2 Iron Ingot.",
-                    "Stun: 1 Phantom Membrane, 1 Fermented Spider Eye, 1 Amethyst Shard.",
-                    "Summon: 3 Amethyst Shard, 1 Soul Sand.",
-                    "Summon Arcane: 2 Blaze Powder, 2 Redstone, 2 Amethyst Shard.",
-                    "Summon Beast: 2 Bone, 2 Leather, 2 Sweet Berries.",
-                    "Summon Guardian: 1 Iron Block, 2 Snow Block, 2 Amethyst Shard.",
-                    "Summon Random: 3 Amethyst Shard, 1 Soul Sand.",
-                    "Summon Swarm: 2 Spider Eye, 1 Gunpowder, 1 Amethyst Shard."
-            )),
-            new Page("Reagents S-W", "Per effect", List.of(
-                    "Summon Undead: 4 Bone, 2 Rotten Flesh, 1 Soul Sand.",
-                    "Temporal: 1 Clock, 1 Echo Shard.",
-                    "Thaw: 1 Magma Block, 4 Torch.",
-                    "Transmute: 2 Copper Ingot, 1 Moss Block.",
-                    "Ward: 2 Amethyst Shard, 1 Shield.",
-                    "Warp: 2 Ender Pearl, 1 Echo Shard, 2 Amethyst Shard.",
-                    "Weakening: 1 Fermented Spider Eye, 2 Bone.",
-                    "Weather: 1 Lightning Rod, 4 Glass."
             ))
         )),
         new Chapter("Commands & Help", "Player commands and help", List.of(
