@@ -69,18 +69,30 @@ public final class GrimoireKnowledge {
     public static int talismanSlotStage(ItemStack book,String name,int slot) {
         return stage(book,"talisman:"+name)>=3?3:stage(book,"talisman:"+name+":slot:"+slot);
     }
+    private static final String TARGET = "OurMagicResearchTarget";
+    public static String target(ItemStack book) {
+        return book.hasTag()?book.getTag().getString(TARGET):"";
+    }
+    public static boolean select(ItemStack book,boolean talisman,String key) {
+        if(!book.is(ModItems.GRIMOIRE.get())||key.length()>256)return false;
+        if(talisman?!talismans().contains(key):!SpellRegistry.isValidRecipe(key))return false;
+        book.getOrCreateTag().putString(TARGET,(talisman?"talisman:":"spell:")+key);
+        return true;
+    }
     public static int experiment(ItemStack book,ItemStack sample,net.minecraft.world.level.Level level) {
         if(!book.is(ModItems.GRIMOIRE.get())||sample.isEmpty()||level.isClientSide)return 0;
-        // Study only one matching unresolved entry per offering, in stable order.
-        for(String spell:studiedSpells(book)) {
+        String target=target(book);
+        if(target.isEmpty())return 0;
+        for(String spell:target.startsWith("spell:")?java.util.List.of(target.substring(6)):java.util.List.<String>of()) {
             if(!SpellRegistry.isValidRecipe(spell))continue;
             for(var req:SpellIngredients.requirementsFor(spell)){
                 String entry="spell:"+spell+":"+req.key();
                 int old=stage(book,entry);
-                if(old>0&&old<3&&req.matches(sample)&&learn(book,entry,old+1))return 1;
+                if(old<3&&req.matches(sample)&&learn(book,entry,old+1))return 1;
             }
         }
-        for(String name:talismans()){
+        for(String name:target.startsWith("talisman:")?java.util.List.of(target.substring(9)):java.util.List.<String>of()){
+            if(!talismans().contains(name))continue;
             if(stage(book,"talisman:"+name)>=3)continue;
             var recipe=level.getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation("ourmagic",name+"_talisman")).orElse(null);
             if(recipe==null)continue;
