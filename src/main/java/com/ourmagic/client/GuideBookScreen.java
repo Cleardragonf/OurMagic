@@ -229,6 +229,8 @@ public class GuideBookScreen extends ResponsiveScreen {
             case WIZARD_TRADES -> 108;
             case MANA_SOURCES -> 198;
             case BATTERY_NETWORK -> 72;
+            case WARD_NETWORK -> 76;
+            case WARD_SHAPES -> 100;
             case NONE -> 0;
         };
     }
@@ -471,6 +473,8 @@ public class GuideBookScreen extends ResponsiveScreen {
             case KNOWLEDGE_ITEM, SPELL_PAPER_ITEM -> renderLearningItem(graphics,x,y,visual);
             case WIZARD_TRADES, MANA_SOURCES -> y;
             case BATTERY_NETWORK -> renderBatteryNetwork(graphics,x,y);
+            case WARD_NETWORK -> renderWardNetwork(graphics,x,y);
+            case WARD_SHAPES -> renderWardShapes(graphics,x,y);
             case NONE -> y;
         };
     }
@@ -513,6 +517,80 @@ public class GuideBookScreen extends ResponsiveScreen {
                 hoveredTooltip=java.util.Arrays.stream(data).map(v->(Component)Component.literal(v)).toList();
         }
         return y+198;
+    }
+
+    private int renderWardNetwork(GuiGraphics g,int x,int y){
+        int sx=x+TEXT_X;
+        var item=net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation("ourmagic","ward_stone"));
+        if(item==null)return y+76;
+        ItemStack stone=new ItemStack(item);
+        drawGridSlot(g,stone,sx+24,y+12);
+        drawGridSlot(g,stone,sx+88,y+12);
+        drawGridSlot(g,stone,sx+106,y+12);
+        for(int i=0;i<4;i++)drawGridSlot(g,stone,sx+159+(i%2)*18,y+3+(i/2)*18);
+        g.drawCenteredString(font,"1 stone",sx+33,y+43,INK);
+        g.drawCenteredString(font,"2 stones",sx+106,y+43,INK);
+        g.drawCenteredString(font,"4 stones",sx+177,y+43,INK);
+        g.drawCenteredString(font,"4 slots",sx+33,y+55,GOLD);
+        g.drawCenteredString(font,"5 slots",sx+106,y+55,GOLD);
+        g.drawCenteredString(font,"7 slots",sx+177,y+55,GOLD);
+        return y+76;
+    }
+
+    private void wardOutlineLine(GuiGraphics g,int x,int y,int x2,int y2,int color){
+        int steps=Math.max(Math.abs(x2-x),Math.abs(y2-y));
+        for(int i=0;i<=steps;i++){
+            int px=x+(x2-x)*i/Math.max(1,steps),py=y+(y2-y)*i/Math.max(1,steps);
+            g.fill(px,py,px+1,py+1,color);
+        }
+    }
+
+    private int renderWardShapes(GuiGraphics g,int x,int y){
+        int sx=x+TEXT_X;
+        String[] names={"Sphere","Cube","Custom"};
+        for(int i=0;i<3;i++){
+            int px=sx+i*71,py=y+3,cx=px+35,cy=py+35;
+            g.fill(px+1,py,px+69,py+73,0x22A17C43);
+            ArcaneUi.border(g,px+1,py,68,73,0xFFB18B56);
+            int edge=0xFF684080;
+            if(i==0){
+                for(int dy=-23;dy<=23;dy++){
+                    int dx=(int)Math.sqrt(23*23-dy*dy);
+                    g.fill(cx-dx,cy+dy,cx+dx+1,cy+dy+1,0x447D56C1);
+                    g.fill(cx-dx,cy+dy,cx-dx+1,cy+dy+1,edge);
+                    g.fill(cx+dx,cy+dy,cx+dx+1,cy+dy+1,edge);
+                }
+                for(int dx=-23;dx<=23;dx++){
+                    int dy=(int)(9*Math.sqrt(1-dx*dx/529.0));
+                    g.fill(cx+dx,cy-dy,cx+dx+1,cy-dy+1,edge);
+                    g.fill(cx+dx,cy+dy,cx+dx+1,cy+dy+1,edge);
+                }
+            }else if(i==1){
+                g.fill(cx-19,cy-13,cx+20,cy+23,0x447D56C1);
+                ArcaneUi.border(g,cx-19,cy-13,39,36,edge);
+                ArcaneUi.border(g,cx-9,cy-23,39,36,edge);
+                for(int dx:new int[]{-19,19})for(int dy:new int[]{-13,22})
+                    wardOutlineLine(g,cx+dx,cy+dy,cx+dx+10,cy+dy-10,edge);
+            }else{
+                int[] xs={cx-24,cx-5,cx+25,cx+18,cx-14};
+                int[] ys={cy-9,cy-24,cy-12,cy+22,cy+17};
+                for(int row=cy-24;row<=cy+22;row++)for(int col=cx-24;col<=cx+25;col++){
+                    boolean inside=false;
+                    for(int a=0,b=xs.length-1;a<xs.length;b=a++)
+                        if((ys[a]>row)!=(ys[b]>row)&&col<(xs[b]-xs[a])*(row-ys[a])/(double)(ys[b]-ys[a])+xs[a])inside=!inside;
+                    if(inside)g.fill(col,row,col+1,row+1,0x447D56C1);
+                }
+                for(int a=0;a<xs.length;a++){
+                    int b=(a+1)%xs.length;
+                    wardOutlineLine(g,xs[a],ys[a],xs[b],ys[b],edge);
+                    g.fill(xs[a]-2,ys[a]-2,xs[a]+3,ys[a]+3,0xFFD5A94C);
+                }
+            }
+            g.fill(cx-3,cy-3,cx+4,cy+4,0xFF4C286F);
+            g.drawCenteredString(font,names[i],cx,py+62,INK);
+        }
+        g.drawCenteredString(font,"Purple: core  Gold: perimeter stones",sx+TEXT_W/2,y+83,GOLD);
+        return y+100;
     }
 
     private int renderBatteryNetwork(GuiGraphics g,int x,int y){
