@@ -63,6 +63,7 @@ public class GuideBookScreen extends ResponsiveScreen {
     @Override
     public void removed(){
         GuideBookExamples.clearPreview();
+        GuideSpellPreview.clear();
         super.removed();
     }
 
@@ -209,6 +210,7 @@ public class GuideBookScreen extends ResponsiveScreen {
             case WARD_CORE_UI -> 154;
             case WARLOCK_VIEW, WARLOCK_HUNT, SCRY_VIEW -> 124;
             case WARD_CRAFTER_RECIPE, ENCHANTING_TABLE_RECIPE -> 90;
+            case PREVIEW_SELF, PREVIEW_TARGET, PREVIEW_AREA -> 124;
             case NONE -> 0;
         };
     }
@@ -443,6 +445,7 @@ public class GuideBookScreen extends ResponsiveScreen {
                             tooltip -> hoveredTooltip = tooltip);
             case RECIPE -> y;
             case WARD_CORE_UI, WARLOCK_VIEW, WARLOCK_HUNT, SCRY_VIEW -> GuideBookExamples.render(graphics,font,visual,x+TEXT_X,y,mouseX,mouseY,tip->hoveredTooltip=tip);
+            case PREVIEW_SELF, PREVIEW_TARGET, PREVIEW_AREA -> GuideSpellPreview.render(graphics,font,x+TEXT_X,y,visual);
             case NONE -> y;
         };
     }
