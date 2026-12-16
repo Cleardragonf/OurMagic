@@ -25,6 +25,16 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.RUNIC_CHALK.get());
                 output.accept(ModItems.GRIMOIRE.get());
                 output.accept(ModItems.ARCANE_BOOKSHELF.get());
+                output.accept(ModItems.SPRUCE_ARCANE_BOOKSHELF.get());
+                output.accept(ModItems.BIRCH_ARCANE_BOOKSHELF.get());
+                output.accept(ModItems.JUNGLE_ARCANE_BOOKSHELF.get());
+                output.accept(ModItems.ACACIA_ARCANE_BOOKSHELF.get());
+                output.accept(ModItems.DARK_OAK_ARCANE_BOOKSHELF.get());
+                output.accept(ModItems.MANGROVE_ARCANE_BOOKSHELF.get());
+                output.accept(ModItems.CHERRY_ARCANE_BOOKSHELF.get());
+                output.accept(ModItems.BAMBOO_ARCANE_BOOKSHELF.get());
+                output.accept(ModItems.CRIMSON_ARCANE_BOOKSHELF.get());
+                output.accept(ModItems.WARPED_ARCANE_BOOKSHELF.get());
                 output.accept(ModItems.GUIDE_BOOK.get());
                 output.accept(ModItems.GUIDE_BOOK_2.get());
                 output.accept(ModItems.GUIDE_BOOK_3.get());
