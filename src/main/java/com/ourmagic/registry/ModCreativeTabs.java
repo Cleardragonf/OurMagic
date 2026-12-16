@@ -25,6 +25,11 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.RUNIC_CHALK.get());
                 output.accept(ModItems.GRIMOIRE.get());
                 output.accept(ModItems.GUIDE_BOOK.get());
+                output.accept(ModItems.GUIDE_BOOK_2.get());
+                output.accept(ModItems.GUIDE_BOOK_3.get());
+                output.accept(ModItems.GUIDE_BOOK_4.get());
+                output.accept(ModItems.GUIDE_BOOK_5.get());
+                output.accept(ModItems.GUIDE_BOOK_6.get());
                 output.accept(ModItems.WARD_BOOK.get());
                 output.accept(ModItems.WARD_TUNER.get());
                 output.accept(ModItems.WARD_DIAGRAM.get());
