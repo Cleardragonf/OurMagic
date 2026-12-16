@@ -453,6 +453,7 @@ public final class SpellRegistry {
         part("stasis", () -> new WardAreaPayload(WardAreaPayload.Variant.STASIS), shapes("target"), mana(18, 36), cooldown(70, 140));
         part("fertility", () -> new WardAreaPayload(WardAreaPayload.Variant.FERTILITY), shapes("target"), mana(14, 28), cooldown(60, 120));
         part("camouflage", () -> new WardAreaPayload(WardAreaPayload.Variant.CAMOUFLAGE), shapes("target"), mana(18, 36), cooldown(70, 140));
+        part("realm_creation", com.ourmagic.magic.spell.payloads.RealmCreationPayload::new, shapes("point"), mana(40, 80), cooldown(120, 240));
         part("warp", WarpPayload::new, shapes("self", "target"), mana(28, 54), cooldown(84, 168));
     }
 
@@ -499,6 +500,7 @@ public final class SpellRegistry {
         registerRecipe("lightning@target");
         registerRecipe("nullify@self");
         registerRecipe("stun@target");
+        registerRecipe("realm_creation@point");
         registerRecipe("warp@self");
         registerRecipe("warp@target");
         registerRecipe("fire_place@block");
