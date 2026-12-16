@@ -42,19 +42,7 @@ final class GuideBookContent {
                     "Both pages can contain illustrations, crafting recipes and instructions. Read from left to right.",
                     "Click the right-edge ribbon to open the chapter menu. Select a chapter by name.",
                     "Use the < and > buttons to turn pages. Long topics continue automatically onto extra pages.",
-                    "The creative tab named OurMagic lists every item and block in the mod.",
-                    "Ward modules have their own detailed handbook: the Ward Book (shapeless: Book + Paper + Amethyst Shard + Obsidian)."
-            )),
-            new Page("Quick Start", "Your first minutes", List.of(
-                    "# 1. Get a wand",
-                    "Find Amethyst Shards by mining amethyst geodes.",
-                    "@ Wand Recipe",
-                    "# 2. Cast",
-                    "Hold the wand and right-click. The HUD shows your spell, mana cost, cooldown and mana.",
-                    "# 3. Learn",
-                    "Right-click an enchanting table with your wand to open Spellcraft. You can craft any spell whose reagents you carry. Arcane Knowledge books and Grimoires let you craft spells without carrying every reagent first.",
-                    "# 4. Grow",
-                    "Every cast earns spell, wand and magic XP. Spend the points you earn at an anvil."
+                    "The creative tab named OurMagic lists every item and block in the mod."
             )),
             new Page("Progression Map", "Suggested order", List.of(
                     "# Early game",
