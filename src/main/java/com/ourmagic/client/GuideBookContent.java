@@ -9,7 +9,7 @@ import java.util.List;
  */
 final class GuideBookContent {
     enum Visual {
-        NONE,
+        NONE, PREVIEW_SELF, PREVIEW_TARGET, PREVIEW_AREA,
         WAND_SHAPELESS,
         WAND_GRID,
         WAND_COMBINE,
@@ -281,6 +281,20 @@ final class GuideBookContent {
                     "Ward modules are not made here. Use a Ward Crafter to make Ward Diagrams.",
                     "If a button is disabled, you are missing reagents or the combination is invalid. Hover item icons for exact counts."
             ), Visual.SPELLCRAFT_OUTPUTS)
+        )),
+        new Chapter("Live Spell Examples", "Animated targeting and effects", List.of(
+            new Page("Heal: Self", "Live illustrative preview", List.of(
+                    "Self selects the caster. Heal restores health.",
+                    "The green particles illustrate the effect; no real spell is cast."
+            ), Visual.PREVIEW_SELF),
+            new Page("Target", "Live illustrative preview", List.of(
+                    "Target selects the creature or point you aim at.",
+                    "The ring illustrates target selection, not a damaging payload."
+            ), Visual.PREVIEW_TARGET),
+            new Page("AOE", "Live illustrative preview", List.of(
+                    "AOE selects nearby creatures around the caster.",
+                    "The expanding ring illustrates the area, not the exact in-world radius."
+            ), Visual.PREVIEW_AREA)
         )),
         new Chapter("Upgrades", "Growing stronger", List.of(
             new Page("Spell Upgrades", "Main-hand wand at an anvil", List.of(
