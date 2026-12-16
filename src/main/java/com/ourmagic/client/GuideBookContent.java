@@ -9,7 +9,7 @@ import java.util.List;
  */
 final class GuideBookContent {
     enum Visual {
-        NONE, PREVIEW_SELF, PREVIEW_TARGET, PREVIEW_AREA, KNOWLEDGE_ITEM, SPELL_PAPER_ITEM, WIZARD_TRADES,
+        NONE, PREVIEW_SELF, PREVIEW_TARGET, PREVIEW_AREA, KNOWLEDGE_ITEM, SPELL_PAPER_ITEM, WIZARD_TRADES, MANA_SOURCES, BATTERY_NETWORK,
         WAND_SHAPELESS,
         WAND_GRID,
         WAND_COMBINE,
@@ -389,60 +389,91 @@ final class GuideBookContent {
             ))
         )),
         new Chapter("Magic Energy", "Power network", List.of(
-            new Page("Overview", "Typed energy", List.of(
+            new Page("Overview", "Seven types of energy", List.of(
                     "Magic Energy (ME) comes in seven types: Arcane, Dark, Fire, Water, Earth, Life and Storm.",
-                    "Accumulator crystals harvest energy from nearby blocks, store it and push it to receivers.",
-                    "Batteries and Relays store and forward energy. Quarries, Ward Stones and the Magic Flow Converter consume it.",
-                    "Link everything with the Magic Linker."
-            )),
+                    "Accumulators collect energy from nearby blocks. Batteries store it, and relays help move it between machines.",
+                    "Use a Magic Linker to connect your machines."
+            ))
+        )),
+        new Chapter("Accumulators", "Collecting Magic Energy", List.of(
             new Page("Accumulators", "Harvesting energy", List.of(
-                    "Seven accumulator blocks: Arcane, Dark, Fire, Water, Earth, Life and Storm.",
-                    "Each cycle (once per second) it scans blocks within 3 blocks and collects up to 250 energy of its own type.",
-                    "Capacity is 20,000. It pushes up to 120 per tick to adjacent receivers and linked targets, split among them.",
-                    "An accumulator has up to 8 links total, each within 32 blocks."
+                    "Each accumulator collects its own type of Magic Energy from nearby blocks.",
+                    "Once per second, it scans within 3 blocks and collects up to 250 ME.",
+                    "It stores up to 20,000 ME and sends up to 120 ME per tick to receivers, split among them.",
+                    "Each accumulator supports up to 8 links within 32 blocks. See Blocks of Mana for accepted sources."
             )),
-            new Page("Arcane & Dark Sources", "Blocks that feed them", List.of(
-                    "# Arcane",
-                    "Amethyst Block / Budding Amethyst 18. Crying Obsidian / Enchanting Table 14. Bookshelf 5. Lapis Block 4.",
-                    "# Dark",
-                    "Sculk, Catalyst, Shrieker 16. Soul Sand, Soul Soil, Wither Rose 10. Obsidian / Crying Obsidian 5. Total darkness 1.",
-                    "# Fire",
-                    "Lava 16. Fire, Soul Fire, Magma Block 10. Campfires, Furnaces, Blast Furnaces 5."
-            )),
-            new Page("Other Sources", "More energy blocks", List.of(
-                    "# Water",
-                    "Water 10. Ice, Packed Ice, Blue Ice 8. Kelp, Seagrass, Sea Lantern 5.",
-                    "# Earth",
-                    "Iron / Copper / Gold / Diamond Ore 12. Deepslate, Deepslate Bricks, Tuff 5. Stone, Cobblestone, Granite, Diorite, Andesite 3.",
-                    "# Life",
-                    "Moss, Flowering Azalea, Spore Blossom 8. Wheat, Carrots, Potatoes, Beetroots 6. Grass, Farmland, Leaves 4.",
-                    "# Storm",
-                    "Lightning Rod 18. Copper Blocks 6. Redstone Block, Target 5."
-            )),
-            new Page("Magic Battery", "Bulk storage", List.of(
-                    "Batteries that touch merge into one multiblock (up to 64 blocks).",
-                    "Each block adds 500,000 capacity per energy type. All seven types are stored.",
-                    "A battery pushes up to 240 per type per tick to its links (8 links, 32 blocks).",
-                    "Batteries can also receive from accumulators and relays."
-            )),
-            new Page("Magic Relay", "Routing", List.of(
-                    "A relay stores 100,000 per type and pushes up to 480 per type per tick.",
-                    "It can link to 16 targets within 32 blocks, so it is a good junction between accumulators and consumers."
-            )),
-            new Page("Magic Linker", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "magic_linker"),
-            new Page("Magic Linker", "Connecting machines", List.of(
+            new Page("Arcane Accumulator", "Crafting recipe", List.of(
+                    "Hover over the ingredients and the result to see their names."
+            ), Visual.RECIPE, "arcane_accumulator"),
+            new Page("Dark Accumulator", "Crafting recipe", List.of(
+                    "Hover over the ingredients and the result to see their names."
+            ), Visual.RECIPE, "dark_accumulator"),
+            new Page("Fire Accumulator", "Crafting recipe", List.of(
+                    "Hover over the ingredients and the result to see their names."
+            ), Visual.RECIPE, "fire_accumulator"),
+            new Page("Water Accumulator", "Crafting recipe", List.of(
+                    "Hover over the ingredients and the result to see their names."
+            ), Visual.RECIPE, "water_accumulator"),
+            new Page("Earth Accumulator", "Crafting recipe", List.of(
+                    "Hover over the ingredients and the result to see their names."
+            ), Visual.RECIPE, "earth_accumulator"),
+            new Page("Life Accumulator", "Crafting recipe", List.of(
+                    "Hover over the ingredients and the result to see their names."
+            ), Visual.RECIPE, "life_accumulator"),
+            new Page("Storm Accumulator", "Crafting recipe", List.of(
+                    "Hover over the ingredients and the result to see their names."
+            ), Visual.RECIPE, "storm_accumulator")
+        )),
+        new Chapter("Blocks of Mana", "What each accumulator accepts", List.of(
+            new Page("Blocks of Mana", "Arcane, Dark, Fire and Water", List.of(), Visual.MANA_SOURCES, "0"),
+            new Page("Blocks of Mana", "Earth, Life and Storm", List.of(), Visual.MANA_SOURCES, "1")
+        )),
+        new Chapter("Magic Battery", "Storing Magic Energy", List.of(
+            new Page("Magic Battery", "Crafting recipe", List.of(
+                    "Hover over the ingredients and the result to see their names."
+            ), Visual.RECIPE, "magic_battery"),
+            new Page("Building a Battery", "One block or a multiblock", List.of(
+                    "Place Magic Battery blocks so their faces touch. They automatically join into one shared storage network, up to 64 blocks.",
+                    "Build sideways or upwards; a special frame or shape is not required.",
+                    "Each block adds 500,000 ME of storage for each of the seven energy types.",
+                    "Two connected blocks store 1,000,000 ME per type. Four store 2,000,000 ME per type. A full 64-block battery stores 32,000,000 ME per type."
+            ), Visual.BATTERY_NETWORK),
+            new Page("Connecting a Battery", "Receiving and sending energy", List.of(
+                    "Batteries receive energy from accumulators and relays.",
+                    "A battery sends up to 240 ME per energy type per tick to linked receivers.",
+                    "The shared battery supports up to 8 links within 32 blocks of its controlling block."
+            ))
+        )),
+        new Chapter("Magic Relay", "Routing energy", List.of(
+            new Page("Magic Relay", "Crafting recipe", List.of(
+                    "Hover over the ingredients and the result to see their names."
+            ), Visual.RECIPE, "magic_relay"),
+            new Page("Using a Relay", "Connect your machines", List.of(
+                    "A relay stores 100,000 ME per energy type and sends up to 480 ME per type per tick.",
+                    "It supports up to 16 links within 32 blocks, making it a useful junction between accumulators and machines."
+            ))
+        )),
+        new Chapter("Magic Linker", "Connecting machines", List.of(
+            new Page("Magic Linker", "Crafting recipe", List.of(
+                    "Hover over the ingredients and the result to see their names."
+            ), Visual.RECIPE, "magic_linker"),
+            new Page("Making Links", "Connect a source to a receiver", List.of(
                     "Click a source (accumulator, battery, relay or converter) to select it.",
                     "Click a receiver to toggle a link. Click it again to remove the link.",
                     "Sneak + click clears the selected source.",
                     "Sprint + click on an accumulator cycles its mode: Output, Input, Input/Output, Disabled.",
                     "While held, a HUD shows storage, output, mode and link counts for what you look at.",
                     "Links work only within the same dimension and 32 blocks."
-            )),
-            new Page("Magic Flow Converter", "Power from RF", List.of(
-                    "The converter turns Forge Energy (RF) into Arcane ward mana at 4 RF per 1 mana, up to 2000 RF per tick. Typed Magic Energy keeps its own element when routed through the converter.",
-                    "It also converts Arcane ME 1 to 1.",
-                    "Link the converter to up to 8 Ward Stones within 32 blocks with the Magic Linker.",
-                    "The Creative RF Generator provides unlimited RF for testing."
+            ))
+        )),
+        new Chapter("Magic Flow Converter", "Converting energy", List.of(
+            new Page("Magic Flow Converter", "Crafting recipe", List.of(
+                    "Hover over the ingredients and the result to see their names."
+            ), Visual.RECIPE, "magic_flow_converter"),
+            new Page("Power from RF", "Using the converter", List.of(
+                    "The converter turns Forge Energy (RF) into Arcane ward mana at 4 RF per 1 mana, up to 2000 RF per tick.",
+                    "Typed Magic Energy keeps its own element when routed through the converter. Arcane ME converts 1 to 1.",
+                    "Link the converter to up to 8 Ward Stones within 32 blocks using the Magic Linker."
             )),
             new Page("Seeing the Flow", "Mana sight", List.of(
                     "Transfer particles show energy moving between machines. They are visible to operators, creative players and spectators.",
