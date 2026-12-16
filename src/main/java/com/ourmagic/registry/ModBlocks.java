@@ -155,6 +155,8 @@ public final class ModBlocks {
                     .isViewBlocking((state, level, pos) -> false)
                     .noLootTable()));
 
+    public static final RegistryObject<Block> ARCANE_BOOKSHELF = BLOCKS.register("arcane_bookshelf", () -> new com.ourmagic.block.ArcaneBookshelfBlock(BlockBehaviour.Properties.copy(Blocks.BOOKSHELF).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
     private ModBlocks() {
     }
 
