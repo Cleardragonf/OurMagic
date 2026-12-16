@@ -24,6 +24,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.SPELL_FOCUS.get());
                 output.accept(ModItems.RUNIC_CHALK.get());
                 output.accept(ModItems.GRIMOIRE.get());
+                output.accept(ModItems.ARCANE_BOOKSHELF.get());
                 output.accept(ModItems.GUIDE_BOOK.get());
                 output.accept(ModItems.GUIDE_BOOK_2.get());
                 output.accept(ModItems.GUIDE_BOOK_3.get());
