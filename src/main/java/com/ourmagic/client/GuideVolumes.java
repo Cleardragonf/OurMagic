@@ -2,10 +2,25 @@ package com.ourmagic.client;
 
 import java.util.List;
 import com.ourmagic.client.GuideBookContent.Chapter;
+import com.ourmagic.client.GuideBookContent.Page;
+import com.ourmagic.client.GuideBookContent.Visual;
+import java.util.ArrayList;
 
 /** Central volume catalog. Existing chapters remain the single source of page content. */
 final class GuideVolumes {
     record Volume(String numeral, String title, List<Chapter> chapters) {
+        Volume {
+            var pages = new ArrayList<Page>();
+            if (!numeral.equals("I")) pages.add(new Page("Volume I - Foundations of Magic", "Crafting recipe", List.of("Craft this separate handbook to read its chapters."), Visual.RECIPE, "guide_book"));
+            if (!numeral.equals("II")) pages.add(new Page("Volume II - Arcane Equipment", "Crafting recipe", List.of("Craft this separate handbook to read its chapters."), Visual.RECIPE, "guide_book_2"));
+            if (!numeral.equals("III")) pages.add(new Page("Volume III - Rituals & Realmcraft", "Crafting recipe", List.of("Craft this separate handbook to read its chapters."), Visual.RECIPE, "guide_book_3"));
+            if (!numeral.equals("IV")) pages.add(new Page("Volume IV - Mastery of the Arcane", "Crafting recipe", List.of("Craft this separate handbook to read its chapters."), Visual.RECIPE, "guide_book_4"));
+            if (!numeral.equals("V")) pages.add(new Page("Volume V - Encyclopedia of Spells", "Crafting recipe", List.of("Craft this separate handbook to read its chapters."), Visual.RECIPE, "guide_book_5"));
+            if (!numeral.equals("VI")) pages.add(new Page("Volume VI - Applied Magic", "Crafting recipe", List.of("Craft this separate handbook to read its chapters."), Visual.RECIPE, "guide_book_6"));
+            var expanded = new ArrayList<>(chapters);
+            expanded.add(new Chapter("Other Guide Volumes", "Craft the other handbooks", List.copyOf(pages)));
+            chapters = List.copyOf(expanded);
+        }
         String label() { return "Volume " + numeral + " - " + title; }
     }
     static final List<Volume> ALL = List.of(
