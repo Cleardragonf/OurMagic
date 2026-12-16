@@ -113,6 +113,8 @@ public class GrimoireScreen extends Screen {
         selectButton = addRenderableWidget(ArcaneButton.arcane(Component.literal("Use Selected Spell"), button -> selectPreview())
                 .bounds(detailX + Math.max(0, detailW - buttonW), footerY, buttonW, 20).build());
 
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("Research"), b -> minecraft.setScreen(new GrimoireResearchScreen(grimoire, hand)))
+                .bounds(groupX, footerY, 88, 20).build());
         ensureSelectedGroup();
         ensurePreviewVisible();
         clampScrollOffsets();
