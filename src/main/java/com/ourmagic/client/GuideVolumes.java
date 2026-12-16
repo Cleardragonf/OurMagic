@@ -28,7 +28,7 @@ final class GuideVolumes {
         new Volume("II", "Arcane Equipment", chapters("Magic Energy", "Accumulators", "Blocks of Mana", "Magic Battery", "Magic Relay", "Magic Linker", "Magic Flow Converter", "Ward Core", "Ward Modules", "Machines")),
         new Volume("III", "Rituals & Realmcraft", chapters("Ritual Magic")),
         new Volume("IV", "Mastery of the Arcane", chapters("Upgrades")),
-        new Volume("V", "Encyclopedia of Spells", chapters("Spellcraft", "Live Spell Examples", "Reagents", "Recipes")),
+        new Volume("V", "Encyclopedia of Spells", chapters("Spellcraft", "Live Spell Examples", "Recipes")),
         new Volume("VI", "Applied Magic", chapters("Creation Magic", "Utility Magic"))
     );
     private static List<Chapter> chapters(String... titles) {
