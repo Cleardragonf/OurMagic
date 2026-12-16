@@ -25,7 +25,7 @@ final class GuideVolumes {
     }
     static final List<Volume> ALL = List.of(
         new Volume("I", "Foundations of Magic", chapters("Welcome", "Mana & Levels", "Wands", "Casting", "Learning", "World", "Commands & Help")),
-        new Volume("II", "Arcane Equipment", chapters("Magic Energy", "Ward Core", "Ward Modules", "Machines")),
+        new Volume("II", "Arcane Equipment", chapters("Magic Energy", "Accumulators", "Blocks of Mana", "Magic Battery", "Magic Relay", "Magic Linker", "Magic Flow Converter", "Ward Core", "Ward Modules", "Machines")),
         new Volume("III", "Rituals & Realmcraft", chapters("Ritual Magic")),
         new Volume("IV", "Mastery of the Arcane", chapters("Upgrades")),
         new Volume("V", "Encyclopedia of Spells", chapters("Spellcraft", "Live Spell Examples", "Reagents", "Recipes")),
