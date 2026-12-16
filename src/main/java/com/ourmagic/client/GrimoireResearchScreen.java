@@ -42,7 +42,7 @@ public final class GrimoireResearchScreen extends Screen {
         if(!keys.isEmpty()){
             page=Math.max(0,Math.min(page,keys.size()-1));
             String key=keys.get(page);
-            g.drawCenteredString(font,key.replace('_',' ').replace('@',' / '),width/2,top+52,0xFFEBD6FF);
+            g.drawCenteredString(font,key.replace('_',' ').replace("@"," / "),width/2,top+52,0xFFEBD6FF);
             Component hover=null;
             if(talismans){
                 boolean known=GrimoireKnowledge.stage(book,"talisman:"+key)>=3;
