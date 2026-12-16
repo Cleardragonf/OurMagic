@@ -43,10 +43,7 @@ minecraft {
     }
 }
 
-repositories { maven { url 'https://www.cursemaven.com' } }
-
 dependencies {
-    implementation fg.deobf('curse.maven:infiniverse-568341:4597298')
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.1'
 }
 
