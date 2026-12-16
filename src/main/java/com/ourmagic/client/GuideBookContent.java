@@ -342,11 +342,10 @@ final class GuideBookContent {
         )),
         new Chapter("Ritual Magic", "Chalk, offerings and activation", List.of(
             new Page("Runic Chalk", "Draw on a dry floor", List.of(
-                    "Craft bone meal + calcite + amethyst shard (shapeless).",
                     "Sneak + right-click the floor to cycle designs. Right-click to preview, then repeat to inscribe.",
                     "A fixed overhead camera shows the entire drawing path. Sneak to cancel; your previous view is restored. Water, rain and broken floor can ruin a circle.",
                     "Left-click an offering rune to deposit one item; sneak + left-click deposits the held stack. Right-click withdraws one; sneak + right-click withdraws a stack."
-            )),
+            ), Visual.RECIPE, "runic_chalk"),
             new Page("Transmutation", "Reusable equivalent exchange", List.of(
                     "North slot: one plain output sample. Remaining three slots: up to 16384 matching items per input rune with sufficient total value.",
                     "Cast TRANSMUTE + Block at the center floor block. The sample remains; inputs become the output.",
@@ -376,16 +375,6 @@ final class GuideBookContent {
                     "The portal costs 1 MP per second after activation. Walk villagers, animals and other players through the center first.",
                     "The caster enters last; their successful crossing closes the gateway. Running out of mana also closes it.",
                     "Each opening consumes one ritual use, not one use per traveler. Warp Self still provides immediate personal travel."
-            )),
-            new Page("Ritual Commands", "Operator testing", List.of(
-                    "`/give @s ourmagic:runic_chalk 1`",
-                    "`/ourmagic spellwand transmute@block`",
-                    "`/ourmagic spellwand summon_undead@point`",
-                    "`/ourmagic spellwand summon_beast@point`",
-                    "`/ourmagic spellwand summon_guardian@point`",
-                    "`/ourmagic spellwand warp@self`",
-                    "`/ourmagic spellwand warp@target`",
-                    "! Ritual activation is an experimental feature; verify before using valuable materials."
             ))
         )),
         new Chapter("Magic Energy", "Power network", List.of(
