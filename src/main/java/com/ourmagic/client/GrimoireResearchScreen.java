@@ -64,7 +64,7 @@ public final class GrimoireResearchScreen extends Screen {
                 var recipe=minecraft.level==null?null:minecraft.level.getRecipeManager().byKey(new ResourceLocation("ourmagic",key+"_talisman")).orElse(null);
                 g.drawCenteredString(font,known?"Recipe discovered":"Undiscovered recipe",width/2,top+89,known?0xFF99EEAA:0xFFC7A0FF);
                 if(recipe!=null){
-                    var ingredients=recipe.getIngredients();
+                    var ingredients=com.ourmagic.recipe.HiddenTalismanRecipe.researchIngredients(recipe);
                     for(int i=0;i<Math.min(9,ingredients.size());i++){
                         var choices=ingredients.get(i).getItems();if(choices.length==0)continue;
                         int x=width/2-30+(i%3)*20,y=top+103+(i/3)*20;
