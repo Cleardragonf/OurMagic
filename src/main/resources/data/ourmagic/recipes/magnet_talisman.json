@@ -1,15 +1,26 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "ourmagic:hidden_talisman",
   "pattern": [
     " I ",
     "RAR",
     " H "
   ],
   "key": {
-    "A": { "item": "minecraft:amethyst_shard" },
-    "H": { "item": "minecraft:hopper" },
-    "I": { "item": "minecraft:iron_ingot" },
-    "R": { "item": "minecraft:redstone" }
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
   },
-  "result": { "item": "ourmagic:magnet_talisman", "count": 1 }
+  "result": {
+    "item": "ourmagic:magnet_talisman",
+    "count": 1
+  }
 }
