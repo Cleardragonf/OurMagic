@@ -33,6 +33,11 @@ public final class ArcaneStudyEvents {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
             if(event.getLevel().isClientSide)return;
+            String target=GrimoireKnowledge.target(researchDesk.getBook());
+            if(target.isEmpty()){
+                event.getEntity().displayClientMessage(Component.literal("Select a research project in this grimoire first."),true);
+                return;
+            }
             int gained=GrimoireKnowledge.experiment(researchDesk.getBook(),event.getItemStack(),event.getLevel());
             if(gained>0){
                 if(!event.getEntity().getAbilities().instabuild)event.getItemStack().shrink(1);
@@ -40,7 +45,7 @@ public final class ArcaneStudyEvents {
                 event.getLevel().sendBlockUpdated(event.getPos(),researchDesk.getBlockState(),researchDesk.getBlockState(),3);
                 event.getEntity().getInventory().setChanged();
             }
-            event.getEntity().displayClientMessage(Component.literal(gained>0?"Research advanced in the lectern's grimoire.":"No new resonance discovered."),true);
+            event.getEntity().displayClientMessage(Component.literal((gained>0?"Research advanced: ":"No new resonance: ")+target.replace("spell:","").replace("talisman:","").replace('_',' ').replace("@"," / ")),true);
             return;
         }
         if(!event.getItemStack().is(ModItems.GRIMOIRE.get())) return;
