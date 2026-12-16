@@ -24,7 +24,37 @@ public final class ArcaneStudyEvents {
         }
     }
     @SubscribeEvent public static void study(PlayerInteractEvent.RightClickBlock event) {
-        if(!event.getEntity().isShiftKeyDown()) return;
+        if(!(event.getLevel().getBlockEntity(event.getPos()) instanceof LecternBlockEntity desk))return;
+        var player=event.getEntity();
+        var held=event.getItemStack();
+        boolean custom=held.is(ModItems.GRIMOIRE.get())||com.ourmagic.magic.ArcaneKnowledgeBook.isKnowledgeBook(held);
+        boolean storedCustom=desk.getBook().is(ModItems.GRIMOIRE.get())||com.ourmagic.magic.ArcaneKnowledgeBook.isKnowledgeBook(desk.getBook());
+        boolean place=custom&&desk.getBook().isEmpty()&&!player.isShiftKeyDown();
+        boolean retrieve=storedCustom&&held.isEmpty()&&player.isShiftKeyDown();
+        if(place||retrieve){
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+            if(event.getLevel().isClientSide)return;
+            if(!player.mayBuild()||!event.getLevel().mayInteract(player,event.getPos()))return;
+            if(place){
+                desk.setBook(held.split(1));
+            }else{
+                var stored=desk.getBook().copy();
+                desk.setBook(net.minecraft.world.item.ItemStack.EMPTY);
+                player.setItemInHand(event.getHand(),stored);
+            }
+            net.minecraft.world.level.block.LecternBlock.resetBookState(player,event.getLevel(),event.getPos(),desk.getBlockState(),place);
+            desk.setChanged();player.getInventory().setChanged();
+            event.getLevel().sendBlockUpdated(event.getPos(),desk.getBlockState(),desk.getBlockState(),3);
+            return;
+        }
+        if(storedCustom&&!player.isShiftKeyDown()){
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+            if(!event.getLevel().isClientSide)player.displayClientMessage(Component.literal("Sneak with empty hand to retrieve; offer a material or another grimoire to study."),true);
+            return;
+        }
+        if(!player.isShiftKeyDown())return;
         // A grimoire on the lectern is the explicit destination for a material experiment.
         if(event.getLevel().getBlockEntity(event.getPos()) instanceof LecternBlockEntity researchDesk
                 && researchDesk.getBook().is(ModItems.GRIMOIRE.get()) && !event.getItemStack().isEmpty()
@@ -49,7 +79,7 @@ public final class ArcaneStudyEvents {
             return;
         }
         if(!event.getItemStack().is(ModItems.GRIMOIRE.get())) return;
-        if(!(event.getLevel().getBlockEntity(event.getPos()) instanceof LecternBlockEntity lectern) || !lectern.hasBook()) return;
+        if(!(event.getLevel().getBlockEntity(event.getPos()) instanceof LecternBlockEntity lectern) || lectern.getBook().isEmpty()) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
         if(event.getLevel().isClientSide) return;
@@ -57,6 +87,6 @@ public final class ArcaneStudyEvents {
         int addresses=com.ourmagic.magic.GrimoireRealms.copy(lectern.getBook(),event.getItemStack());
         event.getEntity().getInventory().setChanged();
         if(addresses>0)event.getEntity().displayClientMessage(Component.literal("Copied "+addresses+" realm or portal addresses."),false);
-        event.getEntity().displayClientMessage(Component.literal(count>0?"Copied "+count+" research entries into this grimoire.":"No new research to copy."),true);
+        event.getEntity().displayClientMessage(Component.literal(count+addresses>0?"Copied "+count+" research entries and "+addresses+" destinations.":"No new knowledge to copy."),true);
     }
 }
