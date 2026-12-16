@@ -274,16 +274,21 @@ public final class WorldRituals extends SavedData {
         return Optional.of(true);
     }
     public static Optional<Boolean> tryOtherRitual(ServerLevel level,ServerPlayer player,String spell,int baseMana) {
+        boolean creation=spell.equals("realm_creation@point");
         boolean summon=spell.equals("summon_undead@point") || spell.equals("summon_beast@point") || spell.equals("summon_guardian@point") || spell.equals("summon_random@point");
         boolean sustained=spell.equals("warp@target");
         boolean portal=spell.equals("warp@self")||sustained;
-        if(!summon && !portal) return Optional.empty();
+        if(!creation && !summon && !portal) return Optional.empty();
         Vec3 eye=player.getEyePosition();
         BlockHitResult hit=level.clip(new ClipContext(eye,eye.add(player.getLookAngle().scale(8)),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
         if(hit.getType()!=HitResult.Type.BLOCK || hit.getDirection()!=Direction.UP) return Optional.empty();
         WorldRituals data=get(level); Circle c=data.circles.get(hit.getBlockPos().above());
-        if(c==null) return Optional.empty();
-        if(summon && c.design!=RitualDesign.SUMMONING || portal && c.design!=RitualDesign.LOCATION_PORTAL && c.design!=RitualDesign.REALM_GATEWAY)
+        if(creation){
+            BlockPos aimed=hit.getBlockPos().above();
+            c=data.circles.values().stream().filter(circle->circle.design==RitualDesign.REALM_CREATION && circle.center.getY()==aimed.getY() && circle.center.distSqr(aimed)<=circle.design.radius*circle.design.radius).findFirst().orElse(null);
+        }
+        if(c==null) return creation?rejected(player,"Aim at a Realm Creation circle."):Optional.empty();
+        if(creation && c.design!=RitualDesign.REALM_CREATION || summon && c.design!=RitualDesign.SUMMONING || portal && c.design!=RitualDesign.LOCATION_PORTAL && c.design!=RitualDesign.REALM_GATEWAY)
             return rejected(player,"Wrong ritual design for this spell.");
         if(!c.owner.equals(player.getUUID()) || !player.mayBuild() || c.state.state()!=RitualCircleState.State.DORMANT || data.gateways.containsKey(c.center))
             return rejected(player,"Only the owner may activate a dormant ritual.");
@@ -296,10 +301,31 @@ public final class WorldRituals extends SavedData {
         }
         if(!level.getBlockState(c.center).isAir() || !level.getBlockState(c.center.above()).isAir() || !dry(level,c.center))
             return rejected(player,"Clear the center.");
-        int cost=Math.max(1,baseMana)+(summon?10:c.design==RitualDesign.LOCATION_PORTAL?15:25);
+        int cost=Math.max(1,baseMana)+(creation?100:summon?10:c.design==RitualDesign.LOCATION_PORTAL?15:25);
         PlayerMana mana=PlayerMana.get(player);
         if(!player.getAbilities().instabuild&&!mana.has(cost)) return rejected(player,"Ritual requires "+cost+" MP.");
-        if(summon) {
+        if(creation){
+            if(!plain(c.offerings.get(0).portion(2),Items.NETHER_STAR,1)||!plain(c.offerings.get(4).portion(2),Items.AMETHYST_SHARD,1))
+                return rejected(player,"Realm Creation requires the star in position 1 and amethyst in position 5.");
+            for(int slot=0;slot<c.offerings.size();slot++)if(slot!=0&&slot!=4&&!c.offerings.get(slot).isEmpty())
+                return rejected(player,"All other offering positions must be empty.");
+            var eyes=level.getEntitiesOfClass(ItemEntity.class,new net.minecraft.world.phys.AABB(c.center).inflate(.35),
+                e->e.isAlive()&&e.getItem().is(Items.ENDER_EYE)&&!e.getItem().isEmpty());
+            if(eyes.isEmpty())return rejected(player,"Throw an Eye of Ender into the center.");
+            ServerLevel created;
+            level.sendParticles(ParticleTypes.REVERSE_PORTAL,c.center.getX()+.5,c.center.getY()+1,c.center.getZ()+.5,180,2,1.5,2,.25);
+            try{created=RealmCreation.create(level);}
+            catch(RuntimeException failure){OurMagic.LOGGER.error("Realm creation failed",failure);return rejected(player,"Realm creation failed; offerings retained.");}
+            if(created==null||level.getServer().getLevel(created.dimension())!=created)
+                return rejected(player,"Realm registration failed; offerings retained.");
+            var eye=eyes.get(0);eye.getItem().shrink(1);if(eye.getItem().isEmpty())eye.discard();
+            for(int n=0;n<120;n++){
+                double angle=n*Math.PI*2/120;
+                level.sendParticles(new DustParticleOptions(new Vector3f(.1f,1f,.2f),1.5f),c.center.getX()+.5+Math.cos(angle)*c.design.radius,c.center.getY()+.15,c.center.getZ()+.5+Math.sin(angle)*c.design.radius,1,0,0,0,0);
+            }
+            com.ourmagic.magic.GrimoireRealms.recordPortal(player,created.dimension().location(),created.getSharedSpawnPos(),true);
+            player.sendSystemMessage(Component.literal("Realm created: "+created.dimension().location()));
+        } else if(summon) {
             ItemStack essence=c.offerings.get(0).portion(2);
             EntityType<? extends Mob> type=null;
             SummonPayload.Variant variant=SummonPayload.Variant.RANDOM;
@@ -358,8 +384,8 @@ public final class WorldRituals extends SavedData {
                     var id=ResourceLocation.tryParse(selected);
                     if(id==null)return rejected(player,"Select a valid realm address.");
                     target=ResourceKey.create(Registries.DIMENSION,id);
-                    // Until dynamic realm registration is available, retain the original allowed realm pair.
-                    if(!target.equals(realm)&&!target.equals(Level.OVERWORLD))
+                    // Restrict gateways to OurMagic realms and the original return dimension.
+                    if(!target.equals(realm)&&!target.equals(Level.OVERWORLD)&&!RealmCreation.isRealm(id))
                         return rejected(player,"This realm is not supported by the current gateway system.");
                 }
                 destination=level.getServer().getLevel(target);
