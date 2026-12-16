@@ -66,6 +66,41 @@ public final class GrimoireKnowledge {
     public static java.util.List<String> talismans() {
         return java.util.List.of("anchor","seeker","waypoint","mason","stormcall","conflux","sanctuary","beacon","magnet","tide","pulse","lightning");
     }
+    public static int talismanSlotStage(ItemStack book,String name,int slot) {
+        return stage(book,"talisman:"+name)>=3?3:stage(book,"talisman:"+name+":slot:"+slot);
+    }
+    public static int experiment(ItemStack book,ItemStack sample,net.minecraft.world.level.Level level) {
+        if(!book.is(ModItems.GRIMOIRE.get())||sample.isEmpty()||level.isClientSide)return 0;
+        // Study only one matching unresolved entry per offering, in stable order.
+        for(String spell:studiedSpells(book)) {
+            if(!SpellRegistry.isValidRecipe(spell))continue;
+            for(var req:SpellIngredients.requirementsFor(spell)){
+                String entry="spell:"+spell+":"+req.key();
+                int old=stage(book,entry);
+                if(old>0&&old<3&&req.matches(sample)&&learn(book,entry,old+1))return 1;
+            }
+        }
+        for(String name:talismans()){
+            if(stage(book,"talisman:"+name)>=3)continue;
+            var recipe=level.getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation("ourmagic",name+"_talisman")).orElse(null);
+            if(recipe==null)continue;
+            var ingredients=recipe.getIngredients();
+            for(int i=0;i<ingredients.size();i++){
+                var ingredient=ingredients.get(i);
+                if(ingredient.isEmpty()||!ingredient.test(sample))continue;
+                int old=talismanSlotStage(book,name,i);
+                if(old>=3)continue;
+                if(learn(book,"talisman:"+name+":slot:"+i,old+1)){
+                    boolean complete=true;
+                    for(int j=0;j<ingredients.size();j++)
+                        if(!ingredients.get(j).isEmpty()&&talismanSlotStage(book,name,j)<3)complete=false;
+                    if(complete)recordTalisman(book,name);
+                    return 1;
+                }
+            }
+        }
+        return 0;
+    }
     public static boolean recordTalisman(ItemStack book,String name) {
         return talismans().contains(name) && learn(book,"talisman:"+name,3);
     }
