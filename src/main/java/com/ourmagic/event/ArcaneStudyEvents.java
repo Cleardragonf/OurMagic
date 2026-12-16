@@ -24,7 +24,26 @@ public final class ArcaneStudyEvents {
         }
     }
     @SubscribeEvent public static void study(PlayerInteractEvent.RightClickBlock event) {
-        if(!event.getEntity().isShiftKeyDown() || !event.getItemStack().is(ModItems.GRIMOIRE.get())) return;
+        if(!event.getEntity().isShiftKeyDown()) return;
+        // A grimoire on the lectern is the explicit destination for a material experiment.
+        if(event.getLevel().getBlockEntity(event.getPos()) instanceof LecternBlockEntity researchDesk
+                && researchDesk.getBook().is(ModItems.GRIMOIRE.get()) && !event.getItemStack().isEmpty()
+                && !event.getItemStack().is(ModItems.GRIMOIRE.get())
+                && !com.ourmagic.magic.ArcaneKnowledgeBook.isKnowledgeBook(event.getItemStack())) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+            if(event.getLevel().isClientSide)return;
+            int gained=GrimoireKnowledge.experiment(researchDesk.getBook(),event.getItemStack(),event.getLevel());
+            if(gained>0){
+                if(!event.getEntity().getAbilities().instabuild)event.getItemStack().shrink(1);
+                researchDesk.setChanged();
+                event.getLevel().sendBlockUpdated(event.getPos(),researchDesk.getBlockState(),researchDesk.getBlockState(),3);
+                event.getEntity().getInventory().setChanged();
+            }
+            event.getEntity().displayClientMessage(Component.literal(gained>0?"Research advanced in the lectern's grimoire.":"No new resonance discovered."),true);
+            return;
+        }
+        if(!event.getItemStack().is(ModItems.GRIMOIRE.get())) return;
         if(!(event.getLevel().getBlockEntity(event.getPos()) instanceof LecternBlockEntity lectern) || !lectern.hasBook()) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
