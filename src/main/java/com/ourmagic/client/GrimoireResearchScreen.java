@@ -54,8 +54,9 @@ public final class GrimoireResearchScreen extends Screen {
                         var choices=ingredients.get(i).getItems();if(choices.length==0)continue;
                         int x=width/2-30+(i%3)*20,y=top+79+(i/3)*20;
                         g.fill(x,y,x+18,y+18,0xFF493554);
-                        if(known)g.renderItem(choices[0],x+1,y+1);else g.drawCenteredString(font,"?",x+9,y+5,0xFFEBD6FF);
-                        if(mx>=x&&mx<x+18&&my>=y&&my<y+18)hover=known?choices[0].getHoverName():Component.literal("Study materials related to this talisman's purpose.");
+                        int stage=GrimoireKnowledge.talismanSlotStage(book,key,i);
+                        if(stage>=3)g.renderItem(choices[0],x+1,y+1);else g.drawCenteredString(font,"?",x+9,y+5,stage>0?0xFFE1BD70:0xFFEBD6FF);
+                        if(mx>=x&&mx<x+18&&my>=y&&my<y+18)hover=stage>=3?choices[0].getHoverName():Component.literal(GrimoireKnowledge.hint(choices[0].getItem().toString(),stage)+(stage>0?" (Research "+stage+"/3)":""));
                     }
                 }
             }else{
