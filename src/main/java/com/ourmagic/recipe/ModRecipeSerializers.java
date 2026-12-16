@@ -12,6 +12,8 @@ public final class ModRecipeSerializers {
 
     public static final RegistryObject<RecipeSerializer<WandCraftingRecipe>> WAND = SERIALIZERS.register("wand", WandCraftingRecipe.Serializer::new);
 
+    public static final RegistryObject<RecipeSerializer<HiddenTalismanRecipe>> HIDDEN_TALISMAN = SERIALIZERS.register("hidden_talisman", HiddenTalismanRecipe.Serializer::new);
+
     private ModRecipeSerializers() {
     }
 
