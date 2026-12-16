@@ -552,32 +552,31 @@ final class GuideBookContent {
             )),
             new Page("Ward Book", "Shapeless crafting recipe", List.of(), Visual.RECIPE, "ward_book")
         )),
-        new Chapter("Machines", "Quarry, storage, portals", List.of(
-            new Page("Arcane Quarry", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "arcane_quarry"),
-            new Page("Quarry Marker", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "quarry_marker"),
+        new Chapter("Machines", "Quarry, storage, portals and packing", List.of(
             new Page("Arcane Quarry", "Automatic mining", List.of(
                     "The quarry mines a box you mark and sends the drops to adjacent inventories.",
                     "One craft makes 2 Quarry Markers. Place both to mark opposite corners of the box, then place the quarry within 64 blocks of both.",
                     "Sneak + right-click the quarry to bind the box between the markers. Use the screen to Pause, Bind or Reset.",
                     "It mines a block every 12 ticks and spends 80 Magic Flow per block. Capacity is 100,000.",
                     "It takes energy from linked sources (up to 8 links)."
-            )),
+            ), Visual.RECIPE, "arcane_quarry"),
+            new Page("Quarry Marker", "Crafting recipe", List.of(), Visual.RECIPE, "quarry_marker"),
             new Page("Quarry Upgrades", "Seven upgrade slots", List.of(
                     "Place items in the upgrade slots:",
                     "Redstone: lowers cost by 8 per item (never below 10 per block).",
                     "Sugar: speeds mining by 2 ticks per item (never faster than every 2 ticks).",
                     "Bedrock and unbreakable blocks are skipped. Items that do not fit are dropped above the quarry."
             )),
-            new Page("Quantum Storage Core", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "quantum_storage_core"),
-            new Page("Crystal Drive Bay", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "crystal_drive_bay"),
+            new Page("Quantum Storage Core", "Crafting recipe", List.of(), Visual.RECIPE, "quantum_storage_core"),
             new Page("Quantum Storage", "Networked storage", List.of(
                     "Quantum Storage Core: a terminal for every Crystal Drive Bay within 8 blocks.",
                     "Crystal Drive Bay: holds Crystal Drives. Right-click to insert or remove drives. Breaking a bay returns its drives.",
                     "Insert, extract and search items from the core screen."
             )),
-            new Page("Cracked Crystal Drive", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "cracked_crystal_drive"),
-            new Page("Clear Crystal Drive", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "clear_crystal_drive"),
-            new Page("Resonant Crystal Drive", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "resonant_crystal_drive"),
+            new Page("Crystal Drive Bay", "Crafting recipe", List.of(), Visual.RECIPE, "crystal_drive_bay"),
+            new Page("Cracked Crystal Drive", "Crafting recipe", List.of(), Visual.RECIPE, "cracked_crystal_drive"),
+            new Page("Clear Crystal Drive", "Crafting recipe", List.of(), Visual.RECIPE, "clear_crystal_drive"),
+            new Page("Resonant Crystal Drive", "Crafting recipe", List.of(), Visual.RECIPE, "resonant_crystal_drive"),
             new Page("Crystal Drives", "Capacity tiers", List.of(
                     "Cracked Crystal Drive: 4,096 items.",
                     "Clear Crystal Drive: 16,384 items (upgrade a Cracked drive).",
@@ -590,13 +589,19 @@ final class GuideBookContent {
                     "Click a member of the selected network to unlink it. Sneak-click clears the selected source.",
                     "Up to 32 cores per network. The creator or an operator manages the network."
             )),
-            new Page("Teleport Portal", "Crafting recipe", List.of("Hover ingredients and output for details."), Visual.RECIPE, "teleport_portal"),
+            new Page("Teleport Portal", "Crafting recipe", List.of(), Visual.RECIPE, "teleport_portal"),
             new Page("Teleportation Portal", "Linked travel", List.of(
                     "Place two portals and link them: either with the Magic Linker (source portal, then target portal), or through the portal's management screen (right-click it).",
                     "Links are two-way and work within the same dimension. You can name portals in the screen.",
                     "Step onto a portal (within about 2 blocks) to teleport. There is a 3 second cooldown per creature.",
                     "Portals teleport mobs and items as well as players."
-            ))
+            )),
+            new Page("Magical Chest", "Packing and unpacking structures", List.of(
+                    "The Magical Chest lets you pack a structure into a portable container and unpack it somewhere else.",
+                    "Use the Pack spell to select two opposite corners of the structure, then cast at an empty Magical Chest outside the selected area.",
+                    "Use the Unpack spell on the packed chest and clear the destination area so the structure can be rebuilt.",
+                    "For full Pack and Unpack instructions, read Volume VI - Applied Magic."
+            ), Visual.RECIPE, "magical_chest")
         )),
         new Chapter("World", "Creatures and events", List.of(
             new Page("Warlocks", "Hostile mages", List.of(
