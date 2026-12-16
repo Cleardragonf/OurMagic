@@ -9,7 +9,7 @@ import java.util.List;
  */
 final class GuideBookContent {
     enum Visual {
-        NONE, PREVIEW_SELF, PREVIEW_TARGET, PREVIEW_AREA,
+        NONE, PREVIEW_SELF, PREVIEW_TARGET, PREVIEW_AREA, KNOWLEDGE_ITEM, SPELL_PAPER_ITEM, WIZARD_TRADES,
         WAND_SHAPELESS,
         WAND_GRID,
         WAND_COMBINE,
@@ -173,47 +173,40 @@ final class GuideBookContent {
         )),
         new Chapter("Learning", "Finding spells", List.of(
             new Page("Sources", "Where recipes come from", List.of(
-                    "Carry the reagents for a spell and Spellcraft lets you craft it.",
+                    "Carry the ingredients for a spell and Spellcraft lets you create it.",
                     "Arcane Knowledge books and charged Grimoires teach spell recipes while they are in your inventory.",
                     "Wizard villagers sell books, wands and talismans for diamonds.",
                     "Wands, Spell Papers and Grimoires carry finished spells you can reuse.",
                     "Casting an effect for the first time earns spell advancements in the OurMagic advancement tabs: Combat, Movement, Summons, Support and Wards."
             )),
             new Page("Arcane Knowledge", "Recipe books", List.of(
-                    "A Book of Arcane Knowledge is a book that lists spells. Keep it in your inventory: while you carry it, Spellcraft treats those spells (and their effects) as known. It is not used up.",
+                    "A Book of Arcane Knowledge lists spells you can learn. Keep it in your inventory to use those recipes in Spellcraft. The book is not used up.",
                     "Monsters can drop one when killed: about 5% for most mobs and 50% for magic users such as witches, evokers and illusioners.",
-                    "Normal drops hold 1 spell (sometimes 2 or 3). Books from Wizard villagers are stronger and hold 2-4.",
+                    "Most dropped books hold 1 spell, but some hold 2 or 3. Books from Wizard villagers hold 2-4 spells.",
                     "Knowing the effects lets you combine them into new spells, as long as you also have the shape talisman."
-            )),
-            new Page("Wizard Villager", "Trading for magic", List.of(
-                    "Wizard villagers use an Enchanting Table as their job block.",
-                    "# Trades (all paid in diamonds)",
-                    "Level 1: Spell Focus (2), strong Arcane Knowledge book (3).",
-                    "Level 2: Anchor Talisman (4), Seeker Talisman (4).",
-                    "Level 3: Random Wand (8), Grimoire (10).",
-                    "Level 4: Lightning Talisman (12), Stormcall Talisman (14).",
-                    "Level 5: Conflux Talisman (18), Sanctuary Talisman (18)."
-            )),
-            new Page("Spell Paper", "Portable recipes", List.of(
-                    "Spell Paper carries one crafted spell.",
-                    "Use it with a wand in the other hand to teach the spell, or store it in a Grimoire.",
-                    "Paper is helpful when you are not ready to commit a spell to your main wand.",
-                    "Spells pulled out of a wand become paper with their level and upgrades intact."
-            )),
-            new Page("Crafting a Ward Crafter", "Shaped crafting recipe", List.of(
-                    "Use a crafting table. Arrange the ingredients exactly as shown.",
-                    "Hover any ingredient or the result to see its item name."
-            ), Visual.WARD_CRAFTER_RECIPE),
-            new Page("Ward Crafter", "Interface at a glance", List.of(
-                    "Choose payloads and a compatible target.",
-                    "Environmental effects apply to the territory.",
-                    "Check requirements, then make a diagram."
-            ), Visual.WARD_CRAFTER_UI),
-            new Page("Ward Diagrams", "Ward-only recipes", List.of(
-                    "Ward recipes are crafted into Ward Diagrams at a Ward Crafter. They are not taught to wands and not stored in Grimoires.",
-                    "Right-click a Ward Core while holding a Diagram to install it as a permanent module. The Diagram is consumed when installation succeeds.",
-                    "See the Ward chapters for territories, levels and Camouflage."
-            ))
+            ), Visual.KNOWLEDGE_ITEM),
+            new Page("Wizard Villager", "Novice trades", List.of(
+                    "Wizard villagers use an Enchanting Table as their job block. They trade magical items for diamonds.",
+                    "These are example trades at their base prices. Actual prices may change. Hover over the items to learn more."
+            ), Visual.WIZARD_TRADES, "1"),
+            new Page("Wizard Villager - Apprentice", "Apprentice trades", List.of(
+                    "Level 2 trades. Keep trading with your wizard to unlock higher levels."
+            ), Visual.WIZARD_TRADES, "2"),
+            new Page("Wizard Villager - Journeyman", "Journeyman trades", List.of(
+                    "Level 3 trades. Keep trading with your wizard to unlock higher levels."
+            ), Visual.WIZARD_TRADES, "3"),
+            new Page("Wizard Villager - Expert", "Expert trades", List.of(
+                    "Level 4 trades. Keep trading with your wizard to unlock higher levels."
+            ), Visual.WIZARD_TRADES, "4"),
+            new Page("Wizard Villager - Master", "Master trades", List.of(
+                    "Level 5 trades. Keep trading with your wizard to unlock higher levels."
+            ), Visual.WIZARD_TRADES, "5"),
+            new Page("Spell Paper", "Portable spells", List.of(
+                    "Spell Paper holds one spell so you can save it or teach it to a wand later.",
+                    "To teach a spell, hold the Spell Paper in your main hand and the wand in your offhand, then right-click.",
+                    "To remove a spell, hold the wand in your main hand and blank Paper in your offhand. Select the spell and right-click. The spell moves onto the paper with its level and upgrades.",
+                    "Your wand must always keep at least one spell."
+            ), Visual.SPELL_PAPER_ITEM)
         )),
         new Chapter("Spellcraft", "Building spells", List.of(
             new Page("Crafting an Enchanting Table", "Your spell crafting station", List.of(
