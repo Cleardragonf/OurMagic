@@ -78,6 +78,17 @@ public final class ModItems {
 
     public static final RegistryObject<Item> ARCANE_BOOKSHELF = ITEMS.register("arcane_bookshelf", () -> new BlockItem(ModBlocks.ARCANE_BOOKSHELF.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> SPRUCE_ARCANE_BOOKSHELF = ITEMS.register("spruce_arcane_bookshelf", () -> new BlockItem(ModBlocks.SPRUCE_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BIRCH_ARCANE_BOOKSHELF = ITEMS.register("birch_arcane_bookshelf", () -> new BlockItem(ModBlocks.BIRCH_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> JUNGLE_ARCANE_BOOKSHELF = ITEMS.register("jungle_arcane_bookshelf", () -> new BlockItem(ModBlocks.JUNGLE_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ACACIA_ARCANE_BOOKSHELF = ITEMS.register("acacia_arcane_bookshelf", () -> new BlockItem(ModBlocks.ACACIA_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> DARK_OAK_ARCANE_BOOKSHELF = ITEMS.register("dark_oak_arcane_bookshelf", () -> new BlockItem(ModBlocks.DARK_OAK_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MANGROVE_ARCANE_BOOKSHELF = ITEMS.register("mangrove_arcane_bookshelf", () -> new BlockItem(ModBlocks.MANGROVE_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CHERRY_ARCANE_BOOKSHELF = ITEMS.register("cherry_arcane_bookshelf", () -> new BlockItem(ModBlocks.CHERRY_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BAMBOO_ARCANE_BOOKSHELF = ITEMS.register("bamboo_arcane_bookshelf", () -> new BlockItem(ModBlocks.BAMBOO_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CRIMSON_ARCANE_BOOKSHELF = ITEMS.register("crimson_arcane_bookshelf", () -> new BlockItem(ModBlocks.CRIMSON_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> WARPED_ARCANE_BOOKSHELF = ITEMS.register("warped_arcane_bookshelf", () -> new BlockItem(ModBlocks.WARPED_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+
     private ModItems() {
     }
 
