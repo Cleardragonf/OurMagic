@@ -60,5 +60,15 @@
   "message.ourmagic.unsupported_spell": "Unsupported spell recipe: %s",
   "message.ourmagic.cycled": "Selected %s",
   "item.ourmagic.ward_book": "Ward Book",
-  "block.ourmagic.arcane_bookshelf": "Arcane Bookshelf"
+  "block.ourmagic.arcane_bookshelf": "Oak Arcane Bookshelf",
+  "block.ourmagic.spruce_arcane_bookshelf": "Spruce Arcane Bookshelf",
+  "block.ourmagic.birch_arcane_bookshelf": "Birch Arcane Bookshelf",
+  "block.ourmagic.jungle_arcane_bookshelf": "Jungle Arcane Bookshelf",
+  "block.ourmagic.acacia_arcane_bookshelf": "Acacia Arcane Bookshelf",
+  "block.ourmagic.dark_oak_arcane_bookshelf": "Dark Oak Arcane Bookshelf",
+  "block.ourmagic.mangrove_arcane_bookshelf": "Mangrove Arcane Bookshelf",
+  "block.ourmagic.cherry_arcane_bookshelf": "Cherry Arcane Bookshelf",
+  "block.ourmagic.bamboo_arcane_bookshelf": "Bamboo Arcane Bookshelf",
+  "block.ourmagic.crimson_arcane_bookshelf": "Crimson Arcane Bookshelf",
+  "block.ourmagic.warped_arcane_bookshelf": "Warped Arcane Bookshelf"
 }
