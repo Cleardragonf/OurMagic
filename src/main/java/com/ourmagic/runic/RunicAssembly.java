@@ -19,7 +19,9 @@ public enum RunicAssembly {
     DAGGER("body:DAGGER_BODY","left_edge:DAGGER_EDGE","right_edge:DAGGER_EDGE","guard:CROSSGUARD","core:HANDLE_CORE","pommel:POMMEL","focus:RUNIC_FOCUS","channel:RUNIC_CHANNEL","grip:SOFT"),
     GREATSWORD("body:GREATSWORD_BODY","left_edge:GREATSWORD_EDGE","right_edge:GREATSWORD_EDGE","guard:CROSSGUARD","core:HANDLE_CORE","pommel:POMMEL","focus:RUNIC_FOCUS","channel:RUNIC_CHANNEL","grip:SOFT"),
     WARHAMMER("head:HAMMER_BODY","left_face:HAMMER_FACE","right_face:HAMMER_FACE","binding:TOOL_BINDING","shaft:TOOL_SHAFT","focus:RUNIC_FOCUS","channel:RUNIC_CHANNEL","grip:SOFT"),
-    SPEAR("head:SPEAR_BODY","point:SPEAR_POINT","binding:TOOL_BINDING","shaft:TOOL_SHAFT","focus:RUNIC_FOCUS","channel:RUNIC_CHANNEL","grip:SOFT");
+    SPEAR("head:SPEAR_BODY","point:SPEAR_POINT","binding:TOOL_BINDING","shaft:TOOL_SHAFT","focus:RUNIC_FOCUS","channel:RUNIC_CHANNEL","grip:SOFT"),
+    BOW("upper_limb:WOOD","lower_limb:WOOD","upper_reinforcement:BOW_REINFORCEMENT","lower_reinforcement:BOW_REINFORCEMENT","riser:BOW_RISER","upper_nock:BOW_NOCK","lower_nock:BOW_NOCK","string:STRING","grip:SOFT","channel:RUNIC_CHANNEL","focus:RUNIC_FOCUS"),
+    ARROW("head:ARROWHEAD","shaft:WOOD","fletching:FEATHER","nock:ARROW_NOCK","channel:RUNIC_CHANNEL","focus:RUNIC_FOCUS");
     public boolean weapon(){return this==SWORD||this==AXE||this==DAGGER||this==GREATSWORD||this==WARHAMMER||this==SPEAR;}
     public boolean tool(){return this==PICKAXE||this==AXE||this==SHOVEL||this==HOE;}
     public boolean defense(){return this==SHIELD||this==HELMET||this==CHESTPLATE||this==LEGGINGS||this==BOOTS;}
@@ -31,10 +33,13 @@ public enum RunicAssembly {
     }
     public record Slot(String name,String type){
         public boolean soft(){return type.equals("SOFT")||type.equals("OPTIONAL_SOFT")||type.equals("LEATHER");}
+        public boolean organic(){return type.equals("WOOD")||type.equals("FEATHER")||type.equals("STRING");}
         public boolean optional(){return type.equals("OPTIONAL_SOFT");}
         public boolean accepts(ItemStack stack){
             if(stack.isEmpty())return false;
             if(soft())return RunicSoftMaterial.read(stack)!=null;
+            if(organic())return RunicRangedMaterials.accepts(type,stack);
+            if(type.equals("ARROWHEAD"))return stack.is(ModItems.RUNIC_COMPONENT.get())&&stack.hasTag()&&RunicRangedMaterials.isHead(RunicPart.read(stack.getTag().getString("Part")))&&MoltenMetals.byId(stack.getTag().getString("Material"))!=null;
             if(type.startsWith("@")){
                 var assembly=RunicAssembly.valueOf(type.substring(1));
                 return stack.is(ModItems.RUNIC_EQUIPMENT.get(assembly).get())&&assembly.valid(stack);
@@ -66,7 +71,7 @@ public enum RunicAssembly {
         for(var slot:slots){
             var piece=ItemStack.of(data.getCompound(slot.name));
             if(slot.type.startsWith("@"))valueOf(slot.type.substring(1)).collect(piece,prefix+slot.name+".",result);
-            else if(!slot.soft())result.add(new Piece(prefix+slot.name,RunicPart.valueOf(slot.type),MoltenMetals.byId(piece.getTag().getString("Material"))));
+            else if(!slot.soft()&&!slot.organic())result.add(new Piece(prefix+slot.name,RunicPart.read(piece.getTag().getString("Part")),MoltenMetals.byId(piece.getTag().getString("Material"))));
         }
     }
     public java.util.Map<String,RunicSoftMaterial> softParts(ItemStack stack){

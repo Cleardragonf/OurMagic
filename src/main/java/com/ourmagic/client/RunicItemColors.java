@@ -77,6 +77,7 @@ public final class RunicItemColors {
             case GREATSWORD -> new String[]{"body","left_edge","right_edge","guard","core","pommel","focus","channel","grip"};
             case WARHAMMER -> new String[]{"head","left_face","right_face","binding","shaft","focus","channel","grip"};
             case SPEAR -> new String[]{"head","point","binding","shaft","focus","channel","grip"};
+            case BOW,ARROW -> kind.slots.stream().map(RunicAssembly.Slot::name).toArray(String[]::new);
             case BOOTS -> new String[]{"left_shell", "right_shell", "left_toe", "right_toe", "left_heel", "right_heel", "left_ankle", "right_ankle", "channel", "focus", "lining", "padding", "strap"};
         };
     }

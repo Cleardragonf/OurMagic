@@ -10,7 +10,7 @@ public record RunicEquipmentStats(int durability,double attack,double speed,int 
             var s=RunicMaterialStats.of(p.metal());
             durability+=s.durability();weight+=s.weight();
             switch(p.part()){
-                case CUTTING_EDGE,MINING_TIP,AXE_EDGE,SHOVEL_EDGE,HOE_EDGE,DAGGER_EDGE,GREATSWORD_EDGE,HAMMER_FACE,SPEAR_POINT -> {sharpness+=s.sharpness();hardness+=s.hardness();edges++;}
+                case CUTTING_EDGE,MINING_TIP,AXE_EDGE,SHOVEL_EDGE,HOE_EDGE,DAGGER_EDGE,GREATSWORD_EDGE,HAMMER_FACE,SPEAR_POINT,BROADHEAD,BODKIN,BLUNT,BARBED,CRESCENT,RUNIC_ARROWHEAD -> {sharpness+=s.sharpness();hardness+=s.hardness();edges++;}
                 case HELMET_SHELL,VISOR,NECK_GUARD,CHEST_FRONT_PLATE,CHEST_BACK_PLATE,PAULDRON,ARM_PLATE,WAIST_PLATE,THIGH_PLATE,SHIN_PLATE,BOOT_SHELL,TOE_CAP,HEEL_PLATE,ARMOR_REINFORCEMENT,SHIELD_BODY,SHIELD_FACEPLATE -> {protection+=s.protection();plates++;}
                 case RUNIC_CHANNEL,RUNIC_FOCUS -> {conductivity+=s.conductivity();capacity+=s.capacity()*(p.part()==RunicPart.RUNIC_FOCUS?6:3);magic++;}
                 default -> {}

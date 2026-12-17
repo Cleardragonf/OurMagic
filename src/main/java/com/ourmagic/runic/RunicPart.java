@@ -51,7 +51,17 @@ public enum RunicPart {
     HAMMER_BODY(576),
     HAMMER_FACE(144),
     SPEAR_BODY(288),
-    SPEAR_POINT(144);
+    SPEAR_POINT(144),
+    BOW_REINFORCEMENT(72),
+    BOW_RISER(144),
+    BOW_NOCK(36),
+    ARROW_NOCK(18),
+    BROADHEAD(36),
+    BODKIN(36),
+    BLUNT(36),
+    BARBED(36),
+    CRESCENT(36),
+    RUNIC_ARROWHEAD(36);
     public final int amount;
     public final String id;
     RunicPart(int amount){this.amount=amount;this.id=name().toLowerCase(Locale.ROOT);}

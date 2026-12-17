@@ -27,14 +27,15 @@ public record RunicRecovery(Map<MoltenMetals,Integer> metals, List<ItemStack> fa
         for(var slot:kind.slots){
             var piece=ItemStack.of(data.getCompound(slot.name()));
             if(piece.isEmpty())continue;
-            if(slot.soft()){
+            if(slot.organic()){piece.setCount(1);fabrics.add(piece);}
+            else if(slot.soft()){
                 // Preserve original processed fabric identity (and legacy leather), not catalyst ingredients.
                 ItemStack material=piece.is(Items.LEATHER)?new ItemStack(Items.LEATHER):RunicSoftMaterial.read(piece).create();
                 fabrics.add(material);
             }else if(slot.type().startsWith("@")){
                 collect(RunicAssembly.valueOf(slot.type().substring(1)),piece,metals,fabrics);
             }else{
-                var part=RunicPart.valueOf(slot.type());
+                var part=RunicPart.read(piece.getTag().getString("Part"));
                 var metal=MoltenMetals.byId(piece.getTag().getString("Material"));
                 metals.merge(metal,part.amount,Integer::sum);
             }

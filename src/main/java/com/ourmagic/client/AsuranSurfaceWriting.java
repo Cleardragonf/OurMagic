@@ -41,6 +41,7 @@ public final class AsuranSurfaceWriting {
     }
     public static List<String> slots(RunicAssembly kind){
         return switch(kind){
+            case BOW,ARROW -> List.of("channel");
             case SWORD -> List.of("blade.channel");
             case PICKAXE -> List.of("head");
             case AXE,SHOVEL,HOE,DAGGER,GREATSWORD,WARHAMMER,SPEAR -> List.of("channel");
