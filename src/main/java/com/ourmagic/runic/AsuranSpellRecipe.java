@@ -16,7 +16,7 @@ public record AsuranSpellRecipe(String recipe, RunicSpellBindings.Trigger trigge
         Map.entry("push","VORAK"),Map.entry("fire","PHEYEER"),Map.entry("lightning","SYRAETH"),Map.entry("missile","AETHYR"),Map.entry("bind","KETHAR"),Map.entry("lifedrain","NOXAR DRAEV"),Map.entry("heal","MENDRA"),Map.entry("fortify","KAEL"),Map.entry("fireguard","PHEYEER KAEL"),Map.entry("bubble","VAEL KAEL"),Map.entry("fallguard","SYRAETH KAEL"),Map.entry("agility","RAEVAN"),Map.entry("regenerate","VYRA VELOR"),Map.entry("blind","NETHAR"),Map.entry("stun","KORATH"),Map.entry("gravity","THARUN DRETH"),Map.entry("echo","ETHREN"),Map.entry("cleanse","SAEL"),Map.entry("reflect","ETHRA"),Map.entry("anchor","THARUN KETHAR"),Map.entry("levitate","AELOR"),Map.entry("curse","NOXAR"),Map.entry("hex","NOXAR MAGNAR"),Map.entry("silence","SILRA"),Map.entry("reveal","LUMAR"),Map.entry("blastguard","THARUN KAEL"),Map.entry("gather","AETHYR DRAEV"),Map.entry("frost","KRYTH"),Map.entry("block","KARN"),
         Map.entry("target","TAER"),Map.entry("self","SELUN"),Map.entry("target_aoe","TAER ORAETH"),Map.entry("aoe","SELUN ORAETH"),Map.entry("ally_aoe","SELUN ALYRA ORAETH"),Map.entry("ally_target_aoe","TAER ALYRA ORAETH"),Map.entry("items_self_aoe","SELUN ITHRA ORAETH"));
     public static Optional<AsuranSpellRecipe> parse(String raw){
-        if(raw==null||raw.length()>128)return Optional.empty();
+        if(raw==null||raw.length()>256)return Optional.empty();
         String[] fields=raw.strip().toLowerCase(Locale.ROOT).split(" +",4);
         if(fields.length<3||!fields[0].matches("[a-z_]+(\\+[a-z_]+){0,2}@[a-z_]+"))return Optional.empty();
         try{
@@ -43,7 +43,7 @@ public record AsuranSpellRecipe(String recipe, RunicSpellBindings.Trigger trigge
         return prefix+" "+String.join(" EN ",SpellRegistry.payloadParts(recipe).stream().map(WORDS::get).toList())+" "+WORDS.get(SpellRegistry.shapeKey(recipe))+" "+when+condition.glyphs();
     }
     public int tier(){return SpellRegistry.payloadParts(recipe).size()>1||condition.kind()!=AsuranCondition.Kind.ALWAYS?3:2;}
-    public int capacity(){return (condition.kind()==AsuranCondition.Kind.ALWAYS?0:8)+16+SpellRegistry.payloadParts(recipe).size()*12+ (SpellRegistry.shapeKey(recipe).contains("aoe")?12:0)+(int)Math.ceil(SpellRegistry.get(recipe).maxManaCost()/4.0);}
+    public int capacity(){return (condition.complexity()*8)+16+SpellRegistry.payloadParts(recipe).size()*12+ (SpellRegistry.shapeKey(recipe).contains("aoe")?12:0)+(int)Math.ceil(SpellRegistry.get(recipe).maxManaCost()/4.0);}
     public int cost(){return Math.max(1,SpellRegistry.get(recipe).manaCost())*10;}
     public int reservoir(){return Math.max(capacity()*20,cost()*3);}
     public int awakening(){return capacity()*55;}

@@ -147,6 +147,8 @@ public final class MagicStatusEffects {
                 Math.max(power, existing == null ? 0.0F : existing.power())));
     }
 
+    public static boolean hasFallguard(LivingEntity entity){return FALLGUARDED.containsKey(entity.getUUID());}
+    public static boolean hasBlastguard(LivingEntity entity){return BLASTGUARDED.containsKey(entity.getUUID());}
     public static void fallguard(LivingEntity entity, int ticks) {
         TimedState existing = FALLGUARDED.get(entity.getUUID());
         FALLGUARDED.put(entity.getUUID(), new TimedState(Math.max(ticks, existing == null ? 0 : existing.ticks())));

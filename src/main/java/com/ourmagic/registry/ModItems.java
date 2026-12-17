@@ -28,6 +28,7 @@ public final class ModItems {
     public static final RegistryObject<Item> WAND = ITEMS.register("wand", () -> new WandItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> ADMIN_WAND = ITEMS.register("admin_wand", () -> new WandItem(new Item.Properties().stacksTo(1), true));
     public static final RegistryObject<Item> SPELL_FOCUS = ITEMS.register("spell_focus", () -> new SpellFocusItem(new Item.Properties()));
+    public static final RegistryObject<Item> ASURAN_INSPECTION_SHARD=ITEMS.register("asuran_inspection_shard",()->new com.ourmagic.runic.AsuranInspectionShard(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> ASURAN_DICTIONARY=ITEMS.register("asuran_dictionary",()->new com.ourmagic.runic.AsuranDictionaryItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> ASURAN_MANUSCRIPT=ITEMS.register("asuran_manuscript",()->new com.ourmagic.runic.AsuranManuscriptItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> GRIMOIRE = ITEMS.register("grimoire", () -> new GrimoireItem(new Item.Properties().stacksTo(1)));

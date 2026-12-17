@@ -52,6 +52,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.GRIMOIRE.get());
                 output.accept(ModItems.ASURAN_MANUSCRIPT.get());
                 output.accept(ModItems.ASURAN_DICTIONARY.get());
+                output.accept(ModItems.ASURAN_INSPECTION_SHARD.get());
                 output.accept(ModItems.ARCANE_BOOKSHELF.get());
                 output.accept(ModItems.SPRUCE_ARCANE_BOOKSHELF.get());
                 output.accept(ModItems.BIRCH_ARCANE_BOOKSHELF.get());

@@ -67,11 +67,11 @@ public final class RunicSpellBindings {
     public static boolean activate(ServerPlayer owner,ItemStack equipment,Trigger trigger,SpellTarget target){
         if(!RunicInscriptions.awakened(equipment)||!owner.isAlive()||owner.isSpectator())return false;
         for(var recipe:RunicInscriptions.recipes(equipment)){
-            if(recipe.trigger()!=trigger||!recipe.supports(equipment)||!recipe.condition().matches(owner))continue;
+            if(recipe.trigger()!=trigger||!recipe.supports(equipment)||!recipe.condition().matches(owner,equipment))continue;
             String shape=SpellRegistry.shapeKey(recipe.recipe());
             var actual=shape.equals("target")||shape.equals("target_aoe")||shape.equals("ally_target_aoe")||shape.equals("block")?target:SpellTarget.living(owner);
             if(actual==null)continue;
-            if(shape.equals("self")&&SpellRegistry.payloadParts(recipe.recipe()).equals(List.of("heal"))&&owner.getHealth()>=owner.getMaxHealth())continue;
+            if(!RunicEffectAwareness.useful(recipe.recipe(),owner))continue;
             if(shape.equals("block")&&!RunicEnvironmentalTargets.canFreeze(owner,actual,equipment))continue;
             if(shape.equals("target")&&actual.entity().filter(e->e.isAlive()).isEmpty())continue;
             if(!(SpellRegistry.get(recipe.recipe()) instanceof com.ourmagic.magic.spell.BaseSpell spell))continue;
@@ -87,7 +87,7 @@ public final class RunicSpellBindings {
             var spell=SpellRegistry.get(binding.recipe());
             var actual=SpellRegistry.shapeKey(binding.recipe()).equals("self")?SpellTarget.living(owner):target;
             if(actual==null)continue;
-            if(binding.recipe().equals("heal@self")&&owner.getHealth()>=owner.getMaxHealth())continue;
+            if(!RunicEffectAwareness.useful(binding.recipe(),owner))continue;
             if(!RunicInscriptions.beginSpell(equipment,expression,castCost(binding,expression),owner.serverLevel().getGameTime(),cooldown(binding)))continue;
             // Synthetic casting context: no wand NBT, player mana, wand XP or manual casting input.
             float power=expression.modifier()==AsuranLanguage.Word.MAGNAR?1.3f:1f;

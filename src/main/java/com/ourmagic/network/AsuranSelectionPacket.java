@@ -9,8 +9,8 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.function.Supplier;
 
 public record AsuranSelectionPacket(BlockPos pos,String text){
-    public static void encode(AsuranSelectionPacket p,FriendlyByteBuf b){b.writeBlockPos(p.pos);b.writeUtf(p.text,128);}
-    public static AsuranSelectionPacket decode(FriendlyByteBuf b){return new AsuranSelectionPacket(b.readBlockPos(),b.readUtf(128));}
+    public static void encode(AsuranSelectionPacket p,FriendlyByteBuf b){b.writeBlockPos(p.pos);b.writeUtf(p.text,256);}
+    public static AsuranSelectionPacket decode(FriendlyByteBuf b){return new AsuranSelectionPacket(b.readBlockPos(),b.readUtf(256));}
     public static void handle(AsuranSelectionPacket p,Supplier<NetworkEvent.Context> supplier){
         var c=supplier.get();c.enqueueWork(()->{
             var player=c.getSender();if(player==null)return;

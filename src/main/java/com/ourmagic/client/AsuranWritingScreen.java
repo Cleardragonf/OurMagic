@@ -21,7 +21,7 @@ public final class AsuranWritingScreen extends Screen{
         refreshLibrary();
         panel=Math.min(width-12,320);left=(width-panel)/2;top=Math.max(4,(height-218)/2);
         input=new EditBox(font,left+10,top+32,panel-20,20,Component.literal("Asuran expression"));
-        input.setMaxLength(128);input.setFilter(s->s.matches("[a-zA-Z0-9_%+@ ]*"));input.setValue(book.hasTag()?(book.getTag().contains("SelectedAsuranRecipe")?book.getTag().getString("SelectedAsuranRecipe"):book.getTag().getString("SelectedAsuran")):"");addRenderableWidget(input);
+        input.setMaxLength(256);input.setFilter(s->s.matches("[a-zA-Z0-9_%+@ ]*"));input.setValue(book.hasTag()?(book.getTag().contains("SelectedAsuranRecipe")?book.getTag().getString("SelectedAsuranRecipe"):book.getTag().getString("SelectedAsuran")):"");addRenderableWidget(input);
         int cell=(panel-20)/13;
         for(int i=0;i<26;i++){
             char letter=(char)('A'+i);boolean known=GrimoireKnowledge.stage(reference,AsuranLanguage.letterKey(letter))>=3;

@@ -15,8 +15,13 @@ public final class AsuranSurfaceWriting {
         List<Line> result=new ArrayList<>();
         for(var expression:RunicInscriptions.expressions(stack))
             result.add(line(stack,expression.text(),expression.energyType(),awakened));
-        for(var recipe:RunicInscriptions.recipes(stack))result.add(line(stack,recipe.text(),recipe.element(),awakened));
+        for(var recipe:RunicInscriptions.recipes(stack))result.add(line(stack,shortText(recipe.text()),recipe.element(),awakened));
         return List.copyOf(result);
+    }
+    private static String shortText(String text){
+        String[] words=text.split(" ");StringBuilder b=new StringBuilder();
+        for(String word:words){if(b.length()+word.length()+1>18)break;if(b.length()>0)b.append(' ');b.append(word);}
+        return b.toString();
     }
     private static Line line(ItemStack stack,String text,MagicEnergyType type,boolean awakened){
         int charge=RunicInscriptions.charge(stack,type),max=RunicInscriptions.maxCharge(stack,type);
