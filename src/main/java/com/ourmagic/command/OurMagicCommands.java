@@ -42,6 +42,23 @@ public final class OurMagicCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("ourmagic")
+                .then(Commands.literal("mana")
+                        .requires(source -> source.hasPermission(2))
+                        .then(Commands.literal("setmax")
+                                .then(Commands.argument("target", EntityArgument.player())
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1000000000))
+                                                .executes(c -> editMana(c.getSource(), EntityArgument.getPlayer(c, "target"), "setmax", IntegerArgumentType.getInteger(c, "amount"))))))
+                        .then(Commands.literal("set")
+                                .then(Commands.argument("target", EntityArgument.player())
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(0, 1000000000))
+                                                .executes(c -> editMana(c.getSource(), EntityArgument.getPlayer(c, "target"), "set", IntegerArgumentType.getInteger(c, "amount"))))))
+                        .then(Commands.literal("setregen")
+                                .then(Commands.argument("target", EntityArgument.player())
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(0, 1000000000))
+                                                .executes(c -> editMana(c.getSource(), EntityArgument.getPlayer(c, "target"), "setregen", IntegerArgumentType.getInteger(c, "amount"))))))
+                        .then(Commands.literal("refill")
+                                .then(Commands.argument("target", EntityArgument.player())
+                                        .executes(c -> editMana(c.getSource(), EntityArgument.getPlayer(c, "target"), "refill", 0)))))
                 .then(Commands.literal("wand")
                         .requires(source -> source.hasPermission(2))
                         .executes(context -> giveWand(context.getSource(), context.getSource().getPlayerOrException()))
@@ -152,6 +169,21 @@ public final class OurMagicCommands {
                                         .executes(context -> unlinkWardPerimeter(context.getSource(), BlockPosArgument.getLoadedBlockPos(context, "perimeter")))))
                         .then(Commands.literal("count")
                                 .executes(context -> wardCount(context.getSource())))));
+    }
+
+    private static int editMana(CommandSourceStack source, ServerPlayer target, String action, int amount) {
+        var mana = com.ourmagic.mana.PlayerMana.get(target);
+        switch (action) {
+            case "setmax" -> mana.setMaxMana(amount);
+            case "set" -> mana.setMana(amount);
+            case "setregen" -> mana.setRegen(amount);
+            case "refill" -> mana.setMana(mana.maxMana());
+            default -> { return 0; }
+        }
+        com.ourmagic.network.ModNetwork.syncMana(target, mana);
+        source.sendSuccess(() -> Component.literal(target.getGameProfile().getName() + ": "
+                + mana.mana() + "/" + mana.maxMana() + " MP, +" + mana.regen() + " MP/s"), true);
+        return 1;
     }
 
     private static int giveWand(CommandSourceStack source, ServerPlayer target) {

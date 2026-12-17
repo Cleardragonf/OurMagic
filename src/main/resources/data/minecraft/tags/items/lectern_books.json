@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "ourmagic:grimoire",
+    "ourmagic:ward_book",
+    "ourmagic:guide_book",
+    "ourmagic:guide_book_2",
+    "ourmagic:guide_book_3",
+    "ourmagic:guide_book_4",
+    "ourmagic:guide_book_5",
+    "ourmagic:guide_book_6",
+    "minecraft:book",
+    "minecraft:enchanted_book"
+  ]
+}

@@ -80,6 +80,7 @@ public final class SpellRegistry {
     private static final Map<String, ShapePart> SHAPES = new LinkedHashMap<>();
     private static List<ArcaneKnowledgeRecipe> arcaneKnowledgeRecipes;
     private static final Set<String> SOLO_PAYLOADS = Set.of(
+            "copy", "paste", "pack", "unpack", "ritual", "realm_creation",
             "blink",
             "cleanse",
             "conjure",
@@ -213,7 +214,7 @@ public final class SpellRegistry {
     }
 
     public static List<String> payloadKeys() {
-        return List.copyOf(PARTS.keySet());
+        return PARTS.keySet().stream().filter(key->!key.equals("realm_creation")).toList();
     }
 
     public static List<String> shapeKeys() {
@@ -360,6 +361,10 @@ public final class SpellRegistry {
     }
 
     private static void registerParts() {
+        part("copy", () -> new com.ourmagic.magic.utility.UtilityPayload("copy"), shapes("target"), mana(2, 2), cooldown(10, 10));
+        part("paste", () -> new com.ourmagic.magic.utility.UtilityPayload("paste"), shapes("target"), mana(2, 2), cooldown(10, 10));
+        part("pack", () -> new com.ourmagic.magic.utility.UtilityPayload("pack"), shapes("target"), mana(2, 2), cooldown(10, 10));
+        part("unpack", () -> new com.ourmagic.magic.utility.UtilityPayload("unpack"), shapes("target"), mana(2, 2), cooldown(10, 10));
         part("anchor", AnchorPayload::new, shapes("target", "target_aoe", "aoe"), mana(14, 28), cooldown(42, 84));
         part("agility", AgilityPayload::new, shapes("self", "target", "ally_aoe", "ally_target_aoe"), mana(12, 23), cooldown(42, 84));
         part("arrow", ArrowPayload::new, shapes("target", "target_aoe", "aoe"), mana(7, 14), cooldown(10, 20), true);
@@ -448,7 +453,9 @@ public final class SpellRegistry {
         part("stasis", () -> new WardAreaPayload(WardAreaPayload.Variant.STASIS), shapes("target"), mana(18, 36), cooldown(70, 140));
         part("fertility", () -> new WardAreaPayload(WardAreaPayload.Variant.FERTILITY), shapes("target"), mana(14, 28), cooldown(60, 120));
         part("camouflage", () -> new WardAreaPayload(WardAreaPayload.Variant.CAMOUFLAGE), shapes("target"), mana(18, 36), cooldown(70, 140));
-        part("warp", WarpPayload::new, shapes("self"), mana(28, 54), cooldown(84, 168));
+        part("ritual", com.ourmagic.magic.spell.payloads.RealmCreationPayload::new, shapes("point"), mana(10, 10), cooldown(40, 40));
+        part("realm_creation", com.ourmagic.magic.spell.payloads.RealmCreationPayload::new, shapes("point"), mana(40, 80), cooldown(120, 240));
+        part("warp", WarpPayload::new, shapes("self", "target"), mana(28, 54), cooldown(84, 168));
     }
 
     private static void registerShapes() {
@@ -474,6 +481,10 @@ public final class SpellRegistry {
     }
 
     private static void registerDefaults() {
+        registerRecipe("copy@target");
+        registerRecipe("paste@target");
+        registerRecipe("pack@target");
+        registerRecipe("unpack@target");
         registerRecipe("missile@self");
         registerRecipe("push@target");
         registerRecipe("arrow@target");
@@ -490,7 +501,10 @@ public final class SpellRegistry {
         registerRecipe("lightning@target");
         registerRecipe("nullify@self");
         registerRecipe("stun@target");
+        registerRecipe("ritual@point");
+        registerRecipe("realm_creation@point");
         registerRecipe("warp@self");
+        registerRecipe("warp@target");
         registerRecipe("fire_place@block");
         registerRecipe("gather@items_self_aoe");
         registerRecipe("regenerate@ally_aoe");
@@ -628,7 +642,9 @@ public final class SpellRegistry {
         }
 
         PayloadEffect payload = payloads.size() == 1 ? payloads.get(0) : new CompositePayload(payloads.toArray(PayloadEffect[]::new));
-        SpellShape spellShape = shape.factory().apply(particle);
+        SpellShape spellShape = parsed.payloads().size() == 1 && com.ourmagic.magic.utility.UtilityPayload.isUtility(parsed.payloads().get(0))
+                ? new SpellShape(context -> java.util.Optional.of(com.ourmagic.magic.spell.shapes.SpellTarget.point(context.player().position())), com.ourmagic.magic.spell.shapes.AreaSelectors.singleTarget())
+                : shape.factory().apply(particle);
         boolean physical = parsed.payloads().stream().map(PARTS::get).anyMatch(SpellPart::physical);
         return new PayloadSpell(key, Math.max(1, minManaCost), Math.max(1, maxManaCost), Math.max(1, minCooldownTicks), Math.max(1, maxCooldownTicks), spellShape, payload, particle, physical, focusEffect, upgrades.toArray(String[]::new));
     }

@@ -127,6 +127,21 @@ public class SummonPayload implements PayloadEffect {
         return spawned;
     }
 
+    /** Exact ritual summon, with the same owner protections and temporary lifetime. */
+    public static boolean ritualSummon(ServerLevel level, net.minecraft.server.level.ServerPlayer player,
+                                       EntityType<? extends Mob> type, Vec3 center, Variant variant) {
+        Mob mob=type.create(level);
+        if(mob==null) return false;
+        mob.moveTo(center.x,center.y,center.z,player.getYRot(),0);
+        if(!level.noCollision(mob) || !level.getWorldBorder().isWithinBounds(mob.blockPosition())) return false;
+        MagicAllies.markSummonOwner(mob,player.getUUID());
+        mob.setTarget(null);
+        mob.addEffect(new MobEffectInstance(MobEffects.GLOWING,600));
+        if(!level.addFreshEntity(mob)) return false;
+        SUMMONS.add(new SummonedEntity(level,mob.getUUID(),player.getUUID(),600,1f,variant));
+        return true;
+    }
+
     private static Mob createMob(ServerLevel level, RandomSource random, Variant variant) {
         EntityType<? extends Mob> type = switch (variant) {
             case UNDEAD -> randomFrom(random, EntityType.ZOMBIE, EntityType.SKELETON, EntityType.STRAY, EntityType.ZOMBIE_VILLAGER);

@@ -62,6 +62,9 @@ public final class WandHudOverlay {
 
         WandData data = WandData.read(active.stack());
         int spellCost = data.activeManaCost();
+        boolean ritualSpell=data.activeSpell().equals("ritual@point");
+        var ritual=ritualSpell?ClientRitualMarkings.aimedRitual():null;
+        if(ritual!=null&&ritual.manaSurcharge()>=0)spellCost=Math.max(1,spellCost)+ritual.manaSurcharge();
 
         float scale = hudScale(minecraft, screenWidth, screenHeight);
         int virtualScreenWidth = virtualSize(screenWidth, scale);
@@ -69,7 +72,7 @@ public final class WandHudOverlay {
         graphics.pose().pushPose();
         graphics.pose().scale(scale, scale, 1.0F);
 
-        renderManaOrb(graphics, minecraft, data, spellCost, virtualScreenWidth, virtualScreenHeight);
+        renderManaOrb(graphics, minecraft, data, spellCost, virtualScreenWidth, virtualScreenHeight,ritualSpell,ritual);
 
         if (shiftDown(minecraft)) {
             renderSpellList(graphics, minecraft, data, virtualScreenWidth, virtualScreenHeight);
@@ -91,9 +94,15 @@ public final class WandHudOverlay {
     private static Object orbPlayer;
 
     private static void renderManaOrb(GuiGraphics g, Minecraft mc, WandData data,
-                                      int spellCost, int screenWidth, int screenHeight) {
+                                      int spellCost, int screenWidth, int screenHeight,boolean ritualSpell,com.ourmagic.network.RitualMarkingsPacket.Entry ritual) {
         int mana = ClientManaData.mana(), maxMana = ClientManaData.maxMana();
-        boolean affordable = mana >= spellCost;
+        boolean affordable = mana >= spellCost || mc.player.getAbilities().instabuild;
+        boolean realm=ritual!=null&&(ritual.design()==com.ourmagic.magic.ritual.RitualDesign.REALM_CREATION||ritual.design()==com.ourmagic.magic.ritual.RitualDesign.REALM_GATEWAY);
+        boolean transmute=ritual!=null&&ritual.design()==com.ourmagic.magic.ritual.RitualDesign.TRANSMUTATION;
+        int deficit=Math.max(0,spellCost-mana);
+        int lifeCapacity=(int)Math.floor(Math.max(0,mc.player.getHealth()-1f)*2f);
+        boolean lifePays=!affordable&&(realm||transmute)&&deficit<=lifeCapacity;
+        boolean partial=!affordable&&transmute&&deficit>lifeCapacity;
         // Independent lower-left spell HUD with translucent arcane backing.
         int orbSize = 68;
         int cx = HUD_X + 84;
@@ -110,8 +119,10 @@ public final class WandHudOverlay {
         double cooldownProgress = !hasSpell ? 0 : 1 - Math.min(1, remaining / (double) duration);
         ArcaneUi.hudFrame(g, HUD_X, hudTop + 8, 168, 105, 0xFFB77BFF);
         String title = hasSpell ? "Level " + level + " " + data.activeSpellName() : "No spell selected";
+        if(ritualSpell)title=ritual==null?"Ritual - aim at circle":ritual.design().label;
         g.drawCenteredString(mc.font, ArcaneUi.fit(mc.font, title, 156), cx, hudTop + 15, 0xFFEBD6FF);
-        g.drawCenteredString(mc.font, "Cost " + spellCost, cx, hudTop + 26, affordable ? 0xFFE7C477 : 0xFFFF727F);
+        String costLabel=ritualSpell&&ritual==null?"Cost varies by ritual":ritual!=null&&ritual.gatewayStage()>=0?"Active - 1 MP/s":ritual!=null&&ritual.manaSurcharge()<0?"Check offerings":lifePays?"Cost "+spellCost+" / "+(deficit*.5f)+" HP":partial?"Cost "+spellCost+" (partial)":"Cost "+spellCost;
+        g.drawCenteredString(mc.font,ArcaneUi.fit(mc.font,costLabel,156),cx,hudTop+26,affordable?0xFFE7C477:lifePays||partial?0xFFFFAA65:0xFFFF727F);
         drawSpellGauge(g, cx - 62, hudTop + 44, 12, 42, xpProgress, 0xFFEDCF85, 0xFF9B6A30);
         drawSpellGauge(g, cx + 50, hudTop + 44, 12, 42, cooldownProgress,
                 remaining == 0 && hasSpell ? 0xFF91FFB2 : 0xFFFFC575,
@@ -125,8 +136,8 @@ public final class WandHudOverlay {
                 String.format(java.util.Locale.ROOT, "%.1fs", Math.ceil(remaining / 2.0) / 10.0);
         g.drawCenteredString(mc.font, cdLabel, cx + 56, hudTop + 89,
                 remaining == 0 && hasSpell ? 0xFF91FFB2 : 0xFFFFC575);
-        if (hasSpell && remaining == 0 && !affordable)
-            g.drawCenteredString(mc.font, "Low MP", cx + 56, hudTop + 100, 0xFFFF727F);
+        if (hasSpell && remaining == 0 && !affordable && (!ritualSpell||ritual!=null&&ritual.manaSurcharge()>=0&&ritual.gatewayStage()<0))
+            g.drawCenteredString(mc.font, lifePays?"Life draw":partial?"Partial":"Low MP", cx + 56, hudTop + 100,lifePays||partial?0xFFFFAA65:0xFFFF727F);
         double target = maxMana <= 0 ? 0 : Math.max(0, Math.min(1, mana / (double) maxMana));
         long now = System.nanoTime();
         double elapsed = (now - lastOrbFrame) / 1e9;
@@ -158,6 +169,31 @@ public final class WandHudOverlay {
         String amount = ArcaneUi.fit(mc.font, mana + "/" + maxMana, 2 * inner - 2);
         g.drawCenteredString(mc.font, amount, cx, cy - 4, 0xFFFFFFFF);
         g.drawCenteredString(mc.font, "+" + ClientManaData.regen() + "/s", cx, hudTop + 100, 0xFF83ECFF);
+    }
+
+    static void renderGuideMana(GuiGraphics g, Minecraft mc,int x,int y) {
+        int cx=x+84, cy=y+57;
+        ArcaneUi.hudFrame(g,x,y,168,105,0xFFB77BFF);
+        g.drawCenteredString(mc.font,"Level 1 Example Spell",cx,y+7,0xFFEBD6FF);
+        g.drawCenteredString(mc.font,"Cost 10",cx,y+18,0xFFE7C477);
+        drawSpellGauge(g,cx-62,y+36,12,42,.4,0xFFEDCF85,0xFF9B6A30);
+        drawSpellGauge(g,cx+50,y+36,12,42,1,0xFF91FFB2,0xFF228B54);
+        g.drawCenteredString(mc.font,"XP",cx-56,y+25,0xFFE7C477);
+        g.drawCenteredString(mc.font,"CD",cx+56,y+25,0xFFDCC7F5);
+        g.drawCenteredString(mc.font,"21 XP",cx-56,y+81,0xFFE7C477);
+        g.drawCenteredString(mc.font,"to level",cx-56,y+92,0xFFBFA7D8);
+        g.drawCenteredString(mc.font,"READY",cx+56,y+81,0xFF91FFB2);
+        ManaOrbArt.draw(g,mc,cx,cy,68,.8,0,System.nanoTime());
+        g.drawCenteredString(mc.font,"40/50",cx,cy-4,0xFFFFFFFF);
+        g.drawCenteredString(mc.font,"+5/s",cx,y+92,0xFF83ECFF);
+        ArcaneUi.hudFrame(g,x+21,y+115,126,36,0xFFB77BFF);
+        for(int k=0;k<6;k++){
+            int sx=x+25+k*20;
+            g.fill(sx,y+119,sx+18,y+137,0x702B1841);
+            ArcaneUi.border(g,sx,y+119,18,18,k==0?0xFF83ECFF:0xCCAB70E0);
+            if(k==0)g.drawString(mc.font,"E",sx+6,y+124,0xFFFFFFFF,true);
+            g.drawString(mc.font,String.valueOf(k+1),sx+7,y+139,0xFFFFFFFF,false);
+        }
     }
 
     private static void drawSpellGauge(GuiGraphics g, int x, int y, int w, int h,

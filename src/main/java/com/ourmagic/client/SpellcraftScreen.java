@@ -478,11 +478,14 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
             SpellIngredients.Requirement requirement = requirements.get(i);
             int amount = minecraft == null || minecraft.player == null ? 0 : SpellIngredients.count(minecraft.player.getInventory(), requirement);
             int iconY = y + i * 18;
-            ItemStack display = requirement.display().copy();
-            graphics.renderItem(display, x, iconY);
-            String count = amount + "/" + requirement.count();
-            graphics.drawString(font, count, x + 20, iconY + 5, amount >= requirement.count() ? 0xFFB8FFB8 : 0xFFFF7777, false);
-            requirementIcons.add(new RequirementIcon(x, iconY, requirement, amount));
+            ItemStack book = minecraft == null || minecraft.player == null ? ItemStack.EMPTY : com.ourmagic.magic.GrimoireKnowledge.researchBook(minecraft.player);
+            int stage = com.ourmagic.magic.GrimoireKnowledge.stage(book, "spell:"+key+":"+requirement.key());
+            boolean known = stage >= 3;
+            if(known) graphics.renderItem(requirement.display().copy(), x, iconY);
+            else graphics.drawCenteredString(font, "?", x+8, iconY+4, 0xFFC7A0FF);
+            String count = known ? amount + "/" + requirement.count() : "Unknown";
+            graphics.drawString(font, count, x + 20, iconY + 5, known && amount >= requirement.count() ? 0xFFB8FFB8 : 0xFFFF7777, false);
+            requirementIcons.add(new RequirementIcon(x, iconY, requirement, amount, stage));
         }
     }
 
@@ -498,7 +501,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
             int x = leftPos + icon.x();
             int y = topPos + icon.y();
             if (designMouseX >= x && designMouseX < x + 16 && designMouseY >= y && designMouseY < y + 16) {
-                Component tooltip = icon.requirement().displayName().copy()
+                Component tooltip = icon.stage() < 3 ? Component.literal(com.ourmagic.magic.GrimoireKnowledge.hint(icon.requirement().key(),icon.stage())) : icon.requirement().displayName().copy()
                         .append(Component.literal(" " + icon.amount() + "/" + icon.requirement().count()));
                 graphics.renderTooltip(font, tooltip, rawMouseX, rawMouseY);
                 return;
@@ -608,6 +611,8 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
             case "anti_decay", "fertility", "grow" -> "regenerate";
             case "air", "air_bubble" -> "bubble";
             case "alarm", "echo", "reveal", "scry" -> "nullify";
+            case "copy", "paste" -> "conjure";
+            case "pack", "unpack" -> "gather";
             case "camouflage", "illusion", "phase" -> "blink";
             case "charm", "cleanse", "sanctuary" -> "heal";
             case "conjure", "summon", "summon_random", "summon_undead", "summon_beast", "summon_guardian",
@@ -625,7 +630,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
         };
     }
 
-    private record RequirementIcon(int x, int y, SpellIngredients.Requirement requirement, int amount) {}
+    private record RequirementIcon(int x, int y, SpellIngredients.Requirement requirement, int amount, int stage) {}
     private record PreviewIcon(int x, int y, int width, int height, Component tooltip) {}
 
     private record AtlasIcon(int u, int v, int w, int h) {}

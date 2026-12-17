@@ -35,6 +35,7 @@ public class WardBookScreen extends ResponsiveScreen {
     private Mode mode = Mode.CATALOG;
     private EditBox searchBox;
     private int scrollOffset;
+    private int detailsScroll, detailsMax;
     private String selectedKey;
 
     public WardBookScreen() {
@@ -61,9 +62,9 @@ public class WardBookScreen extends ResponsiveScreen {
         addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose()).bounds(left + WIDTH - 88, buttonY, 70, 20).build());
 
         searchBox = new EditBox(font, left + LEFT_X + 10, top + PAGE_Y + 31, PAGE_W - 20, 18, Component.literal("Search wards"));
-        searchBox.setHint(Component.literal("Search 65 wards"));
+        searchBox.setHint(Component.literal("Search "+allEntries.size()+" wards"));
         searchBox.setResponder(value -> {
-            scrollOffset = 0;
+            scrollOffset = 0;detailsScroll=0;
             List<WardBookCatalog.Entry> filtered = filteredEntries();
             if (!filtered.isEmpty() && filtered.stream().noneMatch(entry -> entry.key().equals(selectedKey))) {
                 selectedKey = filtered.get(0).key();
@@ -74,7 +75,7 @@ public class WardBookScreen extends ResponsiveScreen {
     }
 
     private void setMode(Mode next) {
-        mode = next;
+        mode = next;detailsScroll=0;
         scrollOffset = 0;
         updateSearchVisibility();
     }
@@ -138,25 +139,44 @@ public class WardBookScreen extends ResponsiveScreen {
             graphics.drawString(font, "No matching wards", lx, ly, DARK_RED, false);
         }
 
-        WardBookCatalog.Entry selected = selectedEntry();
-        if (selected == null) return;
-        int rx = left + RIGHT_X + 12;
-        int ry = top + PAGE_Y + 28;
-        graphics.drawString(font, selected.name(), rx, ry, PURPLE, false);
-        graphics.drawString(font, selected.category(), rx, ry + 14, selected.category().equals("ENVIRONMENT") ? 0xFF3C6B35 : DARK_RED, false);
-        graphics.drawString(font, "Mana: " + selected.magicType(), rx, ry + 28, MUTED, false);
-        graphics.drawString(font, "Target: " + compact(selected.targetHint(), 28), rx, ry + 42, MUTED, false);
+        WardBookCatalog.Entry selected = filtered.isEmpty()?null:selectedEntry();
+        int rx=left+RIGHT_X+12, ry=top+PAGE_Y+26, w=PAGE_W-24;
+        if(selected==null){
+            graphics.drawString(font,"Choose a ward to inspect",rx,ry,PURPLE,false);
+            return;
+        }
+        graphics.fill(rx,ry,rx+w,ry+35,0x225B147F);
+        graphics.drawString(font,ArcaneUi.fit(font,selected.name(),w-12),rx+6,ry+5,PURPLE,false);
+        boolean environment=selected.category().equals("ENVIRONMENT");
+        graphics.drawString(font,environment?"Territory effect":"Entity-triggered effect",rx+6,ry+20,environment?0xFF3C6B35:DARK_RED,false);
+        int viewTop=ry+42, viewBottom=top+PAGE_Y+PAGE_H-18;
+        int body=viewTop-detailsScroll;
+        graphics.enableScissor((int)(rx*uiScale),(int)(viewTop*uiScale),(int)((rx+w)*uiScale),(int)(viewBottom*uiScale));
+        body=section(graphics,"What it does",selected.description(),rx,body,w);
+        body=section(graphics,"Who it affects",selected.targetHint(),rx,body,w);
+        body=section(graphics,"Energy type",selected.magicType(),rx,body,w);
+        graphics.drawString(font,"Mana requirements",rx,body,PURPLE,false);body+=13;
+        graphics.fill(rx,body,rx+w,body+33,0x227A5B38);
+        graphics.drawString(font,"Passive: "+selected.basePassiveCost(),rx+6,body+5,INK,false);
+        graphics.drawString(font,"Activation: "+selected.baseActiveCost(),rx+6,body+19,INK,false);
+        body+=39;
+        body=section(graphics,selected.scalable()?"Level upgrades (uncapped)":"Fixed level (Lv. 1)",selected.scaling(),rx,body,w);
+        graphics.disableScissor();
+        detailsMax=Math.max(0,body+detailsScroll-viewBottom);
+        detailsScroll=Math.min(detailsScroll,detailsMax);
+        if(detailsMax>0){
+            int track=viewBottom-viewTop,thumb=Math.max(12,track*track/(track+detailsMax));
+            int offset=(track-thumb)*detailsScroll/detailsMax;
+            graphics.fill(rx+w+3,viewTop,rx+w+6,viewBottom,0x337A5B38);
+            graphics.fill(rx+w+3,viewTop+offset,rx+w+6,viewTop+offset+thumb,0xFF795399);
+            graphics.drawCenteredString(font,"Scroll for more details",rx+w/2,viewBottom+5,MUTED);
+        }
+    }
 
-        int bodyY = ry + 62;
-        bodyY += drawWrapped(graphics, selected.description(), rx, bodyY, PAGE_W - 24, INK, 2) + 6;
-        graphics.drawString(font, "Mana Costs", rx, bodyY, PURPLE, false);
-        bodyY += 14;
-        bodyY += drawWrapped(graphics, "Passive: " + selected.basePassiveCost(), rx, bodyY, PAGE_W - 24, MUTED, 2) + 2;
-        bodyY += drawWrapped(graphics, "Active: " + selected.baseActiveCost(), rx, bodyY, PAGE_W - 24, MUTED, 2) + 6;
-        graphics.drawString(font, selected.scalable() ? "LEVELING: UNCAPPED" : "LEVELING: BINARY / Lv.1", rx, bodyY,
-                selected.scalable() ? 0xFF3C6B35 : DARK_RED, false);
-        bodyY += 14;
-        drawWrapped(graphics, selected.scaling(), rx, bodyY, PAGE_W - 24, INK, 2);
+    private int section(GuiGraphics g,String title,String description,int x,int y,int w){
+        g.drawString(font,title,x,y,PURPLE,false);
+        y+=13;
+        return y+drawWrapped(g,description,x,y,w,INK,2)+9;
     }
 
     private void renderBasics(GuiGraphics graphics, int left, int top) {
@@ -275,7 +295,7 @@ public class WardBookScreen extends ResponsiveScreen {
                 int index = scrollOffset + row;
                 List<WardBookCatalog.Entry> filtered = filteredEntries();
                 if (index >= 0 && index < filtered.size()) {
-                    selectedKey = filtered.get(index).key();
+                    selectedKey = filtered.get(index).key();detailsScroll=0;
                     return true;
                 }
             }
@@ -286,6 +306,10 @@ public class WardBookScreen extends ResponsiveScreen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         if (mode == Mode.CATALOG) {
+            double x=designMouse(mouseX),y=designMouse(mouseY);
+            if(x>=layoutLeft()+RIGHT_X&&x<layoutLeft()+RIGHT_X+PAGE_W&&y>=layoutTop()+PAGE_Y&&y<layoutTop()+PAGE_Y+PAGE_H){
+                detailsScroll=Math.max(0,Math.min(detailsMax,detailsScroll-(int)Math.signum(delta)*24));return true;
+            }
             int max = Math.max(0, filteredEntries().size() - VISIBLE_ROWS);
             scrollOffset = Math.max(0, Math.min(max, scrollOffset - (int) Math.signum(delta)));
             return true;

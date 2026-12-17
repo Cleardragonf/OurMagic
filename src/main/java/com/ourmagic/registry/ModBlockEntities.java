@@ -21,6 +21,8 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModBlockEntities {
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, OurMagic.MOD_ID);
 
+    public static final RegistryObject<BlockEntityType<com.ourmagic.block.entity.MagicalChestBlockEntity>> MAGICAL_CHEST = BLOCK_ENTITIES.register("magical_chest",
+            () -> BlockEntityType.Builder.of(com.ourmagic.block.entity.MagicalChestBlockEntity::new, ModBlocks.MAGICAL_CHEST.get()).build(null));
     public static final RegistryObject<BlockEntityType<WardStoneBlockEntity>> WARD_STONE = BLOCK_ENTITIES.register("ward_stone",
             () -> BlockEntityType.Builder.of(WardStoneBlockEntity::new, ModBlocks.WARD_STONE.get()).build(null));
     public static final RegistryObject<BlockEntityType<MagicFlowConverterBlockEntity>> MAGIC_FLOW_CONVERTER = BLOCK_ENTITIES.register("magic_flow_converter",
@@ -50,6 +52,8 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(TeleportPortalBlockEntity::new, ModBlocks.TELEPORT_PORTAL.get()).build(null));
     public static final RegistryObject<BlockEntityType<WardCamouflageBlockEntity>> WARD_CAMOUFLAGE = BLOCK_ENTITIES.register("ward_camouflage",
             () -> BlockEntityType.Builder.of(WardCamouflageBlockEntity::new, ModBlocks.WARD_CAMOUFLAGE.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.ourmagic.block.entity.ArcaneBookshelfEntity>> ARCANE_BOOKSHELF = BLOCK_ENTITIES.register("arcane_bookshelf", () -> BlockEntityType.Builder.of(com.ourmagic.block.entity.ArcaneBookshelfEntity::new, ModBlocks.ARCANE_BOOKSHELF.get(), ModBlocks.SPRUCE_ARCANE_BOOKSHELF.get(), ModBlocks.BIRCH_ARCANE_BOOKSHELF.get(), ModBlocks.JUNGLE_ARCANE_BOOKSHELF.get(), ModBlocks.ACACIA_ARCANE_BOOKSHELF.get(), ModBlocks.DARK_OAK_ARCANE_BOOKSHELF.get(), ModBlocks.MANGROVE_ARCANE_BOOKSHELF.get(), ModBlocks.CHERRY_ARCANE_BOOKSHELF.get(), ModBlocks.BAMBOO_ARCANE_BOOKSHELF.get(), ModBlocks.CRIMSON_ARCANE_BOOKSHELF.get(), ModBlocks.WARPED_ARCANE_BOOKSHELF.get()).build(null));
 
     private ModBlockEntities() {
     }

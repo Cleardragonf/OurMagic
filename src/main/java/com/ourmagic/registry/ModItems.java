@@ -21,12 +21,20 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModItems {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, OurMagic.MOD_ID);
 
+    public static final RegistryObject<Item> RUNIC_CHALK = ITEMS.register("runic_chalk", () -> new com.ourmagic.item.RunicChalkItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> SCHEMATIC = ITEMS.register("schematic", () -> new com.ourmagic.item.SchematicItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> MAGICAL_CHEST = ITEMS.register("magical_chest", () -> new com.ourmagic.item.MagicalChestItem(ModBlocks.MAGICAL_CHEST.get(), new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> STAFF = ITEMS.register("staff", () -> new com.ourmagic.item.StaffItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> WAND = ITEMS.register("wand", () -> new WandItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> ADMIN_WAND = ITEMS.register("admin_wand", () -> new WandItem(new Item.Properties().stacksTo(1), true));
     public static final RegistryObject<Item> SPELL_FOCUS = ITEMS.register("spell_focus", () -> new SpellFocusItem(new Item.Properties()));
     public static final RegistryObject<Item> GRIMOIRE = ITEMS.register("grimoire", () -> new GrimoireItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> GUIDE_BOOK = ITEMS.register("guide_book", () -> new GuideBookItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> GUIDE_BOOK_2 = ITEMS.register("guide_book_2", () -> new GuideBookItem(new Item.Properties().stacksTo(1), 1));
+    public static final RegistryObject<Item> GUIDE_BOOK_3 = ITEMS.register("guide_book_3", () -> new GuideBookItem(new Item.Properties().stacksTo(1), 2));
+    public static final RegistryObject<Item> GUIDE_BOOK_4 = ITEMS.register("guide_book_4", () -> new GuideBookItem(new Item.Properties().stacksTo(1), 3));
+    public static final RegistryObject<Item> GUIDE_BOOK_5 = ITEMS.register("guide_book_5", () -> new GuideBookItem(new Item.Properties().stacksTo(1), 4));
+    public static final RegistryObject<Item> GUIDE_BOOK_6 = ITEMS.register("guide_book_6", () -> new GuideBookItem(new Item.Properties().stacksTo(1), 5));
     public static final RegistryObject<Item> WARD_BOOK = ITEMS.register("ward_book", () -> new WardBookItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> WARD_TUNER = ITEMS.register("ward_tuner", () -> new WardTunerItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> WARD_DIAGRAM = ITEMS.register("ward_diagram", () -> new WardDiagramItem(new Item.Properties().stacksTo(1)));
@@ -67,6 +75,19 @@ public final class ModItems {
     public static final RegistryObject<Item> WARD_PERIMETER_STONE = ITEMS.register("ward_perimeter_stone", () -> new BlockItem(ModBlocks.WARD_PERIMETER_STONE.get(), new Item.Properties()));
     public static final RegistryObject<Item> TELEPORT_PORTAL = ITEMS.register("teleport_portal", () -> new BlockItem(ModBlocks.TELEPORT_PORTAL.get(), new Item.Properties()));
     public static final RegistryObject<Item> WARLOCK_SPAWN_EGG = ITEMS.register("warlock_spawn_egg", () -> new ForgeSpawnEggItem(ModEntities.WARLOCK, 0x2A1734, 0xC66CFF, new Item.Properties()));
+
+    public static final RegistryObject<Item> ARCANE_BOOKSHELF = ITEMS.register("arcane_bookshelf", () -> new BlockItem(ModBlocks.ARCANE_BOOKSHELF.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> SPRUCE_ARCANE_BOOKSHELF = ITEMS.register("spruce_arcane_bookshelf", () -> new BlockItem(ModBlocks.SPRUCE_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BIRCH_ARCANE_BOOKSHELF = ITEMS.register("birch_arcane_bookshelf", () -> new BlockItem(ModBlocks.BIRCH_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> JUNGLE_ARCANE_BOOKSHELF = ITEMS.register("jungle_arcane_bookshelf", () -> new BlockItem(ModBlocks.JUNGLE_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ACACIA_ARCANE_BOOKSHELF = ITEMS.register("acacia_arcane_bookshelf", () -> new BlockItem(ModBlocks.ACACIA_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> DARK_OAK_ARCANE_BOOKSHELF = ITEMS.register("dark_oak_arcane_bookshelf", () -> new BlockItem(ModBlocks.DARK_OAK_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MANGROVE_ARCANE_BOOKSHELF = ITEMS.register("mangrove_arcane_bookshelf", () -> new BlockItem(ModBlocks.MANGROVE_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CHERRY_ARCANE_BOOKSHELF = ITEMS.register("cherry_arcane_bookshelf", () -> new BlockItem(ModBlocks.CHERRY_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BAMBOO_ARCANE_BOOKSHELF = ITEMS.register("bamboo_arcane_bookshelf", () -> new BlockItem(ModBlocks.BAMBOO_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CRIMSON_ARCANE_BOOKSHELF = ITEMS.register("crimson_arcane_bookshelf", () -> new BlockItem(ModBlocks.CRIMSON_ARCANE_BOOKSHELF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> WARPED_ARCANE_BOOKSHELF = ITEMS.register("warped_arcane_bookshelf", () -> new BlockItem(ModBlocks.WARPED_ARCANE_BOOKSHELF.get(), new Item.Properties()));
 
     private ModItems() {
     }

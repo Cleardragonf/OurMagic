@@ -75,6 +75,8 @@ public record CraftSpellPacket(InteractionHand hand, String spellKey, Target tar
             if (packet.target == Target.WAND) {
                 if (data.addSpell(craftedSpell)) {
                     consumeSpellcraftCost(context.getSender().getInventory(), packet.spellKey, hasIngredients);
+                    com.ourmagic.magic.GrimoireKnowledge.recordSpell(com.ourmagic.magic.GrimoireKnowledge.researchBook(context.getSender()), packet.spellKey);
+                    context.getSender().getInventory().setChanged();
                     data.save(wand);
                     context.getSender().getInventory().setChanged();
                     ModCriteriaTriggers.awardSpell(context.getSender(), craftedSpell.key());
@@ -94,6 +96,8 @@ public record CraftSpellPacket(InteractionHand hand, String spellKey, Target tar
                 }
                 if (GrimoireItem.addSpell(grimoire, craftedSpell)) {
                     consumeSpellcraftCost(context.getSender().getInventory(), packet.spellKey, hasIngredients);
+                    com.ourmagic.magic.GrimoireKnowledge.recordSpell(com.ourmagic.magic.GrimoireKnowledge.researchBook(context.getSender()), packet.spellKey);
+                    context.getSender().getInventory().setChanged();
                     context.getSender().getInventory().setChanged();
                     ModCriteriaTriggers.awardSpell(context.getSender(), craftedSpell.key());
                     context.getSender().displayClientMessage(Component.literal("Added " + craftedSpell.displayName() + " to grimoire").withStyle(ChatFormatting.AQUA), false);
@@ -104,6 +108,8 @@ public record CraftSpellPacket(InteractionHand hand, String spellKey, Target tar
             }
 
             consumeSpellcraftCost(context.getSender().getInventory(), packet.spellKey, hasIngredients);
+                    com.ourmagic.magic.GrimoireKnowledge.recordSpell(com.ourmagic.magic.GrimoireKnowledge.researchBook(context.getSender()), packet.spellKey);
+                    context.getSender().getInventory().setChanged();
             ItemStack paper = new ItemStack(Items.PAPER);
             craftedSpell.writeToItem(paper);
             ModCriteriaTriggers.awardSpell(context.getSender(), craftedSpell.key());

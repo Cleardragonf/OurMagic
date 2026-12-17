@@ -30,16 +30,21 @@ public final class WizardTradeEvents {
             return;
         }
 
-        trades(event, 1).add(new DiamondItemTrade(ModItems.SPELL_FOCUS.get(), 2, 1, 12, 2));
-        trades(event, 1).add(new ArcaneKnowledgeTrade(3, 10, 4));
-        trades(event, 2).add(new DiamondItemTrade(ModItems.ANCHOR_TALISMAN.get(), 4, 1, 8, 8));
-        trades(event, 2).add(new DiamondItemTrade(ModItems.SEEKER_TALISMAN.get(), 4, 1, 8, 8));
-        trades(event, 3).add(new WandTrade(8, 6, 12));
-        trades(event, 3).add(new DiamondItemTrade(ModItems.GRIMOIRE.get(), 10, 1, 4, 14));
-        trades(event, 4).add(new DiamondItemTrade(ModItems.LIGHTNING_TALISMAN.get(), 12, 1, 4, 18));
-        trades(event, 4).add(new DiamondItemTrade(ModItems.STORMCALL_TALISMAN.get(), 14, 1, 4, 18));
-        trades(event, 5).add(new DiamondItemTrade(ModItems.CONFLUX_TALISMAN.get(), 18, 1, 3, 25));
-        trades(event, 5).add(new DiamondItemTrade(ModItems.SANCTUARY_TALISMAN.get(), 18, 1, 3, 25));
+        for (int level = 1; level <= 5; level++) {
+            trades(event, level).addAll(offersForLevel(level));
+        }
+    }
+
+    /** Shared trade definitions for the villager and read-only guide examples. */
+    public static List<VillagerTrades.ItemListing> offersForLevel(int level) {
+        return switch (level) {
+            case 1 -> List.of(new DiamondItemTrade(ModItems.SPELL_FOCUS.get(), 2, 1, 12, 2), new ArcaneKnowledgeTrade(3, 10, 4));
+            case 2 -> List.of(new DiamondItemTrade(ModItems.ANCHOR_TALISMAN.get(), 4, 1, 8, 8), new DiamondItemTrade(ModItems.SEEKER_TALISMAN.get(), 4, 1, 8, 8));
+            case 3 -> List.of(new WandTrade(8, 6, 12), new DiamondItemTrade(ModItems.GRIMOIRE.get(), 10, 1, 4, 14));
+            case 4 -> List.of(new DiamondItemTrade(ModItems.LIGHTNING_TALISMAN.get(), 12, 1, 4, 18), new DiamondItemTrade(ModItems.STORMCALL_TALISMAN.get(), 14, 1, 4, 18));
+            case 5 -> List.of(new DiamondItemTrade(ModItems.CONFLUX_TALISMAN.get(), 18, 1, 3, 25), new DiamondItemTrade(ModItems.SANCTUARY_TALISMAN.get(), 18, 1, 3, 25));
+            default -> List.of();
+        };
     }
 
     private static List<VillagerTrades.ItemListing> trades(VillagerTradesEvent event, int level) {

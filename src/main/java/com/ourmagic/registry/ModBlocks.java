@@ -30,6 +30,7 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModBlocks {
     private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, OurMagic.MOD_ID);
 
+    public static final RegistryObject<Block> MAGICAL_CHEST = BLOCKS.register("magical_chest", () -> new com.ourmagic.block.MagicalChestBlock(BlockBehaviour.Properties.copy(Blocks.OBSIDIAN).strength(5.0F, 1200.0F).lightLevel(state -> 6).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Block> TEMPORARY_SHIELD = BLOCKS.register("temporary_shield",
             () -> new TemporaryShieldBlock(BlockBehaviour.Properties.copy(Blocks.LIGHT_BLUE_STAINED_GLASS)
                     .strength(-1.0F, 3600000.0F)
@@ -153,6 +154,19 @@ public final class ModBlocks {
                     .isSuffocating((state, level, pos) -> false)
                     .isViewBlocking((state, level, pos) -> false)
                     .noLootTable()));
+
+    public static final RegistryObject<Block> ARCANE_BOOKSHELF = BLOCKS.register("arcane_bookshelf", () -> new com.ourmagic.block.ArcaneBookshelfBlock(BlockBehaviour.Properties.copy(Blocks.BOOKSHELF).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
+    public static final RegistryObject<Block> SPRUCE_ARCANE_BOOKSHELF = BLOCKS.register("spruce_arcane_bookshelf", () -> new com.ourmagic.block.ArcaneBookshelfBlock(BlockBehaviour.Properties.copy(Blocks.SPRUCE_PLANKS).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final RegistryObject<Block> BIRCH_ARCANE_BOOKSHELF = BLOCKS.register("birch_arcane_bookshelf", () -> new com.ourmagic.block.ArcaneBookshelfBlock(BlockBehaviour.Properties.copy(Blocks.BIRCH_PLANKS).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final RegistryObject<Block> JUNGLE_ARCANE_BOOKSHELF = BLOCKS.register("jungle_arcane_bookshelf", () -> new com.ourmagic.block.ArcaneBookshelfBlock(BlockBehaviour.Properties.copy(Blocks.JUNGLE_PLANKS).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final RegistryObject<Block> ACACIA_ARCANE_BOOKSHELF = BLOCKS.register("acacia_arcane_bookshelf", () -> new com.ourmagic.block.ArcaneBookshelfBlock(BlockBehaviour.Properties.copy(Blocks.ACACIA_PLANKS).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final RegistryObject<Block> DARK_OAK_ARCANE_BOOKSHELF = BLOCKS.register("dark_oak_arcane_bookshelf", () -> new com.ourmagic.block.ArcaneBookshelfBlock(BlockBehaviour.Properties.copy(Blocks.DARK_OAK_PLANKS).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final RegistryObject<Block> MANGROVE_ARCANE_BOOKSHELF = BLOCKS.register("mangrove_arcane_bookshelf", () -> new com.ourmagic.block.ArcaneBookshelfBlock(BlockBehaviour.Properties.copy(Blocks.MANGROVE_PLANKS).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final RegistryObject<Block> CHERRY_ARCANE_BOOKSHELF = BLOCKS.register("cherry_arcane_bookshelf", () -> new com.ourmagic.block.ArcaneBookshelfBlock(BlockBehaviour.Properties.copy(Blocks.CHERRY_PLANKS).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final RegistryObject<Block> BAMBOO_ARCANE_BOOKSHELF = BLOCKS.register("bamboo_arcane_bookshelf", () -> new com.ourmagic.block.ArcaneBookshelfBlock(BlockBehaviour.Properties.copy(Blocks.BAMBOO_PLANKS).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final RegistryObject<Block> CRIMSON_ARCANE_BOOKSHELF = BLOCKS.register("crimson_arcane_bookshelf", () -> new com.ourmagic.block.ArcaneBookshelfBlock(BlockBehaviour.Properties.copy(Blocks.CRIMSON_PLANKS).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final RegistryObject<Block> WARPED_ARCANE_BOOKSHELF = BLOCKS.register("warped_arcane_bookshelf", () -> new com.ourmagic.block.ArcaneBookshelfBlock(BlockBehaviour.Properties.copy(Blocks.WARPED_PLANKS).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     private ModBlocks() {
     }
