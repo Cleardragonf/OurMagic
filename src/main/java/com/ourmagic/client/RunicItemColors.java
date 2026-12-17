@@ -59,21 +59,29 @@ public final class RunicItemColors {
         return material == null ? 0xFFFFFF : soft(material);
     }
 
+    // Explicit stable indices shared with the baked model faces.
+    private static String[] slots(RunicAssembly kind) {
+        return switch (kind) {
+            case BLADE -> new String[]{"body", "left_edge", "right_edge", "channel"};
+            case HILT -> new String[]{"guard", "core", "pommel", "grip"};
+            case SWORD -> new String[]{"blade.body", "blade.left_edge", "blade.right_edge", "blade.channel", "hilt.guard", "hilt.core", "hilt.pommel", "hilt.grip", "focus"};
+            case SHIELD -> new String[]{"body", "face", "rim", "boss", "channel", "focus", "grip", "binding"};
+            case PICKAXE -> new String[]{"head", "left_tip", "right_tip", "binding", "shaft", "focus", "channel", "grip"};
+            case HELMET -> new String[]{"shell", "visor", "neck", "fastener", "channel", "focus", "lining", "padding", "strap"};
+            case CHESTPLATE -> new String[]{"front", "back", "left_shoulder", "right_shoulder", "left_arm", "right_arm", "left_elbow", "right_elbow", "reinforcement", "fastener", "channel", "focus", "lining", "padding", "strap"};
+            case LEGGINGS -> new String[]{"waist", "left_thigh", "right_thigh", "left_knee", "right_knee", "left_shin", "right_shin", "fastener", "channel", "focus", "lining", "padding", "strap"};
+            case BOOTS -> new String[]{"left_shell", "right_shell", "left_toe", "right_toe", "left_heel", "right_heel", "left_ankle", "right_ankle", "channel", "focus", "lining", "padding", "strap"};
+        };
+    }
+
     public static int equipment(RunicAssembly kind, ItemStack stack, int tint) {
-        if (tint != 0 || !kind.valid(stack)) return 0xFFFFFF;
-        long red = 0, green = 0, blue = 0, total = 0;
-        // Weight each metal by the actual amount cast into this component.
-        // This also recursively includes nested sword blade and hilt assemblies.
-        for (var piece : kind.pieces(stack)) {
-            if (piece.metal() == null) continue;
-            int weight = piece.part().amount;
-            int rgb = metal(piece.metal());
-            red += ((rgb >> 16) & 255) * (long) weight;
-            green += ((rgb >> 8) & 255) * (long) weight;
-            blue += (rgb & 255) * (long) weight;
-            total += weight;
-        }
-        if (total == 0) return 0xFFFFFF;
-        return ((int) (red / total) << 16) | ((int) (green / total) << 8) | (int) (blue / total);
+        String[] paths = slots(kind);
+        if (tint < 0 || tint >= paths.length || !kind.valid(stack)) return 0xFFFFFF;
+        String path = paths[tint];
+        for (var piece : kind.pieces(stack))
+            if (piece.slot().equals(path)) return metal(piece.metal());
+        var fabric = kind.softParts(stack).get(path);
+        // Optional absent padding/strap uses a subdued neutral finish.
+        return fabric == null ? 0x555555 : soft(fabric);
     }
 }
