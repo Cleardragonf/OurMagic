@@ -42,6 +42,7 @@ public final class ClientSetup {
             MenuScreens.register(ModMenus.QUANTUM_STORAGE.get(), QuantumStorageScreen::new);
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.TEMPORARY_SHIELD.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.WARD_BOUNDARY.get(), RenderType.translucent());
+            BlockEntityRenderers.register(ModBlockEntities.ASURA_STATION.get(), AsuraPedestalRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.ARCANE_CRUCIBLE.get(), ArcaneCrucibleRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.ARCANE_BOOKSHELF.get(), ArcaneBookshelfRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.MAGIC_BATTERY.get(), MagicBatteryBlockEntityRenderer::new);

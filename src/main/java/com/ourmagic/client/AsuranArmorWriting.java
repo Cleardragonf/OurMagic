@@ -12,16 +12,22 @@ public final class AsuranArmorWriting {
     private AsuranArmorWriting(){}
     public static void render(RunicAssembly kind,ItemStack stack,HumanoidModel<?> model,PoseStack pose,MultiBufferSource buffers,int light){
         var lines=AsuranSurfaceWriting.lines(stack);if(lines.isEmpty())return;
+        if(kind==RunicAssembly.BOOTS){
+            renderLimb(kind,lines,model,model.leftLeg,pose,buffers,light);
+            renderLimb(kind,lines,model,model.rightLeg,pose,buffers,light);
+        }else renderLimb(kind,lines,model,kind==RunicAssembly.HELMET?model.head:model.body,pose,buffers,light);
+    }
+    private static void renderLimb(RunicAssembly kind,java.util.List<AsuranSurfaceWriting.Line> lines,HumanoidModel<?> model,
+        net.minecraft.client.model.geom.ModelPart limb,PoseStack pose,MultiBufferSource buffers,int light){
         var font=Minecraft.getInstance().font;
         pose.pushPose();
-        var limb=switch(kind){case HELMET->model.head;case BOOTS->model.leftLeg;default->model.body;};
         if(model.young){
             if(kind==RunicAssembly.HELMET){pose.scale(.75f,.75f,.75f);pose.translate(0,1,0);}
             else {pose.scale(.5f,.5f,.5f);pose.translate(0,1.5f,0);}
         }
         limb.translateAndRotate(pose);
-        float y=switch(kind){case HELMET->-7.5f;case CHESTPLATE->4.5f;case LEGGINGS->10f;case BOOTS->8.8f;default->0;};
-        float z=switch(kind){case HELMET->-4.75f;case CHESTPLATE->-3.65f;case LEGGINGS->-3.15f;case BOOTS->-3.55f;default->-3;};
+        float y=switch(kind){case HELMET->-7.5f;case CHESTPLATE->4.5f;case LEGGINGS->10f;case BOOTS->8.2f;default->0;};
+        float z=switch(kind){case HELMET->-4.75f;case CHESTPLATE->-3.65f;case LEGGINGS->-3.15f;case BOOTS->-3.06f;default->-3;};
         float width=switch(kind){case BOOTS->4f;case LEGGINGS->7f;default->7.5f;};
         pose.translate(0,y/16f,z/16f);
         // The visible front is negative Z; orient text toward the wearer-facing exterior.

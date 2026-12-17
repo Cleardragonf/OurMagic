@@ -18,6 +18,26 @@ public final class AsuraStationEntity extends BlockEntity implements MagicEnergy
     private final MagicEnergyStorage energy=new MagicEnergyStorage(CAPACITY);
     private MagicEnergyType element=MagicEnergyType.ARCANE;
     private ItemStack item=ItemStack.EMPTY;
+    public static final int RITUAL_TICKS=160;
+    private int progress;
+    private AsuraWorkshopPattern.Formation ritual;
+    private java.util.Map<MagicEnergyType,Integer> requested=java.util.Map.of();
+    private int renderRadius;
+    public ItemStack displayItem(){return item.copy();}
+    public int ritualProgress(){return progress;}
+    public int renderRadius(){return renderRadius;}
+    public int pylonColor(){return element.color();}
+    private void sync(){setChanged();if(level instanceof ServerLevel)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
+    private void cancel(){ritual=null;requested=java.util.Map.of();progress=0;renderRadius=0;sync();}
+    @Override public CompoundTag getUpdateTag(){
+        CompoundTag t=new CompoundTag();t.put("Equipment",item.save(new CompoundTag()));t.putInt("Progress",progress);t.putInt("Radius",renderRadius);t.putString("Element",element.serializedName());return t;
+    }
+    @Override public void handleUpdateTag(CompoundTag t){
+        item=ItemStack.of(t.getCompound("Equipment"));progress=t.getInt("Progress");renderRadius=t.getInt("Radius");
+        for(var type:MagicEnergyType.values())if(type.serializedName().equals(t.getString("Element")))element=type;
+    }
+    @Override public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket(){return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);}
+    @Override public net.minecraft.world.phys.AABB getRenderBoundingBox(){return new net.minecraft.world.phys.AABB(worldPosition).inflate(2,3,2);}
     public AsuraStationEntity(BlockPos p,BlockState s){super(ModBlockEntities.ASURA_STATION.get(),p,s);}
     private boolean pylon(){return getBlockState().is(ModBlocks.ASURA_PYLON.get());}
     @Override public int receiveMagicEnergy(MagicEnergyType type,int amount,boolean simulate){
@@ -30,13 +50,13 @@ public final class AsuraStationEntity extends BlockEntity implements MagicEnergy
         if(!pylon())return "Not a pylon";
         if(cycle){
             if(energy.stored(element)>0)return "Empty the current mana buffer before changing element";
-            element=MagicEnergyType.values()[(element.ordinal()+1)%MagicEnergyType.values().length];setChanged();
+            element=MagicEnergyType.values()[(element.ordinal()+1)%MagicEnergyType.values().length];sync();
         }
         return "Asura Pylon | "+element.displayName()+" ME "+energy.stored(element)+"/"+CAPACITY;
     }
     public MagicEnergyType element(){return element;}
     public int stored(){return energy.stored(element);}
-    public ItemStack take(){var result=item;item=ItemStack.EMPTY;setChanged();return result;}
+    public ItemStack take(){var result=item;item=ItemStack.EMPTY;cancel();return result;}
     public String interact(Player player){
         if(!(level instanceof ServerLevel)||pylon())return "Not an empowerment pedestal";
         var held=player.getMainHandItem();
@@ -44,13 +64,15 @@ public final class AsuraStationEntity extends BlockEntity implements MagicEnergy
             player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,take());
             return "Equipment retrieved";
         }
+        if(ritual!=null)return "Awakening ritual underway: "+progress+"/"+RITUAL_TICKS;
         var validation=AsuraWorkshopPattern.validate(level,worldPosition);
         if(!validation.complete())return "Asura Workshop: "+validation.error();
         if(!held.isEmpty()&&item.isEmpty()){
             RunicAssembly kind=null;
             for(var k:RunicAssembly.values())if(held.is(ModItems.RUNIC_EQUIPMENT.get(k).get())&&k.valid(held)){kind=k;break;}
             if(kind==null||kind==RunicAssembly.BLADE||kind==RunicAssembly.HILT)return "Requires complete fused equipment";
-            item=held.copyWithCount(1);held.shrink(1);setChanged();
+            item=held.copyWithCount(1);held.shrink(1);sync();
+            return "Equipment placed; empty-hand right-click to begin awakening";
         }
         var f=validation.formation();
         if(held.isEmpty()&&!item.isEmpty()&&!player.isShiftKeyDown())return empower(f);
@@ -72,7 +94,41 @@ public final class AsuraStationEntity extends BlockEntity implements MagicEnergy
         }
         for(var entry:requirements.entrySet())if(available.getOrDefault(entry.getKey(),0)<entry.getValue())
             return "Insufficient "+entry.getKey().displayName()+" ME: needs "+entry.getValue()+", available "+available.getOrDefault(entry.getKey(),0);
-        // Single server-thread transaction: no drain until all elemental totals have been verified.
+        ritual=formation;requested=java.util.Map.copyOf(requirements);progress=1;renderRadius=formation.radius();sync();
+        return "Asura awakening ritual begun";
+    }
+    public void tickServer(){
+        if(!(level instanceof ServerLevel server)||ritual==null)return;
+        var validation=AsuraWorkshopPattern.validate(server,worldPosition);
+        if(!validation.complete()||!ritual.equals(validation.formation())||!requested.equals(RunicInscriptions.requirements(item))){cancel();return;}
+        var pylons=new java.util.ArrayList<AsuraStationEntity>();
+        var available=new java.util.EnumMap<MagicEnergyType,Integer>(MagicEnergyType.class);
+        for(var p:ritual.pylons()){
+            if(!(server.getBlockEntity(p) instanceof AsuraStationEntity e)||!e.pylon()){cancel();return;}
+            pylons.add(e);available.merge(e.element,e.stored(),Integer::sum);
+        }
+        for(var entry:requested.entrySet())if(available.getOrDefault(entry.getKey(),0)<entry.getValue()){cancel();return;}
+        progress++;
+        if(progress%4==0){
+            sync();
+            double cx=worldPosition.getX()+.5,cy=worldPosition.getY()+1.65,cz=worldPosition.getZ()+.5;
+            for(var e:pylons){
+                if(!requested.containsKey(e.element)||e.stored()<=0)continue;
+                var p=e.getBlockPos();int c=e.element.color();
+                var dust=new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(((c>>16)&255)/255f,((c>>8)&255)/255f,(c&255)/255f),.8f);
+                for(int i=0;i<12;i++){
+                    double f=(i+(progress%20)/20.0)/12.0;
+                    server.sendParticles(dust,p.getX()+.5+(cx-p.getX()-.5)*f,p.getY()+1.05+(cy-p.getY()-1.05)*f,p.getZ()+.5+(cz-p.getZ()-.5)*f,1,0,0,0,0);
+                }
+            }
+            for(int i=0;i<16;i++){
+                double angle=i*Math.PI/8+progress*.045,radius=1.2+progress/(double)RITUAL_TICKS*.6;
+                server.sendParticles(net.minecraft.core.particles.ParticleTypes.ENCHANT,cx+Math.cos(angle)*radius,cy-.35,cz+Math.sin(angle)*radius,1,0,0,0,0);
+            }
+        }
+        if(progress<RITUAL_TICKS)return;
+        var requirements=requested;
+        // All-or-nothing final transfer: interruption never consumes any mana.
         for(var entry:requirements.entrySet()){
             int remaining=entry.getValue();
             for(var e:pylons)if(e.element==entry.getKey()&&remaining>0){
@@ -80,9 +136,10 @@ public final class AsuraStationEntity extends BlockEntity implements MagicEnergy
                 if(drained>0)e.setChanged();
             }
         }
-        boolean wasAwakened=RunicInscriptions.awakened(item);
-        RunicInscriptions.finishEmpowerment(item);setChanged();
-        return wasAwakened?"Equipment recharged":"Equipment empowered; rune charge initialized";
+        RunicInscriptions.finishEmpowerment(item);
+        server.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,worldPosition.getX()+.5,worldPosition.getY()+1.65,worldPosition.getZ()+.5,48,.45,.45,.45,.08);
+        server.playSound(null,worldPosition,net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE,net.minecraft.sounds.SoundSource.BLOCKS,1f,.8f);
+        cancel();
     }
     @Override protected void saveAdditional(CompoundTag tag){
         super.saveAdditional(tag);
@@ -95,5 +152,6 @@ public final class AsuraStationEntity extends BlockEntity implements MagicEnergy
         element=MagicEnergyType.ARCANE;
         for(var type:MagicEnergyType.values())if(type.serializedName().equals(tag.getString("Element")))element=type;
         energy.load(tag.getCompound("Energy"));item=ItemStack.of(tag.getCompound("Equipment"));
+        ritual=null;requested=java.util.Map.of();progress=0;renderRadius=0;
     }
 }

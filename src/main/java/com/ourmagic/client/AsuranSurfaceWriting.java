@@ -25,12 +25,14 @@ public final class AsuranSurfaceWriting {
         int r=(int)(((c>>16)&255)*f),g=(int)(((c>>8)&255)*f),b=(int)((c&255)*f);
         return new Line(text,(r<<16)|(g<<8)|b,true);
     }
-    public static String slot(RunicAssembly kind){
+    public static List<String> slots(RunicAssembly kind){
         return switch(kind){
-            case SWORD -> "blade.channel";
-            case PICKAXE,HELMET,CHESTPLATE,LEGGINGS,BOOTS -> "channel";
-            case SHIELD -> "face";
-            default -> "";
+            case SWORD -> List.of("blade.channel");
+            case PICKAXE -> List.of("head","shaft");
+            case HELMET,CHESTPLATE,LEGGINGS -> List.of("channel");
+            case BOOTS -> List.of("left_shell","right_shell");
+            case SHIELD -> List.of("face");
+            default -> List.of();
         };
     }
 }

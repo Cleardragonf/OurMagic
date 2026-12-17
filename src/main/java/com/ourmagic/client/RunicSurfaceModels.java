@@ -101,13 +101,16 @@ public final class RunicSurfaceModels {
         private final TextureAtlasSprite[] emissiveSprites=new TextureAtlasSprite[26];
         private final List<AsuranSurfaceWriting.Line> writing;
         private final RunicAssembly kind;
-        private final int writingSlot;
+        private final Set<Integer> writingSlots=new HashSet<>();
         Surface(BakedModel original,int[] surfaces,RunicAssembly kind,List<AsuranSurfaceWriting.Line> writing) {
             super(original);
             this.base=original;
             this.surfaces=surfaces.clone();
             this.kind=kind;this.writing=writing;
-            this.writingSlot=kind==null?-1:Arrays.asList(RunicItemColors.slots(kind)).indexOf(AsuranSurfaceWriting.slot(kind));
+            if(kind!=null){
+                var slots=Arrays.asList(RunicItemColors.slots(kind));
+                for(String slot:AsuranSurfaceWriting.slots(kind)){int index=slots.indexOf(slot);if(index>=0)writingSlots.add(index);}
+            }
         }
         @Override public BakedModel applyTransform(ItemDisplayContext context,PoseStack pose,boolean left) {
             BakedModel transformed=base.applyTransform(context,pose,left);
@@ -180,8 +183,8 @@ public final class RunicSurfaceModels {
         }
         private List<BakedQuad> decals(List<BakedQuad> faces){
             List<BakedQuad> result=new ArrayList<>();
-            if(surface.writingSlot<0)return result;
-            for(var face:faces)if(face.getTintIndex()==surface.writingSlot)
+            if(surface.writingSlots.isEmpty())return result;
+            for(var face:faces)if(surface.writingSlots.contains(face.getTintIndex()))
                 result.addAll(AsuranItemDecals.onFace(face,surface.writing,glow));
             return result;
         }
