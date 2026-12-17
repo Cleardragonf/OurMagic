@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import com.ourmagic.magic.ritual.RealmCreation;
 
 /** A reusable vanilla paper carrying a structured realm address, independent of its display name. */
+@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid=com.ourmagic.OurMagic.MOD_ID)
 public final class RealmAddressPaper {
     private static final String KEY="OurMagicRealmAddress";
     private RealmAddressPaper(){}
@@ -29,6 +30,13 @@ public final class RealmAddressPaper {
         paper.getOrCreateTag().putString(KEY,id.toString());
         paper.setHoverName(Component.literal("Realm Address").withStyle(ChatFormatting.AQUA));
         return paper;
+    }
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void tooltip(net.minecraftforge.event.entity.player.ItemTooltipEvent event){
+        if(!isAddressPaper(event.getItemStack()))return;
+        var id=address(event.getItemStack());
+        event.getToolTip().add(Component.literal(id==null?"Invalid realm address":id.toString()).withStyle(ChatFormatting.DARK_AQUA));
+        event.getToolTip().add(Component.literal("Hold in offhand when activating a Realm Gateway").withStyle(ChatFormatting.GRAY));
     }
     public static void give(ServerPlayer player,ResourceLocation id){
         ItemStack paper=create(id);
