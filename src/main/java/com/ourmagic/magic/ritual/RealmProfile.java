@@ -17,11 +17,11 @@ import java.util.*;
 /** Immutable, validated realm properties. Each offering position has a separate vocabulary. */
 public record RealmProfile(String biome,String terrain,String material,String time,String fluid,String life) {
     private static final Map<String,String> BIOME=Map.ofEntries(Map.entry("oak_sapling","forest"),Map.entry("jungle_sapling","jungle"),Map.entry("bamboo","bamboo_jungle"),Map.entry("acacia_sapling","savanna"),Map.entry("spruce_sapling","taiga"),Map.entry("birch_sapling","birch_forest"),Map.entry("dark_oak_sapling","dark_forest"),Map.entry("cherry_sapling","cherry_grove"),Map.entry("mangrove_propagule","mangrove_swamp"),Map.entry("cactus","desert"),Map.entry("red_sand","badlands"),Map.entry("snow_block","snowy_plains"),Map.entry("ice","ice_spikes"),Map.entry("packed_ice","frozen_peaks"),Map.entry("lily_pad","swamp"),Map.entry("mycelium","mushroom_fields"),Map.entry("seagrass","ocean"),Map.entry("kelp","deep_ocean"),Map.entry("tube_coral","warm_ocean"),Map.entry("blue_ice","frozen_ocean"),Map.entry("moss_block","lush_caves"),Map.entry("dripstone_block","dripstone_caves"),Map.entry("sculk","deep_dark"),Map.entry("grass_block","plains"),Map.entry("sunflower","sunflower_plains"),Map.entry("dandelion","flower_forest"),Map.entry("azalea","meadow"),Map.entry("stone","stony_peaks"),Map.entry("sweet_berries","old_growth_pine_taiga"),Map.entry("fern","old_growth_spruce_taiga"),Map.entry("sandstone","beach"),Map.entry("gravel","windswept_gravelly_hills"),Map.entry("goat_horn","jagged_peaks"),Map.entry("snowball","snowy_taiga"));
-    private static final Map<String,String> TERRAIN=Map.ofEntries(Map.entry("grass_block","overworld"),Map.entry("stone","overworld"),Map.entry("deepslate","amplified"),Map.entry("dirt","flat"));
+    private static final Map<String,String> TERRAIN=Map.ofEntries(Map.entry("grass_block","overworld"),Map.entry("stone","overworld"),Map.entry("deepslate","amplified"),Map.entry("dirt","flat"),Map.entry("feather","floating_islands"),Map.entry("dripstone_block","caves"));
     private static final Map<String,String> MATERIAL=Map.ofEntries(Map.entry("stone","stone"),Map.entry("deepslate","deepslate"),Map.entry("tuff","tuff"),Map.entry("calcite","calcite"),Map.entry("granite","granite"),Map.entry("diorite","diorite"),Map.entry("andesite","andesite"),Map.entry("sandstone","sandstone"),Map.entry("red_sandstone","red_sandstone"),Map.entry("netherrack","netherrack"),Map.entry("basalt","basalt"),Map.entry("blackstone","blackstone"),Map.entry("end_stone","end_stone"),Map.entry("terracotta","terracotta"),Map.entry("clay","clay"),Map.entry("prismarine","prismarine"),Map.entry("obsidian","obsidian"));
     private static final Map<String,String> TIME=Map.ofEntries(Map.entry("clock","overworld"),Map.entry("sunflower","realm_bright"),Map.entry("glowstone_dust","realm_bright"),Map.entry("ink_sac","realm_night"),Map.entry("redstone_torch","realm_twilight"),Map.entry("torch","realm_dawn"));
     private static final Map<String,String> FLUID=Map.ofEntries(Map.entry("water_bucket","water"),Map.entry("lava_bucket","lava"),Map.entry("bucket","air"));
-    private static final Map<String,String> LIFE=Map.ofEntries(Map.entry("bone_meal","normal"),Map.entry("wither_rose","sterile"));
+    private static final Map<String,String> LIFE=Map.ofEntries(Map.entry("bone_meal","normal"),Map.entry("wither_rose","no_initial_mobs"));
     public static final RealmProfile DEFAULT=new RealmProfile("flower_forest","overworld","natural","overworld","water","normal");
     private static String read(OfferingSlot slot,Map<String,String> map,String fallback,int number){
         if(slot.isEmpty())return fallback;
@@ -78,7 +78,7 @@ public record RealmProfile(String biome,String terrain,String material,String ti
                     replaceStone(settings.get("surface_rule"),material);
                 }
                 if(!fluid.equals("water")){settings.add("default_fluid",block(fluid));settings.addProperty("aquifers_enabled",false);}
-                if(life.equals("sterile"))settings.addProperty("disable_mob_generation",true);
+                if(life.equals("no_initial_mobs"))settings.addProperty("disable_mob_generation",true);
                 generator.add("settings",settings);
             }
         }
