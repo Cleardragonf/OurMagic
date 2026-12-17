@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "side": "minecraft:block/crying_obsidian",
-    "top": "minecraft:block/enchanting_table_top",
+    "side": "ourmagic:block/rune_engraver_side",
+    "top": "ourmagic:block/rune_engraver_top",
     "bottom": "minecraft:block/deepslate_tiles"
   }
 }

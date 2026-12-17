@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "side": "minecraft:block/deepslate_tiles",
-    "top": "minecraft:block/chiseled_deepslate",
+    "side": "ourmagic:block/asura_ritual_floor_side",
+    "top": "ourmagic:block/asura_ritual_floor_top",
     "bottom": "minecraft:block/deepslate_tiles"
   }
 }
