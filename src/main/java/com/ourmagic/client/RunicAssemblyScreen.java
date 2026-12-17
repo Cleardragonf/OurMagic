@@ -24,9 +24,9 @@ public final class RunicAssemblyScreen extends ResponsiveContainerScreen<RunicAs
         assemble=addRenderableWidget(ArcaneButton.arcane(Component.literal("Assemble"),b->send(RunicAssemblyMenu.ASSEMBLE)).bounds(leftPos+240,topPos+202,88,18).build());
     }
     @Override protected void containerTick(){
-        super.containerTick();boolean locked=menu.hasComponents()||!menu.getCarried().isEmpty();
+        super.containerTick();boolean locked=menu.locked()||menu.hasComponents()||!menu.getCarried().isEmpty();
         for(int i=0;i<choices.size();i++)choices.get(i).active=!locked&&i!=menu.kind().ordinal();
-        if(assemble!=null)assemble.active=!menu.preview().isEmpty();
+        if(assemble!=null)assemble.active=!menu.locked()&&!menu.preview().isEmpty();
     }
     @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my){
         ArcaneUi.frame(g,leftPos,topPos,imageWidth,imageHeight,0xFF7A45B5);
