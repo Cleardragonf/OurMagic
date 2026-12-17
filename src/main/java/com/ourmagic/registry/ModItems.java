@@ -105,6 +105,12 @@ public final class ModItems {
     public static final RegistryObject<Item> MOLTEN_RESERVOIR = ITEMS.register("molten_reservoir", () -> new BlockItem(ModBlocks.MOLTEN_RESERVOIR.get(), new Item.Properties()));
     public static final RegistryObject<Item> RUNIC_CONDUIT = ITEMS.register("runic_conduit", () -> new BlockItem(ModBlocks.RUNIC_CONDUIT.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> RUNIC_COMPONENT=ITEMS.register("runic_component",()->new com.ourmagic.runic.RunicComponentItem(new Item.Properties()));
+    public static final java.util.Map<com.ourmagic.runic.RunicPart,RegistryObject<Item>> RUNIC_MOLDS=new java.util.EnumMap<>(com.ourmagic.runic.RunicPart.class);
+    static {
+        for(var part:com.ourmagic.runic.RunicPart.values())
+            RUNIC_MOLDS.put(part,ITEMS.register(part.id+"_mold",()->new Item(new Item.Properties().stacksTo(1))));
+    }
     private ModItems() {
     }
 
