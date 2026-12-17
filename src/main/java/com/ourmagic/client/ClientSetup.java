@@ -28,6 +28,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            MenuScreens.register(ModMenus.RUNIC_ASSEMBLY.get(), RunicAssemblyScreen::new);
             MenuScreens.register(ModMenus.WAND.get(), WandScreen::new);
             MenuScreens.register(ModMenus.SPELLCRAFT.get(), SpellcraftScreen::new);
             MenuScreens.register(ModMenus.WARD_CRAFTER.get(), WardCrafterScreen::new);

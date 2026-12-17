@@ -12,6 +12,27 @@ public final class RunicAssemblyEntity extends BlockEntity {
     private RunicAssembly kind=RunicAssembly.BLADE;
     private final Map<String,ItemStack> parts=new LinkedHashMap<>();
     public RunicAssemblyEntity(BlockPos p,BlockState s){super(ModBlockEntities.RUNIC_ASSEMBLY.get(),p,s);}
+    public RunicAssembly blueprint(){return kind;}
+    public ItemStack component(int index){
+        if(index<0||index>=kind.slots.size())return ItemStack.EMPTY;
+        return parts.getOrDefault(kind.slots.get(index).name(),ItemStack.EMPTY);
+    }
+    public void setComponent(int index,ItemStack stack){
+        if(index<0||index>=kind.slots.size())return;
+        var slot=kind.slots.get(index);
+        if(stack.isEmpty())parts.remove(slot.name());
+        else if(slot.accepts(stack)){var copy=stack.copy();copy.setCount(1);parts.put(slot.name(),copy);}
+        setChanged();
+    }
+    public boolean selectBlueprint(RunicAssembly next){
+        if(!parts.isEmpty())return false;
+        kind=next;setChanged();return true;
+    }
+    public ItemStack preview(){return kind.assemble(parts);}
+    public boolean assembleFor(Player player){
+        ItemStack result=preview();if(result.isEmpty())return false;
+        parts.clear();setChanged();give(player,result);return true;
+    }
     private void give(Player p,ItemStack s){if(!s.isEmpty()&&!p.getInventory().add(s))p.drop(s,false);}
     public String interact(Player player,ItemStack held){
         if(held.isEmpty()){

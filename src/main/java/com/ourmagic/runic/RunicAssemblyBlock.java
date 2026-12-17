@@ -13,8 +13,10 @@ public final class RunicAssemblyBlock extends BaseEntityBlock {
     @Override public RenderShape getRenderShape(BlockState s){return RenderShape.MODEL;}
     @Override public InteractionResult use(BlockState s,Level l,BlockPos p,Player player,InteractionHand hand,BlockHitResult hit){
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
-        if(!l.isClientSide&&l.getBlockEntity(p) instanceof RunicAssemblyEntity altar)
-            player.displayClientMessage(net.minecraft.network.chat.Component.literal(altar.interact(player,player.getItemInHand(hand))),false);
+        if(player instanceof net.minecraft.server.level.ServerPlayer server&&l.getBlockEntity(p) instanceof RunicAssemblyEntity)
+            net.minecraftforge.network.NetworkHooks.openScreen(server,new net.minecraft.world.SimpleMenuProvider(
+                (id,inventory,user)->new com.ourmagic.ui.RunicAssemblyMenu(id,inventory,p),
+                net.minecraft.network.chat.Component.literal("Runic Assembly Altar")),buf->buf.writeBlockPos(p));
         return InteractionResult.sidedSuccess(l.isClientSide);
     }
     @Override public void onRemove(BlockState s,Level l,BlockPos p,BlockState next,boolean moving){
