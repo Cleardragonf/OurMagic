@@ -255,7 +255,7 @@ public final class WorldRituals extends SavedData {
         var plan=TransmutationValues.plan(c.offerings);
         if(plan.isEmpty()) return rejected(player,"Slot 1: one plain output sample. Other slots: enough plain materials for at least one output. Fractional value is discarded.");
         var exchange=plan.get();
-        int cost=Math.max(1,baseMana)+exchange.extraMana();
+        int cost=Math.max(1,baseMana)+ritualSurcharge(c);
         PlayerMana mana=PlayerMana.get(player);
         // Once committed, the ritual consumes all inputs, even when underfunded.
         if(data.pendingOutputs.containsKey(c.center)) return rejected(player,"Previous output is still materializing.");
@@ -801,7 +801,7 @@ public final class WorldRituals extends SavedData {
                     {
                     Gateway gate=gateways.get(c.center);
                     int stage=gate==null?-1:(int)Math.max(0,Math.min(GATEWAY_FORMATION_TICKS,GATEWAY_FORMATION_TICKS+level.getGameTime()-gate.opensAt));
-                    entries.add(new RitualMarkingsPacket.Entry(c.center,c.design,-1,visualOfferings(c),stage));
+                    entries.add(new RitualMarkingsPacket.Entry(c.center,c.design,-1,visualOfferings(c),stage,ritualSurcharge(c)));
                     }
             }
             for(Drawing d:drawings.values()) {
