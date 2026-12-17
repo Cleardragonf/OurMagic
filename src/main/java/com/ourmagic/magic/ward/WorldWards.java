@@ -915,6 +915,12 @@ public class WorldWards extends SavedData {
         return get(level).consumePayloadAt(level, ANTI_EXPLOSION_PAYLOAD, pos);
     }
 
+    public static boolean blocksCreation(ServerLevel level, BlockPos pos, ServerPlayer player) {
+        return hasRestrictedWardAt(level, ANTI_GRIEF_PAYLOAD, pos, player)
+                || hiddenBlockBehindCamouflage(level, player.blockPosition(), pos)
+                || isMagicSuppressedAt(level, pos);
+    }
+
     public static boolean isMagicSuppressedAt(ServerLevel level, BlockPos pos) {
         return get(level).consumePayloadAt(level, ANTI_MAGIC_PAYLOAD, pos);
     }

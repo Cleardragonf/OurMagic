@@ -63,6 +63,12 @@ public final class OurMagicCommands {
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.argument("spell", StringArgumentType.greedyString())
                                 .executes(context -> giveSpellWand(context.getSource(), context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "spell")))))
+                .then(Commands.literal("addspell")
+                        .requires(source -> source.hasPermission(2))
+                        .then(Commands.argument("spell", StringArgumentType.greedyString())
+                                .executes(context -> addHeldSpell(context.getSource(), context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "spell")))))
+                .then(Commands.literal("cancelcast")
+                        .executes(context -> { com.ourmagic.magic.creation.SustainedCasting.cancel(context.getSource().getPlayerOrException(), "Cancelled"); return 1; }))
                 .then(Commands.literal("arcane_book")
                         .requires(source -> source.hasPermission(2))
                         .executes(context -> dropArcaneKnowledgeBook(context.getSource(), context.getSource().getPlayerOrException(), false))
@@ -161,6 +167,27 @@ public final class OurMagicCommands {
         WandTemplates.applyAdmin(stack);
         target.getInventory().add(stack);
         source.sendSuccess(() -> Component.translatable("command.ourmagic.admin_wand.given", target.getDisplayName()), true);
+        return 1;
+    }
+
+    private static int addHeldSpell(CommandSourceStack source, ServerPlayer player, String key) {
+        if (!source.hasPermission(2)) return 0;
+        ItemStack held = player.getMainHandItem();
+        Spell spell = SpellRegistry.get(key);
+        if (!(held.getItem() instanceof com.ourmagic.item.WandItem) || spell == null || SpellRegistry.isWardRecipe(key)) {
+            source.sendFailure(Component.literal("Hold a casting tool and specify a valid non-ward recipe."));
+            return 0;
+        }
+        WandTemplates.ensureInitialized(held, held.is(ModItems.ADMIN_WAND.get()));
+        WandData data = WandData.read(held);
+        if (!data.addSpell(SpellInstance.roll(spell.key(), player.getRandom()))) {
+            source.sendFailure(Component.literal("Spell already present or invalid."));
+            return 0;
+        }
+        data.save(held);
+        player.getInventory().setChanged();
+        player.containerMenu.broadcastChanges();
+        source.sendSuccess(() -> Component.literal("Added spell to held casting tool."), false);
         return 1;
     }
 

@@ -23,6 +23,7 @@ public final class SpellIngredients {
     }
 
     public static List<Requirement> requirementsFor(String spellKey) {
+        if (com.ourmagic.magic.creation.CreationSpell.matches(spellKey)) return List.of(item("amethyst_shard", Items.AMETHYST_SHARD, 2), item("redstone", Items.REDSTONE, 4));
         Map<String, Requirement> merged = new LinkedHashMap<>();
         for (Requirement requirement : payloadRequirementsFor(spellKey)) {
             merged.merge(requirement.key(), requirement, Requirement::merge);
