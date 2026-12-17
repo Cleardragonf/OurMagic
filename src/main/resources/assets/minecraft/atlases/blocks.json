@@ -281,6 +281,196 @@
           "height": 1
         }
       ]
+    },
+    {
+      "type": "minecraft:unstitch",
+      "resource": "ourmagic:font/asuran",
+      "divisor_x": 8,
+      "divisor_y": 4,
+      "regions": [
+        {
+          "sprite": "ourmagic:asuran_glyph/0",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/1",
+          "x": 1,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/2",
+          "x": 2,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/3",
+          "x": 3,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/4",
+          "x": 4,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/5",
+          "x": 5,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/6",
+          "x": 6,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/7",
+          "x": 7,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/8",
+          "x": 0,
+          "y": 1,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/9",
+          "x": 1,
+          "y": 1,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/10",
+          "x": 2,
+          "y": 1,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/11",
+          "x": 3,
+          "y": 1,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/12",
+          "x": 4,
+          "y": 1,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/13",
+          "x": 5,
+          "y": 1,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/14",
+          "x": 6,
+          "y": 1,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/15",
+          "x": 7,
+          "y": 1,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/16",
+          "x": 0,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/17",
+          "x": 1,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/18",
+          "x": 2,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/19",
+          "x": 3,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/20",
+          "x": 4,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/21",
+          "x": 5,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/22",
+          "x": 6,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/23",
+          "x": 7,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/24",
+          "x": 0,
+          "y": 3,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:asuran_glyph/25",
+          "x": 1,
+          "y": 3,
+          "width": 1,
+          "height": 1
+        }
+      ]
     }
   ]
 }

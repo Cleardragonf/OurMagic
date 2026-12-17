@@ -44,6 +44,7 @@ public final class RunicArmorGlowLayer<T extends LivingEntity,M extends Humanoid
             if(!stack.is(ModItems.RUNIC_EQUIPMENT.get(kind).get())||!kind.valid(stack)) continue;
             var model=(RunicWornArmorModel)RunicWornArmorModel.forStack(kind,stack,getParentModel());
             model.renderGlow(pose,buffers.getBuffer(RunicIllumination.armorLayer()),entity.level().getGameTime());
+            AsuranArmorWriting.render(kind,stack,model,pose,buffers,light);
         }
     }
 }

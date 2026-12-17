@@ -87,7 +87,7 @@ public final class RunicSurfaceModels {
                     // Preserve vanilla item-property overrides, notably the active shield pose.
                     BakedModel chosen=original.getOverrides().resolve(original,stack,level,entity,seed);
                     if(chosen==null) chosen=original;
-                    return new Surface(chosen,selection.apply(stack));
+                    return new Surface(chosen,selection.apply(stack),RunicInscriptions.kind(stack),AsuranSurfaceWriting.lines(stack));
                 }
             };
         }
@@ -99,17 +99,26 @@ public final class RunicSurfaceModels {
         private final int[] surfaces;
         private final TextureAtlasSprite[] sprites=new TextureAtlasSprite[26];
         private final TextureAtlasSprite[] emissiveSprites=new TextureAtlasSprite[26];
-        Surface(BakedModel original,int[] surfaces) {
+        private final List<AsuranSurfaceWriting.Line> writing;
+        private final RunicAssembly kind;
+        private final int writingSlot;
+        Surface(BakedModel original,int[] surfaces,RunicAssembly kind,List<AsuranSurfaceWriting.Line> writing) {
             super(original);
             this.base=original;
             this.surfaces=surfaces.clone();
+            this.kind=kind;this.writing=writing;
+            this.writingSlot=kind==null?-1:Arrays.asList(RunicItemColors.slots(kind)).indexOf(AsuranSurfaceWriting.slot(kind));
         }
         @Override public BakedModel applyTransform(ItemDisplayContext context,PoseStack pose,boolean left) {
             BakedModel transformed=base.applyTransform(context,pose,left);
-            return transformed==base?this:new Surface(transformed,surfaces);
+            return transformed==base?this:new Surface(transformed,surfaces,kind,writing);
         }
         @Override public List<BakedModel> getRenderPasses(ItemStack stack,boolean fabulous) {
-            return hasGlow()?List.of(this,new Glow(this)):List.of(this);
+            List<BakedModel> passes=new ArrayList<>();passes.add(this);
+            if(hasGlow())passes.add(new Glow(this));
+            if(writing.stream().anyMatch(l->!l.luminous()))passes.add(new Writing(this,false));
+            if(writing.stream().anyMatch(AsuranSurfaceWriting.Line::luminous))passes.add(new Writing(this,true));
+            return passes;
         }
         @Override public List<BakedQuad> getQuads(BlockState state,Direction side,RandomSource random) {
             return remap(base.getQuads(state,side,random));
@@ -161,6 +170,26 @@ public final class RunicSurfaceModels {
                 output.add(new BakedQuad(data,glow?-1:tint,quad.getDirection(),target,!glow&&quad.isShade(),!glow&&quad.hasAmbientOcclusion()));
             }
             return output;
+        }
+    }
+    private static final class Writing extends BakedModelWrapper<BakedModel> {
+        private final Surface surface;private final boolean glow;
+        Writing(Surface surface,boolean glow){super(surface.base);this.surface=surface;this.glow=glow;}
+        @Override public List<RenderType> getRenderTypes(ItemStack stack,boolean fabulous){
+            return List.of(glow?RunicIllumination.itemLayer():RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
+        }
+        private List<BakedQuad> decals(List<BakedQuad> faces){
+            List<BakedQuad> result=new ArrayList<>();
+            if(surface.writingSlot<0)return result;
+            for(var face:faces)if(face.getTintIndex()==surface.writingSlot)
+                result.addAll(AsuranItemDecals.onFace(face,surface.writing,glow));
+            return result;
+        }
+        @Override public List<BakedQuad> getQuads(BlockState state,Direction side,RandomSource random){
+            return decals(surface.base.getQuads(state,side,random));
+        }
+        @Override public List<BakedQuad> getQuads(BlockState state,Direction side,RandomSource random,ModelData data,RenderType layer){
+            return decals(surface.base.getQuads(state,side,random,data,null));
         }
     }
     private static final class Glow extends BakedModelWrapper<BakedModel> {
