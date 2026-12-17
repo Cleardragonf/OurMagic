@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "ourmagic:arcanite_billet"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:arcanite_ingot",
+    "count": 9
+  }
+}

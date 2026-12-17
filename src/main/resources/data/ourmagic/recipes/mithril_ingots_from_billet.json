@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "ourmagic:mithril_billet"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:mithril_ingot",
+    "count": 9
+  }
+}

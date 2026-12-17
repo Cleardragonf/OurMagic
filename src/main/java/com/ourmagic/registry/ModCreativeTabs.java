@@ -29,6 +29,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CRUCIBLE_DRAIN.get());
                 output.accept(ModItems.RUNIC_FAUCET.get());
                 output.accept(ModItems.RUNIC_CASTING_TABLE.get());
+                for(var entry:ModItems.ALLOY_INGOTS.values())output.accept(entry.get());
+                for(var entry:ModItems.ALLOY_BLOCKS.values())output.accept(entry.get());
                 for(var part:com.ourmagic.runic.RunicPart.values()){
                     output.accept(ModItems.RUNIC_MOLDS.get(part).get());
                     for(var metal:com.ourmagic.runic.MoltenMetals.values()) output.accept(part.create(metal));

@@ -90,6 +90,24 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         if(!simulate&&taken>0) { molten[metal.ordinal()]-=taken; setChanged(); syncRender(); }
         return taken;
     }
+    public String alloy(RunicAlloy recipe,net.minecraft.world.item.ItemStack catalyst) {
+        if(!(level instanceof ServerLevel)||recipe==null||catalyst.isEmpty()||catalyst.getItem()!=recipe.catalyst)return "Invalid catalyst";
+        var c=validatedChamber();
+        if(c==null||!enabled)return "Enable heating in a valid chamber";
+        if(temperature<recipe.temperature)return "Alloy requires "+recipe.temperature+" degrees";
+        for(var entry:recipe.inputs.entrySet())if(moltenAmount(entry.getKey())<entry.getValue())
+            return "Needs "+entry.getValue()+" mB "+entry.getKey().name();
+        if(totalMolten()>c.capacityMb())return "Chamber over capacity";
+        int fire=recipe.amount*2,arcane=recipe.amount/24;
+        if(energy.extract(MagicEnergyType.FIRE,fire,true)!=fire||energy.extract(MagicEnergyType.ARCANE,arcane,true)!=arcane)
+            return "Insufficient Fire or Arcane ME for alloying";
+        energy.extract(MagicEnergyType.FIRE,fire,false);
+        energy.extract(MagicEnergyType.ARCANE,arcane,false);
+        for(var entry:recipe.inputs.entrySet())molten[entry.getKey().ordinal()]-=entry.getValue();
+        molten[recipe.output.ordinal()]+=recipe.amount;
+        catalyst.shrink(1);setChanged();syncRender();
+        return "Created "+recipe.amount+" mB "+recipe.output.name();
+    }
     public int totalMolten() { return java.util.Arrays.stream(molten).sum(); }
     public String moltenStatus() {
         StringBuilder b=new StringBuilder("Molten storage: "+totalMolten()+" mB");

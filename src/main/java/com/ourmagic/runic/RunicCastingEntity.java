@@ -49,7 +49,7 @@ public final class RunicCastingEntity extends BlockEntity implements IFluidHandl
         if(++cooling>=40){
             var m=metal(liquid);
             if(m==null)return;
-            output=basin()?new ItemStack(switch(m){case COPPER->Items.COPPER_BLOCK;case GOLD->Items.GOLD_BLOCK;case IRON->Items.IRON_BLOCK;}):part().create(m);
+            output=basin()?new ItemStack(m.blockItem()):part().create(m);
             liquid=FluidStack.EMPTY;cooling=0;
         }
         setChanged();

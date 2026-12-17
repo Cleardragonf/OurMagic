@@ -157,5 +157,21 @@
   "material.ourmagic.molten_copper": "Copper",
   "material.ourmagic.molten_gold": "Gold",
   "material.ourmagic.molten_iron": "Iron",
-  "item.ourmagic.runic_component": "Runic Component"
+  "item.ourmagic.runic_component": "Runic Component",
+  "fluid_type.ourmagic.molten_bronze": "Molten Bronze",
+  "material.ourmagic.molten_bronze": "Bronze",
+  "item.ourmagic.bronze_ingot": "Bronze Ingot",
+  "item.ourmagic.bronze_billet": "Bronze Billet",
+  "fluid_type.ourmagic.molten_arcanite": "Molten Arcanite",
+  "material.ourmagic.molten_arcanite": "Arcanite",
+  "item.ourmagic.arcanite_ingot": "Arcanite Ingot",
+  "item.ourmagic.arcanite_billet": "Arcanite Billet",
+  "fluid_type.ourmagic.molten_emberium": "Molten Emberium",
+  "material.ourmagic.molten_emberium": "Emberium",
+  "item.ourmagic.emberium_ingot": "Emberium Ingot",
+  "item.ourmagic.emberium_billet": "Emberium Billet",
+  "fluid_type.ourmagic.molten_mithril": "Molten Mithril",
+  "material.ourmagic.molten_mithril": "Mithril",
+  "item.ourmagic.mithril_ingot": "Mithril Ingot",
+  "item.ourmagic.mithril_billet": "Mithril Billet"
 }

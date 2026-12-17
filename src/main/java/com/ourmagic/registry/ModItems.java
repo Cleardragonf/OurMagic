@@ -111,6 +111,16 @@ public final class ModItems {
         for(var part:com.ourmagic.runic.RunicPart.values())
             RUNIC_MOLDS.put(part,ITEMS.register(part.id+"_mold",()->new Item(new Item.Properties().stacksTo(1))));
     }
+    public static final java.util.Map<com.ourmagic.runic.MoltenMetals,RegistryObject<Item>> ALLOY_INGOTS=new java.util.EnumMap<>(com.ourmagic.runic.MoltenMetals.class);
+    public static final java.util.Map<com.ourmagic.runic.MoltenMetals,RegistryObject<Item>> ALLOY_BLOCKS=new java.util.EnumMap<>(com.ourmagic.runic.MoltenMetals.class);
+    static {
+        for(var m:com.ourmagic.runic.MoltenMetals.values()){
+            if(m.ordinal()<3)continue;
+            String id=m.id.substring(7);
+            ALLOY_INGOTS.put(m,ITEMS.register(id+"_ingot",()->new Item(new Item.Properties())));
+            ALLOY_BLOCKS.put(m,ITEMS.register(id+"_billet",()->new Item(new Item.Properties())));
+        }
+    }
     private ModItems() {
     }
 

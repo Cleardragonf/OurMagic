@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "ourmagic:bronze_billet"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:bronze_ingot",
+    "count": 9
+  }
+}

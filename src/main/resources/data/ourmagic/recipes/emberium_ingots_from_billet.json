@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "ourmagic:emberium_billet"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:emberium_ingot",
+    "count": 9
+  }
+}

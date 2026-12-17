@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "III",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "ourmagic:bronze_ingot"
+    }
+  },
+  "result": {
+    "item": "ourmagic:bronze_billet"
+  }
+}

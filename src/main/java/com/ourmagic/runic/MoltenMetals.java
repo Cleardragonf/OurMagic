@@ -16,7 +16,8 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 public enum MoltenMetals {
-    COPPER(500,0xFFE08A48), GOLD(650,0xFFFFD34D), IRON(800,0xFFFFA16B);
+    COPPER(500,0xFFE08A48), GOLD(650,0xFFFFD34D), IRON(800,0xFFFFA16B),
+    BRONZE(950,0xFFC28A4B), ARCANITE(1500,0xFFB88AFF), EMBERIUM(1800,0xFFFF522D), MITHRIL(1250,0xFF8EDCF2);
     public final int meltingPoint, tint;
     public final String id;
     public RegistryObject<FluidType> type;
@@ -46,6 +47,18 @@ public enum MoltenMetals {
     private ForgeFlowingFluid.Properties properties() {
         return new ForgeFlowingFluid.Properties(type,source,flowing).tickRate(20);
     }
+    public static MoltenMetals byId(String id) {
+        for(var m:values()) if(m.id.equals(id)) return m;
+        return null;
+    }
+    public Item blockItem() {
+        return switch(this) {
+            case COPPER -> Items.COPPER_BLOCK;
+            case GOLD -> Items.GOLD_BLOCK;
+            case IRON -> Items.IRON_BLOCK;
+            default -> com.ourmagic.registry.ModItems.ALLOY_BLOCKS.get(this).get();
+        };
+    }
     public record Melt(MoltenMetals metal,int amount) {}
     public static Melt recipe(Item item) {
         if(item==Items.RAW_COPPER||item==Items.COPPER_ORE||item==Items.DEEPSLATE_COPPER_ORE) return new Melt(COPPER,288);
@@ -54,6 +67,8 @@ public enum MoltenMetals {
         if(item==Items.COPPER_INGOT) return new Melt(COPPER,144);
         if(item==Items.GOLD_INGOT) return new Melt(GOLD,144);
         if(item==Items.IRON_INGOT) return new Melt(IRON,144);
+        for(var m:values()) if(item==m.blockItem()) return new Melt(m,1296);
+        for(var entry:com.ourmagic.registry.ModItems.ALLOY_INGOTS.entrySet()) if(item==entry.getValue().get()) return new Melt(entry.getKey(),144);
         return null;
     }
 }
