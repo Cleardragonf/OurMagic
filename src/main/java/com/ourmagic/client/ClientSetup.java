@@ -7,6 +7,7 @@ import com.ourmagic.registry.ModBlocks;
 import com.ourmagic.registry.ModEntities;
 import com.ourmagic.registry.ModMenus;
 import com.ourmagic.registry.ModParticles;
+import com.ourmagic.registry.ModItems;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
@@ -50,7 +51,13 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register(StaffColors::color, com.ourmagic.registry.ModItems.STAFF.get());
+        event.register(StaffColors::color, ModItems.STAFF.get());
+        event.register(RunicItemColors::component, ModItems.RUNIC_COMPONENT.get());
+        event.register(RunicItemColors::fabric, ModItems.RUNIC_FABRIC.get());
+        for (var entry : ModItems.RUNIC_EQUIPMENT.entrySet()) {
+            var kind = entry.getKey();
+            event.register((stack, tint) -> RunicItemColors.equipment(kind, stack, tint), entry.getValue().get());
+        }
     }
 
     @SubscribeEvent
