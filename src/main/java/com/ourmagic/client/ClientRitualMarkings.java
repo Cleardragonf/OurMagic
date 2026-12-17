@@ -72,6 +72,7 @@ public final class ClientRitualMarkings {
                 }
             }
             buffers.endBatch(type);
+            renderGateways(pose,buffers,mc.level.getGameTime()+event.getPartialTick());
             for(var entry:entries) {
                 if(entry.progress()>=0) continue;
                 var points=entry.design().layout().offerings();
@@ -107,6 +108,51 @@ public final class ClientRitualMarkings {
             buffers.endBatch();
         } finally { pose.popPose(); }
     }
+    /** Render the vanilla animated dimensional shader on a circular mesh, without placing blocks. */
+    private static void renderGateways(PoseStack pose,net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers,double time){
+        RenderType portal=RenderType.endPortal();
+        VertexConsumer surface=buffers.getBuffer(portal);
+        for(var entry:entries){
+            if(entry.gatewayStage()<0)continue;
+            double stage=Math.min(80,entry.gatewayStage()+Math.max(0,time-received));
+            double progress=Math.max(0,Math.min(1,(stage-28)/52));
+            if(progress<=0)continue;
+            double radius=1.35*Math.sqrt(progress);
+            double x=entry.center().getX()+.5,y=entry.center().getY()+.045,z=entry.center().getZ()+.5;
+            // Position-only vertex format of the vanilla end portal render type.
+            for(int n=0;n<48;n++){
+                double a=n*Math.PI/24,b=(n+1)*Math.PI/24,m=(a+b)*.5;
+                var matrix=pose.last().pose();
+                surface.vertex(matrix,(float)x,(float)y,(float)z).endVertex();
+                surface.vertex(matrix,(float)(x+radius*Math.cos(b)),(float)y,(float)(z+radius*Math.sin(b))).endVertex();
+                surface.vertex(matrix,(float)(x+radius*Math.cos(m)),(float)y,(float)(z+radius*Math.sin(m))).endVertex();
+                surface.vertex(matrix,(float)(x+radius*Math.cos(a)),(float)y,(float)(z+radius*Math.sin(a))).endVertex();
+            }
+        }
+        buffers.endBatch(portal);
+        RenderType rim=RenderType.debugQuads();
+        VertexConsumer v=buffers.getBuffer(rim);
+        for(var entry:entries){
+            if(entry.gatewayStage()<0)continue;
+            double progress=Math.max(0,Math.min(1,(entry.gatewayStage()+Math.max(0,time-received)-28)/52));
+            if(progress<=0)continue;
+            double r=1.35*Math.sqrt(progress),x=entry.center().getX()+.5,y=entry.center().getY()+.051,z=entry.center().getZ()+.5;
+            for(int n=0;n<64;n++){
+                double a=n*Math.PI/32,b=(n+1)*Math.PI/32;
+                float pulse=(float)(.5+.5*Math.sin(a*5-time*.13));
+                rimVertex(pose,v,x,z,y,r+.045,a,pulse);
+                rimVertex(pose,v,x,z,y,r+.045,b,pulse);
+                rimVertex(pose,v,x,z,y,Math.max(0,r-.045),b,pulse);
+                rimVertex(pose,v,x,z,y,Math.max(0,r-.045),a,pulse);
+            }
+        }
+        buffers.endBatch(rim);
+    }
+    private static void rimVertex(PoseStack pose,VertexConsumer v,double x,double z,double y,double r,double a,float pulse){
+        v.vertex(pose.last().pose(),(float)(x+r*Math.cos(a)),(float)y,(float)(z+r*Math.sin(a)))
+                .color(.35f+.35f*pulse,.55f+.4f*pulse,1f,1f).endVertex();
+    }
+
     private static void ribbon(PoseStack pose,VertexConsumer vertices,BlockPos center,
                                RitualLayout.Step a,RitualLayout.Step b,float light) {
         double dx=b.x()-a.x(), dz=b.z()-a.z(), length=Math.hypot(dx,dz);
