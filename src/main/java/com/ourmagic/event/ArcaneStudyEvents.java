@@ -55,6 +55,25 @@ public final class ArcaneStudyEvents {
             return;
         }
         if(!player.isShiftKeyDown())return;
+        // Copy an address without consuming the original paper.
+        if(desk.getBook().is(ModItems.GRIMOIRE.get())&&com.ourmagic.magic.RealmAddressPaper.isAddressPaper(held)){
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+            if(event.getLevel().isClientSide||!player.mayBuild()||!event.getLevel().mayInteract(player,event.getPos()))return;
+            var address=com.ourmagic.magic.RealmAddressPaper.address(held);
+            if(address==null){player.displayClientMessage(Component.literal("Invalid realm address."),true);return;}
+            var book=desk.getBook();
+            if(com.ourmagic.magic.GrimoireRealms.entries(book).stream().anyMatch(e->e.address().equals(address.toString()))){
+                player.displayClientMessage(Component.literal("Realm already recorded."),true);return;
+            }
+            String name=held.getHoverName().getString();
+            if(name.length()>64)name=name.substring(0,64);
+            if(com.ourmagic.magic.GrimoireRealms.put(book,address.toString(),name)){
+                desk.setChanged();event.getLevel().sendBlockUpdated(event.getPos(),desk.getBlockState(),desk.getBlockState(),3);
+                player.displayClientMessage(Component.literal("Realm address copied into grimoire."),true);
+            }else player.displayClientMessage(Component.literal("Could not record realm address."),true);
+            return;
+        }
         // A grimoire on the lectern is the explicit destination for a material experiment.
         if(event.getLevel().getBlockEntity(event.getPos()) instanceof LecternBlockEntity researchDesk
                 && researchDesk.getBook().is(ModItems.GRIMOIRE.get()) && !event.getItemStack().isEmpty()
