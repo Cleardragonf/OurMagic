@@ -37,5 +37,13 @@ public final class AsuraPedestalRenderer implements BlockEntityRenderer<AsuraSta
             font.drawInBatch(text,-font.width(text)/2f,0,expression.energyType().color()|0xff000000,false,pose.last().pose(),buffers,Font.DisplayMode.NORMAL,0,RunicIllumination.FULL_BRIGHT);
             pose.popPose();index++;
         }
+        for(var recipe:RunicInscriptions.recipes(stack)){
+            pose.pushPose();pose.translate(.5,1.1+index*.16,.5);
+            pose.mulPose(Axis.YP.rotationDegrees(time*2+index*45));pose.translate(0,0,.85);
+            pose.scale(.012f,-.012f,.012f);
+            var text=AsuranManuscriptItem.glyphs(recipe.text().substring(0,Math.min(36,recipe.text().length())));
+            font.drawInBatch(text,-font.width(text)/2f,0,recipe.element().color()|0xff000000,false,pose.last().pose(),buffers,Font.DisplayMode.NORMAL,0,RunicIllumination.FULL_BRIGHT);
+            pose.popPose();index++;
+        }
     }
 }
