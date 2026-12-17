@@ -35,6 +35,12 @@ public final class ClientSetup {
             net.minecraft.client.renderer.item.ItemProperties.register(ModItems.RUNIC_EQUIPMENT.get(com.ourmagic.runic.RunicAssembly.SHIELD).get(),
                 new net.minecraft.resources.ResourceLocation("blocking"),
                 (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0f : 0.0f);
+            net.minecraft.client.renderer.item.ItemProperties.register(ModItems.RUNIC_EQUIPMENT.get(com.ourmagic.runic.RunicAssembly.ARROW).get(),
+                new net.minecraft.resources.ResourceLocation("ourmagic","head"),(stack,level,entity,seed)->{
+                    for(var piece:com.ourmagic.runic.RunicAssembly.ARROW.pieces(stack))if(piece.slot().equals("head"))
+                        return switch(piece.part()){case BROADHEAD->1;case BODKIN->2;case BLUNT->3;case BARBED->4;case CRESCENT->5;case RUNIC_ARROWHEAD->6;default->0;};
+                    return 0;
+                });
             MenuScreens.register(ModMenus.RUNIC_ASSEMBLY.get(), RunicAssemblyScreen::new);
             MenuScreens.register(ModMenus.WAND.get(), WandScreen::new);
             MenuScreens.register(ModMenus.SPELLCRAFT.get(), SpellcraftScreen::new);

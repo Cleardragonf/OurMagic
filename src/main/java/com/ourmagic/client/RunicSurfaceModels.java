@@ -33,9 +33,9 @@ import java.util.function.Function;
 @Mod.EventBusSubscriber(modid=OurMagic.MOD_ID,bus=Mod.EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
 public final class RunicSurfaceModels {
     private RunicSurfaceModels() {}
-    private static final ResourceLocation[] SPRITES = new ResourceLocation[26];
+    private static final ResourceLocation[] SPRITES = new ResourceLocation[40];
     static {
-        for(int i=0;i<SPRITES.length;i++) SPRITES[i]=new ResourceLocation(OurMagic.MOD_ID,"runic_surface/"+i);
+        for(int i=0;i<SPRITES.length;i++) SPRITES[i]=i<26?new ResourceLocation(OurMagic.MOD_ID,"runic_surface/"+i):new ResourceLocation("minecraft",RunicItemColors.organicSprite(i));
     }
 
     @SubscribeEvent
@@ -54,6 +54,10 @@ public final class RunicSurfaceModels {
                     for(var p:kind.softParts(stack).entrySet()) {
                         for(int i=0;i<slots.length;i++)
                             if(slots[i].equals(p.getKey())) result[i]=RunicItemColors.materialIndex(p.getValue().id);
+                    }
+                    for(int i=0;i<slots.length;i++){
+                        int organic=RunicItemColors.organicIndex(kind,stack,slots[i]);
+                        if(organic>=0)result[i]=organic;
                     }
                     // Missing optional fabric is not represented by a fake material.
                     for(int i=0;i<slots.length;i++)
@@ -97,8 +101,8 @@ public final class RunicSurfaceModels {
     private static final class Surface extends BakedModelWrapper<BakedModel> {
         private final BakedModel base;
         private final int[] surfaces;
-        private final TextureAtlasSprite[] sprites=new TextureAtlasSprite[26];
-        private final TextureAtlasSprite[] emissiveSprites=new TextureAtlasSprite[26];
+        private final TextureAtlasSprite[] sprites=new TextureAtlasSprite[40];
+        private final TextureAtlasSprite[] emissiveSprites=new TextureAtlasSprite[40];
         private final List<AsuranSurfaceWriting.Line> writing;
         private final RunicAssembly kind;
         private final Set<Integer> writingSlots=new HashSet<>();

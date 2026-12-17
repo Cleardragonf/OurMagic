@@ -132,10 +132,37 @@ public final class RunicItemColors {
         };
     }
 
+    public static int organicIndex(RunicAssembly kind,ItemStack stack,String path){
+        if(kind!=RunicAssembly.BOW&&kind!=RunicAssembly.ARROW)return -1;
+        var component=ItemStack.of(stack.getOrCreateTag().getCompound("Components").getCompound(path));
+        var slot=kind.slots.stream().filter(s->s.name().equals(path)&&s.organic()).findFirst().orElse(null);
+        if(slot==null||component.isEmpty())return -1;
+        var fabric=RunicSoftMaterial.read(component);
+        if(fabric!=null)return materialIndex(fabric.id);
+        String id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(component.getItem()).getPath();
+        return switch(id){
+            case "oak_planks","stick"->26;case "spruce_planks"->27;case "birch_planks"->28;
+            case "jungle_planks"->29;case "acacia_planks"->30;case "dark_oak_planks"->31;
+            case "mangrove_planks"->32;case "cherry_planks"->33;case "bamboo","bamboo_planks"->34;
+            case "crimson_planks"->35;case "warped_planks"->36;case "feather","string"->37;
+            case "phantom_membrane"->38;default->39;
+        };
+    }
+    public static String organicSprite(int index){
+        return switch(index){
+            case 26->"block/oak_planks";case 27->"block/spruce_planks";case 28->"block/birch_planks";
+            case 29->"block/jungle_planks";case 30->"block/acacia_planks";case 31->"block/dark_oak_planks";
+            case 32->"block/mangrove_planks";case 33->"block/cherry_planks";case 34->"block/bamboo_planks";
+            case 35->"block/crimson_planks";case 36->"block/warped_planks";case 37->"block/white_wool";
+            case 38->"block/light_gray_wool";default->"block/oak_planks";
+        };
+    }
     public static int colorForSlot(RunicAssembly kind, ItemStack stack, String path, int absent) {
         if (!kind.valid(stack)) return 0xFFFFFF;
         for (var piece : kind.pieces(stack))
             if (piece.slot().equals(path)) return metal(piece.metal());
+        int organic=organicIndex(kind,stack,path);
+        if(organic>=0)return 0xFFFFFF;
         var fabric = kind.softParts(stack).get(path);
         // Optional absent padding/strap uses a subdued neutral finish.
         return fabric == null ? absent : soft(fabric);
