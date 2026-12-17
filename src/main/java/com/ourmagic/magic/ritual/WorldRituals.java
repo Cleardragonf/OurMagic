@@ -201,14 +201,45 @@ public final class WorldRituals extends SavedData {
      * Empty means no ritual was targeted; false means a ritual was targeted but rejected.
      * Called before ordinary spell casting, so mana is charged exactly once.
      */
-    public static Optional<Boolean> tryTransmute(ServerLevel level,ServerPlayer player,int baseMana) {
+    private static Circle aimedCircle(ServerLevel level,ServerPlayer player,boolean anywhere){
         Vec3 eye=player.getEyePosition();
-        BlockHitResult hit=level.clip(new ClipContext(eye,eye.add(player.getLookAngle().scale(8)),
-                ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
-        if(hit.getType()!=HitResult.Type.BLOCK || hit.getDirection()!=Direction.UP) return Optional.empty();
+        BlockHitResult hit=level.clip(new ClipContext(eye,eye.add(player.getLookAngle().scale(8)),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
+        if(hit.getType()!=HitResult.Type.BLOCK||hit.getDirection()!=Direction.UP)return null;
+        BlockPos aimed=hit.getBlockPos().above();
         WorldRituals data=get(level);
-        Circle c=data.circles.get(hit.getBlockPos().above());
-        if(c==null) return Optional.empty();
+        Circle exact=data.circles.get(aimed);
+        if(exact!=null||!anywhere)return exact;
+        return data.circles.values().stream().filter(c->c.center.getY()==aimed.getY()&&c.center.distSqr(aimed)<=c.design.radius*c.design.radius).findFirst().orElse(null);
+    }
+
+    public static Optional<Boolean> tryUniversal(ServerLevel level,ServerPlayer player,int baseMana){
+        Circle c=aimedCircle(level,player,true);
+        if(c==null)return rejected(player,"Aim at a completed ritual circle.");
+        return switch(c.design){
+            case TRANSMUTATION -> tryTransmuteCircle(level,player,baseMana,c);
+            case SUMMONING -> tryOtherCircle(level,player,"summon_random@point",baseMana,c);
+            case LOCATION_PORTAL, REALM_GATEWAY -> tryOtherCircle(level,player,"warp@target",baseMana,c);
+            case REALM_CREATION -> tryOtherCircle(level,player,"realm_creation@point",baseMana,c);
+        };
+    }
+
+    private static int ritualSurcharge(Circle c){
+        return switch(c.design){
+            case TRANSMUTATION -> TransmutationValues.plan(c.offerings).map(TransmutationValues.Exchange::extraMana).orElse(-1);
+            case SUMMONING -> 10;
+            case LOCATION_PORTAL -> 15;
+            case REALM_GATEWAY -> 60;
+            case REALM_CREATION -> 150;
+        };
+    }
+
+    public static Optional<Boolean> tryTransmute(ServerLevel level,ServerPlayer player,int baseMana) {
+        Circle c=aimedCircle(level,player,false);
+        if(c==null)return Optional.empty();
+        return tryTransmuteCircle(level,player,baseMana,c);
+    }
+    private static Optional<Boolean> tryTransmuteCircle(ServerLevel level,ServerPlayer player,int baseMana,Circle c){
+        WorldRituals data=get(level);
         if(c.design!=RitualDesign.TRANSMUTATION) return rejected(player,"This is not a transmutation circle.");
         if(!c.owner.equals(player.getUUID()) || !player.mayBuild()) return rejected(player,"Only the owner may activate this circle.");
         if(c.state.state()!=RitualCircleState.State.DORMANT) return rejected(player,"Circle is not ready.");
@@ -276,10 +307,7 @@ public final class WorldRituals extends SavedData {
     }
     /** Staff offhand exception is limited to casting at a realm gateway, never ordinary Warp. */
     public static boolean aimsAtRealmGateway(ServerLevel level,ServerPlayer player){
-        Vec3 eye=player.getEyePosition();
-        BlockHitResult hit=level.clip(new ClipContext(eye,eye.add(player.getLookAngle().scale(8)),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
-        if(hit.getType()!=HitResult.Type.BLOCK||hit.getDirection()!=Direction.UP)return false;
-        Circle c=get(level).circles.get(hit.getBlockPos().above());
+        Circle c=aimedCircle(level,player,true);
         return c!=null&&c.design==RitualDesign.REALM_GATEWAY;
     }
 
@@ -298,6 +326,14 @@ public final class WorldRituals extends SavedData {
             c=data.circles.values().stream().filter(circle->circle.design==RitualDesign.REALM_CREATION && circle.center.getY()==aimed.getY() && circle.center.distSqr(aimed)<=circle.design.radius*circle.design.radius).findFirst().orElse(null);
         }
         if(c==null) return creation?rejected(player,"Aim at a Realm Creation circle."):Optional.empty();
+        return tryOtherCircle(level,player,spell,baseMana,c);
+    }
+    private static Optional<Boolean> tryOtherCircle(ServerLevel level,ServerPlayer player,String spell,int baseMana,Circle c){
+        WorldRituals data=get(level);
+        boolean creation=spell.equals("realm_creation@point");
+        boolean summon=spell.startsWith("summon_");
+        boolean sustained=spell.equals("warp@target");
+        boolean portal=spell.equals("warp@self")||sustained;
         if(creation && c.design!=RitualDesign.REALM_CREATION || summon && c.design!=RitualDesign.SUMMONING || portal && c.design!=RitualDesign.LOCATION_PORTAL && c.design!=RitualDesign.REALM_GATEWAY)
             return rejected(player,"Wrong ritual design for this spell.");
         if(!c.owner.equals(player.getUUID()) || !player.mayBuild() || c.state.state()!=RitualCircleState.State.DORMANT || data.gateways.containsKey(c.center))
@@ -311,7 +347,7 @@ public final class WorldRituals extends SavedData {
         }
         if(!level.getBlockState(c.center).isAir() || !level.getBlockState(c.center.above()).isAir() || !dry(level,c.center))
             return rejected(player,"Clear the center.");
-        int cost=Math.max(1,baseMana)+(creation?150:summon?10:c.design==RitualDesign.LOCATION_PORTAL?15:60);
+        int cost=Math.max(1,baseMana)+ritualSurcharge(c);
         PlayerMana mana=PlayerMana.get(player);
         boolean realmRitual=creation||c.design==RitualDesign.REALM_GATEWAY;
         int manaDraw=player.getAbilities().instabuild?0:Math.min(cost,Math.max(0,mana.mana()));
