@@ -19,6 +19,13 @@
     "ourmagic:storm_accumulator",
     "ourmagic:creative_rf_generator",
     "ourmagic:ward_perimeter_stone",
-    "ourmagic:teleport_portal"
+    "ourmagic:teleport_portal",
+    "ourmagic:rune_forge_core",
+    "ourmagic:arcane_crucible",
+    "ourmagic:runic_casting_basin",
+    "ourmagic:runic_assembly_altar",
+    "ourmagic:rune_engraver",
+    "ourmagic:runic_stabilizer",
+    "ourmagic:runic_forge_bricks"
   ]
 }

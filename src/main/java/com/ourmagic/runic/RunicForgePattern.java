@@ -3,11 +3,11 @@ package com.ourmagic.runic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
+import com.ourmagic.registry.ModBlocks;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Initial symmetric 5x5 forge blueprint, centered on a lodestone.
+/** Initial symmetric 5x5 forge blueprint, centered on a dedicated forge core.
  * Validation is read-only and never loads missing chunks. */
 public final class RunicForgePattern {
     private RunicForgePattern() {}
@@ -19,21 +19,21 @@ public final class RunicForgePattern {
         List<Requirement> cells = new ArrayList<>();
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {
-                cells.add(new Requirement(x, -1, z, Blocks.POLISHED_DEEPSLATE));
+                cells.add(new Requirement(x, -1, z, ModBlocks.RUNIC_FORGE_BRICKS.get()));
             }
         }
-        cells.add(new Requirement(0, 0, 0, Blocks.LODESTONE));
+        cells.add(new Requirement(0, 0, 0, ModBlocks.RUNE_FORGE_CORE.get()));
         for (int x : new int[]{-2, 2}) {
             for (int z : new int[]{-2, 2}) {
-                cells.add(new Requirement(x, 0, z, Blocks.DEEPSLATE_BRICKS));
-                cells.add(new Requirement(x, 1, z, Blocks.DEEPSLATE_BRICKS));
-                cells.add(new Requirement(x, 2, z, Blocks.AMETHYST_BLOCK));
+                cells.add(new Requirement(x, 0, z, ModBlocks.RUNIC_FORGE_BRICKS.get()));
+                cells.add(new Requirement(x, 1, z, ModBlocks.RUNIC_FORGE_BRICKS.get()));
+                cells.add(new Requirement(x, 2, z, ModBlocks.RUNIC_STABILIZER.get()));
             }
         }
-        cells.add(new Requirement(0, 0, -2, Blocks.CAULDRON));
-        cells.add(new Requirement(0, 0, 2, Blocks.ANVIL));
-        cells.add(new Requirement(-2, 0, 0, Blocks.SMITHING_TABLE));
-        cells.add(new Requirement(2, 0, 0, Blocks.ENCHANTING_TABLE));
+        cells.add(new Requirement(0, 0, -2, ModBlocks.ARCANE_CRUCIBLE.get()));
+        cells.add(new Requirement(0, 0, 2, ModBlocks.RUNIC_ASSEMBLY_ALTAR.get()));
+        cells.add(new Requirement(-2, 0, 0, ModBlocks.RUNIC_CASTING_BASIN.get()));
+        cells.add(new Requirement(2, 0, 0, ModBlocks.RUNE_ENGRAVER.get()));
         return List.copyOf(cells);
     }
 

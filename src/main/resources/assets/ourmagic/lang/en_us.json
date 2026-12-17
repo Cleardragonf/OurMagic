@@ -70,5 +70,12 @@
   "block.ourmagic.cherry_arcane_bookshelf": "Cherry Arcane Bookshelf",
   "block.ourmagic.bamboo_arcane_bookshelf": "Bamboo Arcane Bookshelf",
   "block.ourmagic.crimson_arcane_bookshelf": "Crimson Arcane Bookshelf",
-  "block.ourmagic.warped_arcane_bookshelf": "Warped Arcane Bookshelf"
+  "block.ourmagic.warped_arcane_bookshelf": "Warped Arcane Bookshelf",
+  "block.ourmagic.rune_forge_core": "Rune Forge Core",
+  "block.ourmagic.arcane_crucible": "Arcane Crucible",
+  "block.ourmagic.runic_casting_basin": "Runic Casting Basin",
+  "block.ourmagic.runic_assembly_altar": "Runic Assembly Altar",
+  "block.ourmagic.rune_engraver": "Rune Engraver",
+  "block.ourmagic.runic_stabilizer": "Runic Stabilizer",
+  "block.ourmagic.runic_forge_bricks": "Runic Forge Bricks"
 }

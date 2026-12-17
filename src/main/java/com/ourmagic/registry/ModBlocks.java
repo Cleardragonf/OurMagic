@@ -168,6 +168,21 @@ public final class ModBlocks {
     public static final RegistryObject<Block> CRIMSON_ARCANE_BOOKSHELF = BLOCKS.register("crimson_arcane_bookshelf", () -> new com.ourmagic.block.ArcaneBookshelfBlock(BlockBehaviour.Properties.copy(Blocks.CRIMSON_PLANKS).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Block> WARPED_ARCANE_BOOKSHELF = BLOCKS.register("warped_arcane_bookshelf", () -> new com.ourmagic.block.ArcaneBookshelfBlock(BlockBehaviour.Properties.copy(Blocks.WARPED_PLANKS).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
+    public static final RegistryObject<Block> RUNE_FORGE_CORE = BLOCKS.register("rune_forge_core",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 10)));
+    public static final RegistryObject<Block> ARCANE_CRUCIBLE = BLOCKS.register("arcane_crucible",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 7)));
+    public static final RegistryObject<Block> RUNIC_CASTING_BASIN = BLOCKS.register("runic_casting_basin",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 3)));
+    public static final RegistryObject<Block> RUNIC_ASSEMBLY_ALTAR = BLOCKS.register("runic_assembly_altar",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 4)));
+    public static final RegistryObject<Block> RUNE_ENGRAVER = BLOCKS.register("rune_engraver",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 8)));
+    public static final RegistryObject<Block> RUNIC_STABILIZER = BLOCKS.register("runic_stabilizer",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 9)));
+    public static final RegistryObject<Block> RUNIC_FORGE_BRICKS = BLOCKS.register("runic_forge_bricks",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 0)));
+
     private ModBlocks() {
     }
 

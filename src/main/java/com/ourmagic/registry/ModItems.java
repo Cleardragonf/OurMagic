@@ -89,6 +89,14 @@ public final class ModItems {
     public static final RegistryObject<Item> CRIMSON_ARCANE_BOOKSHELF = ITEMS.register("crimson_arcane_bookshelf", () -> new BlockItem(ModBlocks.CRIMSON_ARCANE_BOOKSHELF.get(), new Item.Properties()));
     public static final RegistryObject<Item> WARPED_ARCANE_BOOKSHELF = ITEMS.register("warped_arcane_bookshelf", () -> new BlockItem(ModBlocks.WARPED_ARCANE_BOOKSHELF.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> RUNE_FORGE_CORE = ITEMS.register("rune_forge_core", () -> new BlockItem(ModBlocks.RUNE_FORGE_CORE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ARCANE_CRUCIBLE = ITEMS.register("arcane_crucible", () -> new BlockItem(ModBlocks.ARCANE_CRUCIBLE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RUNIC_CASTING_BASIN = ITEMS.register("runic_casting_basin", () -> new BlockItem(ModBlocks.RUNIC_CASTING_BASIN.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RUNIC_ASSEMBLY_ALTAR = ITEMS.register("runic_assembly_altar", () -> new BlockItem(ModBlocks.RUNIC_ASSEMBLY_ALTAR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RUNE_ENGRAVER = ITEMS.register("rune_engraver", () -> new BlockItem(ModBlocks.RUNE_ENGRAVER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RUNIC_STABILIZER = ITEMS.register("runic_stabilizer", () -> new BlockItem(ModBlocks.RUNIC_STABILIZER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RUNIC_FORGE_BRICKS = ITEMS.register("runic_forge_bricks", () -> new BlockItem(ModBlocks.RUNIC_FORGE_BRICKS.get(), new Item.Properties()));
+
     private ModItems() {
     }
 

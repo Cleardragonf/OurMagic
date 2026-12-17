@@ -1,46 +1,36 @@
-# Rune Forge — Phase I prototype
+# Rune Forge — Phase II
 
-Base: feature/1.3.32. Forge 1.20.1, Java 17.
+Base: feature/1.3.32; Minecraft Forge 1.20.1.
 
-## Build and inspect
+## Construction
 
-Place a 5 x 5 solid polished deepslate floor. The layer above is:
+Craft the seven dedicated forge blocks or find them in the OurMagic creative tab.
+Build a solid 5 x 5 Runic Forge Bricks foundation. Above it place:
 
 ```
 P . C . P
 . . . . .
-S . L . E
+B . F . E
 . . . . .
 P . A . P
 ```
 
-North is the top. P = deepslate bricks, C = cauldron, S = smithing table,
-L = lodestone, E = enchanting table, A = undamaged anvil.
-At each P add another deepslate brick above it, then an amethyst block.
-The dots are unconstrained for now.
+North is up. P = Runic Forge Bricks, C = Arcane Crucible, B = Runic Casting Basin,
+F = Rune Forge Core, E = Rune Engraver, A = Runic Assembly Altar.
+Each P has a second brick above it and a Runic Stabilizer on top.
+Total: 33 bricks, four stabilizers and one each of the five stations.
+Dots are unconstrained. Right-click the core with an empty main hand.
+Incomplete structures report missing blocks; complete structures play a four-second
+particle preview, interrupted if the pattern breaks. No mana is spent.
 
-Use an empty main hand and sneak-right-click the lodestone. An incomplete
-structure lists up to eight missing positions and expected blocks. A complete
-structure draws energy from four pillars into a rotating ring, ending in a green
-burst. The effect stops if the structure becomes invalid. This is a read-only
-inspection, not a persistent activation or production operation.
+The previous vanilla prototype is superseded. Ordinary lodestones are untouched.
+All seven blocks have shaped recipes, item/block models, names, drops and pickaxe tags.
+Models currently use vanilla texture assets and full cube geometry, not final custom artwork.
 
 ## Test checklist
 
-- Complete structure validates and plays an approximately four-second effect.
-- Remove a pillar cap or floor block; inspection reports the missing position.
-- Break a required block during the animation; animation stops.
-- Repeated clicks do not stack animations on the same core.
-- Normal lodestone interactions, including compass use, are unchanged.
-- Unloaded chunks are not forced to load.
-- Dedicated server and multiplayer: verify particles and messages.
-
-## Next phases
-
-Dedicated forge blocks and assets; material and alloy registry; molten material
-storage and casting; component assembly and persistent equipment data; rune
-capacity and inscription; existing mana integration and Aegis shield; custom
-renderers and guide book integration.
-
-No crafting, mana consumption or equipment production is implemented yet.
-Prototype blocks and layout are provisional.
+Compile, launch client and dedicated server, check creative entries and recipes,
+place and mine each block with a pickaxe, verify correct drops and no missing textures,
+validate complete/incomplete structures, interrupt animation by removing a stabilizer,
+and test multiple players/cores. Production inventories, melting, casting, assembly,
+runes and mana costs are future work.

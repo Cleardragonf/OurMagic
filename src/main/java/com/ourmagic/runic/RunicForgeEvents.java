@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.level.block.Blocks;
+import com.ourmagic.registry.ModBlocks;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -20,9 +20,8 @@ public final class RunicForgeEvents {
     @SubscribeEvent
     public static void inspect(PlayerInteractEvent.RightClickBlock event) {
         if (event.getHand() != InteractionHand.MAIN_HAND
-                || !event.getEntity().isShiftKeyDown()
                 || !event.getItemStack().isEmpty()
-                || !event.getLevel().getBlockState(event.getPos()).is(Blocks.LODESTONE)) return;
+                || !event.getLevel().getBlockState(event.getPos()).is(ModBlocks.RUNE_FORGE_CORE.get())) return;
         if (!(event.getLevel() instanceof ServerLevel level)
                 || !(event.getEntity() instanceof ServerPlayer player)) return;
         BlockPos core = event.getPos();

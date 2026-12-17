@@ -23,6 +23,13 @@ public final class ModCreativeTabs {
                 output.accept(WandTemplates.apply(new ItemStack(ModItems.STAFF.get()), WandTemplates.STAFF_TEMPLATE));
                 output.accept(ModItems.SPELL_FOCUS.get());
                 output.accept(ModItems.RUNIC_CHALK.get());
+                output.accept(ModItems.RUNE_FORGE_CORE.get());
+                output.accept(ModItems.ARCANE_CRUCIBLE.get());
+                output.accept(ModItems.RUNIC_CASTING_BASIN.get());
+                output.accept(ModItems.RUNIC_ASSEMBLY_ALTAR.get());
+                output.accept(ModItems.RUNE_ENGRAVER.get());
+                output.accept(ModItems.RUNIC_STABILIZER.get());
+                output.accept(ModItems.RUNIC_FORGE_BRICKS.get());
                 output.accept(ModItems.GRIMOIRE.get());
                 output.accept(ModItems.ARCANE_BOOKSHELF.get());
                 output.accept(ModItems.SPRUCE_ARCANE_BOOKSHELF.get());
