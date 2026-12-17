@@ -325,6 +325,7 @@ public final class WorldRituals extends SavedData {
                 level.sendParticles(new DustParticleOptions(new Vector3f(.1f,1f,.2f),1.5f),c.center.getX()+.5+Math.cos(angle)*c.design.radius,c.center.getY()+.15,c.center.getZ()+.5+Math.sin(angle)*c.design.radius,1,0,0,0,0);
             }
             com.ourmagic.magic.GrimoireRealms.recordPortal(player,created.dimension().location(),created.getSharedSpawnPos(),true);
+            com.ourmagic.magic.RealmAddressPaper.give(player,created.dimension().location());
             player.sendSystemMessage(Component.literal("Realm created: "+created.dimension().location()));
             player.sendSystemMessage(Component.literal("Realm properties: "+profile.description()));
         } else if(summon) {
@@ -381,6 +382,18 @@ public final class WorldRituals extends SavedData {
                     return rejected(player,"Realm: north eye of ender, next diamond, next amethyst; other slots empty.");
                 ResourceKey<Level> realm=ResourceKey.create(Registries.DIMENSION,new ResourceLocation(OurMagic.MOD_ID,"arcane_realm"));
                 String selected=com.ourmagic.magic.GrimoireRealms.selected(com.ourmagic.magic.GrimoireKnowledge.researchBook(player));
+                // A physical address in the offhand overrides a selected Grimoire destination.
+                ItemStack addressPaper=player.getOffhandItem();
+                if(com.ourmagic.magic.RealmAddressPaper.isAddressPaper(addressPaper)){
+                    var paperAddress=com.ourmagic.magic.RealmAddressPaper.address(addressPaper);
+                    if(paperAddress==null)return rejected(player,"Invalid realm address paper.");
+                    selected=paperAddress.toString();
+                }else if(addressPaper.is(Items.PAPER)&&addressPaper.hasCustomHoverName()){
+                    // Also accept older papers named with an exact realm address.
+                    var legacy=ResourceLocation.tryParse(addressPaper.getHoverName().getString());
+                    if(com.ourmagic.magic.RealmAddressPaper.allowed(legacy))selected=legacy.toString();
+                    else return rejected(player,"Paper must contain a valid realm address.");
+                }
                 ResourceKey<Level> target=level.dimension().equals(realm)||RealmCreation.isRealm(level.dimension().location())?Level.OVERWORLD:realm;
                 if(!selected.isEmpty()){
                     var id=ResourceLocation.tryParse(selected);
