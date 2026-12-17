@@ -311,9 +311,13 @@ public final class WorldRituals extends SavedData {
         }
         if(!level.getBlockState(c.center).isAir() || !level.getBlockState(c.center.above()).isAir() || !dry(level,c.center))
             return rejected(player,"Clear the center.");
-        int cost=Math.max(1,baseMana)+(creation?100:summon?10:c.design==RitualDesign.LOCATION_PORTAL?15:25);
+        int cost=Math.max(1,baseMana)+(creation?150:summon?10:c.design==RitualDesign.LOCATION_PORTAL?15:60);
         PlayerMana mana=PlayerMana.get(player);
-        if(!player.getAbilities().instabuild&&!mana.has(cost)) return rejected(player,"Ritual requires "+cost+" MP.");
+        boolean realmRitual=creation||c.design==RitualDesign.REALM_GATEWAY;
+        int manaDraw=player.getAbilities().instabuild?0:Math.min(cost,Math.max(0,mana.mana()));
+        int lifeDraw=player.getAbilities().instabuild?0:cost-manaDraw;
+        if(!player.getAbilities().instabuild && (lifeDraw>0&&(!realmRitual||lifeDraw>lifeCapacity(player))))
+            return rejected(player,realmRitual?"Ritual requires "+cost+" MP equivalent; mana and life can provide "+(manaDraw+lifeCapacity(player))+" without falling below half a heart.":"Ritual requires "+cost+" MP.");
         if(creation){
             if(!plain(c.offerings.get(0).portion(2),Items.NETHER_STAR,1)||!plain(c.offerings.get(4).portion(2),Items.AMETHYST_SHARD,1))
                 return rejected(player,"Realm Creation requires the star in position 1 and amethyst in position 5.");
@@ -431,14 +435,14 @@ public final class WorldRituals extends SavedData {
                     return rejected(player,"You already sustain a ritual portal.");
                 if(destination==level && arrival.distSqr(c.center)<(c.design.radius+2)*(c.design.radius+2))
                     return rejected(player,"Destination is too close to this circle.");
-                if(!player.getAbilities().instabuild) mana.spend(cost);
+                payRitualEnergy(level,player,mana,c.center,manaDraw,lifeDraw);
                 for(int i=0;i<c.offerings.size();i++) if(!(c.design==RitualDesign.LOCATION_PORTAL&&i==0)) c.offerings.get(i).clear();
                 data.gateways.put(c.center,new Gateway(player.getUUID(),destination.dimension(),arrival,level.getGameTime()+GATEWAY_FORMATION_TICKS+20,level.getGameTime()+GATEWAY_FORMATION_TICKS));
                 data.circles.put(c.center,new Circle(c.center,c.design,c.owner,c.state.activate(),c.offerings));
                 data.setDirty(); ModNetwork.syncMana(player,mana); data.syncMarkings(level);
                 com.ourmagic.magic.GrimoireRealms.recordPortal(player,destination.dimension().location(),arrival,c.design==RitualDesign.REALM_GATEWAY);
                 level.playSound(null,c.center,net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE,net.minecraft.sounds.SoundSource.BLOCKS,.8f,.65f);
-                player.displayClientMessage(Component.literal("Drawing magic into the gateway..."),true);
+                player.displayClientMessage(Component.literal("Drawing magic into the gateway... "+manaDraw+" MP"+(lifeDraw>0?", "+(lifeDraw*.5f)+" HP":"")),true);
                 return Optional.of(true);
             }
             player.teleportTo(destination,arrival.getX()+.5,arrival.getY(),arrival.getZ()+.5,player.getYRot(),player.getXRot());
@@ -446,16 +450,33 @@ public final class WorldRituals extends SavedData {
                 return rejected(player,"Teleport did not complete; offerings retained.");
             com.ourmagic.magic.GrimoireRealms.recordPortal(player,destination.dimension().location(),arrival,c.design==RitualDesign.REALM_GATEWAY);
         }
-        if(!player.getAbilities().instabuild) mana.spend(cost);
+        payRitualEnergy(level,player,mana,c.center,manaDraw,lifeDraw);
         for(int i=0;i<c.offerings.size();i++) if(!(c.design==RitualDesign.LOCATION_PORTAL&&i==0)) c.offerings.get(i).clear();
         RitualCircleState next=c.state.activate().complete();
         if(next.state()==RitualCircleState.State.CONSUMED) data.circles.remove(c.center);
         else data.circles.put(c.center,new Circle(c.center,c.design,c.owner,next,c.offerings));
         data.setDirty(); ModNetwork.syncMana(player,mana); data.syncMarkings(level);
         level.sendParticles(ParticleTypes.PORTAL,c.center.getX()+.5,c.center.getY()+.6,c.center.getZ()+.5,48,.7,.5,.7,.06);
-        player.displayClientMessage(Component.literal(c.design.label+" complete. "+cost+" MP."),true);
+        player.displayClientMessage(Component.literal(c.design.label+" complete. "+manaDraw+" MP"+(lifeDraw>0?", "+(lifeDraw*.5f)+" HP":"")+"."),true);
         return Optional.of(true);
     }
+    private static int lifeCapacity(ServerPlayer player){
+        return (int)Math.floor(Math.max(0f,player.getHealth()-1f)*2f);
+    }
+    /** Payment follows validation and successful destination preparation. One HP supplies two MP. */
+    private static void payRitualEnergy(ServerLevel level,ServerPlayer player,PlayerMana mana,BlockPos center,int manaDraw,int lifeDraw){
+        if(player.getAbilities().instabuild)return;
+        if(manaDraw>0)mana.spend(manaDraw);
+        if(lifeDraw>0){
+            player.setHealth(Math.max(1f,player.getHealth()-lifeDraw*.5f));
+            Vec3 from=player.position().add(0,1,0),to=Vec3.atCenterOf(center);
+            for(int n=0;n<=16;n++){
+                Vec3 point=from.lerp(to,n/16.0);
+                level.sendParticles(ParticleTypes.SOUL,point.x,point.y,point.z,1,0,0,0,0);
+            }
+        }
+    }
+
     private void advanceGateways(ServerLevel level,long time) {
         for(BlockPos center:new ArrayList<>(gateways.keySet())) {
             Gateway gate=gateways.get(center);
@@ -470,7 +491,13 @@ public final class WorldRituals extends SavedData {
             }
             if(time>=gate.nextCharge) {
                 PlayerMana mana=PlayerMana.get(caster);
-                if(!caster.getAbilities().instabuild && !mana.spend(1)) {closeGateway(level,center,caster);continue;}
+                if(!caster.getAbilities().instabuild){
+                    if(mana.mana()>0)mana.spend(1);
+                    else if(circle.design==RitualDesign.REALM_GATEWAY&&lifeCapacity(caster)>=1){
+                        payRitualEnergy(level,caster,mana,center,0,1);
+                        caster.displayClientMessage(Component.literal("Gateway drawing life: 0.5 HP/s"),true);
+                    }else {closeGateway(level,center,caster);continue;}
+                }
                 ModNetwork.syncMana(caster,mana);
                 gateways.put(center,new Gateway(gate.caster,gate.destination,gate.arrival,time+20,gate.opensAt));
                 boolean intact=true;
