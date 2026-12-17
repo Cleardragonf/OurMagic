@@ -22,6 +22,30 @@ public final class MoltenTransportEntity extends BlockEntity {
     private static final int CAPACITY=16000, RATE=72, MAX_PATH=64;
     private MoltenMetals selected=MoltenMetals.COPPER;
     private boolean open;
+    // Transient rendering state: never saved or used as a source of fluid.
+    private MoltenMetals pouringMetal;
+    private long pourUntil;
+    public MoltenMetals renderPourMetal(){
+        return level!=null&&level.getGameTime()<pourUntil?pouringMetal:null;
+    }
+    private void updatePour(MoltenMetals metal,long until){
+        if(pouringMetal==metal&&pourUntil==until)return;
+        pouringMetal=metal;pourUntil=until;
+        if(level instanceof ServerLevel server)
+            server.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);
+    }
+    @Override public CompoundTag getUpdateTag(){
+        CompoundTag tag=new CompoundTag();
+        if(pouringMetal!=null){tag.putString("PourMetal",pouringMetal.id);tag.putLong("PourUntil",pourUntil);}
+        return tag;
+    }
+    @Override public void handleUpdateTag(CompoundTag tag){
+        pouringMetal=MoltenMetals.byId(tag.getString("PourMetal"));
+        pourUntil=tag.getLong("PourUntil");
+    }
+    @Override public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket(){
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
     private final FluidTank tank=new FluidTank(CAPACITY, stack->metalOf(stack)!=null) {
         @Override protected void onContentsChanged(){setChanged();}
     };
@@ -46,7 +70,7 @@ public final class MoltenTransportEntity extends BlockEntity {
             if(sneak){selected=MoltenMetals.values()[(selected.ordinal()+1)%MoltenMetals.values().length];setChanged();}
             return "Drain selected: "+selected.name()+" (sneak-click to cycle)";
         }
-        if(faucet()){open=!open;setChanged();return "Faucet "+(open?"open":"closed");}
+        if(faucet()){open=!open;setChanged();if(!open&&level!=null&&!level.hasNeighborSignal(worldPosition))updatePour(null,0);return "Faucet "+(open?"open":"closed");}
         return "";
     }
     private record Source(ArcaneCrucibleEntity crucible,MoltenMetals metal){}
@@ -91,7 +115,10 @@ public final class MoltenTransportEntity extends BlockEntity {
         return endpoint==null?null:findController(l,endpoint.worldPosition,endpoint.selected);
     }
     public void tickServer(){
-        if(!(level instanceof ServerLevel l)||!faucet()||(!open&&!l.hasNeighborSignal(worldPosition))||l.getGameTime()%5!=0)return;
+        if(!(level instanceof ServerLevel l)||!faucet())return;
+        if(!open&&!l.hasNeighborSignal(worldPosition)){updatePour(null,0);return;}
+        if(l.getGameTime()%5!=0)return;
+        // Each successful transfer renews the short visual lease; failures expire naturally.
         BlockPos below=worldPosition.below();
         if(!l.hasChunkAt(below))return;
         var target=l.getBlockEntity(below); if(target==null)return;
@@ -106,9 +133,10 @@ public final class MoltenTransportEntity extends BlockEntity {
         int filled=handler.fill(liquid,IFluidHandler.FluidAction.EXECUTE);
         if(filled<=0)return;
         source.crucible.drainMetal(source.metal,Math.min(filled,available),false);
+        updatePour(source.metal,l.getGameTime()+5);
         int color=source.metal.tint;
         var dust=new DustParticleOptions(new Vector3f(((color>>16)&255)/255f,((color>>8)&255)/255f,(color&255)/255f),1.3f);
-        for(int i=0;i<5;i++)l.sendParticles(dust,worldPosition.getX()+.5,worldPosition.getY()+.1-i*.18,worldPosition.getZ()+.5,1,.025,.025,.025,0);
+        for(int i=0;i<5;i++)l.sendParticles(dust,worldPosition.getX()+.5,worldPosition.getY()+.48-i*.10,worldPosition.getZ()+.5,1,.025,.025,.025,0);
     }
     @Override public void load(CompoundTag tag){
         super.load(tag);open=tag.getBoolean("Open");

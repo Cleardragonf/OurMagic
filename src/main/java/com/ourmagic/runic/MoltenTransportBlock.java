@@ -14,6 +14,12 @@ import net.minecraft.world.phys.BlockHitResult;
 public final class MoltenTransportBlock extends BaseEntityBlock {
     public MoltenTransportBlock(Properties properties) { super(properties); }
     @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state) { return new MoltenTransportEntity(pos,state); }
+    private static final net.minecraft.world.phys.shapes.VoxelShape FAUCET_SHAPE=
+        net.minecraft.world.phys.shapes.Shapes.or(
+            box(0,10,0,16,16,16),box(5,7,5,11,10,11));
+    @Override public net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state,net.minecraft.world.level.BlockGetter level,BlockPos pos,net.minecraft.world.phys.shapes.CollisionContext context){
+        return state.is(com.ourmagic.registry.ModBlocks.RUNIC_FAUCET.get())?FAUCET_SHAPE:super.getShape(state,level,pos,context);
+    }
     @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level,BlockState state,BlockEntityType<T> type) {
         if(level.isClientSide) return null;

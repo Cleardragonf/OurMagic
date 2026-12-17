@@ -23,13 +23,20 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
     private RunicForgePattern.Validation validation;
     private RunicForgePattern.Chamber renderChamber;
     private int[] lastSyncedMolten = new int[0];
+    private int lastSyncedHeat=-1;
+    private boolean heatingVisual,lastSyncedHeating;
+    public boolean renderHeating(){return heatingVisual;}
     public RunicForgePattern.Chamber renderChamber() { return renderChamber; }
     public int moltenAmount(MoltenMetals metal) { return molten[metal.ordinal()]; }
     private void syncRender() {
         if (!(level instanceof ServerLevel server)) return;
         var next = validation != null && validation.complete() ? validation.chamber() : null;
+        int heat=temperature/25;
         if (!java.util.Objects.equals(next,renderChamber)
-                || !java.util.Arrays.equals(lastSyncedMolten,molten)) {
+                || !java.util.Arrays.equals(lastSyncedMolten,molten)
+                || heat!=lastSyncedHeat || heatingVisual!=lastSyncedHeating) {
+            lastSyncedHeat=heat;
+            lastSyncedHeating=heatingVisual;
             renderChamber=next;
             lastSyncedMolten=molten.clone();
             server.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);
@@ -38,6 +45,8 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
     @Override public CompoundTag getUpdateTag() {
         CompoundTag tag=new CompoundTag();
         tag.putIntArray("MoltenMetals",molten);
+        tag.putInt("RenderTemperature",temperature);
+        tag.putBoolean("RenderHeating",heatingVisual);
         if(renderChamber!=null) {
             tag.putLong("RenderMin",renderChamber.min().asLong());
             tag.putLong("RenderMax",renderChamber.max().asLong());
@@ -45,6 +54,8 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         return tag;
     }
     @Override public void handleUpdateTag(CompoundTag tag) {
+        temperature=Math.max(AMBIENT,Math.min(3500,tag.getInt("RenderTemperature")));
+        heatingVisual=tag.getBoolean("RenderHeating");
         int[] amounts=tag.getIntArray("MoltenMetals");
         for(int i=0;i<molten.length;i++) molten[i]=i<amounts.length?Math.max(0,Math.min(512000,amounts[i])):0;
         renderChamber=tag.contains("RenderMin")&&tag.contains("RenderMax")
@@ -214,12 +225,38 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
                         c.width()*0.2,0.1,c.depth()*0.2,0.01);
                     server.sendParticles(ParticleTypes.FLAME,x,c.min().getY()+0.4,z,8,
                         c.width()*0.15,0.12,c.depth()*0.15,0.01);
+                    emitCoreSparks(server,c);
                 }
             }
         }
+        heatingVisual=heated;
         if(!heated) temperature=Math.max(AMBIENT,temperature-6);
         if(old!=temperature||wasEnabled!=enabled) setChanged();
         syncRender();
+    }
+    /** Bounded rotating sample of actual heater positions; no new energy consumption. */
+    private void emitCoreSparks(ServerLevel server,RunicForgePattern.Chamber c){
+        int width=c.width()+2,depth=c.depth()+2;
+        int floor=width*depth;
+        int perimeter=2*width+2*(depth-2);
+        int count=floor+c.height()*perimeter;
+        int start=(int)((server.getGameTime()/10*19)%count);
+        for(int i=0;i<Math.min(32,count);i++){
+            int n=(start+i)%count;
+            int x,z,y;
+            if(n<floor){x=n%width;z=n/width;y=-1;}
+            else{
+                int p=n-floor;y=p/perimeter;p%=perimeter;
+                if(p<width){x=p;z=0;}
+                else if(p<2*width){x=p-width;z=depth-1;}
+                else{x=(p-2*width)%2==0?0:width-1;z=1+(p-2*width)/2;}
+            }
+            BlockPos pos=c.min().offset(x-1,y,z-1);
+            if(!server.hasChunkAt(pos)||!server.getBlockState(pos).is(com.ourmagic.registry.ModBlocks.ARCANE_HEATING_CORE.get()))continue;
+            double px=pos.getX()+.5,pz=pos.getZ()+.5,py=pos.getY()+.98;
+            server.sendParticles(ParticleTypes.FLAME,px,py,pz,2,.18,.04,.18,.008);
+            server.sendParticles(ParticleTypes.ENCHANT,px,py+.1,pz,2,.18,.08,.18,.03);
+        }
     }
     @Override public void load(CompoundTag tag) {
         super.load(tag);

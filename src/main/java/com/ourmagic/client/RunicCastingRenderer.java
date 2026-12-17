@@ -31,6 +31,7 @@ public final class RunicCastingRenderer implements BlockEntityRenderer<RunicCast
         int capacity = entity.renderCapacity();
 
         if (!output.isEmpty()) {
+            if (!mold.isEmpty()) item(entity, mold, poses, buffers, light, overlay, 1.04f, 0.85f);
             item(entity, output, poses, buffers, light, overlay, 1.18f, 0.75f);
             return;
         }
