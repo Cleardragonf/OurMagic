@@ -18,6 +18,42 @@ public final class RuneEngraverBlock extends Block {
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
         if(!level.isClientSide) {
             var result=RunicScriptoriumPattern.validate(level,pos);
+            int tier=result.complete()?result.study().tier():0;
+            var held=player.getMainHandItem();
+            var book=player.getOffhandItem();
+            if(book.is(com.ourmagic.registry.ModItems.GRIMOIRE.get())){
+                if(player.isShiftKeyDown()&&held.isEmpty()){
+                    var known=java.util.Arrays.stream(RunicRune.values()).filter(r->com.ourmagic.magic.GrimoireKnowledge.stage(book,RunicInscriptions.knowledgeKey(r))>=3).toList();
+                    if(known.isEmpty())player.displayClientMessage(Component.literal("No discovered runes"),false);
+                    else {
+                        String old=book.getOrCreateTag().getString("SelectedRunicRune");int index=-1;
+                        for(int i=0;i<known.size();i++)if(known.get(i).id.equals(old))index=i;
+                        var chosen=known.get((index+1)%known.size());book.getOrCreateTag().putString("SelectedRunicRune",chosen.id);
+                        player.getInventory().setChanged();player.displayClientMessage(Component.literal("Selected rune: "+chosen.id),false);
+                    }
+                    return InteractionResult.CONSUME;
+                }
+                for(var rune:RunicRune.values())if(held.is(rune.catalyst)){
+                    if(tier<rune.tier&&rune.tier>1){player.displayClientMessage(Component.literal("Research requires library tier "+rune.tier),false);return InteractionResult.CONSUME;}
+                    String key=RunicInscriptions.knowledgeKey(rune);
+                    int old=com.ourmagic.magic.GrimoireKnowledge.stage(book,key);
+                    if(old<3&&com.ourmagic.magic.GrimoireKnowledge.learn(book,key,old+1)){
+                        held.shrink(1);player.getInventory().setChanged();
+                        player.displayClientMessage(Component.literal("Research "+rune.id+": "+(old+1)+"/3"),false);
+                    }else player.displayClientMessage(Component.literal("Rune already discovered: "+rune.id),false);
+                    return InteractionResult.CONSUME;
+                }
+                if(RunicInscriptions.kind(held)!=null&&player.isShiftKeyDown()){
+                    var rune=RunicRune.byId(book.getOrCreateTag().getString("SelectedRunicRune"));
+                    if(rune==null){player.displayClientMessage(Component.literal("Select a discovered rune with empty main hand"),false);return InteractionResult.CONSUME;}
+                    net.minecraft.world.item.ItemStack catalyst=net.minecraft.world.item.ItemStack.EMPTY;
+                    for(var sample:player.getInventory().items)if(sample.is(rune.catalyst)){catalyst=sample;break;}
+                    if(catalyst.isEmpty()){player.displayClientMessage(Component.literal("Missing engraving catalyst: "+rune.catalyst.getDescription().getString()),false);return InteractionResult.CONSUME;}
+                    String message=RunicInscriptions.engrave(held,book,rune,Math.max(1,tier));
+                    if(message.startsWith("Inscribed dormant ")){catalyst.shrink(1);player.getInventory().setChanged();}
+                    player.displayClientMessage(Component.literal(message),false);return InteractionResult.CONSUME;
+                }
+            }
             if(!result.complete())player.displayClientMessage(Component.literal("Standalone Rune Engraver | Optional Scriptorium: "+result.error()),false);
             else {
                 var study=result.study();
@@ -27,7 +63,6 @@ public final class RuneEngraverBlock extends Block {
             }
             {
                 for(var kind:RunicAssembly.values()) {
-                    var held=player.getMainHandItem();
                     if(held.is(com.ourmagic.registry.ModItems.RUNIC_EQUIPMENT.get(kind).get())&&kind.valid(held)) {
                         var stats=RunicEquipmentStats.of(kind,held);
                         player.displayClientMessage(Component.literal("Equipment rune capacity: "+stats.capacity()

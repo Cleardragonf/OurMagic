@@ -1,0 +1,87 @@
+package com.ourmagic.runic;
+
+import com.ourmagic.magic.GrimoireKnowledge;
+import com.ourmagic.magic.energy.MagicEnergyType;
+import com.ourmagic.registry.ModItems;
+import net.minecraft.nbt.*;
+import net.minecraft.world.item.ItemStack;
+import java.util.*;
+
+/** Separate root data: never mutates the fused Components compound. */
+public final class RunicInscriptions {
+    private static final String TAG="OurMagicRunes", RUNES="Inscriptions", AWAKENED="Awakened", CHARGE="Charge";
+    private RunicInscriptions(){}
+    public static RunicAssembly kind(ItemStack stack){
+        for(var k:RunicAssembly.values())if(stack.is(ModItems.RUNIC_EQUIPMENT.get(k).get())&&k.valid(stack))return k;
+        return null;
+    }
+    private static CompoundTag data(ItemStack stack){return stack.hasTag()?stack.getTag().getCompound(TAG):new CompoundTag();}
+    public static List<RunicRune> runes(ItemStack stack){
+        var list=data(stack).getList(RUNES,Tag.TAG_STRING);
+        var result=new LinkedHashSet<RunicRune>();
+        for(int i=0;i<list.size();i++){var rune=RunicRune.byId(list.getString(i));if(rune!=null)result.add(rune);}
+        return List.copyOf(result);
+    }
+    public static int used(ItemStack stack){return runes(stack).stream().mapToInt(r->r.capacity).sum();}
+    public static boolean awakened(ItemStack stack){return valid(stack)&&data(stack).getBoolean(AWAKENED);}
+    public static boolean valid(ItemStack stack){
+        var k=kind(stack);if(k==null)return false;
+        var list=data(stack).getList(RUNES,Tag.TAG_STRING);var runes=runes(stack);
+        return !runes.isEmpty()&&runes.size()==list.size()&&runes.stream().allMatch(r->r.accepts(k))
+            &&used(stack)<=RunicEquipmentStats.of(k,stack).capacity();
+    }
+    public static String knowledgeKey(RunicRune rune){return "rune:"+rune.id;}
+    public static String engrave(ItemStack equipment,ItemStack grimoire,RunicRune rune,int libraryTier){
+        var k=kind(equipment);
+        if(k==null||!rune.accepts(k))return "Rune incompatible with equipment";
+        if(GrimoireKnowledge.stage(grimoire,knowledgeKey(rune))<3)return "Rune not discovered in this Grimoire";
+        if(libraryTier<rune.tier)return "Requires library tier "+rune.tier;
+        if(runes(equipment).contains(rune))return "Rune already inscribed";
+        if(data(equipment).contains(RUNES)&&!valid(equipment))return "Invalid existing inscriptions";
+        if(used(equipment)+rune.capacity>RunicEquipmentStats.of(k,equipment).capacity())return "Insufficient rune capacity";
+        var d=data(equipment);var list=d.getList(RUNES,Tag.TAG_STRING);
+        list.add(StringTag.valueOf(rune.id));d.put(RUNES,list);
+        // New inscriptions require a fresh awakening. Existing charge is retained, bounded by the new capacity.
+        d.putBoolean(AWAKENED,false);equipment.getOrCreateTag().put(TAG,d);
+        return "Inscribed dormant "+rune.id;
+    }
+    public static int maxCharge(ItemStack stack,MagicEnergyType type){
+        if(!valid(stack))return 0;
+        return runes(stack).stream().filter(r->r.element==type).mapToInt(r->r.capacity*20).sum();
+    }
+    public static int charge(ItemStack stack,MagicEnergyType type){
+        return Math.max(0,Math.min(maxCharge(stack,type),data(stack).getCompound(CHARGE).getInt(type.serializedName())));
+    }
+    public static Map<MagicEnergyType,Integer> requirements(ItemStack stack){
+        var result=new EnumMap<MagicEnergyType,Integer>(MagicEnergyType.class);
+        if(!valid(stack))return result;
+        var k=kind(stack);var stats=RunicEquipmentStats.of(k,stack);
+        double conductivity=Math.max(1,stats.conductivity());
+        boolean awakened=awakened(stack);
+        for(var rune:runes(stack)){
+            if(!awakened){
+                boolean affinity=k.pieces(stack).stream().anyMatch(p->(p.part()==RunicPart.RUNIC_CHANNEL||p.part()==RunicPart.RUNIC_FOCUS)
+                    &&RunicMaterialStats.of(p.metal()).affinity().equals(rune.element.serializedName()));
+                int cost=(int)Math.ceil(rune.energy*(1.25-conductivity*0.045)*(affinity?0.85:1));
+                result.merge(rune.element,Math.max(1,cost),Integer::sum);
+            }
+        }
+        for(var type:MagicEnergyType.values()){
+            int missing=maxCharge(stack,type)-charge(stack,type);
+            if(missing>0)result.merge(type,missing,Integer::sum);
+        }
+        return result;
+    }
+    static void finishEmpowerment(ItemStack stack){
+        if(!valid(stack))return;
+        var d=data(stack);var charge=new CompoundTag();
+        for(var type:MagicEnergyType.values()){int max=maxCharge(stack,type);if(max>0)charge.putInt(type.serializedName(),max);}
+        d.put(CHARGE,charge);d.putBoolean(AWAKENED,true);stack.getOrCreateTag().put(TAG,d);
+    }
+    /** Server-side ability consumers must call only after verifying the gameplay action. */
+    public static boolean consume(ItemStack stack,RunicRune rune,int amount){
+        if(amount<=0||!awakened(stack)||!runes(stack).contains(rune)||charge(stack,rune.element)<amount)return false;
+        var d=data(stack);var c=d.getCompound(CHARGE);c.putInt(rune.element.serializedName(),charge(stack,rune.element)-amount);
+        d.put(CHARGE,c);stack.getOrCreateTag().put(TAG,d);return true;
+    }
+}

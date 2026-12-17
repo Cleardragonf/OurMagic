@@ -53,11 +53,36 @@ public final class AsuraStationEntity extends BlockEntity implements MagicEnergy
             item=held.copyWithCount(1);held.shrink(1);setChanged();
         }
         var f=validation.formation();
+        if(held.isEmpty()&&!item.isEmpty()&&!player.isShiftKeyDown())return empower(f);
         StringBuilder status=new StringBuilder("Asura Workshop | ").append(f.radius()*2+1).append("x").append(f.radius()*2+1)
             .append(" | Equipment: ").append(item.isEmpty()?"none":item.getHoverName().getString());
         for(BlockPos pos:f.pylons())if(level.getBlockEntity(pos) instanceof AsuraStationEntity e)
             status.append(" | ").append(e.element().displayName()).append(": ").append(e.stored());
-        return status.append(" | Empowerment awaiting rune system").toString();
+        return status.append(" | Empty-hand right-click to empower or recharge").toString();
+    }
+    private String empower(AsuraWorkshopPattern.Formation formation){
+        if(!RunicInscriptions.valid(item))return "Equipment needs valid dormant inscriptions";
+        var requirements=RunicInscriptions.requirements(item);
+        if(requirements.isEmpty())return "Equipment already empowered and fully charged";
+        var available=new java.util.EnumMap<MagicEnergyType,Integer>(MagicEnergyType.class);
+        var pylons=new java.util.ArrayList<AsuraStationEntity>();
+        for(var pos:formation.pylons()){
+            if(!(level.getBlockEntity(pos) instanceof AsuraStationEntity e)||!e.pylon())return "Missing pylon";
+            pylons.add(e);available.merge(e.element,e.stored(),Integer::sum);
+        }
+        for(var entry:requirements.entrySet())if(available.getOrDefault(entry.getKey(),0)<entry.getValue())
+            return "Insufficient "+entry.getKey().displayName()+" ME: needs "+entry.getValue()+", available "+available.getOrDefault(entry.getKey(),0);
+        // Single server-thread transaction: no drain until all elemental totals have been verified.
+        for(var entry:requirements.entrySet()){
+            int remaining=entry.getValue();
+            for(var e:pylons)if(e.element==entry.getKey()&&remaining>0){
+                int drained=e.energy.extract(e.element,remaining,false);remaining-=drained;
+                if(drained>0)e.setChanged();
+            }
+        }
+        boolean wasAwakened=RunicInscriptions.awakened(item);
+        RunicInscriptions.finishEmpowerment(item);setChanged();
+        return wasAwakened?"Equipment recharged":"Equipment empowered; rune charge initialized";
     }
     @Override protected void saveAdditional(CompoundTag tag){
         super.saveAdditional(tag);
