@@ -30,7 +30,7 @@ public record SpellInstance(String key, String displayName, int manaCost, int co
             return new SpellInstance(key, titleCase(key), 0, 0);
         }
         return new SpellInstance(
-                key,
+                SpellRegistry.canonicalKey(key),
                 SpellNames.roll(key, random),
                 ranged(random, spell.minManaCost(), spell.maxManaCost()),
                 ranged(random, spell.minCooldownTicks(), spell.maxCooldownTicks())
@@ -215,6 +215,7 @@ public record SpellInstance(String key, String displayName, int manaCost, int co
                 return fallback(key);
             }
 
+            if (SpellRegistry.hasWorldEffect(key)) return com.ourmagic.magic.spell.runtime.WeatherRecipe.name(payloads);
             String primary = pick(names(payloads.get(0)), random);
             if (payloads.size() == 1) {
                 return primary + " " + shapeNoun(SpellRegistry.shapeKey(key));
@@ -233,6 +234,7 @@ public record SpellInstance(String key, String displayName, int manaCost, int co
             if (payloads.isEmpty()) {
                 return titleCase(key);
             }
+            if (SpellRegistry.hasWorldEffect(key)) return com.ourmagic.magic.spell.runtime.WeatherRecipe.name(payloads);
             StringBuilder name = new StringBuilder(names(payloads.get(0)).get(0));
             for (int i = 1; i < payloads.size(); i++) {
                 name.append(' ').append(adjectives(payloads.get(i)).get(0));

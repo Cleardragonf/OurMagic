@@ -28,7 +28,8 @@ public final class SpellPayloadTrigger extends SimpleCriterionTrigger<SpellPaylo
     }
 
     public void trigger(ServerPlayer player, String spellKey) {
-        Set<String> payloads = Set.copyOf(SpellRegistry.payloadParts(spellKey));
+        Set<String> payloads = new java.util.HashSet<>(SpellRegistry.payloadParts(spellKey));
+        if (SpellRegistry.hasWorldEffect(spellKey)) payloads.add("world_effect");
         if (!payloads.isEmpty()) {
             trigger(player, instance -> instance.matches(payloads));
         }

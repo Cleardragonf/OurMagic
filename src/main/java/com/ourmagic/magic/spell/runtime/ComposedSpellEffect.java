@@ -52,6 +52,9 @@ public class ComposedSpellEffect implements ChainableEffect {
                         areaRingParticle.ifPresent(particle -> context.lingeringRing(origin.position(), particle, radius));
                     }
 
+                    if (com.ourmagic.magic.SpellRegistry.hasWorldEffect(context.spell().key())) {
+                        return WorldSpellEffects.startFrost(context, origin, radius);
+                    }
                     List<SpellTarget> targets = areaSelector.select(context, origin);
                     SpellContext payloadContext = radius > 0.0D ? context.withoutBeams().asAreaCast(origin.position()) : context;
                     boolean applied = false;

@@ -63,6 +63,16 @@ public final class OurMagicCommands {
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.argument("spell", StringArgumentType.greedyString())
                                 .executes(context -> giveSpellWand(context.getSource(), context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "spell")))))
+                .then(Commands.literal("setmaxmana")
+                        .requires(source -> source.hasPermission(2))
+                        .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1_000_000))
+                                .executes(context -> setMaxMana(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "amount")))
+                                .then(Commands.argument("target", EntityArgument.player())
+                                        .executes(context -> setMaxMana(context.getSource(), EntityArgument.getPlayer(context, "target"), IntegerArgumentType.getInteger(context, "amount"))))))
+                .then(Commands.literal("addspell")
+                        .requires(source -> source.hasPermission(2))
+                        .then(Commands.argument("spell", StringArgumentType.greedyString())
+                                .executes(context -> addHeldSpell(context.getSource(), context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "spell")))))
                 .then(Commands.literal("arcane_book")
                         .requires(source -> source.hasPermission(2))
                         .executes(context -> dropArcaneKnowledgeBook(context.getSource(), context.getSource().getPlayerOrException(), false))
@@ -161,6 +171,59 @@ public final class OurMagicCommands {
         WandTemplates.applyAdmin(stack);
         target.getInventory().add(stack);
         source.sendSuccess(() -> Component.translatable("command.ourmagic.admin_wand.given", target.getDisplayName()), true);
+        return 1;
+    }
+
+    private static int setMaxMana(CommandSourceStack source, ServerPlayer player, int amount) {
+        if (!source.hasPermission(2)) {
+            return 0;
+        }
+        com.ourmagic.mana.PlayerMana mana = com.ourmagic.mana.PlayerMana.get(player);
+        mana.setMaxMana(amount);
+        com.ourmagic.network.ModNetwork.syncMana(player, mana);
+        source.sendSuccess(() -> Component.literal("Set maximum mana for " + player.getGameProfile().getName() + " to " + amount + " and refilled mana."), true);
+        return 1;
+    }
+
+    private static int addHeldSpell(CommandSourceStack source, ServerPlayer player, String recipe) {
+        if (!source.hasPermission(2)) {
+            return 0;
+        }
+        ItemStack held = player.getMainHandItem();
+        if (!(held.getItem() instanceof com.ourmagic.item.WandItem)) {
+            source.sendFailure(Component.literal("Hold a wand or staff in your main hand."));
+            return 0;
+        }
+        String key = recipe.trim().toLowerCase(Locale.ROOT);
+        if (!SpellRegistry.isValidRecipe(key)) {
+            source.sendFailure(Component.literal("Unknown or invalid spell recipe: " + key));
+            return 0;
+        }
+        if (SpellRegistry.isWardRecipe(key)) {
+            source.sendFailure(Component.literal("Ward recipes cannot be added to wands. Use a Ward Diagram instead."));
+            return 0;
+        }
+        WandTemplates.ensureInitialized(held, held.is(ModItems.ADMIN_WAND.get()));
+        WandData data = WandData.read(held);
+        // Payload order does not create a second copy of the same recipe.
+        if (data.spells().stream().anyMatch(existing ->
+                SpellRegistry.shapeKey(existing.key()).equals(SpellRegistry.shapeKey(key))
+                && java.util.Objects.equals(SpellRegistry.worldEffect(existing.key()), SpellRegistry.worldEffect(key))
+                && SpellRegistry.payloadParts(existing.key()).size() == SpellRegistry.payloadParts(key).size()
+                && new java.util.HashSet<>(SpellRegistry.payloadParts(existing.key())).equals(
+                        new java.util.HashSet<>(SpellRegistry.payloadParts(key))))) {
+            source.sendFailure(Component.literal("Your held casting tool already knows this spell."));
+            return 0;
+        }
+        SpellInstance instance = SpellInstance.roll(key, player.getRandom());
+        if (!data.addSpell(instance)) {
+            source.sendFailure(Component.literal("Could not add spell: " + key));
+            return 0;
+        }
+        data.save(held);
+        player.getInventory().setChanged();
+        player.containerMenu.broadcastChanges();
+        source.sendSuccess(() -> Component.literal("Added " + instance.displayName() + " to your held " + (data.isStaff() ? "staff" : "wand") + "."), false);
         return 1;
     }
 

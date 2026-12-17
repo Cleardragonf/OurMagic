@@ -272,6 +272,10 @@ public class WandScreen extends ResponsiveContainerScreen<WandMenu> {
         int y = 35;
 
         graphics.drawString(font, spell.displayName(), x, y, 0xFFFFFFFF, false);
+        if (SpellRegistry.hasWorldEffect(spell.key())) {
+            graphics.drawString(font, "World Effect", x, y + 10, 0xFF80DFFF, false);
+            y += 10;
+        }
         y += 16;
 
         graphics.drawString(font, "Level " + spell.level() + "/100", x, y, COLOR_GREEN, false);

@@ -35,6 +35,9 @@ public final class SpellIngredients {
 
     public static List<Requirement> payloadRequirementsFor(String spellKey) {
         Map<String, Requirement> merged = new LinkedHashMap<>();
+        if (SpellRegistry.hasWorldEffect(spellKey)) {
+            for (Requirement requirement : baseRequirements("world_effect")) merged.merge(requirement.key(), requirement, Requirement::merge);
+        }
         for (String payload : SpellRegistry.payloadParts(spellKey)) {
             for (Requirement requirement : baseRequirements(payload)) {
                 merged.merge(requirement.key(), requirement, Requirement::merge);
@@ -144,7 +147,7 @@ public final class SpellIngredients {
     }
 
     public static boolean hasAnyPayloadRequirement(Container inventory, String payload) {
-        for (Requirement requirement : payloadRequirementsFor(payload + "@self")) {
+        for (Requirement requirement : baseRequirements(payload)) {
             if (count(inventory, requirement) > 0) {
                 return true;
             }
@@ -371,6 +374,9 @@ public final class SpellIngredients {
             case "fertility" -> List.of(item("bone_meal", Items.BONE_MEAL, 8), item("moss_block", Items.MOSS_BLOCK, 1));
             case "fortify" -> List.of(item("shield", Items.SHIELD, 1), item("iron_ingot", Items.IRON_INGOT, 2), item("amethyst_shard", Items.AMETHYST_SHARD, 1));
             case "freeze" -> List.of(item("packed_ice", Items.PACKED_ICE, 2), item("snowball", Items.SNOWBALL, 4));
+            case "sand" -> List.of(item("sand", Items.SAND, 8), item("feather", Items.FEATHER, 2));
+            case "water" -> List.of(item("prismarine_shard", Items.PRISMARINE_SHARD, 2), item("kelp", Items.KELP, 4));
+            case "world_effect" -> List.of(item("amethyst_shard", Items.AMETHYST_SHARD, 2), item("heart_of_the_sea", Items.HEART_OF_THE_SEA, 1));
             case "frost" -> List.of(item("snowball", Items.SNOWBALL, 4), item("packed_ice", Items.PACKED_ICE, 1));
             case "gather" -> List.of(item("hopper", Items.HOPPER, 1), item("redstone", Items.REDSTONE, 2));
             case "gravity" -> List.of(item("ender_pearl", Items.ENDER_PEARL, 1), item("lodestone", Items.LODESTONE, 1));

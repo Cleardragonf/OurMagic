@@ -1,6 +1,7 @@
 package com.ourmagic.magic.spell.runtime;
 
 import com.ourmagic.magic.SpellRegistry;
+import com.ourmagic.item.StaffItem;
 import com.ourmagic.registry.ModParticles;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,13 +24,17 @@ public final class SpellCastVfx {
             return;
         }
 
-        Theme theme = themeFor(context.spell().key());
+        List<Theme> themes = themesFor(context.spell().key());
+        Theme theme = themes.get(0);
         ParticleOptions primary = theme.primary();
         Vec3 feet = context.player().position().add(0.0D, 0.055D, 0.0D);
-        Vec3 focus = context.player().getEyePosition().add(context.player().getLookAngle().scale(0.78D)).add(0.0D, -0.12D, 0.0D);
+        Vec3 focus = focusOrigin(context);
 
         // Immediate wand focus flare.
-        wandFocus(level, focus, context.player().getLookAngle(), primary, theme.accent(), 0.23D);
+        for (int i = 0; i < themes.size(); i++) {
+            Theme element = themes.get(i);
+            wandFocus(level, focus, context.selfShape() ? new Vec3(0, 1, 0) : context.player().getLookAngle(), element.primary(), element.accent(), 0.23D + i * 0.09D);
+        }
 
         // Three brief frames make the casting circle feel animated without
         // creating a long-lived server object.
@@ -38,7 +43,12 @@ public final class SpellCastVfx {
             DelayedSpellCasts.schedule(level, frame * 2, () -> {
                 double radius = 0.78D + current * 0.12D;
                 double phase = current * (Math.PI / 10.0D);
-                castingSigil(level, feet, primary, theme.accent(), radius, phase, current == 0);
+                castingSigil(level, feet, themes.get(current % themes.size()).primary(), themes.get((current + 1) % themes.size()).accent(), radius, phase, current == 0);
+                if (themes.size() > 1) {
+                    for (int i = 0; i < themes.size(); i++) {
+                        ring(level, feet.add(0, 0.035D, 0), themes.get(i).primary(), radius * (0.82D + i * 0.13D), 12, phase + i * Math.PI / 3);
+                    }
+                }
             });
         }
 
@@ -173,6 +183,34 @@ public final class SpellCastVfx {
         }
     }
 
+    // Visual origin only; targeting and collision continue to use the original raycast.
+    public static Vec3 focusOrigin(SpellContext context) {
+        Vec3 eye = context.player().getEyePosition();
+        Vec3 look = context.player().getLookAngle();
+        boolean staff = context.wand().getItem() instanceof StaffItem;
+        if (staff && context.selfShape()) {
+            Vec3 flat = new Vec3(look.x, 0, look.z).normalize();
+            return eye.add(flat.scale(0.65D)).add(0, 0.35D, 0);
+        }
+        return eye.add(look.scale(staff ? 1.25D : 0.78D)).add(0, -0.12D, 0);
+    }
+
+    // Translate generic magical accents, leaving physical debris and explicit
+    // elemental effects alone. Existing registered particles pass through.
+    public static ParticleOptions themedParticle(String key, ParticleOptions original) {
+        if (original == ParticleTypes.ENCHANT || original == ParticleTypes.WITCH
+                || original == ParticleTypes.END_ROD || original == ParticleTypes.PORTAL
+                || original == ParticleTypes.REVERSE_PORTAL || original == ParticleTypes.POOF) {
+            return themeFor(key).primary();
+        }
+        if (original == ParticleTypes.HEART || original == ParticleTypes.HAPPY_VILLAGER) return ModParticles.LIFE_BLOOM.get();
+        if (original == ParticleTypes.SNOWFLAKE) return ModParticles.FROST_SHARD.get();
+        if (original == ParticleTypes.FLAME || original == ParticleTypes.LAVA) return ModParticles.FIRE_EMBER.get();
+        if (original == ParticleTypes.ELECTRIC_SPARK) return ModParticles.STORM_ARC.get();
+        if (original == ParticleTypes.BUBBLE || original == ParticleTypes.BUBBLE_POP || original == ParticleTypes.SPLASH) return ModParticles.WATER_GLINT.get();
+        return original;
+    }
+
     private static boolean isCinematic(String spellKey) {
         List<String> payloads = SpellRegistry.payloadParts(spellKey);
         return payloads.stream().anyMatch(payload -> switch (payload) {
@@ -183,50 +221,58 @@ public final class SpellCastVfx {
     }
 
     private static Theme themeFor(String spellKey) {
-        List<String> payloads = SpellRegistry.payloadParts(spellKey);
-        for (String payload : payloads) {
+        return themesFor(spellKey).get(0);
+    }
+
+    private static List<Theme> themesFor(String spellKey) {
+        List<Theme> themes = SpellRegistry.payloadParts(spellKey).stream()
+                .filter(p -> !p.equals("world_effect") && !p.equals("echo") && !p.equals("rune"))
+                .map(SpellCastVfx::themeForPayload).distinct().toList();
+        return themes.isEmpty() ? List.of(Theme.ARCANE) : themes;
+    }
+
+    private static Theme themeForPayload(String payload) {
             if (payload.contains("fire") || payload.equals("explode")) {
                 return Theme.FIRE;
             }
-            if (payload.equals("bubble") || payload.equals("frost")) {
-                return payload.equals("frost") ? Theme.FROST : Theme.WATER;
+            if (payload.equals("water") || payload.equals("bubble") || payload.equals("air_bubble") || payload.equals("frost") || payload.equals("freeze")) {
+                return payload.equals("frost") || payload.equals("freeze") ? Theme.FROST : Theme.WATER;
             }
             if (payload.equals("push") || payload.equals("levitate") || payload.equals("fallguard") || payload.equals("agility")) {
                 return Theme.WIND;
             }
-            if (payload.equals("fortify") || payload.equals("transmute") || payload.equals("gather")) {
+            if (payload.equals("sand") || payload.equals("gravity") || payload.equals("fortify") || payload.equals("transmute") || payload.equals("gather")) {
                 return Theme.EARTH;
             }
             if (payload.equals("lightning") || payload.equals("overload")) {
                 return Theme.STORM;
             }
-            if (payload.equals("heal") || payload.equals("regenerate") || payload.equals("life_ward")) {
+            if (payload.equals("heal") || payload.equals("regenerate") || payload.equals("life_ward") || payload.equals("fertility") || payload.equals("grow")) {
                 return Theme.LIFE;
             }
-            if (payload.equals("sanctuary") || payload.equals("cleanse")) {
+            if (payload.equals("sanctuary") || payload.equals("cleanse") || payload.equals("light") || payload.equals("reveal")) {
                 return Theme.HOLY;
             }
-            if (payload.equals("curse") || payload.equals("hex") || payload.equals("manaburn") || payload.equals("blind")) {
+            if (payload.equals("curse") || payload.equals("hex") || payload.equals("manaburn") || payload.equals("mana_drain") || payload.equals("blind") || payload.equals("dark") || payload.equals("weakening")) {
                 return Theme.DARK;
             }
             if (payload.equals("lifedrain")) {
                 return Theme.BLOOD;
             }
-        }
         return Theme.ARCANE;
     }
 
     private enum Theme {
         ARCANE(ModParticles.ARCANE_SPARK.get(), ModParticles.RUNE_GLYPH.get()),
-        FIRE(ModParticles.FIRE_EMBER.get(), ParticleTypes.FLAME),
-        WATER(ModParticles.WATER_GLINT.get(), ParticleTypes.BUBBLE_POP),
-        FROST(ModParticles.FROST_SHARD.get(), ParticleTypes.SNOWFLAKE),
-        WIND(ModParticles.WIND_WISP.get(), ParticleTypes.CLOUD),
-        EARTH(ModParticles.EARTH_MOTE.get(), ParticleTypes.CRIT),
-        STORM(ModParticles.STORM_ARC.get(), ParticleTypes.ELECTRIC_SPARK),
-        LIFE(ModParticles.LIFE_BLOOM.get(), ParticleTypes.HAPPY_VILLAGER),
-        HOLY(ModParticles.HOLY_MOTE.get(), ParticleTypes.END_ROD),
-        DARK(ModParticles.DARK_WISP.get(), ParticleTypes.WITCH),
+        FIRE(ModParticles.FIRE_EMBER.get(), ModParticles.FIRE_EMBER.get()),
+        WATER(ModParticles.WATER_GLINT.get(), ModParticles.WATER_GLINT.get()),
+        FROST(ModParticles.FROST_SHARD.get(), ModParticles.FROST_SHARD.get()),
+        WIND(ModParticles.WIND_WISP.get(), ModParticles.WIND_WISP.get()),
+        EARTH(ModParticles.EARTH_MOTE.get(), ModParticles.EARTH_MOTE.get()),
+        STORM(ModParticles.STORM_ARC.get(), ModParticles.STORM_ARC.get()),
+        LIFE(ModParticles.LIFE_BLOOM.get(), ModParticles.HOLY_MOTE.get()),
+        HOLY(ModParticles.HOLY_MOTE.get(), ModParticles.RUNE_GLYPH.get()),
+        DARK(ModParticles.DARK_WISP.get(), ModParticles.DARK_WISP.get()),
         BLOOD(ModParticles.BLOOD_DROP.get(), ModParticles.DARK_WISP.get());
 
         private final ParticleOptions primary;

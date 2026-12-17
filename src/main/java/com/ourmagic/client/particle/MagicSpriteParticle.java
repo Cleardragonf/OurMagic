@@ -23,15 +23,16 @@ public class MagicSpriteParticle extends TextureSheetParticle {
         this.friction = preset.friction;
         this.gravity = preset.gravity;
         this.hasPhysics = false;
-        this.xd *= preset.velocityScale;
-        this.yd = this.yd * preset.velocityScale + preset.upwardBias;
-        this.zd *= preset.velocityScale;
+        this.xd = xd * preset.velocityScale;
+        this.yd = yd * preset.velocityScale + preset.upwardBias;
+        this.zd = zd * preset.velocityScale;
         this.rCol = preset.red;
         this.gCol = preset.green;
         this.bCol = preset.blue;
         this.alpha = preset.alpha;
         this.initialAlpha = this.alpha;
-        this.quadSize *= preset.size * (0.85F + this.random.nextFloat() * 0.35F);
+        this.alpha = 0.35F * this.initialAlpha;
+        this.quadSize = preset.size * (0.85F + this.random.nextFloat() * 0.35F);
         this.initialQuadSize = this.quadSize;
         this.lifetime = preset.minLifetime + this.random.nextInt(Math.max(1, preset.lifetimeVariance));
         this.rotationSpeed = (this.random.nextFloat() - 0.5F) * preset.rotationSpeed;
@@ -48,7 +49,7 @@ public class MagicSpriteParticle extends TextureSheetParticle {
 
         this.setSpriteFromAge(this.sprites);
         float progress = (float) this.age / (float) this.lifetime;
-        float fadeIn = Math.min(1.0F, progress / 0.18F);
+        float fadeIn = Math.min(1.0F, 0.35F + progress / 0.12F);
         float fadeOut = progress < 0.7F ? 1.0F : Math.max(0.0F, (1.0F - progress) / 0.30F);
         this.alpha = this.initialAlpha * fadeIn * fadeOut;
         this.quadSize = this.initialQuadSize * (0.90F + preset.growFactor * progress);
@@ -62,6 +63,14 @@ public class MagicSpriteParticle extends TextureSheetParticle {
 
     private static float clamp(float value) {
         return Math.max(0.0F, Math.min(1.0F, value));
+    }
+
+    @Override
+    protected int getLightColor(float partialTick) {
+        return switch (preset) {
+            case EARTH, DARK, BLOOD -> super.getLightColor(partialTick);
+            default -> 0x00F000F0;
+        };
     }
 
     @Override

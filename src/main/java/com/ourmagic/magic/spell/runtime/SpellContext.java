@@ -157,9 +157,10 @@ public record SpellContext(Level level, ServerPlayer player, ItemStack wand, Wan
             return;
         }
 
-        Vec3 start = player.getEyePosition().add(player.getLookAngle().scale(0.7D));
+        Vec3 start = SpellCastVfx.focusOrigin(this);
+        particle = SpellCastVfx.themedParticle(spell.key(), particle);
         Vec3 delta = end.subtract(start);
-        int steps = Math.max(4, (int) (delta.length() * 3.0D));
+        int steps = Math.min(96, Math.max(4, (int) (delta.length() * 4.0D)));
         for (int i = 0; i <= steps; i++) {
             Vec3 at = start.add(delta.scale(i / (double) steps));
             serverLevel.sendParticles(particle, at.x, at.y, at.z, 1, 0.01D, 0.01D, 0.01D, 0.0D);
@@ -173,7 +174,7 @@ public record SpellContext(Level level, ServerPlayer player, ItemStack wand, Wan
 
     public void burst(Vec3 at, ParticleOptions particle, int count, double spread, double speed) {
         if (level instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(particle, at.x, at.y, at.z, count, spread, spread, spread, speed);
+            serverLevel.sendParticles(SpellCastVfx.themedParticle(spell.key(), particle), at.x, at.y, at.z, count, spread, spread, spread, speed);
         }
     }
 
@@ -182,7 +183,7 @@ public record SpellContext(Level level, ServerPlayer player, ItemStack wand, Wan
             return;
         }
 
-        drawRingFrame(serverLevel, center, particle, radius, count, 0.0D, 0.0D);
+        drawRingFrame(serverLevel, center, SpellCastVfx.themedParticle(spell.key(), particle), radius, count, 0.0D, 0.0D);
     }
 
     public void lingeringRing(Vec3 center, ParticleOptions particle, double radius) {
@@ -190,6 +191,7 @@ public record SpellContext(Level level, ServerPlayer player, ItemStack wand, Wan
             return;
         }
 
+        ParticleOptions themed = SpellCastVfx.themedParticle(spell.key(), particle);
         int frames = 10;
         for (int frame = 0; frame < frames; frame++) {
             int currentFrame = frame;
@@ -198,8 +200,8 @@ public record SpellContext(Level level, ServerPlayer player, ItemStack wand, Wan
                 double bounce = Math.sin(progress * Math.PI) * 0.28D;
                 double pulse = 1.0D + Math.sin(progress * Math.PI * 2.0D) * 0.055D;
                 int count = 44 + (currentFrame % 2) * 8;
-                drawRingFrame(serverLevel, center, particle, radius * pulse, count, bounce, 0.025D);
-                drawRingFrame(serverLevel, center, ParticleTypes.END_ROD, radius * (pulse + 0.018D), 18, bounce + 0.03D, 0.012D);
+                drawRingFrame(serverLevel, center, themed, radius * pulse, count, bounce, 0.025D);
+                drawRingFrame(serverLevel, center, com.ourmagic.registry.ModParticles.RUNE_GLYPH.get(), radius * (pulse + 0.018D), 18, bounce + 0.03D, 0.012D);
                 if (currentFrame == 0 || currentFrame == frames - 1) {
                     serverLevel.sendParticles(ParticleTypes.FLASH, center.x, center.y + bounce + 0.08D, center.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
                 }

@@ -266,10 +266,10 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
             button.setX(leftPos + effectX(i));
             button.setY(topPos + effectY(i));
             button.setWidth(BUTTON_W);
-            button.setMessage(Component.literal(shortLabel(effect, 6)).withStyle(selected ? ChatFormatting.AQUA : canSelect ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
+            button.setMessage(Component.literal(effect.equals("world_effect") ? "World" : shortLabel(effect, 6)).withStyle(selected ? ChatFormatting.AQUA : canSelect ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
             button.setSelected(selected);
             button.setIcon(effectIcon(effect));
-            button.setTooltip(Tooltip.create(Component.literal(canSelect ? titleCase(effect) : titleCase(effect) + " cannot combine here")));
+            button.setTooltip(Tooltip.create(effect.equals("world_effect") ? worldEffectTooltip("") : Component.literal(canSelect ? titleCase(effect) : titleCase(effect) + " cannot combine here")));
         }
 
         for (int i = 0; i < shapeButtons.size(); i++) {
@@ -319,8 +319,8 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
         int contentX = 334;
         int contentW = 92;
         int centerY = 112;
-        int iconSize = 18;
-        int iconGap = 8;
+        int iconSize = 16;
+        int iconGap = 5;
 
         if (selectedEffects.isEmpty()) {
             graphics.drawCenteredString(font, "Select", contentX + contentW / 2, centerY - 5, COLOR_TEXT);
@@ -337,7 +337,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
             int x = startX + i * (iconSize + iconGap);
             int y = centerY - 8;
             blit(graphics, effectIcon(effect), x, y, iconSize, iconSize, 32, 32);
-            previewIcons.add(new PreviewIcon(x, y, iconSize, iconSize, Component.literal("Payload: " + titleCase(effect))));
+            previewIcons.add(new PreviewIcon(x, y, iconSize, iconSize, effect.equals("world_effect") ? worldEffectTooltip(key) : Component.literal("Payload: " + titleCase(effect))));
         }
 
         if (!shape.isEmpty()) {
@@ -352,9 +352,22 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
     }
 
     private static String previewDescription(String key) {
+        if (SpellRegistry.hasWorldEffect(key)) { var params = SpellRegistry.worldEffect(key); return params.radius() + "b / " + params.duration() + "s base"; }
         String shape = titleCase(SpellRegistry.shapeKey(key));
         int payloadCount = SpellRegistry.payloadParts(key).size();
         return payloadCount + " payload" + (payloadCount == 1 ? "" : "s") + " via " + shape;
+    }
+
+    private static Component worldEffectTooltip(String key) {
+        var parts = SpellRegistry.payloadParts(key);
+        String name = SpellRegistry.hasWorldEffect(key) ? com.ourmagic.magic.spell.runtime.WeatherRecipe.name(parts) : "Environmental component";
+        return Component.literal("World Effect | " + name + "\n"
+                + "Combine Frost, Fire, Lightning, Sand, Water, Push or Gravity with AOE\n"
+                + "Add Push for stronger winds where compatible\n"
+                + "Base radius: 4 blocks; duration: 6s\n"
+                + "Crafting uses default parameters; admins may customize\n"
+                + (SpellRegistry.hasWorldEffect(key) ? com.ourmagic.magic.spell.runtime.WeatherRecipe.description(parts) + "\n" : "")
+                + "Allies spared; shelter and ward protections apply");
     }
 
     private static String spellDisplayName(String key) {
@@ -385,6 +398,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
         String effect = effects.get(index);
         if (selectedEffects.contains(effect)) {
             selectedEffects.remove(effect);
+            if (!com.ourmagic.magic.spell.runtime.WeatherRecipe.valid(selectedEffects) && selectedEffects.contains("world_effect")) selectedEffects.remove("world_effect");
             return;
         }
         if (maxEffects() == 1) {
@@ -403,6 +417,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
         if (selectedEffects.contains(effect)) {
             return true;
         }
+        if (effect.equals("world_effect") && selectedEffects.isEmpty()) return false;
         if (maxEffects() == 1) {
             return true;
         }
@@ -411,7 +426,7 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
         }
         List<String> candidate = new ArrayList<>(selectedEffects);
         candidate.add(effect);
-        return !SpellRegistry.allowedShapesForPayloads(candidate).isEmpty();
+        return !SpellRegistry.allowedShapesForPayloads(candidate).isEmpty() || com.ourmagic.magic.spell.runtime.WeatherRecipe.partial(candidate);
     }
 
     private void craft(CraftSpellPacket.Target target) {
@@ -426,17 +441,17 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
         if (selectedEffects.isEmpty() || shapes.isEmpty()) {
             return "";
         }
-        return String.join("+", selectedEffects) + "@" + shapes.get(selectedShape);
+        return SpellRegistry.canonicalKey(String.join("+", selectedEffects) + "@" + shapes.get(selectedShape));
     }
 
     private List<String> craftableEffects() {
         List<String> discovered = SpellRegistry.payloadKeys().stream()
                 .filter(effect -> !effect.equals("ward"))
-                .filter(effect -> !SpellRegistry.allowedShapesForPayloads(List.of(effect)).isEmpty())
+                .filter(effect -> effect.equals("world_effect") || com.ourmagic.magic.spell.runtime.WeatherRecipe.partial(List.of(effect)) || !SpellRegistry.allowedShapesForPayloads(List.of(effect)).isEmpty())
                 .filter(this::hasAnyPayloadIngredient)
                 .toList();
         if (selectedEffects.isEmpty()) {
-            return discovered;
+            return discovered.stream().filter(effect -> !effect.equals("world_effect")).toList();
         }
         return discovered.stream()
                 .filter(effect -> selectedEffects.contains(effect) || canAddEffect(effect))
@@ -615,6 +630,9 @@ public class SpellcraftScreen extends ResponsiveContainerScreen<SpellcraftMenu> 
             case "dark", "dispel" -> "nullify";
             case "disarm", "reflect", "reflect_projectile" -> "shield";
             case "freeze", "frost", "thaw" -> "frost";
+            case "world_effect" -> "world_effect";
+            case "sand" -> "gather";
+            case "water" -> "bubble";
             case "gravity", "overload", "weather" -> "lightning";
             case "light" -> "fire";
             case "mana_shield" -> "mana_shield";
