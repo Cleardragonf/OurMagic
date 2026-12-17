@@ -101,7 +101,7 @@ public final class SpellRegistry {
             "summon_arcane",
             "summon_swarm",
             "transmute",
-            "warp"
+            "warp", "realm_creation"
     );
     private static final Map<String, Set<String>> PAYLOAD_COMBOS = payloadCombos();
     private static final List<RandomSpellRecipe> RANDOM_RECIPES = List.of(
@@ -505,6 +505,7 @@ public final class SpellRegistry {
         registerRecipe("realm_creation@point");
         registerRecipe("warp@self");
         registerRecipe("warp@target");
+        registerRecipe("realm_creation@target");
         registerRecipe("fire_place@block");
         registerRecipe("gather@items_self_aoe");
         registerRecipe("regenerate@ally_aoe");

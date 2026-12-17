@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** Dimension-local visual snapshot. Progress -1 denotes a finished inscription. */
+/** Dimension-local visual snapshot. Progress -1 is dormant, -2 creating, -3 complete, -4 an open gateway. */
 public record RitualMarkingsPacket(String dimension,List<Entry> entries) {
     public record Offering(int itemId,int count) {}
     public record Entry(BlockPos center,RitualDesign design,int progress,List<Offering> offerings,int gatewayStage,int manaSurcharge) {

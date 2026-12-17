@@ -52,6 +52,9 @@ public final class WorldRituals extends SavedData {
     private final Map<BlockPos, List<ItemStack>> pendingOutputs = new HashMap<>();
     private final Map<UUID, Preview> previews = new HashMap<>();
     private final Map<UUID, Drawing> drawings = new HashMap<>();
+    private record Creation(UUID caster, UUID catalyst, RealmWorlds.Profile profile, int cost, long start) {}
+    private final Map<BlockPos, Creation> creations=new HashMap<>();
+    private final Map<BlockPos, Long> creationGlow=new HashMap<>();
     private final Map<BlockPos, Gateway> gateways = new HashMap<>();
     private static final int GATEWAY_FORMATION_TICKS=80;
     private record Gateway(UUID caster, ResourceKey<Level> destination, BlockPos arrival, long nextCharge,long opensAt) {}
@@ -177,6 +180,7 @@ public final class WorldRituals extends SavedData {
                 player.displayClientMessage(Component.literal(d.design.label+" circle inscribed."),true);
             }
         }
+        advanceCreations(level,time);
         advanceGateways(level,time);
         if(time%4==0) {
             deliverOutputs(level);
@@ -193,7 +197,7 @@ public final class WorldRituals extends SavedData {
                 BlockPos pos=at(c.center,s);
                 if(level.hasChunkAt(pos) && !dry(level,pos)) { ruined=true; break; }
             }
-            if(ruined && !gateways.containsKey(c.center) && releaseOfferings(level,c)) { existing.remove(); setDirty(); }
+            if(ruined && !gateways.containsKey(c.center) && !creations.containsKey(c.center) && releaseOfferings(level,c)) { existing.remove(); setDirty(); }
         }
     }
 
@@ -426,6 +430,14 @@ public final class WorldRituals extends SavedData {
                         if(safeArrival(level,player,candidate)){arrival=candidate;break;}
                     }
                 }
+            } else if(address!=null) {
+                if(!plain(c.offerings.get(1).portion(2),Items.DIAMOND,1)
+                        ||!plain(c.offerings.get(2).portion(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
+                    return rejected(player,"Address gateway: address paper, diamond, amethyst shard.");
+                destination=level.getServer().getLevel(address);
+                if(destination==null)return rejected(player,"Unknown or unavailable realm address.");
+                if(destination==level)return rejected(player,"You are already in that realm.");
+                arrival=realmSpawn(destination,player);
             } else {
                 if(!plain(c.offerings.get(0).portion(2),Items.ENDER_EYE,1)||!plain(c.offerings.get(1).portion(2),Items.DIAMOND,1)
                         ||!plain(c.offerings.get(2).portion(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
@@ -493,7 +505,12 @@ public final class WorldRituals extends SavedData {
         payRitualEnergy(level,player,mana,c.center,manaDraw,lifeDraw);
         for(int i=0;i<c.offerings.size();i++) if(!(c.design==RitualDesign.LOCATION_PORTAL&&i==0)) c.offerings.get(i).clear();
         RitualCircleState next=c.state.activate().complete();
-        if(next.state()==RitualCircleState.State.CONSUMED) data.circles.remove(c.center);
+        if(next.state()==RitualCircleState.State.CONSUMED){
+            List<ItemStack> retained=new ArrayList<>();
+            for(OfferingSlot slot:c.offerings)if(!slot.isEmpty())retained.add(slot.portion(64));
+            if(!retained.isEmpty())data.pendingOutputs.computeIfAbsent(c.center,k->new ArrayList<>()).addAll(retained);
+            data.circles.remove(c.center);
+        }
         else data.circles.put(c.center,new Circle(c.center,c.design,c.owner,next,c.offerings));
         data.setDirty(); ModNetwork.syncMana(player,mana); data.syncMarkings(level);
         level.sendParticles(ParticleTypes.PORTAL,c.center.getX()+.5,c.center.getY()+.6,c.center.getZ()+.5,48,.7,.5,.7,.06);
@@ -576,6 +593,8 @@ public final class WorldRituals extends SavedData {
                 if(entity instanceof ServerPlayer player){
                     player.teleportTo(destination,x,y,z,player.getYRot(),player.getXRot());
                     moved=player.level()==destination&&player.distanceToSqr(x,y,z)<1;
+                    if(moved){player.setDeltaMovement(Vec3.ZERO);player.fallDistance=0;}
+                    else if(time%20==0)player.displayClientMessage(Component.literal("Portal travel was cancelled by the server."),true);
                 }else if(destination==level){
                     entity.teleportTo(x,y,z);
                     moved=entity.distanceToSqr(x,y,z)<1;
@@ -589,6 +608,7 @@ public final class WorldRituals extends SavedData {
                     });
                     moved=result!=null&&result.level()==destination;
                 }
+                if(moved)destination.sendParticles(ParticleTypes.PORTAL,x,y+.7,z,24,.4,.6,.4,.08);
                 if(moved&&entity.getUUID().equals(gate.caster)){closeGateway(level,center,caster);break;}
             }
         }
@@ -662,17 +682,44 @@ public final class WorldRituals extends SavedData {
         return null;
     }
 
+    private static boolean safeGatewayGround(ServerLevel level,BlockPos pos){
+        // Travelling does not edit the destination floor; spawn build permissions are not travel permissions.
+        return level.hasChunkAt(pos)&&level.isInWorldBounds(pos.above())&&level.getWorldBorder().isWithinBounds(pos)
+                &&level.getBlockState(pos).isAir()&&level.getBlockState(pos.above()).isAir()
+                &&level.getFluidState(pos).isEmpty()&&level.getFluidState(pos.below()).isEmpty()
+                &&level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP);
+    }
+
     private void closeGateway(ServerLevel level,BlockPos center,ServerPlayer caster){
         if(gateways.remove(center)==null)return;
         Circle c=circles.get(center);
         if(c!=null&&c.state.state()==RitualCircleState.State.ACTIVE){
             RitualCircleState next=c.state.complete();
-            if(next.state()==RitualCircleState.State.CONSUMED)circles.remove(center);
+            if(next.state()==RitualCircleState.State.CONSUMED){
+                // Keep reusable address papers even when the final chalk use expires.
+                List<ItemStack> retained=new ArrayList<>();
+                for(OfferingSlot slot:c.offerings)if(!slot.isEmpty())retained.add(slot.portion(64));
+                if(!retained.isEmpty())pendingOutputs.computeIfAbsent(center,k->new ArrayList<>()).addAll(retained);
+                circles.remove(center);
+            }
             else circles.put(center,new Circle(center,c.design,c.owner,next,c.offerings));
             setDirty();
         }
         syncMarkings(level);
         if(caster!=null)caster.displayClientMessage(Component.literal("Ritual portal closed."),true);
+    }
+
+    private static BlockPos realmSpawn(ServerLevel destination,ServerPlayer player){
+        BlockPos spawn=destination.getSharedSpawnPos();
+        destination.getChunk(spawn);
+        for(int r=0;r<=12;r++)for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){
+            if(Math.max(Math.abs(dx),Math.abs(dz))!=r)continue;
+            BlockPos column=spawn.offset(dx,0,dz);
+            if(!destination.hasChunkAt(column))continue;
+            BlockPos candidate=destination.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column);
+            if(safeGatewayGround(destination,candidate)&&destination.noCollision(player,new net.minecraft.world.phys.AABB(candidate.getX()+.2,candidate.getY(),candidate.getZ()+.2,candidate.getX()+.8,candidate.getY()+1.8,candidate.getZ()+.8))&&!com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(destination,candidate))return candidate;
+        }
+        return null;
     }
 
     private static boolean plain(ItemStack stack,net.minecraft.world.item.Item item,int count) {
