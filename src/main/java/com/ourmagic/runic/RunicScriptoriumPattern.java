@@ -30,12 +30,25 @@ public final class RunicScriptoriumPattern {
     public static Validation validate(Level level,BlockPos controller) {
         if(!level.hasChunkAt(controller)||!level.getBlockState(controller).is(ModBlocks.RUNE_ENGRAVER.get()))
             return new Validation(null,"Missing Rune Engraver");
-        BlockPos seed=controller.above();
+        var parents=AsuraWorkshopIntegration.parents(level,controller,true);
+        if(parents.size()>1)return new Validation(null,"Rune Engraver belongs to multiple Asura formations");
+        if(parents.size()==1)return validateAttached(level,parents.get(0));
+        return discover(level,controller,controller.above(),null);
+    }
+    /** The perimeter engraver is the annex portal; ritual-side space is excluded.
+     * The annex must have real walls on all other sides, including a real wall along
+     * the shared boundary except at the engraver portal. */
+    public static Validation validateAttached(Level level,AsuraWorkshopIntegration.Parent parent){
+        var controller=parent.formation().engraver();
+        return discover(level,controller,controller.relative(parent.outward(controller)),parent);
+    }
+    private static Validation discover(Level level,BlockPos controller,BlockPos seed,AsuraWorkshopIntegration.Parent parent){
         if(!available(level,seed)||boundary(level,seed))
             return new Validation(null,"Leave open workspace above the Rune Engraver");
         Set<BlockPos> visited=new HashSet<>(), shelves=new HashSet<>(), engravers=new HashSet<>();
         ArrayDeque<BlockPos> queue=new ArrayDeque<>();
         visited.add(seed);queue.add(seed);
+        if(parent!=null)engravers.add(controller);
         while(!queue.isEmpty()) {
             BlockPos pos=queue.removeFirst();
             for(Direction d:Direction.values()) {
@@ -46,6 +59,12 @@ public final class RunicScriptoriumPattern {
                     ||Math.abs(next.getY()-controller.getY())>MAX_VERTICAL_RADIUS)
                     return new Validation(null,"Study is open or exceeds the discovery radius");
                 BlockState state=level.getBlockState(next);
+                if(parent!=null&&!parent.exterior(next,controller)){
+                    // The shared portal is one block wide and up to three blocks tall.
+                    boolean portal=next.getX()==controller.getX()&&next.getZ()==controller.getZ()&&next.getY()>=controller.getY()&&next.getY()<=controller.getY()+2;
+                    if(portal||boundary(level,next))continue;
+                    return new Validation(null,"Seal the annex boundary outside the Rune Engraver portal");
+                }
                 if(state.is(ModBlocks.RUNE_ENGRAVER.get()))engravers.add(next);
                 if(level.getBlockEntity(next) instanceof ArcaneBookshelfEntity
                     &&state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)

@@ -84,7 +84,8 @@ public final class AsuraStationEntity extends BlockEntity implements MagicEnergy
             .append(" | Tier ").append(f.tier()).append(" | ").append(f.pylons().size()).append(" pylons | Buffer capacity ").append(f.bufferCapacity()).append(" ME | Equipment: ").append(item.isEmpty()?"none":item.getHoverName().getString());
         for(BlockPos pos:f.pylons())if(level.getBlockEntity(pos) instanceof AsuraStationEntity e)
             status.append(" | ").append(e.element().displayName()).append(": ").append(e.stored());
-        return status.append(" | Empty-hand right-click to empower or recharge").toString();
+        var expansions=AsuraWorkshopIntegration.inspect(level,new AsuraWorkshopIntegration.Parent(worldPosition,f));
+        return status.append(" | ").append(expansions.description()).append(" | Empty-hand right-click to empower or recharge").toString();
     }
     private String empower(AsuraWorkshopPattern.Formation formation){
         if(!RunicInscriptions.valid(item))return "Equipment needs valid dormant inscriptions";

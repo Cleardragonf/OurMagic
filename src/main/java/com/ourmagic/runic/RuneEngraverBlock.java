@@ -131,6 +131,8 @@ public final class RuneEngraverBlock extends Block {
                 player.displayClientMessage(Component.literal("Runic Scriptorium | Tier "+study.tier()
                     +" | Workspace: "+study.volume()+" | Shelves: "+study.shelves()
                     +" | Books: "+study.occupied()+" | Magical texts: "+study.magical()),false);
+                var parents=AsuraWorkshopIntegration.parents(level,pos,true);
+                if(parents.size()==1)player.displayClientMessage(Component.literal("Attached Asura Workshop at "+parents.get(0).center().toShortString()),false);
             }
             {
                 for(var kind:RunicAssembly.values()) {

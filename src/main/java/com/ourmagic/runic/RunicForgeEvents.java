@@ -45,6 +45,7 @@ public final class RunicForgeEvents {
                 var c=result.chamber();
                 player.sendSystemMessage(Component.literal("Arcane Crucible: "+c.width()+" x "+c.depth()+" x "+c.height()
                     +" | Capacity: "+c.capacityMb()+" mB | Heating cores: "+c.heaters()+" | Stabilizers: "+c.stabilizers()+" | Drains: "+c.drains()));
+                if(event.getItemStack().isEmpty())player.sendSystemMessage(Component.literal(AsuraWorkshopIntegration.forgeParentStatus(level,event.getPos(),c)));
                 RunicForgeAnimation.start(level,event.getPos());
             }
         }
