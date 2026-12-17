@@ -24,6 +24,15 @@ public final class RealmAddressPaper {
         var id=ResourceLocation.tryParse(stack.getTag().getString(KEY));
         return allowed(id)?id:null;
     }
+    /** Resolve the same structured or legacy named paper accepted by gateways. */
+    public static ResourceLocation heldAddress(ItemStack stack){
+        if(isAddressPaper(stack))return address(stack);
+        if(stack.is(Items.PAPER)&&stack.hasCustomHoverName()){
+            var id=ResourceLocation.tryParse(stack.getHoverName().getString());
+            if(allowed(id))return id;
+        }
+        return null;
+    }
     public static ItemStack create(ResourceLocation id){
         if(!allowed(id))throw new IllegalArgumentException("Not a realm address");
         ItemStack paper=new ItemStack(Items.PAPER);
