@@ -149,6 +149,9 @@ public record SpellContext(Level level, ServerPlayer player, ItemStack wand, Wan
         return Optional.ofNullable(best);
     }
 
+    public Vec3 visualOrigin(){
+        return com.ourmagic.runic.RunicInscriptions.kind(wand)!=null?com.ourmagic.runic.RunicArtifactFeedback.origin(player,wand):player.getEyePosition().add(player.getLookAngle().scale(.7));
+    }
     public void beam(Vec3 end, ParticleOptions particle) {
         if (!beamsEnabled) {
             return;
@@ -157,7 +160,7 @@ public record SpellContext(Level level, ServerPlayer player, ItemStack wand, Wan
             return;
         }
 
-        Vec3 start = player.getEyePosition().add(player.getLookAngle().scale(0.7D));
+        Vec3 start = visualOrigin();
         Vec3 delta = end.subtract(start);
         int steps = Math.max(4, (int) (delta.length() * 3.0D));
         for (int i = 0; i <= steps; i++) {

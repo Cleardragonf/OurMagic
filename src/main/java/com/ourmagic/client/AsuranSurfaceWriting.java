@@ -25,10 +25,15 @@ public final class AsuranSurfaceWriting {
     }
     private static Line line(ItemStack stack,String text,MagicEnergyType type,boolean awakened){
         int charge=RunicInscriptions.charge(stack,type),max=RunicInscriptions.maxCharge(stack,type);
-        if(!awakened||charge<=0||max<=0)return new Line(text,0x514958,false);
+        if(!awakened||max<=0)return new Line(text,0x514958,false);
+        var level=net.minecraft.client.Minecraft.getInstance().level;
+        long age=level==null||!stack.hasTag()||!stack.getTag().getCompound("OurMagicArtifactPulse").contains(type.serializedName())?Long.MAX_VALUE:level.getGameTime()-stack.getTag().getCompound("OurMagicArtifactPulse").getLong(type.serializedName());
+        float pulse=age>=0&&age<16?1-age/16f:0;
+        if(charge<=0&&pulse==0)return new Line(text,0x514958,false);
         float f=.45f+.55f*charge/max;
         int c=type.color();
         int r=(int)(((c>>16)&255)*f),g=(int)(((c>>8)&255)*f),b=(int)((c&255)*f);
+        r=(int)(r+(255-r)*pulse*.8f);g=(int)(g+(255-g)*pulse*.8f);b=(int)(b+(255-b)*pulse*.8f);
         return new Line(text,(r<<16)|(g<<8)|b,true);
     }
     public static List<String> slots(RunicAssembly kind){

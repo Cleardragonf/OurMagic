@@ -34,7 +34,7 @@ public class FirePayload implements PayloadEffect {
         living.setSecondsOnFire(burnSeconds);
         living.hurt(MagicDamageSources.playerMagic(context.level(), context.player()), 2.0F * context.damagePower());
 
-        Vec3 start = context.player().getEyePosition().add(context.player().getLookAngle().scale(0.65D));
+        Vec3 start = context.visualOrigin();
         Vec3 impact = living.position().add(0.0D, living.getBbHeight() * 0.55D, 0.0D);
         SpellVfx.fireBeam(context, start, impact);
         SpellVfx.fireImpact(context, impact, 1.0D);

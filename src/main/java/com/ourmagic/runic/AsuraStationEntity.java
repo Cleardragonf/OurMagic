@@ -136,7 +136,12 @@ public final class AsuraStationEntity extends BlockEntity implements MagicEnergy
                 if(drained>0)e.setChanged();
             }
         }
+        boolean recharging=RunicInscriptions.awakened(item);
         RunicInscriptions.finishEmpowerment(item);
+        for(var type:MagicEnergyType.values())if(RunicInscriptions.maxCharge(item,type)>0){
+            var pulse=item.getOrCreateTag().getCompound("OurMagicArtifactPulse");pulse.putLong(type.serializedName(),server.getGameTime());item.getOrCreateTag().put("OurMagicArtifactPulse",pulse);
+        }
+        if(recharging)server.playSound(null,worldPosition,net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,net.minecraft.sounds.SoundSource.BLOCKS,1f,1.2f);
         server.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,worldPosition.getX()+.5,worldPosition.getY()+1.65,worldPosition.getZ()+.5,48,.45,.45,.45,.08);
         server.playSound(null,worldPosition,net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE,net.minecraft.sounds.SoundSource.BLOCKS,1f,.8f);
         cancel();

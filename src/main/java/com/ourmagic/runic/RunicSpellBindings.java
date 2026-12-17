@@ -67,7 +67,7 @@ public final class RunicSpellBindings {
     public static boolean activate(ServerPlayer owner,ItemStack equipment,Trigger trigger,SpellTarget target){
         if(!RunicInscriptions.awakened(equipment)||!owner.isAlive()||owner.isSpectator())return false;
         for(var recipe:RunicInscriptions.recipes(equipment)){
-            if(recipe.trigger()!=trigger||!recipe.supports(equipment)||!recipe.condition().matches(owner,equipment))continue;
+            if(recipe.trigger()!=trigger||!recipe.supports(equipment)||!recipe.condition().matches(owner,equipment,recipe))continue;
             String shape=SpellRegistry.shapeKey(recipe.recipe());
             var actual=shape.equals("target")||shape.equals("target_aoe")||shape.equals("ally_target_aoe")||shape.equals("block")?target:SpellTarget.living(owner);
             if(actual==null)continue;
@@ -78,7 +78,7 @@ public final class RunicSpellBindings {
             if(!RunicInscriptions.reserveRecipe(equipment,recipe,owner.serverLevel().getGameTime()))continue;
             var data=new WandData("runic_equipment","Runic equipment",1f,List.of(),0,0);
             var context=new SpellContext(owner.serverLevel(),owner,equipment,data,spell).withoutBeams();
-            if(spell.castAt(context,actual)){owner.getInventory().setChanged();return true;}
+            if(spell.castAt(context,actual)){RunicArtifactFeedback.cast(owner,equipment,recipe.element(),actual.position(),recipe.cost());return true;}
             RunicInscriptions.refundRecipe(equipment,recipe);
         }
         for(var expression:RunicInscriptions.expressions(equipment)){
@@ -97,7 +97,7 @@ public final class RunicSpellBindings {
             boolean applied=MagicStatusEffects.tryReflectSpell(context,actual);
             if(!applied)for(var payload:SpellRegistry.payloadEffectsExcluding(binding.recipe(),Set.of()))applied|=payload.apply(context,actual);
             // Charge reserved before effects to prevent recursive damage events from double-casting.
-            if(applied){owner.getInventory().setChanged();return true;}
+            if(applied){RunicArtifactFeedback.cast(owner,equipment,expression.energyType(),actual.position(),castCost(binding,expression));return true;}
             RunicInscriptions.refundSpell(equipment,expression,castCost(binding,expression));
         }
         return false;

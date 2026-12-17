@@ -53,7 +53,7 @@ public class FreezePayload implements PayloadEffect {
         }
 
         if (applied) {
-            Vec3 start = context.player().getEyePosition().add(context.player().getLookAngle().scale(0.55D));
+            Vec3 start = context.visualOrigin();
             SpellVfx.frostBurst(context, target.position().add(0.0D, 0.1D, 0.0D), 0.82D);
             context.beam(target.position(), ParticleTypes.SNOWFLAKE);
             context.burst(start.add(target.position()).scale(0.5D), ParticleTypes.SNOWFLAKE, 8, 0.25D, 0.01D);
