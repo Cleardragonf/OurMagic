@@ -22,7 +22,7 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         super(ModBlockEntities.ARCANE_CRUCIBLE.get(),pos,state);
     }
     @Override public int receiveMagicEnergy(MagicEnergyType type, int amount, boolean simulate) {
-        if (!(level instanceof ServerLevel) || type != MagicEnergyType.ARCANE) return 0;
+        if (!(level instanceof ServerLevel) || (type != MagicEnergyType.ARCANE && type != MagicEnergyType.FIRE)) return 0;
         int accepted=energy.receive(type,amount,simulate);
         if(accepted>0&&!simulate) setChanged();
         return accepted;
@@ -35,7 +35,8 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
     }
     public String status() {
         return (enabled?"Heating enabled":"Heating disabled")+" | "+temperature+" degrees | Arcane ME "
-            +energy.stored(MagicEnergyType.ARCANE)+"/"+ENERGY_CAPACITY;
+            +energy.stored(MagicEnergyType.ARCANE)+"/"+ENERGY_CAPACITY+" | Fire ME "
+            +energy.stored(MagicEnergyType.FIRE)+"/"+ENERGY_CAPACITY;
     }
     public int temperature() { return temperature; }
     public void tickServer() {
@@ -50,9 +51,12 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         if(enabled) {
             var c=validation.chamber();
             int ceiling=Math.min(3500,800+200*c.heaters()+150*c.stabilizers());
-            int cost=5+c.volume()/4+4*c.heaters();
-            if(energy.extract(MagicEnergyType.ARCANE,cost,true)==cost) {
-                energy.extract(MagicEnergyType.ARCANE,cost,false);
+            int arcaneCost=1+c.stabilizers()/4;
+            int fireCost=40+2*c.volume()+20*c.heaters();
+            if(energy.extract(MagicEnergyType.ARCANE,arcaneCost,true)==arcaneCost
+                    && energy.extract(MagicEnergyType.FIRE,fireCost,true)==fireCost) {
+                energy.extract(MagicEnergyType.ARCANE,arcaneCost,false);
+                energy.extract(MagicEnergyType.FIRE,fireCost,false);
                 temperature=Math.min(ceiling,temperature+Math.min(40,4*c.heaters()));
                 heated=true;
                 setChanged();
@@ -61,7 +65,7 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
                     double z=(c.min().getZ()+c.max().getZ()+1)/2.0;
                     server.sendParticles(ParticleTypes.WITCH,x,c.min().getY()+0.25,z,4,
                         c.width()*0.2,0.1,c.depth()*0.2,0.01);
-                    server.sendParticles(ParticleTypes.END_ROD,x,c.min().getY()+0.4,z,2,
+                    server.sendParticles(ParticleTypes.FLAME,x,c.min().getY()+0.4,z,8,
                         c.width()*0.15,0.12,c.depth()*0.15,0.01);
                 }
             }
