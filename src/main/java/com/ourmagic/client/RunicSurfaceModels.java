@@ -1,0 +1,151 @@
+package com.ourmagic.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.ourmagic.OurMagic;
+import com.ourmagic.registry.ModItems;
+import com.ourmagic.runic.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ModelEvent;
+import net.minecraftforge.client.model.BakedModelWrapper;
+import net.minecraftforge.client.model.data.ModelData;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import java.util.*;
+import java.util.function.Function;
+
+/** Selects atlas sprites per baked face using the immutable manufacturing slot map. */
+@Mod.EventBusSubscriber(modid=OurMagic.MOD_ID,bus=Mod.EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
+public final class RunicSurfaceModels {
+    private RunicSurfaceModels() {}
+    private static final ResourceLocation[] SPRITES = new ResourceLocation[26];
+    static {
+        for(int i=0;i<SPRITES.length;i++) SPRITES[i]=new ResourceLocation(OurMagic.MOD_ID,"runic_surface/"+i);
+    }
+
+    @SubscribeEvent
+    public static void bake(ModelEvent.ModifyBakingResult event) {
+        var models=event.getModels();
+        for(var kind:RunicAssembly.values()) {
+            wrap(models,"runic_"+kind.id,stack -> {
+                String[] slots=RunicItemColors.slots(kind);
+                int[] result=new int[slots.length];
+                Arrays.fill(result,25);
+                if(kind.valid(stack)) {
+                    for(var p:kind.pieces(stack)) {
+                        for(int i=0;i<slots.length;i++)
+                            if(slots[i].equals(p.slot())) result[i]=RunicItemColors.materialIndex(p.metal().name().toLowerCase(Locale.ROOT));
+                    }
+                    for(var p:kind.softParts(stack).entrySet()) {
+                        for(int i=0;i<slots.length;i++)
+                            if(slots[i].equals(p.getKey())) result[i]=RunicItemColors.materialIndex(p.getValue().id);
+                    }
+                    // Missing optional fabric is not represented by a fake material.
+                    for(int i=0;i<slots.length;i++)
+                        if(result[i]==25 && (slots[i].equals("padding")||slots[i].equals("strap"))) result[i]=-1;
+                }
+                return result;
+            });
+        }
+        wrap(models,"runic_component",stack -> {
+            var metal=stack.hasTag()?MoltenMetals.byId(stack.getTag().getString("Material")):null;
+            return new int[]{metal==null?25:RunicItemColors.materialIndex(metal.name().toLowerCase(Locale.ROOT))};
+        });
+        wrap(models,"runic_fabric",stack -> {
+            var material=RunicSoftMaterial.read(stack);
+            return new int[]{material==null?25:RunicItemColors.materialIndex(material.id)};
+        });
+    }
+
+    private static void wrap(Map<ResourceLocation,BakedModel> models,String id,Function<ItemStack,int[]> selection) {
+        var key=new ModelResourceLocation(new ResourceLocation(OurMagic.MOD_ID,id),"inventory");
+        BakedModel original=models.get(key);
+        if(original!=null) models.put(key,new Selector(original,selection));
+    }
+
+    private static final class Selector extends BakedModelWrapper<BakedModel> {
+        private final ItemOverrides overrides;
+        Selector(BakedModel original,Function<ItemStack,int[]> selection) {
+            super(original);
+            overrides=new ItemOverrides() {
+                @Override public BakedModel resolve(BakedModel model,ItemStack stack,ClientLevel level,LivingEntity entity,int seed) {
+                    // Preserve vanilla item-property overrides, notably the active shield pose.
+                    BakedModel chosen=original.getOverrides().resolve(original,stack,level,entity,seed);
+                    if(chosen==null) chosen=original;
+                    return new Surface(chosen,selection.apply(stack));
+                }
+            };
+        }
+        @Override public ItemOverrides getOverrides(){return overrides;}
+    }
+
+    private static final class Surface extends BakedModelWrapper<BakedModel> {
+        private final BakedModel base;
+        private final int[] surfaces;
+        private final TextureAtlasSprite[] sprites=new TextureAtlasSprite[26];
+        Surface(BakedModel original,int[] surfaces) {
+            super(original);
+            this.base=original;
+            this.surfaces=surfaces.clone();
+        }
+        @Override public BakedModel applyTransform(ItemDisplayContext context,PoseStack pose,boolean left) {
+            BakedModel transformed=base.applyTransform(context,pose,left);
+            return transformed==base?this:new Surface(transformed,surfaces);
+        }
+        @Override public List<BakedModel> getRenderPasses(ItemStack stack,boolean fabulous) {
+            return List.of(this);
+        }
+        @Override public List<BakedQuad> getQuads(BlockState state,Direction side,RandomSource random) {
+            return remap(base.getQuads(state,side,random));
+        }
+        @Override public List<BakedQuad> getQuads(BlockState state,Direction side,RandomSource random,ModelData data,RenderType layer) {
+            return remap(base.getQuads(state,side,random,data,layer));
+        }
+        private List<BakedQuad> remap(List<BakedQuad> input) {
+            if(input.isEmpty()) return input;
+            List<BakedQuad> output=new ArrayList<>(input.size());
+            for(BakedQuad quad:input) {
+                int tint=quad.getTintIndex();
+                if(tint<0||tint>=surfaces.length) {output.add(quad);continue;}
+                int material=surfaces[tint];
+                if(material<0) continue;
+                if(material>=SPRITES.length) {output.add(quad);continue;}
+                TextureAtlasSprite target=sprites[material];
+                if(target==null) {
+                    target=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(SPRITES[material]);
+                    sprites[material]=target;
+                }
+                TextureAtlasSprite old=quad.getSprite();
+                float du=old.getU1()-old.getU0(),dv=old.getV1()-old.getV0();
+                if(du<=0||dv<=0) {output.add(quad);continue;}
+                int[] data=quad.getVertices().clone();
+                int stride=data.length/4;
+                if(stride<6) {output.add(quad);continue;}
+                for(int vertex=0;vertex<4;vertex++) {
+                    int i=vertex*stride;
+                    float u=(Float.intBitsToFloat(data[i+4])-old.getU0())/du;
+                    float v=(Float.intBitsToFloat(data[i+5])-old.getV0())/dv;
+                    data[i+4]=Float.floatToRawIntBits(target.getU0()+u*(target.getU1()-target.getU0()));
+                    data[i+5]=Float.floatToRawIntBits(target.getV0()+v*(target.getV1()-target.getV0()));
+                }
+                output.add(new BakedQuad(data,tint,quad.getDirection(),target,quad.isShade(),quad.hasAmbientOcclusion()));
+            }
+            return output;
+        }
+    }
+}
