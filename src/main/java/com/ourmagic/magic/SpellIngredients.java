@@ -53,6 +53,23 @@ public final class SpellIngredients {
         return true;
     }
 
+    /** Preflight an entire batch against a private inventory copy, including overlapping predicates. */
+    public static boolean hasBatch(Container inventory,String spellKey,int count){
+        if(count<1||count>64)return false;
+        var copy=new net.minecraft.world.SimpleContainer(inventory.getContainerSize());
+        for(int i=0;i<inventory.getContainerSize();i++)copy.setItem(i,inventory.getItem(i).copy());
+        for(int i=0;i<count;i++){
+            for(var requirement:requirementsFor(spellKey)){
+                if(count(copy,requirement)<requirement.count())return false;
+                consume(copy,requirement);
+            }
+        }
+        return true;
+    }
+    public static void consumeBatch(Container inventory,String spellKey,int count){
+        for(int i=0;i<count;i++)consume(inventory,spellKey);
+    }
+
     public static boolean hasPayloadRequirements(Container inventory, String spellKey) {
         for (Requirement requirement : payloadRequirementsFor(spellKey)) {
             if (count(inventory, requirement) < requirement.count()) {

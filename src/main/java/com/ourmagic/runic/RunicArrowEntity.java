@@ -64,7 +64,9 @@ public final class RunicArrowEntity extends AbstractArrow {
         }
     }
     @Override protected ItemStack getPickupItem(){
-        return pickup==Pickup.ALLOWED?ammunition.copyWithCount(1):ItemStack.EMPTY;
+        if(pickup!=Pickup.ALLOWED)return ItemStack.EMPTY;
+        RunicInscriptions.pruneCooldowns(ammunition,level().getGameTime());
+        return ammunition.copyWithCount(1);
     }
     @Override public void addAdditionalSaveData(CompoundTag tag){
         super.addAdditionalSaveData(tag);

@@ -75,17 +75,18 @@ public final class RuneEngraverBlock extends net.minecraft.world.level.block.Bas
                 }
                 if(held.isEmpty()&&!player.isShiftKeyDown())return InteractionResult.CONSUME;
                 if(RunicInscriptions.kind(held)!=null&&!player.isShiftKeyDown()){
+                    int batch=RunicInscriptions.kind(held)==RunicAssembly.ARROW?held.getCount():1;
                     var recipe=AsuranSpellRecipe.parse(book.getOrCreateTag().getString("SelectedAsuranRecipe")).orElse(null);
                     if(recipe!=null){
                         if(!result.complete()){player.displayClientMessage(Component.literal("Scriptorium required"),false);return InteractionResult.CONSUME;}
-                        if(!com.ourmagic.magic.SpellIngredients.has(player.getInventory(),recipe.recipe())){
+                        if(!com.ourmagic.magic.SpellIngredients.hasBatch(player.getInventory(),recipe.recipe(),batch)){
                             player.displayClientMessage(Component.literal("Missing complete spell ingredients: "+recipe.recipe()),false);return InteractionResult.CONSUME;
                         }
                         var engraved=held.copyWithCount(1);
                         String message=RunicInscriptions.engraveRecipe(engraved,reference,recipe,tier);
                         if(message.startsWith("Inscribed dormant ")){
                             engraver.begin(held,engraved,recipe.text(),recipe.element().color());
-                            com.ourmagic.magic.SpellIngredients.consume(player.getInventory(),recipe.recipe());player.getInventory().setChanged();
+                            com.ourmagic.magic.SpellIngredients.consumeBatch(player.getInventory(),recipe.recipe(),batch);player.getInventory().setChanged();
                             message="Engraving started";
                         }
                         player.displayClientMessage(Component.literal(message),false);return InteractionResult.CONSUME;
@@ -96,19 +97,19 @@ public final class RuneEngraverBlock extends net.minecraft.world.level.block.Bas
                         if(expression.action()!=null){
                             var binding=RunicSpellBindings.resolve(expression,RunicInscriptions.kind(held));
                             if(binding==null){player.displayClientMessage(Component.literal("No compatible equipment spell"),false);return InteractionResult.CONSUME;}
-                            if(!com.ourmagic.magic.SpellIngredients.has(player.getInventory(),binding.recipe())){
+                            if(!com.ourmagic.magic.SpellIngredients.hasBatch(player.getInventory(),binding.recipe(),batch)){
                                 player.displayClientMessage(Component.literal("Missing original spell ingredients: "+binding.recipe()),false);return InteractionResult.CONSUME;
                             }
                             var engraved=held.copyWithCount(1);
                             String message=RunicInscriptions.engraveExpression(engraved,reference,expression.text(),tier);
                             if(message.startsWith("Inscribed dormant ")){
                                 engraver.begin(held,engraved,expression.text(),expression.energyType().color());
-                                com.ourmagic.magic.SpellIngredients.consume(player.getInventory(),binding.recipe());player.getInventory().setChanged();
+                                com.ourmagic.magic.SpellIngredients.consumeBatch(player.getInventory(),binding.recipe(),batch);player.getInventory().setChanged();
                                 message="Engraving started";
                             }
                             player.displayClientMessage(Component.literal(message),false);return InteractionResult.CONSUME;
                         }
-                        int cost=expression.tier();int count=0;
+                        int cost=expression.tier()*batch;int count=0;
                         for(var sample:player.getInventory().items)if(sample.is(expression.element().sample))count+=sample.getCount();
                         if(count<cost){player.displayClientMessage(Component.literal("Missing "+cost+" elemental engraving samples"),false);return InteractionResult.CONSUME;}
                         var engraved=held.copyWithCount(1);
@@ -147,14 +148,17 @@ public final class RuneEngraverBlock extends net.minecraft.world.level.block.Bas
                 if(RunicInscriptions.kind(held)!=null&&player.isShiftKeyDown()){
                     var rune=RunicRune.byId(book.getOrCreateTag().getString("SelectedRunicRune"));
                     if(rune==null){player.displayClientMessage(Component.literal("Select a discovered rune with empty main hand"),false);return InteractionResult.CONSUME;}
-                    net.minecraft.world.item.ItemStack catalyst=net.minecraft.world.item.ItemStack.EMPTY;
-                    for(var sample:player.getInventory().items)if(sample.is(rune.catalyst)){catalyst=sample;break;}
-                    if(catalyst.isEmpty()){player.displayClientMessage(Component.literal("Missing engraving catalyst: "+rune.catalyst.getDescription().getString()),false);return InteractionResult.CONSUME;}
+                    int batch=RunicInscriptions.kind(held)==RunicAssembly.ARROW?held.getCount():1;
+                    int catalysts=0;
+                    for(var sample:player.getInventory().items)if(sample.is(rune.catalyst))catalysts+=sample.getCount();
+                    if(catalysts<batch){player.displayClientMessage(Component.literal("Missing engraving catalyst: "+rune.catalyst.getDescription().getString()),false);return InteractionResult.CONSUME;}
                     var engraved=held.copyWithCount(1);
                     String message=RunicInscriptions.engrave(engraved,book,rune,Math.max(1,tier));
                     if(message.startsWith("Inscribed dormant ")){
                         engraver.begin(held,engraved,rune.id.toUpperCase(java.util.Locale.ROOT),rune.element.color());
-                        catalyst.shrink(1);player.getInventory().setChanged();message="Engraving started";
+                        int remaining=batch;
+                        for(var sample:player.getInventory().items)if(sample.is(rune.catalyst)&&remaining>0){int take=Math.min(remaining,sample.getCount());sample.shrink(take);remaining-=take;}
+                        player.getInventory().setChanged();message="Engraving started";
                     }
                     player.displayClientMessage(Component.literal(message),false);return InteractionResult.CONSUME;
                 }

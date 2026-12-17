@@ -60,7 +60,9 @@ public enum RunicAssembly {
         ItemStack result=new ItemStack(ModItems.RUNIC_EQUIPMENT.get(this).get());
         CompoundTag data=new CompoundTag();
         for(var slot:slots){if(!parts.containsKey(slot.name))continue;var piece=parts.get(slot.name).copy();piece.setCount(1);data.put(slot.name,piece.save(new CompoundTag()));}
-        result.getOrCreateTag().put("Components",data);return result;
+        result.getOrCreateTag().put("Components",data);
+        if(this==ARROW)result.setCount(slots.stream().mapToInt(s->parts.get(s.name()).getCount()).min().orElse(1));
+        return result;
     }
     public List<Piece> pieces(ItemStack stack){
         List<Piece> result=new ArrayList<>();collect(stack,"",result);return result;

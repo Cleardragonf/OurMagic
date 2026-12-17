@@ -110,7 +110,8 @@ public final class AsuraStationEntity extends BlockEntity implements MagicEnergy
             RunicAssembly kind=null;
             for(var k:RunicAssembly.values())if(held.is(ModItems.RUNIC_EQUIPMENT.get(k).get())&&k.valid(held)){kind=k;break;}
             if(kind==null||kind==RunicAssembly.BLADE||kind==RunicAssembly.HILT)return "Requires complete fused equipment";
-            item=held.copyWithCount(1);held.shrink(1);sync();
+            int count=kind==RunicAssembly.ARROW?held.getCount():1;
+            item=held.copyWithCount(count);held.shrink(count);sync();
             return "Equipment placed; empty-hand right-click to begin awakening";
         }
         var f=validation.formation();

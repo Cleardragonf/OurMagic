@@ -35,7 +35,8 @@ public final class RuneEngraverEntity extends BlockEntity {
     // Caller has already validated the inscription on a copy and will consume its ingredients in the same server tick.
     void begin(ItemStack held,ItemStack engraved,String text,int tint){
         if(!(level instanceof ServerLevel server)||occupied()||held.isEmpty()||engraved.isEmpty())throw new IllegalStateException("Invalid engraving transaction");
-        equipment=engraved.copyWithCount(1);held.shrink(1);
+        int count=RunicInscriptions.kind(held)==RunicAssembly.ARROW?held.getCount():1;
+        equipment=engraved.copyWithCount(count);held.shrink(count);
         glyphText=text; color=tint&0xffffff; remaining=DURATION;visualStart=server.getGameTime();
         sync();
         server.playSound(null,worldPosition,SoundEvents.ENCHANTMENT_TABLE_USE,SoundSource.BLOCKS,.55f,1.25f);

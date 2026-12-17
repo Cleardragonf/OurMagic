@@ -50,7 +50,7 @@ public final class RunicAssemblyEntity extends BlockEntity {
         if(locked()||index<0||index>=kind.slots.size())return;
         var slot=kind.slots.get(index);
         if(stack.isEmpty())parts.remove(slot.name());
-        else if(slot.accepts(stack)){var copy=stack.copy();copy.setCount(1);parts.put(slot.name(),copy);}
+        else if(slot.accepts(stack)){var copy=stack.copy();copy.setCount(Math.min(copy.getCount(),kind==RunicAssembly.ARROW?copy.getMaxStackSize():1));parts.put(slot.name(),copy);}
         syncVisuals();
     }
     public boolean selectBlueprint(RunicAssembly next){
@@ -73,7 +73,11 @@ public final class RunicAssemblyEntity extends BlockEntity {
         if(!(level instanceof net.minecraft.server.level.ServerLevel server)||!fusing())return;
         if(--fusionRemaining==0){
             ItemStack result=preview();
-            if(!result.isEmpty()){parts.clear();output=result;fusionFeedback();}
+            if(!result.isEmpty()){
+                int count=result.getCount();
+                parts.values().forEach(s->s.shrink(count));parts.values().removeIf(ItemStack::isEmpty);
+                output=result;fusionFeedback();
+            }
             syncVisuals();return;
         }
         setChanged();
@@ -108,7 +112,8 @@ public final class RunicAssemblyEntity extends BlockEntity {
             return "Blueprint "+kind.id+" | Missing: "+kind.slots.stream().filter(s->!parts.containsKey(s.name())).map(RunicAssembly.Slot::name).toList();
         }
         for(var slot:kind.slots)if(!parts.containsKey(slot.name())&&slot.accepts(held)){
-            ItemStack piece=held.copy();piece.setCount(1);parts.put(slot.name(),piece);held.shrink(1);syncVisuals();return "Installed "+slot.name();
+            int count=kind==RunicAssembly.ARROW?held.getCount():1;
+            ItemStack piece=held.copyWithCount(count);parts.put(slot.name(),piece);held.shrink(count);syncVisuals();return "Installed "+slot.name();
         }
         return "No matching empty slot for "+kind.id;
     }
@@ -127,10 +132,10 @@ public final class RunicAssemblyEntity extends BlockEntity {
     private void readAssembly(CompoundTag tag){
         try{kind=RunicAssembly.valueOf(tag.getString("Blueprint"));}catch(IllegalArgumentException e){kind=RunicAssembly.BLADE;}
         parts.clear();var data=tag.getCompound("Parts");
-        for(var slot:kind.slots){var stack=ItemStack.of(data.getCompound(slot.name()));if(slot.accepts(stack)){stack.setCount(1);parts.put(slot.name(),stack);}}
+        for(var slot:kind.slots){var stack=ItemStack.of(data.getCompound(slot.name()));if(slot.accepts(stack)){stack.setCount(Math.min(stack.getCount(),kind==RunicAssembly.ARROW?stack.getMaxStackSize():1));parts.put(slot.name(),stack);}}
         output=ItemStack.of(tag.getCompound("Output"));
         fusionRemaining=Math.max(0,Math.min(FUSION_TICKS,tag.getInt("FusionRemaining")));
-        if(!output.isEmpty()){parts.clear();fusionRemaining=0;}
+        if(!output.isEmpty()){fusionRemaining=0;}
         else if(fusing()&&preview().isEmpty())fusionRemaining=0;
     }
     private void writeAssembly(CompoundTag tag){

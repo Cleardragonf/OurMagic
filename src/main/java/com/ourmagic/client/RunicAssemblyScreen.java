@@ -28,7 +28,7 @@ public final class RunicAssemblyScreen extends ResponsiveContainerScreen<RunicAs
     @Override protected void containerTick(){
         super.containerTick();boolean locked=menu.locked()||menu.hasComponents()||!menu.getCarried().isEmpty();
         for(int i=0;i<choices.size();i++){choices.get(i).visible=i/8==blueprintPage;choices.get(i).active=!locked&&i!=menu.kind().ordinal();}
-        if(assemble!=null)assemble.active=!menu.locked()&&!menu.preview().isEmpty();
+        if(assemble!=null){var preview=menu.preview();assemble.active=!menu.locked()&&!preview.isEmpty();assemble.setMessage(Component.literal(menu.kind()==RunicAssembly.ARROW&&!preview.isEmpty()?"Fuse "+preview.getCount():"Assemble"));}
     }
     @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my){
         ArcaneUi.frame(g,leftPos,topPos,imageWidth,imageHeight,0xFF7A45B5);
@@ -44,7 +44,7 @@ public final class RunicAssemblyScreen extends ResponsiveContainerScreen<RunicAs
             String name=label(def.name())+(def.optional()?"*":"");
             g.drawString(font,ArcaneUi.fit(font,name,91),slot.x+19,slot.y+4,filled?0xFFD8F5D4:def.optional()?0xFFBFA7D8:0xFFEBD6FF,false);
         }
-        g.drawString(font,"* Optional",105,202,0xFFBFA7D8,false);
+        g.drawString(font,menu.kind()==RunicAssembly.ARROW?"Batch inputs":"* Optional",105,202,0xFFBFA7D8,false);
         var preview=menu.preview();
         if(!preview.isEmpty()){
             g.renderItem(preview,12,202);

@@ -29,7 +29,7 @@ public final class RunicAssemblyMenu extends AbstractContainerMenu {
             @Override public ItemStack removeItem(int i,int count){
                 if(altar==null)return super.removeItem(i,count);
                 if(count<=0||altar.locked())return ItemStack.EMPTY;
-                ItemStack s=altar.component(i).copy();altar.setComponent(i,ItemStack.EMPTY);return s;
+                ItemStack s=altar.component(i).copy();ItemStack removed=s.split(count);altar.setComponent(i,s);return removed;
             }
             @Override public void setChanged(){if(altar!=null)altar.syncVisuals();else super.setChanged();}
         };
@@ -40,7 +40,7 @@ public final class RunicAssemblyMenu extends AbstractContainerMenu {
             addSlot(new Slot(componentInventory,i,105+(i%2)*115,34+(i/2)*21){
                 @Override public boolean isActive(){return index<kind().slots.size();}
                 @Override public boolean mayPlace(ItemStack s){return !locked()&&isActive()&&kind().slots.get(index).accepts(s);}
-                @Override public int getMaxStackSize(){return 1;}
+                @Override public int getMaxStackSize(){return kind()==RunicAssembly.ARROW?64:1;}
                 @Override public boolean mayPickup(Player p){return !locked()&&isActive();}
             });
         }

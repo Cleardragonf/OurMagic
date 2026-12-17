@@ -118,7 +118,19 @@ public final class RunicInscriptions {
             int missing=maxCharge(stack,type)-charge(stack,type);
             if(missing>0)result.merge(type,missing,Integer::sum);
         }
+        if(k==RunicAssembly.ARROW&&stack.getCount()>1)
+            result.replaceAll((type,cost)->Math.multiplyExact(cost,stack.getCount()));
         return result;
+    }
+    /** Remove only expired timers; active cooldowns and per-arrow charge remain part of stack identity. */
+    public static void pruneCooldowns(ItemStack stack,long now){
+        if(!stack.hasTag())return;
+        var d=data(stack);var times=d.getCompound("SpellCooldowns");
+        for(String key:new java.util.ArrayList<>(times.getAllKeys()))if(times.getLong(key)<=now)times.remove(key);
+        if(times.isEmpty()&&d.contains("SpellCooldowns"))d.remove("SpellCooldowns");
+        else if(!times.isEmpty())d.put("SpellCooldowns",times);
+        if(stack.getTag().contains(TAG))stack.getTag().put(TAG,d);
+        stack.getTag().remove("OurMagicArtifactPulse");
     }
     static void finishEmpowerment(ItemStack stack){
         if(!valid(stack))return;

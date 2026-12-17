@@ -18,6 +18,9 @@ public final class RunicCastingEntity extends BlockEntity implements IFluidHandl
     private ItemStack mold=ItemStack.EMPTY,output=ItemStack.EMPTY;
     private FluidStack liquid=FluidStack.EMPTY;
     private int cooling;
+    private int batch=1;
+    private boolean batchable(){var p=part();return !basin()&&p!=null&&(RunicRangedMaterials.isHead(p)||p==RunicPart.ARROW_NOCK||p==RunicPart.RUNIC_CHANNEL||p==RunicPart.RUNIC_FOCUS);}
+    private int batchSize(){return batchable()?batch:1;}
     public ItemStack renderMold(){return mold.copy();}
     public ItemStack renderOutput(){return output.copy();}
     public int renderAmount(){return liquid.getAmount();}
@@ -33,11 +36,11 @@ public final class RunicCastingEntity extends BlockEntity implements IFluidHandl
         tag.put("Mold",mold.save(new CompoundTag()));
         tag.put("Output",output.save(new CompoundTag()));
         tag.put("Liquid",liquid.writeToNBT(new CompoundTag()));
-        tag.putInt("Cooling",cooling);
+        tag.putInt("Cooling",cooling);tag.putInt("Batch",batch);
         return tag;
     }
     @Override public void handleUpdateTag(CompoundTag tag){
-        mold=ItemStack.of(tag.getCompound("Mold"));
+        mold=ItemStack.of(tag.getCompound("Mold"));batch=Math.max(1,Math.min(64,tag.getInt("Batch")));
         output=ItemStack.of(tag.getCompound("Output"));
         liquid=FluidStack.loadFluidStackFromNBT(tag.getCompound("Liquid"));
         cooling=Math.max(0,Math.min(40,tag.getInt("Cooling")));
@@ -49,7 +52,7 @@ public final class RunicCastingEntity extends BlockEntity implements IFluidHandl
     public RunicCastingEntity(BlockPos p,BlockState s){super(ModBlockEntities.RUNIC_CASTING.get(),p,s);}
     private boolean basin(){return getBlockState().is(ModBlocks.RUNIC_CASTING_BASIN.get());}
     private RunicPart part(){for(var p:RunicPart.values())if(mold.is(ModItems.RUNIC_MOLDS.get(p).get()))return p;return null;}
-    private int required(){var p=part();return basin()?1296:p==null?0:p.amount;}
+    private int required(){var p=part();return basin()?1296:p==null?0:p.amount*batchSize();}
     private static MoltenMetals metal(FluidStack f){for(var m:MoltenMetals.values())if(f.getFluid()==m.source.get())return m;return null;}
     @Override public <T> LazyOptional<T> getCapability(Capability<T> c,Direction side){
         return c==ForgeCapabilities.FLUID_HANDLER&&(side==null||side==Direction.UP)&&!isRemoved()?cap.cast():super.getCapability(c,side);
@@ -78,6 +81,7 @@ public final class RunicCastingEntity extends BlockEntity implements IFluidHandl
             var m=metal(liquid);
             if(m==null)return;
             output=basin()?new ItemStack(m.blockItem()):part().create(m);
+            output.setCount(batchSize());
             liquid=FluidStack.EMPTY;cooling=0;syncVisuals();
             if(level instanceof ServerLevel server){server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,worldPosition.getX()+.5,worldPosition.getY()+.9,worldPosition.getZ()+.5,8,.18,.08,.18,.015);server.playSound(null,worldPosition,net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH,net.minecraft.sounds.SoundSource.BLOCKS,.35f,1.5f);}
         }
@@ -93,11 +97,15 @@ public final class RunicCastingEntity extends BlockEntity implements IFluidHandl
                 setChanged();syncVisuals();return "Cast collected";
             }
             if(player.isShiftKeyDown()&&liquid.isEmpty()&&!mold.isEmpty()){
-                ItemStack result=mold;mold=ItemStack.EMPTY;
+                ItemStack result=mold;mold=ItemStack.EMPTY;batch=1;
                 if(!player.getInventory().add(result))player.drop(result,false);
                 setChanged();syncVisuals();return "Mold removed";
             }
-            return "Casting: "+liquid.getAmount()+"/"+required()+" mB | Cooling "+cooling+"/40";
+            return "Casting x"+batchSize()+": "+liquid.getAmount()+"/"+required()+" mB | Cooling "+cooling+"/40";
+        }
+        if(batchable()&&liquid.isEmpty()&&output.isEmpty()&&player.isShiftKeyDown()&&held.is(Items.STICK)){
+            batch=switch(batch){case 1->4;case 4->8;case 8->16;case 16->32;case 32->64;default->1;};
+            setChanged();syncVisuals();return "Casting batch: "+batch+" | "+required()+" mB";
         }
         if(!basin()&&mold.isEmpty()&&liquid.isEmpty()&&output.isEmpty()){
             for(var p:RunicPart.values())if(held.is(ModItems.RUNIC_MOLDS.get(p).get())){
@@ -107,6 +115,6 @@ public final class RunicCastingEntity extends BlockEntity implements IFluidHandl
         return "Collect output or remove empty mold first";
     }
     public void dropItems(){if(level!=null){Containers.dropItemStack(level,worldPosition.getX(),worldPosition.getY(),worldPosition.getZ(),mold);Containers.dropItemStack(level,worldPosition.getX(),worldPosition.getY(),worldPosition.getZ(),output);}}
-    @Override public void load(CompoundTag tag){super.load(tag);mold=ItemStack.of(tag.getCompound("Mold"));output=ItemStack.of(tag.getCompound("Output"));liquid=FluidStack.loadFluidStackFromNBT(tag.getCompound("Liquid"));cooling=Math.max(0,Math.min(39,tag.getInt("Cooling")));}
-    @Override protected void saveAdditional(CompoundTag tag){super.saveAdditional(tag);tag.put("Mold",mold.save(new CompoundTag()));tag.put("Output",output.save(new CompoundTag()));tag.put("Liquid",liquid.writeToNBT(new CompoundTag()));tag.putInt("Cooling",cooling);}
+    @Override public void load(CompoundTag tag){super.load(tag);mold=ItemStack.of(tag.getCompound("Mold"));batch=Math.max(1,Math.min(64,tag.getInt("Batch")));output=ItemStack.of(tag.getCompound("Output"));liquid=FluidStack.loadFluidStackFromNBT(tag.getCompound("Liquid"));cooling=Math.max(0,Math.min(39,tag.getInt("Cooling")));}
+    @Override protected void saveAdditional(CompoundTag tag){super.saveAdditional(tag);tag.put("Mold",mold.save(new CompoundTag()));tag.put("Output",output.save(new CompoundTag()));tag.put("Liquid",liquid.writeToNBT(new CompoundTag()));tag.putInt("Cooling",cooling);tag.putInt("Batch",batch);}
 }
