@@ -80,6 +80,50 @@ public final class RunicItemColors {
         return colorForSlot(kind, stack, paths[tint], 0x555555);
     }
 
+    /** Stable texture-atlas index, independent of enum declaration order. */
+    public static int materialIndex(RunicAssembly kind, ItemStack stack, String path) {
+        if (!kind.valid(stack)) return 25;
+        String id = null;
+        for (var piece : kind.pieces(stack))
+            if (piece.slot().equals(path)) { id = piece.metal().name().toLowerCase(java.util.Locale.ROOT); break; }
+        if (id == null) {
+            var fabric = kind.softParts(stack).get(path);
+            if (fabric != null) id = fabric.id;
+        }
+        return id == null ? 25 : materialIndex(id);
+    }
+
+    public static int materialIndex(String id) {
+        return switch(id) {
+            case "copper" -> 0;
+            case "gold" -> 1;
+            case "iron" -> 2;
+            case "bronze" -> 3;
+            case "arcanite" -> 4;
+            case "emberium" -> 5;
+            case "mithril" -> 6;
+            case "cowhide" -> 7;
+            case "polar_bear_fur" -> 8;
+            case "rabbit_fur" -> 9;
+            case "wolf_hide" -> 10;
+            case "goat_hide" -> 11;
+            case "spider_silk" -> 12;
+            case "hoglin_hide" -> 13;
+            case "strider_hide" -> 14;
+            case "phantom_membrane" -> 15;
+            case "frostweave" -> 16;
+            case "emberweave" -> 17;
+            case "stormsilk" -> 18;
+            case "voidcloth" -> 19;
+            case "arcanesilk" -> 20;
+            case "lifewoven" -> 21;
+            case "stonehide" -> 22;
+            case "tideweave" -> 23;
+            case "enderhide" -> 24;
+            default -> 25;
+        };
+    }
+
     public static int colorForSlot(RunicAssembly kind, ItemStack stack, String path, int absent) {
         if (!kind.valid(stack)) return 0xFFFFFF;
         for (var piece : kind.pieces(stack))

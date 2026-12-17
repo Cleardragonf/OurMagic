@@ -13,11 +13,12 @@ import java.util.*;
 
 /** Each plate follows its own vanilla animated limb, with independent material tint. */
 public final class RunicWornArmorModel extends HumanoidModel<LivingEntity> {
-    private record Region(String slot, String limb, ModelPart geometry) {}
+    private record Region(String slot, String limb, ModelPart[] geometry) {}
     private static final Map<RunicAssembly, RunicWornArmorModel> MODELS = new EnumMap<>(RunicAssembly.class);
     private final RunicAssembly kind;
     private final List<Region> regions = new ArrayList<>();
     private int[] colors;
+    private int[] materials;
 
     private RunicWornArmorModel(RunicAssembly kind) {
         super(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE, 0), 64, 64).bakeRoot());
@@ -91,9 +92,14 @@ public final class RunicWornArmorModel extends HumanoidModel<LivingEntity> {
     }
 
     private void box(String slot, String limb, float x,float y,float z,float w,float h,float d) {
-        MeshDefinition mesh = new MeshDefinition();
-        mesh.getRoot().addOrReplaceChild("plate", CubeListBuilder.create().texOffs(0,0).addBox(x,y,z,w,h,d), PartPose.ZERO);
-        regions.add(new Region(slot,limb,LayerDefinition.create(mesh,64,64).bakeRoot().getChild("plate")));
+        ModelPart[] variants = new ModelPart[26];
+        for(int i=0;i<variants.length;i++) {
+            MeshDefinition mesh = new MeshDefinition();
+            mesh.getRoot().addOrReplaceChild("plate", CubeListBuilder.create()
+                .texOffs((i%8)*64,(i/8)*64).addBox(x,y,z,w,h,d), PartPose.ZERO);
+            variants[i]=LayerDefinition.create(mesh,512,512).bakeRoot().getChild("plate");
+        }
+        regions.add(new Region(slot,limb,variants));
     }
 
     public static HumanoidModel<?> forStack(RunicAssembly kind, ItemStack stack, HumanoidModel<?> original) {
@@ -106,10 +112,13 @@ public final class RunicWornArmorModel extends HumanoidModel<LivingEntity> {
         model.rightLeg.copyFrom(original.rightLeg);
         model.young = original.young;
         model.colors = new int[model.regions.size()];
+        model.materials = new int[model.regions.size()];
         Map<String,Integer> palette = new HashMap<>();
+        Map<String,Integer> surfaces = new HashMap<>();
         for (int i=0;i<model.regions.size();i++) {
             String name=model.regions.get(i).slot();
             model.colors[i]=palette.computeIfAbsent(name,n->RunicItemColors.colorForSlot(kind,stack,n,-1));
+            model.materials[i]=surfaces.computeIfAbsent(name,n->RunicItemColors.materialIndex(kind,stack,n));
         }
         return model;
     }
@@ -139,7 +148,7 @@ public final class RunicWornArmorModel extends HumanoidModel<LivingEntity> {
                 else { pose.scale(0.5f,0.5f,0.5f); pose.translate(0,1.5f,0); }
             }
             limb(region.limb()).translateAndRotate(pose);
-            region.geometry().render(pose,vertices,light,overlay,
+            region.geometry()[materials[i]].render(pose,vertices,light,overlay,
                 red*((color>>16)&255)/255f,green*((color>>8)&255)/255f,blue*(color&255)/255f,alpha);
             pose.popPose();
         }

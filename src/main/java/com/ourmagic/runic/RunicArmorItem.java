@@ -22,7 +22,7 @@ public final class RunicArmorItem extends ArmorItem {
     }
     @Override public String getArmorTexture(ItemStack stack, net.minecraft.world.entity.Entity entity,
             EquipmentSlot slot, String type) {
-        return kind.valid(stack) ? "ourmagic:textures/models/armor/runic_neutral.png"
+        return kind.valid(stack) ? "ourmagic:textures/models/armor/runic_material_atlas.png"
             : "minecraft:textures/models/armor/iron_layer_" + (slot == EquipmentSlot.LEGS ? "2" : "1") + ".png";
     }
     @Override public boolean canApplyAtEnchantingTable(ItemStack stack,net.minecraft.world.item.enchantment.Enchantment enchantment){
