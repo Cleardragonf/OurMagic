@@ -108,6 +108,41 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         catalyst.shrink(1);setChanged();syncRender();
         return "Created "+recipe.amount+" mB "+recipe.output.name();
     }
+    public String repair(net.minecraft.server.level.ServerPlayer player,net.minecraft.world.item.ItemStack equipment){
+        if(!(level instanceof ServerLevel)||!equipment.isDamageableItem())return "Not repairable equipment";
+        var recovery=RunicRecovery.of(equipment);
+        if(recovery==null)return "Not valid fused equipment";
+        int damage=equipment.getDamageValue(),max=equipment.getMaxDamage();
+        if(damage<=0||max<=0)return "Equipment already at full durability";
+        var chamber=validatedChamber();
+        if(chamber==null||!enabled)return "Enable heating in a valid crucible";
+        if(temperature<recovery.temperature())return "Repair requires "+recovery.temperature()+" degrees";
+        var metals=recovery.repairMetals(damage,max);
+        var fabrics=recovery.repairFabrics(damage,max);
+        for(var entry:metals.entrySet())if(moltenAmount(entry.getKey())<entry.getValue())
+            return "Repair requires "+entry.getValue()+" mB "+entry.getKey().name();
+        var inventory=player.getInventory();
+        for(var material:fabrics){
+            int count=0;
+            for(var s:inventory.items)if(net.minecraft.world.item.ItemStack.isSameItemSameTags(s,material))count+=s.getCount();
+            if(count<material.getCount())return "Repair requires "+material.getCount()+" "+material.getHoverName().getString();
+        }
+        int volume=metals.values().stream().mapToInt(Integer::intValue).sum();
+        int fire=volume*2,arcane=Math.max(1,(volume+23)/24);
+        if(energy.extract(MagicEnergyType.FIRE,fire,true)!=fire||energy.extract(MagicEnergyType.ARCANE,arcane,true)!=arcane)
+            return "Insufficient Fire or Arcane ME for repair";
+        energy.extract(MagicEnergyType.FIRE,fire,false);energy.extract(MagicEnergyType.ARCANE,arcane,false);
+        metals.forEach((metal,amount)->molten[metal.ordinal()]-=amount);
+        for(var material:fabrics){
+            int left=material.getCount();
+            for(var s:inventory.items){
+                if(left<=0)break;
+                if(net.minecraft.world.item.ItemStack.isSameItemSameTags(s,material)){int take=Math.min(left,s.getCount());s.shrink(take);left-=take;}
+            }
+        }
+        equipment.setDamageValue(0);inventory.setChanged();setChanged();syncRender();
+        return "Equipment fully repaired; original composition preserved";
+    }
     public int totalMolten() { return java.util.Arrays.stream(molten).sum(); }
     public String moltenStatus() {
         StringBuilder b=new StringBuilder("Molten storage: "+totalMolten()+" mB");
@@ -116,7 +151,7 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         return b.append(" | Input: ").append(input.isEmpty()?"empty":input.getCount()+" "+input.getHoverName().getString()).append(" | Melt progress: ").append(progress).append("/40").toString();
     }
     public int insert(net.minecraft.world.item.ItemStack stack) {
-        if(!(level instanceof ServerLevel server)||MoltenMetals.recipe(stack.getItem())==null
+        if(!(level instanceof ServerLevel server)||(MoltenMetals.recipe(stack.getItem())==null&&RunicRecovery.of(stack)==null)
             ||!RunicForgePattern.validate(server,worldPosition).complete()) return 0;
         if(!input.isEmpty()&&!net.minecraft.world.item.ItemStack.isSameItemSameTags(input,stack)) return 0;
         int count=Math.min(stack.getCount(),stack.getMaxStackSize()-input.getCount());
@@ -129,6 +164,17 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
     }
     private void melt(RunicForgePattern.Chamber c) {
         if(input.isEmpty()) return;
+        var recovery=RunicRecovery.of(input);
+        if(recovery!=null){
+            if(temperature<recovery.temperature()||totalMolten()+recovery.volume()>c.capacityMb())return;
+            progress+=5;
+            if(progress>=40){
+                recovery.metals().forEach((metal,amount)->molten[metal.ordinal()]+=amount);
+                for(var fabric:recovery.fabrics())net.minecraft.world.Containers.dropItemStack(level,worldPosition.getX()+.5,worldPosition.getY()+1,worldPosition.getZ()+.5,fabric.copy());
+                input.shrink(1);progress=0;
+            }
+            setChanged();return;
+        }
         var recipe=MoltenMetals.recipe(input.getItem());
         if(recipe==null||temperature<recipe.metal().meltingPoint||totalMolten()+recipe.amount()>c.capacityMb()) return;
         progress+=5;

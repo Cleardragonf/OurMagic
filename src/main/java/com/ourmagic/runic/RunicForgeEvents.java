@@ -17,13 +17,16 @@ public final class RunicForgeEvents {
     public static void inspect(PlayerInteractEvent.RightClickBlock event) {
         if(event.getHand()!=InteractionHand.MAIN_HAND
             ||!event.getLevel().getBlockState(event.getPos()).is(ModBlocks.ARCANE_CRUCIBLE.get())) return;
-        boolean loading=MoltenMetals.recipe(event.getItemStack().getItem())!=null;
+        boolean fused=RunicRecovery.of(event.getItemStack())!=null;
+        boolean loading=fused||MoltenMetals.recipe(event.getItemStack().getItem())!=null;
         var alloy=RunicAlloy.forCatalyst(event.getItemStack().getItem());
         if(!loading&&alloy==null&&!event.getItemStack().isEmpty()) return;
         if(event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof ServerPlayer player) {
             var result=RunicForgePattern.validate(level,event.getPos());
             if(level.getBlockEntity(event.getPos()) instanceof ArcaneCrucibleEntity crucible) {
                 if(alloy!=null) player.sendSystemMessage(Component.literal(crucible.alloy(alloy,event.getItemStack())));
+                else if(fused&&player.isShiftKeyDown()&&event.getItemStack().isDamageableItem())
+                    player.sendSystemMessage(Component.literal(crucible.repair(player,event.getItemStack())));
                 else if(loading) {
                     if(player.isShiftKeyDown()) {
                         var returned=crucible.removeInput();

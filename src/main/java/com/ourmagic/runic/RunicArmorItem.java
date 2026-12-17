@@ -10,6 +10,11 @@ import java.util.*;
 public final class RunicArmorItem extends ArmorItem {
     private final RunicAssembly kind;
     public RunicArmorItem(RunicAssembly kind,Type type,Properties p){super(ArmorMaterials.IRON,type,p);this.kind=kind;}
+    @Override public boolean canApplyAtEnchantingTable(ItemStack stack,net.minecraft.world.item.enchantment.Enchantment enchantment){
+        return enchantment!=net.minecraft.world.item.enchantment.Enchantments.MENDING&&super.canApplyAtEnchantingTable(stack,enchantment);
+    }
+    @Override public boolean isValidRepairItem(ItemStack stack,ItemStack ingredient){return false;}
+    @Override public boolean isRepairable(ItemStack stack){return false;}
     @Override public int getMaxDamage(ItemStack stack){return RunicEquipmentStats.of(kind,stack).durability();}
     @Override public Multimap<Attribute,AttributeModifier> getAttributeModifiers(EquipmentSlot slot,ItemStack stack){
         if(slot!=getEquipmentSlot()||!kind.valid(stack))return ImmutableMultimap.of();
