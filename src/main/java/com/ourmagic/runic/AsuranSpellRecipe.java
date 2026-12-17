@@ -26,20 +26,32 @@ public record AsuranSpellRecipe(String recipe, RunicSpellBindings.Trigger trigge
             var payloads=SpellRegistry.payloadParts(fields[0]);var shape=SpellRegistry.shapeKey(fields[0]);
             if(payloads.isEmpty()||!PAYLOADS.containsAll(payloads)||!SHAPES.contains(shape)||!SpellRegistry.isValidRecipe(fields[0]))return Optional.empty();
             if(shape.equals("items_self_aoe")&&trigger!=RunicSpellBindings.Trigger.MINE)return Optional.empty();
-            if((shape.equals("target")||shape.equals("target_aoe")||shape.equals("ally_target_aoe"))&&trigger!=RunicSpellBindings.Trigger.HIT&&trigger!=RunicSpellBindings.Trigger.BLOCK&&trigger!=RunicSpellBindings.Trigger.HURT)return Optional.empty();
+            if((shape.equals("target")||shape.equals("target_aoe")||shape.equals("ally_target_aoe"))&&trigger!=RunicSpellBindings.Trigger.HIT&&trigger!=RunicSpellBindings.Trigger.BLOCK&&trigger!=RunicSpellBindings.Trigger.HURT&&trigger!=RunicSpellBindings.Trigger.ENTITY_HIT&&trigger!=RunicSpellBindings.Trigger.IMPACT&&!(trigger==RunicSpellBindings.Trigger.FLIGHT&&shape.equals("target_aoe"))&&!(trigger==RunicSpellBindings.Trigger.BLOCK_HIT&&shape.equals("target_aoe")))return Optional.empty();
+            if(!rangedShape(trigger,shape,payloads))return Optional.empty();
             if(trigger==RunicSpellBindings.Trigger.CONDITION&&(condition.kind()==AsuranCondition.Kind.ALWAYS||!shape.equals("self")))return Optional.empty();
             if(trigger==RunicSpellBindings.Trigger.CONDITION&&!Set.of("heal","regenerate","fireguard","bubble","fortify","cleanse","agility","fallguard","blastguard").containsAll(payloads))return Optional.empty();
             if(shape.equals("block")){
                 if(!payloads.equals(List.of("frost")))return Optional.empty();
-                if(trigger!=RunicSpellBindings.Trigger.MOVE&&trigger!=RunicSpellBindings.Trigger.FALL&&trigger!=RunicSpellBindings.Trigger.MINE&&trigger!=RunicSpellBindings.Trigger.CONTACT)return Optional.empty();
+                if(trigger!=RunicSpellBindings.Trigger.MOVE&&trigger!=RunicSpellBindings.Trigger.FALL&&trigger!=RunicSpellBindings.Trigger.MINE&&trigger!=RunicSpellBindings.Trigger.CONTACT&&trigger!=RunicSpellBindings.Trigger.IMPACT&&trigger!=RunicSpellBindings.Trigger.BLOCK_HIT)return Optional.empty();
             }else if(trigger==RunicSpellBindings.Trigger.MOVE||trigger==RunicSpellBindings.Trigger.CONTACT)return Optional.empty();
             return Optional.of(new AsuranSpellRecipe(fields[0],trigger,element,condition));
         }catch(IllegalArgumentException e){return Optional.empty();}
     }
+    // Ranged spells are intentionally limited to audited origins. No implicit look-ray targeting.
+    private static boolean rangedShape(RunicSpellBindings.Trigger trigger,String shape,List<String> payloads){
+        return switch(trigger){
+            case DRAW,RELEASE -> shape.equals("self")&&Set.of("heal","regenerate","fireguard","bubble","fortify","cleanse","agility","fallguard","blastguard").containsAll(payloads);
+            case FLIGHT -> shape.equals("target_aoe")&&Set.of("fire","frost","bind","blind","stun","push").containsAll(payloads);
+            case ENTITY_HIT -> shape.equals("target")||shape.equals("target_aoe")||shape.equals("ally_target_aoe");
+            case BLOCK_HIT -> shape.equals("block")||shape.equals("target_aoe");
+            case IMPACT -> shape.equals("target")||shape.equals("target_aoe")||shape.equals("ally_target_aoe")||shape.equals("block");
+            default -> true;
+        };
+    }
     public String key(){return recipe+" "+trigger.name().toLowerCase(Locale.ROOT)+" "+element.name().toLowerCase(Locale.ROOT)+condition.suffix();}
     public String text(){
         String prefix=switch(element){case FIRE->"PHEYEER";case WATER->"VAEL";case EARTH->"THARUN";case STORM->"SYRAETH";case LIFE->"VYRA";case DARK->"NOXAR";default->"AETHYR";};
-        String when=switch(trigger){case HIT->"VARTH";case BLOCK->"KAEL";case HURT->"RHAEN";case FALL->"FALRA";case MINE->"THARAK";case MOVE->"RAEVAN";case CONTACT->"TOVRA";case CONDITION->"DRAKEL";};
+        String when=switch(trigger){case HIT->"VARTH";case BLOCK->"KAEL";case HURT->"RHAEN";case FALL->"FALRA";case MINE->"THARAK";case MOVE->"RAEVAN";case CONTACT->"TOVRA";case CONDITION->"DRAKEL";case DRAW->"TALREN";case RELEASE->"VELTHAR";case FLIGHT->"AELRA";case IMPACT->"KORVA";case ENTITY_HIT->"TAER KORVA";case BLOCK_HIT->"KARN KORVA";};
         String energy=String.join(" EN ",RunicEnergyProfile.elements(this).stream().map(AsuranSpellRecipe::elementWord).toList());
         return energy+" "+String.join(" EN ",SpellRegistry.payloadParts(recipe).stream().map(WORDS::get).toList())+" "+WORDS.get(SpellRegistry.shapeKey(recipe))+" "+when+condition.glyphs();
     }
@@ -52,6 +64,8 @@ public record AsuranSpellRecipe(String recipe, RunicSpellBindings.Trigger trigge
     public boolean accepts(RunicAssembly k){
         if(k==null)return false;
         return switch(trigger){
+            case DRAW,RELEASE->k==RunicAssembly.BOW;
+            case FLIGHT,IMPACT,ENTITY_HIT,BLOCK_HIT->k==RunicAssembly.ARROW;
             case HIT->k.weapon();
             case BLOCK->k==RunicAssembly.SHIELD;
             case HURT->k==RunicAssembly.HELMET||k==RunicAssembly.CHESTPLATE||k==RunicAssembly.LEGGINGS||k==RunicAssembly.BOOTS;
@@ -64,7 +78,7 @@ public record AsuranSpellRecipe(String recipe, RunicSpellBindings.Trigger trigge
         };
     }
     public boolean supports(ItemStack stack){
-        var kind=RunicInscriptions.kind(stack);if(!accepts(kind))return false;
+        var kind=RunicInscriptions.kind(stack);if(!accepts(kind)||!rangedShape(trigger,SpellRegistry.shapeKey(recipe),SpellRegistry.payloadParts(recipe)))return false;
         var stats=RunicEquipmentStats.of(kind,stack);
         return stats.capacity()>=capacity()&&stats.conductivity()>=Math.min(10,4+SpellRegistry.payloadParts(recipe).size()+ (SpellRegistry.shapeKey(recipe).contains("aoe")?1:0));
     }

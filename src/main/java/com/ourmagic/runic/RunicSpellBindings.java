@@ -12,7 +12,7 @@ import java.util.*;
 /** Equipment chooses an explicit event target. Only audited existing recipes are admitted. */
 public final class RunicSpellBindings {
     private RunicSpellBindings(){}
-    public enum Trigger { HIT, BLOCK, HURT, FALL, MOVE, MINE, CONTACT, CONDITION }
+    public enum Trigger { HIT, BLOCK, HURT, FALL, MOVE, MINE, CONTACT, CONDITION, DRAW, RELEASE, FLIGHT, IMPACT, ENTITY_HIT, BLOCK_HIT }
     public record Binding(String recipe,Trigger trigger,int minimumConductivity){}
     public static Binding resolve(AsuranLanguage.Expression e,RunicAssembly kind){
         if(e==null||kind==null)return null;

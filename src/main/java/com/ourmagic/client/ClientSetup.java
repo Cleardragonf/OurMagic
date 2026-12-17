@@ -29,6 +29,9 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            var bow=ModItems.RUNIC_EQUIPMENT.get(com.ourmagic.runic.RunicAssembly.BOW).get();
+            net.minecraft.client.renderer.item.ItemProperties.register(bow,new net.minecraft.resources.ResourceLocation("pulling"),(stack,level,entity,seed)->entity!=null&&entity.isUsingItem()&&entity.getUseItem()==stack?1f:0f);
+            net.minecraft.client.renderer.item.ItemProperties.register(bow,new net.minecraft.resources.ResourceLocation("pull"),(stack,level,entity,seed)->entity!=null&&entity.isUsingItem()&&entity.getUseItem()==stack?(stack.getUseDuration()-entity.getUseItemRemainingTicks())/20f:0f);
             net.minecraft.client.renderer.item.ItemProperties.register(ModItems.RUNIC_EQUIPMENT.get(com.ourmagic.runic.RunicAssembly.SHIELD).get(),
                 new net.minecraft.resources.ResourceLocation("blocking"),
                 (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0f : 0.0f);
@@ -78,6 +81,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.WARLOCK.get(), WarlockRenderer::new);
+        event.registerEntityRenderer(ModEntities.RUNIC_ARROW.get(), RunicArrowRenderer::new);
     }
     @SubscribeEvent
     public static void registerParticleProviders(RegisterParticleProvidersEvent event) {

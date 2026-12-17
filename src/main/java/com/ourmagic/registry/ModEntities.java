@@ -18,6 +18,11 @@ public final class ModEntities {
                     .clientTrackingRange(8)
                     .build(OurMagic.MOD_ID + ":warlock"));
 
+    public static final RegistryObject<EntityType<com.ourmagic.runic.RunicArrowEntity>> RUNIC_ARROW = ENTITIES.register("runic_arrow",
+            () -> EntityType.Builder.<com.ourmagic.runic.RunicArrowEntity>of(com.ourmagic.runic.RunicArrowEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20)
+                    .build(OurMagic.MOD_ID + ":runic_arrow"));
+
     private ModEntities() {
     }
 
