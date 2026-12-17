@@ -65,6 +65,14 @@ final class MultiblockCuboidRenderer {
             return;
         }
 
+        renderMembers(visibleBlocks,origin,texture,poseStack,buffer,packedLight,packedOverlay,red,green,blue);
+    }
+
+    /** Shared world and guidebook mesh; no fake world or block entities required. */
+    static void renderMembers(Set<Long> visibleBlocks, BlockPos origin, ResourceLocation texture, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, float red,float green,float blue){
+        VertexConsumer consumer=buffer.getBuffer(RenderType.entityCutout(texture));
+        Matrix4f matrix=poseStack.last().pose();
+        Matrix3f normal=poseStack.last().normal();
         Map<FaceLayer, Set<Cell>> layers = new HashMap<>();
         for (long blockKey : visibleBlocks) {
             BlockPos blockPos = BlockPos.of(blockKey);
