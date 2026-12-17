@@ -307,14 +307,15 @@ public final class WorldRituals extends SavedData {
         if(creation){
             if(!plain(c.offerings.get(0).portion(2),Items.NETHER_STAR,1)||!plain(c.offerings.get(4).portion(2),Items.AMETHYST_SHARD,1))
                 return rejected(player,"Realm Creation requires the star in position 1 and amethyst in position 5.");
-            for(int slot=0;slot<c.offerings.size();slot++)if(slot!=0&&slot!=4&&!c.offerings.get(slot).isEmpty())
-                return rejected(player,"All other offering positions must be empty.");
+            RealmProfile profile;
+            try{profile=RealmProfile.fromOfferings(c.offerings);}
+            catch(IllegalArgumentException invalid){return rejected(player,invalid.getMessage());}
             var eyes=level.getEntitiesOfClass(ItemEntity.class,new net.minecraft.world.phys.AABB(c.center).inflate(.35),
                 e->e.isAlive()&&e.getItem().is(Items.ENDER_EYE)&&!e.getItem().isEmpty());
             if(eyes.isEmpty())return rejected(player,"Throw an Eye of Ender into the center.");
             ServerLevel created;
             level.sendParticles(ParticleTypes.REVERSE_PORTAL,c.center.getX()+.5,c.center.getY()+1,c.center.getZ()+.5,180,2,1.5,2,.25);
-            try{created=RealmCreation.create(level);}
+            try{created=RealmCreation.create(level,profile);}
             catch(RuntimeException failure){OurMagic.LOGGER.error("Realm creation failed",failure);return rejected(player,"Realm creation failed; offerings retained.");}
             if(created==null||level.getServer().getLevel(created.dimension())!=created)
                 return rejected(player,"Realm registration failed; offerings retained.");
@@ -325,6 +326,7 @@ public final class WorldRituals extends SavedData {
             }
             com.ourmagic.magic.GrimoireRealms.recordPortal(player,created.dimension().location(),created.getSharedSpawnPos(),true);
             player.sendSystemMessage(Component.literal("Realm created: "+created.dimension().location()));
+            player.sendSystemMessage(Component.literal("Realm properties: "+profile.description()));
         } else if(summon) {
             ItemStack essence=c.offerings.get(0).portion(2);
             EntityType<? extends Mob> type=null;
@@ -379,7 +381,7 @@ public final class WorldRituals extends SavedData {
                     return rejected(player,"Realm: north eye of ender, next diamond, next amethyst; other slots empty.");
                 ResourceKey<Level> realm=ResourceKey.create(Registries.DIMENSION,new ResourceLocation(OurMagic.MOD_ID,"arcane_realm"));
                 String selected=com.ourmagic.magic.GrimoireRealms.selected(com.ourmagic.magic.GrimoireKnowledge.researchBook(player));
-                ResourceKey<Level> target=level.dimension().equals(realm)?Level.OVERWORLD:realm;
+                ResourceKey<Level> target=level.dimension().equals(realm)||RealmCreation.isRealm(level.dimension().location())?Level.OVERWORLD:realm;
                 if(!selected.isEmpty()){
                     var id=ResourceLocation.tryParse(selected);
                     if(id==null)return rejected(player,"Select a valid realm address.");
