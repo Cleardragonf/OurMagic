@@ -31,7 +31,7 @@ public enum RunicRune {
     public boolean accepts(RunicAssembly kind){
         if(kind==RunicAssembly.BLADE||kind==RunicAssembly.HILT)return false;
         return switch(category){
-            case "weapon" -> kind.weapon();
+            case "weapon" -> kind.weapon()||kind==RunicAssembly.ARROW||kind==RunicAssembly.BOW;
             case "tool" -> kind.tool();
             case "defense" -> kind==RunicAssembly.SHIELD||kind==RunicAssembly.HELMET||kind==RunicAssembly.CHESTPLATE||kind==RunicAssembly.LEGGINGS||kind==RunicAssembly.BOOTS;
             default -> true;

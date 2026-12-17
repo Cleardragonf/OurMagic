@@ -5,7 +5,10 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 public final class RunicBowItem extends BowItem {
     public RunicBowItem(Properties properties){super(properties);}
-    @Override public int getMaxDamage(ItemStack stack){return RunicEquipmentStats.of(RunicAssembly.BOW,stack).durability();}
+    @Override public int getMaxDamage(ItemStack stack){return RunicRangedStats.bow(stack).durability();}
+    @Override public boolean isRepairable(ItemStack stack){return false;}
+    @Override public boolean isValidRepairItem(ItemStack stack,ItemStack ingredient){return false;}
+    @Override public boolean canApplyAtEnchantingTable(ItemStack stack,net.minecraft.world.item.enchantment.Enchantment enchantment){return enchantment!=net.minecraft.world.item.enchantment.Enchantments.MENDING&&super.canApplyAtEnchantingTable(stack,enchantment);}
     @Override public void onUseTick(Level level,net.minecraft.world.entity.LivingEntity entity,ItemStack stack,int remaining){
         if(entity instanceof net.minecraft.server.level.ServerPlayer owner&&remaining%10==0)
             RunicSpellBindings.activate(owner,stack,RunicSpellBindings.Trigger.DRAW,com.ourmagic.magic.spell.shapes.SpellTarget.living(owner));
@@ -20,13 +23,14 @@ public final class RunicBowItem extends BowItem {
         if(draw<0)return;
         if(ammo.isEmpty()){if(!creative&&!infinity)return;ammo=new ItemStack(Items.ARROW);}
         if(ammo.getItem() instanceof RunicArrowItem&&!RunicAssembly.ARROW.valid(ammo))return;
-        float power=getPowerForTime(draw);
+        var stats=RunicRangedStats.bow(bow);
+        float power=RunicRangedStats.power(draw,stats.drawTicks());
         if(power<.1f)return;
         boolean free=creative||(ammo.getItem() instanceof ArrowItem item&&item.isInfinite(ammo,bow,player));
         if(level instanceof net.minecraft.server.level.ServerLevel server){
             ArrowItem item=ammo.getItem() instanceof ArrowItem a?a:(ArrowItem)Items.ARROW;
             var arrow=customArrow(item.createArrow(level,ammo,player));
-            arrow.shootFromRotation(player,player.getXRot(),player.getYRot(),0,power*3f,1f);
+            arrow.shootFromRotation(player,player.getXRot(),player.getYRot(),0,power*3f*stats.speed(),stats.spread());
             if(power==1)arrow.setCritArrow(true);
             int strength=net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.POWER_ARROWS,bow);
             if(strength>0)arrow.setBaseDamage(arrow.getBaseDamage()+strength*.5+.5);
@@ -45,6 +49,7 @@ public final class RunicBowItem extends BowItem {
     }
     @Override public void appendHoverText(ItemStack stack,Level level,List<Component> lines,TooltipFlag flag){
         RunicEquipmentItem.tooltip(RunicAssembly.BOW,stack,lines);
+        if(RunicAssembly.BOW.valid(stack)){var s=RunicRangedStats.bow(stack);lines.add(Component.literal(String.format(java.util.Locale.ROOT,"Draw: %.2fs | Velocity: %.0f%% | Spread: %.0f%%",s.drawTicks()/20f,s.speed()*100,s.spread()*100)));}
     }
     @Override public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level,net.minecraft.world.entity.player.Player player,net.minecraft.world.InteractionHand hand){
         if(!RunicAssembly.BOW.valid(player.getItemInHand(hand)))return net.minecraft.world.InteractionResultHolder.fail(player.getItemInHand(hand));

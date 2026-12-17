@@ -15,5 +15,6 @@ public final class RunicArrowItem extends ArrowItem {
     @Override public boolean isInfinite(ItemStack stack,ItemStack bow,Player player){return false;}
     @Override public void appendHoverText(ItemStack stack,Level level,List<Component> lines,TooltipFlag flag){
         RunicEquipmentItem.tooltip(RunicAssembly.ARROW,stack,lines);
+        if(RunicAssembly.ARROW.valid(stack)){var s=RunicRangedStats.arrow(stack);lines.add(Component.literal(String.format(java.util.Locale.ROOT,"Velocity: %.0f%% | Spread: %.0f%% | Damage: %.0f%%",s.speed()*100,s.spread()*100,s.damage()*100)));}
     }
 }

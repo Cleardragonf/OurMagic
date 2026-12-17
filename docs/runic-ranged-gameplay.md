@@ -1,0 +1,7 @@
+# VI-F.8 initial gameplay balancing
+
+Bow draw duration, speed, spread and durability depend on reinforcement/riser weight and stability, limb material balance and string fiber. Arrow velocity, spread, damage and gravity depend on shaft, fletching and head material. These are provisional Minecraft game balance coefficients, not physical measurements. The six head profiles have damage modifiers; blunt/barbed/crescent add short status effects. Bodkin does not bypass armor. SURGE spends 40 stored storm ME for one modest flight boost, FLAME spends 30 stored fire ME on a living hit. Both use the existing engraving/empowerment pipeline. No player mana.
+
+Conservative ammunition guard: only survival-player bow shots are intended to return enchanted ammunition; creative and crossbow shots are excluded from charge activation and recovery by the projectile flag. Legacy saved arrows without the flag are nonrecoverable. Crossbow loading/multishot needs a dedicated transaction audit before support. Guidance, bow-side projectile runes, and full gameplay validation remain pending. No Forge build or in-game tests were run.
+
+Manual checks: compare all draw durations and model poses; check identical vs mixed limbs; shoot ordinary/runic bows and arrows; verify survival pickup and creative/crossbow no pickup; verify surge spends once across reload, flame spends only on living impact, depleted charge does not activate; inspect head status effects and durability.
