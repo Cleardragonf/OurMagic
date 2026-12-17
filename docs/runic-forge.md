@@ -33,3 +33,6 @@ receiver, actual molten fluids and smelting, then drain/faucet/casting behavior.
 
 Test minimum and maximum sizes, non-square footprint, incomplete walls, missing
 floor/heater, extra controllers, blocked interior, unloaded chunks, and animation.
+
+## II-B: magical heating
+Link an Arcane accumulator, battery or relay to the Arcane Crucible controller using the existing Magic Linker (source first, controller second). Only Arcane ME is accepted, up to 50,000. Sneak-right-click with an empty main hand to toggle heating; normal empty-hand right-click reports heat and stored energy. A complete chamber is required. The controller checks validity every second and disables heat if invalid. Every five ticks, heating consumes 5 + floor(volume/4) + 4*heaters ME and increases heat by up to 40 degrees. Maximum temperature is min(3500, 800 + 200*heaters + 150*stabilizers). Without energy or when disabled, heat falls by six degrees per five ticks to ambient 20. Heat, energy and enabled state persist in NBT. These are provisional gameplay values. Actual fluids and ore processing remain unimplemented. Test link simulation, energy conservation, heat loss, save/reload and structure invalidation.

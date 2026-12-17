@@ -19,6 +19,10 @@ public final class RunicForgeEvents {
             ||!event.getLevel().getBlockState(event.getPos()).is(ModBlocks.ARCANE_CRUCIBLE.get())) return;
         if(event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof ServerPlayer player) {
             var result=RunicForgePattern.validate(level,event.getPos());
+            if(level.getBlockEntity(event.getPos()) instanceof ArcaneCrucibleEntity crucible) {
+                if(player.isShiftKeyDown()) crucible.toggleHeating();
+                player.sendSystemMessage(Component.literal(crucible.status()));
+            }
             if(!result.complete()) player.sendSystemMessage(Component.literal("Arcane Crucible: "+result.error()));
             else {
                 var c=result.chamber();

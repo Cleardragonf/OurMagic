@@ -171,7 +171,7 @@ public final class ModBlocks {
     public static final RegistryObject<Block> RUNE_FORGE_CORE = BLOCKS.register("rune_forge_core",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 10)));
     public static final RegistryObject<Block> ARCANE_CRUCIBLE = BLOCKS.register("arcane_crucible",
-            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 7)));
+            () -> new com.ourmagic.runic.ArcaneCrucibleBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 7)));
     public static final RegistryObject<Block> RUNIC_CASTING_BASIN = BLOCKS.register("runic_casting_basin",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 3)));
     public static final RegistryObject<Block> RUNIC_ASSEMBLY_ALTAR = BLOCKS.register("runic_assembly_altar",

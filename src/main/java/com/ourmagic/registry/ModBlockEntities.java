@@ -55,6 +55,9 @@ public final class ModBlockEntities {
 
     public static final RegistryObject<BlockEntityType<com.ourmagic.block.entity.ArcaneBookshelfEntity>> ARCANE_BOOKSHELF = BLOCK_ENTITIES.register("arcane_bookshelf", () -> BlockEntityType.Builder.of(com.ourmagic.block.entity.ArcaneBookshelfEntity::new, ModBlocks.ARCANE_BOOKSHELF.get(), ModBlocks.SPRUCE_ARCANE_BOOKSHELF.get(), ModBlocks.BIRCH_ARCANE_BOOKSHELF.get(), ModBlocks.JUNGLE_ARCANE_BOOKSHELF.get(), ModBlocks.ACACIA_ARCANE_BOOKSHELF.get(), ModBlocks.DARK_OAK_ARCANE_BOOKSHELF.get(), ModBlocks.MANGROVE_ARCANE_BOOKSHELF.get(), ModBlocks.CHERRY_ARCANE_BOOKSHELF.get(), ModBlocks.BAMBOO_ARCANE_BOOKSHELF.get(), ModBlocks.CRIMSON_ARCANE_BOOKSHELF.get(), ModBlocks.WARPED_ARCANE_BOOKSHELF.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<com.ourmagic.runic.ArcaneCrucibleEntity>> ARCANE_CRUCIBLE = BLOCK_ENTITIES.register("arcane_crucible",
+            () -> BlockEntityType.Builder.of(com.ourmagic.runic.ArcaneCrucibleEntity::new, ModBlocks.ARCANE_CRUCIBLE.get()).build(null));
+
     private ModBlockEntities() {
     }
 
