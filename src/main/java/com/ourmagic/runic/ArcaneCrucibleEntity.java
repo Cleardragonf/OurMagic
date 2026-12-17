@@ -21,6 +21,43 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
     private int temperature = AMBIENT;
     private boolean enabled;
     private RunicForgePattern.Validation validation;
+    private RunicForgePattern.Chamber renderChamber;
+    private int[] lastSyncedMolten = new int[0];
+    public RunicForgePattern.Chamber renderChamber() { return renderChamber; }
+    public int moltenAmount(MoltenMetals metal) { return molten[metal.ordinal()]; }
+    private void syncRender() {
+        if (!(level instanceof ServerLevel server)) return;
+        var next = validation != null && validation.complete() ? validation.chamber() : null;
+        if (!java.util.Objects.equals(next,renderChamber)
+                || !java.util.Arrays.equals(lastSyncedMolten,molten)) {
+            renderChamber=next;
+            lastSyncedMolten=molten.clone();
+            server.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);
+        }
+    }
+    @Override public CompoundTag getUpdateTag() {
+        CompoundTag tag=new CompoundTag();
+        tag.putIntArray("MoltenMetals",molten);
+        if(renderChamber!=null) {
+            tag.putLong("RenderMin",renderChamber.min().asLong());
+            tag.putLong("RenderMax",renderChamber.max().asLong());
+        }
+        return tag;
+    }
+    @Override public void handleUpdateTag(CompoundTag tag) {
+        int[] amounts=tag.getIntArray("MoltenMetals");
+        for(int i=0;i<molten.length;i++) molten[i]=i<amounts.length?Math.max(0,Math.min(512000,amounts[i])):0;
+        renderChamber=tag.contains("RenderMin")&&tag.contains("RenderMax")
+            ? new RunicForgePattern.Chamber(BlockPos.of(tag.getLong("RenderMin")),BlockPos.of(tag.getLong("RenderMax")),0,0,0):null;
+    }
+    @Override public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+    @Override public net.minecraft.world.phys.AABB getRenderBoundingBox() {
+        if(renderChamber==null) return new net.minecraft.world.phys.AABB(worldPosition);
+        return new net.minecraft.world.phys.AABB(renderChamber.min(),renderChamber.max().offset(1,1,1))
+            .minmax(new net.minecraft.world.phys.AABB(worldPosition));
+    }
     public ArcaneCrucibleEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ARCANE_CRUCIBLE.get(),pos,state);
     }
@@ -75,6 +112,7 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         if (!(level instanceof ServerLevel server)) return;
         if (validation==null || server.getGameTime()%20==0)
             validation=RunicForgePattern.validate(server,worldPosition);
+        syncRender();
         if (server.getGameTime()%5!=0) return;
         int old=temperature;
         boolean wasEnabled=enabled;
@@ -105,6 +143,7 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         }
         if(!heated) temperature=Math.max(AMBIENT,temperature-6);
         if(old!=temperature||wasEnabled!=enabled) setChanged();
+        syncRender();
     }
     @Override public void load(CompoundTag tag) {
         super.load(tag);
