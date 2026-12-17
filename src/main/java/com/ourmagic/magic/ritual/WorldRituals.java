@@ -318,7 +318,7 @@ public final class WorldRituals extends SavedData {
             catch(RuntimeException failure){OurMagic.LOGGER.error("Realm creation failed",failure);return rejected(player,"Realm creation failed; offerings retained.");}
             if(created==null||level.getServer().getLevel(created.dimension())!=created)
                 return rejected(player,"Realm registration failed; offerings retained.");
-            var eye=eyes.get(0);eye.getItem().shrink(1);if(eye.getItem().isEmpty())eye.discard();
+            var offeredEye=eyes.get(0);offeredEye.getItem().shrink(1);if(offeredEye.getItem().isEmpty())offeredEye.discard();
             for(int n=0;n<120;n++){
                 double angle=n*Math.PI*2/120;
                 level.sendParticles(new DustParticleOptions(new Vector3f(.1f,1f,.2f),1.5f),c.center.getX()+.5+Math.cos(angle)*c.design.radius,c.center.getY()+.15,c.center.getZ()+.5+Math.sin(angle)*c.design.radius,1,0,0,0,0);
