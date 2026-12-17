@@ -344,26 +344,26 @@ final class GuideBookContent {
             ), Visual.RECIPE, "runic_chalk"),
             new Page("Transmutation", "Reusable equivalent exchange", List.of(
                     "North slot: one plain output sample. Remaining three slots: up to 16384 matching items per input rune with sufficient total value.",
-                    "Cast TRANSMUTE + Block at the center floor block. The sample remains; inputs become the output.",
+                    "Cast Ritual + Point anywhere inside the circle. The sample remains; inputs become the output.",
                     "TV: copper/amethyst 16, iron 32, gold 64, emerald 256, diamond 512. Copper, iron, gold and diamond blocks count as nine units.",
                     "Output rounds down. Mana = spell cost + one MP per 64 TV (rounded up). If mana is insufficient, the ritual drains health down to half a heart. All input offerings are consumed even if power runs out. Only funded output materializes; excess dissipates. Maximum 16384 output items per cast."
             ), Visual.RITUAL_MAP),
             new Page("Summoning", "One successful use", List.of(
                     "North: one bone (skeleton), rotten flesh (zombie), leather (wolf), or iron block (iron golem).",
                     "East: amethyst shard. South: glowstone dust. West: paper. One of each.",
-                    "Aim at the center and cast Summon Undead, Beast, Guardian or Random + Point, matching the essence.",
+                    "Cast Ritual + Point inside the circle; the essence determines the creature.",
                     "The creature lasts 30 seconds. The circle and offerings are consumed on success."
             ), Visual.RITUAL_MAP),
             new Page("Location Portal", "Reusable travel", List.of(
                     "First (north) slot: one lodestone-bound compass in the current dimension.",
                     "Next clockwise: ender pearl, then amethyst shard. Leave other slots empty.",
-                    "Aim at the center and cast WARP + Self. Destination lodestone must be loaded with safe adjacent space.",
-                    "The compass remains; the pearl and shard are consumed. This is direct travel, not a standing portal."
+                    "Cast Ritual + Point inside the circle. Destination lodestone must be loaded with safe adjacent space.",
+                    "The compass remains; the pearl and shard are consumed. The spell opens a sustained portal."
             )),
             new Page("Realm Creation", "Create your own dimension", List.of(
                     "Draw the Realm Creation design. Put one Nether Star in position 1 (north) and one Amethyst Shard in position 5 (south). Drop an Eye of Ender into the center.",
                     "Slots 2, 3, 4, 6, 7 and 8 accept optional world modifiers. Use one item in each; empty positions use defaults.",
-                    "Cast Realm Creation + Point anywhere inside the circle. Hold a Grimoire to record the resulting address. The circle is consumed only upon success."
+                    "Cast Ritual + Point anywhere inside the circle. Hold a Grimoire to record the resulting address. The circle is consumed only upon success."
             )),
             new Page("Realm Biomes", "Position 2 - biome", List.of(
                     "Saplings select their associated forest biomes. Jungle sapling creates jungle; bamboo creates bamboo jungle; mangrove propagule creates mangrove swamp.",
@@ -383,15 +383,15 @@ final class GuideBookContent {
             )),
             new Page("Realm Gateway", "Three successful uses", List.of(
                     "First (north) slot: eye of ender. Next clockwise: diamond, then amethyst shard. Leave other slots empty.",
-                    "Select a saved realm address in your held Grimoire, then cast WARP + Target at the center to open a gateway, or WARP + Self for direct travel.",
+                    "Select a saved realm address in your held Grimoire, or hold a realm address paper in your offhand, then cast Ritual + Point inside the circle to open a gateway.",
                     "Arrivals use a safe position near the destination spawn. Bring chalk and return ingredients.",
                     "Without a selected destination, the gateway uses the default Arcane Realm or returns to the Overworld from an OurMagic realm."
             )),
             new Page("Sustained Ritual Portals", "Travel together", List.of(
-                    "Aim Warp Target at the ritual center to open a glowing gateway instead of teleporting immediately.",
+                    "Cast Ritual + Point inside the portal circle to form a glowing gateway.",
                     "The portal costs 1 MP per second after activation. Walk villagers, animals and other players through the center first.",
                     "The caster enters last; their successful crossing closes the gateway. Running out of mana also closes it.",
-                    "Each opening consumes one ritual use, not one use per traveler. Warp Self still provides immediate personal travel."
+                    "Each opening consumes one ritual use, not one use per traveler. The mana HUD previews the targeted ritual's energy cost."
             ))
         )),
         new Chapter("Magic Energy", "Power network", List.of(
