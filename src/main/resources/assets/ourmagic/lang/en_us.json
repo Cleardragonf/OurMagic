@@ -77,5 +77,12 @@
   "block.ourmagic.runic_assembly_altar": "Runic Assembly Altar",
   "block.ourmagic.rune_engraver": "Rune Engraver",
   "block.ourmagic.runic_stabilizer": "Runic Stabilizer",
-  "block.ourmagic.runic_forge_bricks": "Runic Forge Bricks"
+  "block.ourmagic.runic_forge_bricks": "Runic Forge Bricks",
+  "block.ourmagic.runic_glass": "Runic Glass",
+  "block.ourmagic.arcane_heating_core": "Arcane Heating Core",
+  "block.ourmagic.crucible_drain": "Crucible Drain",
+  "block.ourmagic.runic_faucet": "Runic Faucet",
+  "block.ourmagic.runic_casting_table": "Runic Casting Table",
+  "block.ourmagic.molten_reservoir": "Molten Reservoir",
+  "block.ourmagic.runic_conduit": "Runic Conduit"
 }

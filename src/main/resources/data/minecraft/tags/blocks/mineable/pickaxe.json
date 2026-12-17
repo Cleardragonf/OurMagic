@@ -26,6 +26,12 @@
     "ourmagic:runic_assembly_altar",
     "ourmagic:rune_engraver",
     "ourmagic:runic_stabilizer",
-    "ourmagic:runic_forge_bricks"
+    "ourmagic:runic_forge_bricks",
+    "ourmagic:arcane_heating_core",
+    "ourmagic:crucible_drain",
+    "ourmagic:runic_faucet",
+    "ourmagic:runic_casting_table",
+    "ourmagic:molten_reservoir",
+    "ourmagic:runic_conduit"
   ]
 }

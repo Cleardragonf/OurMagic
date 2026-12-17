@@ -24,6 +24,13 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.SPELL_FOCUS.get());
                 output.accept(ModItems.RUNIC_CHALK.get());
                 output.accept(ModItems.RUNE_FORGE_CORE.get());
+                output.accept(ModItems.RUNIC_GLASS.get());
+                output.accept(ModItems.ARCANE_HEATING_CORE.get());
+                output.accept(ModItems.CRUCIBLE_DRAIN.get());
+                output.accept(ModItems.RUNIC_FAUCET.get());
+                output.accept(ModItems.RUNIC_CASTING_TABLE.get());
+                output.accept(ModItems.MOLTEN_RESERVOIR.get());
+                output.accept(ModItems.RUNIC_CONDUIT.get());
                 output.accept(ModItems.ARCANE_CRUCIBLE.get());
                 output.accept(ModItems.RUNIC_CASTING_BASIN.get());
                 output.accept(ModItems.RUNIC_ASSEMBLY_ALTAR.get());

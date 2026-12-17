@@ -1,48 +1,31 @@
 package com.ourmagic.runic;
-
 import com.ourmagic.OurMagic;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
+import com.ourmagic.registry.ModBlocks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import com.ourmagic.registry.ModBlocks;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = OurMagic.MOD_ID)
+@Mod.EventBusSubscriber(modid=OurMagic.MOD_ID)
 public final class RunicForgeEvents {
     private RunicForgeEvents() {}
-
     @SubscribeEvent
     public static void inspect(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getHand() != InteractionHand.MAIN_HAND
-                || !event.getItemStack().isEmpty()
-                || !event.getLevel().getBlockState(event.getPos()).is(ModBlocks.RUNE_FORGE_CORE.get())) return;
-        if (!(event.getLevel() instanceof ServerLevel level)
-                || !(event.getEntity() instanceof ServerPlayer player)) return;
-        BlockPos core = event.getPos();
-        RunicForgePattern.Validation result = RunicForgePattern.validate(level, core);
-        if (!result.complete()) {
-            player.sendSystemMessage(Component.literal("Rune Forge incomplete: "
-                    + result.missing().size() + " missing or incorrect blocks, "
-                    + result.unloaded().size() + " unloaded positions."));
-            for (BlockPos pos : result.missing().stream().limit(8).toList()) {
-                RunicForgePattern.Requirement cell = RunicForgePattern.tierOne().stream()
-                        .filter(r -> core.offset(r.x(), r.y(), r.z()).equals(pos)).findFirst().orElseThrow();
-                player.sendSystemMessage(Component.literal("  " + pos.toShortString() + ": ")
-                        .append(cell.block().getName()));
-                if (!level.isOutsideBuildHeight(pos)) {
-                    level.sendParticles(ParticleTypes.SMOKE, pos.getX()+0.5, pos.getY()+0.5,
-                            pos.getZ()+0.5, 4, 0.15, 0.15, 0.15, 0.01);
-                }
+        if(event.getHand()!=InteractionHand.MAIN_HAND||!event.getItemStack().isEmpty()
+            ||!event.getLevel().getBlockState(event.getPos()).is(ModBlocks.ARCANE_CRUCIBLE.get())) return;
+        if(event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof ServerPlayer player) {
+            var result=RunicForgePattern.validate(level,event.getPos());
+            if(!result.complete()) player.sendSystemMessage(Component.literal("Arcane Crucible: "+result.error()));
+            else {
+                var c=result.chamber();
+                player.sendSystemMessage(Component.literal("Arcane Crucible: "+c.width()+" x "+c.depth()+" x "+c.height()
+                    +" | Capacity: "+c.capacityMb()+" mB | Heating cores: "+c.heaters()+" | Stabilizers: "+c.stabilizers()+" | Drains: "+c.drains()));
+                RunicForgeAnimation.start(level,event.getPos());
             }
-        } else {
-            player.displayClientMessage(Component.literal("Tier I Rune Forge validated!"), true);
-            RunicForgeAnimation.start(level, core);
         }
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);

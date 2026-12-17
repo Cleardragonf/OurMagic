@@ -183,6 +183,14 @@ public final class ModBlocks {
     public static final RegistryObject<Block> RUNIC_FORGE_BRICKS = BLOCKS.register("runic_forge_bricks",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 0)));
 
+    public static final RegistryObject<Block> RUNIC_GLASS = BLOCKS.register("runic_glass", () -> new net.minecraft.world.level.block.GlassBlock(BlockBehaviour.Properties.copy(Blocks.GLASS).noOcclusion().lightLevel(state -> 0)));
+    public static final RegistryObject<Block> ARCANE_HEATING_CORE = BLOCKS.register("arcane_heating_core", () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 10)));
+    public static final RegistryObject<Block> CRUCIBLE_DRAIN = BLOCKS.register("crucible_drain", () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 0)));
+    public static final RegistryObject<Block> RUNIC_FAUCET = BLOCKS.register("runic_faucet", () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 0)));
+    public static final RegistryObject<Block> RUNIC_CASTING_TABLE = BLOCKS.register("runic_casting_table", () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 0)));
+    public static final RegistryObject<Block> MOLTEN_RESERVOIR = BLOCKS.register("molten_reservoir", () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 0)));
+    public static final RegistryObject<Block> RUNIC_CONDUIT = BLOCKS.register("runic_conduit", () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 0)));
+
     private ModBlocks() {
     }
 

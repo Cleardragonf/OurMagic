@@ -97,6 +97,14 @@ public final class ModItems {
     public static final RegistryObject<Item> RUNIC_STABILIZER = ITEMS.register("runic_stabilizer", () -> new BlockItem(ModBlocks.RUNIC_STABILIZER.get(), new Item.Properties()));
     public static final RegistryObject<Item> RUNIC_FORGE_BRICKS = ITEMS.register("runic_forge_bricks", () -> new BlockItem(ModBlocks.RUNIC_FORGE_BRICKS.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> RUNIC_GLASS = ITEMS.register("runic_glass", () -> new BlockItem(ModBlocks.RUNIC_GLASS.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ARCANE_HEATING_CORE = ITEMS.register("arcane_heating_core", () -> new BlockItem(ModBlocks.ARCANE_HEATING_CORE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CRUCIBLE_DRAIN = ITEMS.register("crucible_drain", () -> new BlockItem(ModBlocks.CRUCIBLE_DRAIN.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RUNIC_FAUCET = ITEMS.register("runic_faucet", () -> new BlockItem(ModBlocks.RUNIC_FAUCET.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RUNIC_CASTING_TABLE = ITEMS.register("runic_casting_table", () -> new BlockItem(ModBlocks.RUNIC_CASTING_TABLE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MOLTEN_RESERVOIR = ITEMS.register("molten_reservoir", () -> new BlockItem(ModBlocks.MOLTEN_RESERVOIR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RUNIC_CONDUIT = ITEMS.register("runic_conduit", () -> new BlockItem(ModBlocks.RUNIC_CONDUIT.get(), new Item.Properties()));
+
     private ModItems() {
     }
 

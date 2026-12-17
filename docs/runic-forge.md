@@ -1,36 +1,35 @@
-# Rune Forge — Phase II
+# Arcane Crucible — expandable furnace (II-A)
 
-Base: feature/1.3.32; Minecraft Forge 1.20.1.
+Base: feature/1.3.32, Forge 1.20.1. The fixed forge platform is superseded.
 
-## Construction
-
-Craft the seven dedicated forge blocks or find them in the OurMagic creative tab.
-Build a solid 5 x 5 Runic Forge Bricks foundation. Above it place:
+Build a solid rectangular floor of Runic Forge Bricks, replacing at least one
+floor block with an Arcane Heating Core. Minimum outside footprint 4x4, maximum
+10x10. Build a complete perimeter wall above the floor, including corners;
+interior 2–8 blocks wide/deep, 1–8 blocks tall. Leave the interior and top open.
+Place exactly one Arcane Crucible controller in the lowest wall layer.
+Walls accept forge bricks, runic glass, drains, heaters and stabilizers.
+Example (north up, first wall layer):
 
 ```
-P . C . P
-. . . . .
-B . F . E
-. . . . .
-P . A . P
+B B B B B
+B . . . B
+C . . . D
+B . . . B
+B B B B B
 ```
 
-North is up. P = Runic Forge Bricks, C = Arcane Crucible, B = Runic Casting Basin,
-F = Rune Forge Core, E = Rune Engraver, A = Runic Assembly Altar.
-Each P has a second brick above it and a Runic Stabilizer on top.
-Total: 33 bricks, four stabilizers and one each of the five stations.
-Dots are unconstrained. Right-click the core with an empty main hand.
-Incomplete structures report missing blocks; complete structures play a four-second
-particle preview, interrupted if the pattern breaks. No mana is spent.
+B bricks/glass, C controller, D optional drain. Floor 5x5 with one heater.
+Right-click controller with empty main hand to inspect. This example has
+9 interior blocks and projected capacity 9000 mB. Add complete wall layers
+or rebuild a wider floor to expand. No forced chunk loads.
+Casting table, basin, faucet, reservoir and conduit are placeable external
+components; they do not need to be part of the chamber.
 
-The previous vanilla prototype is superseded. Ordinary lodestones are untouched.
-All seven blocks have shaped recipes, item/block models, names, drops and pickaxe tags.
-Models currently use vanilla texture assets and full cube geometry, not final custom artwork.
+All new components have provisional models, recipes, loot and creative entries.
+The capacity is calculated, not yet actual storage. No fluid, ore processing,
+heating energy consumption, transport or casting has been implemented in II-A.
+No lava is used or required. Next: persistent controller and magic-energy
+receiver, actual molten fluids and smelting, then drain/faucet/casting behavior.
 
-## Test checklist
-
-Compile, launch client and dedicated server, check creative entries and recipes,
-place and mine each block with a pickaxe, verify correct drops and no missing textures,
-validate complete/incomplete structures, interrupt animation by removing a stabilizer,
-and test multiple players/cores. Production inventories, melting, casting, assembly,
-runes and mana costs are future work.
+Test minimum and maximum sizes, non-square footprint, incomplete walls, missing
+floor/heater, extra controllers, blocked interior, unloaded chunks, and animation.

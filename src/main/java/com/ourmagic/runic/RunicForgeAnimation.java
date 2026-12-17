@@ -32,15 +32,17 @@ public final class RunicForgeAnimation {
             var job = it.next();
             BlockPos core = job.getKey();
             int age = job.getValue();
-            if (!RunicForgePattern.validate(level, core).complete()) {
+            var validation = RunicForgePattern.validate(level, core);
+            if (!validation.complete()) {
                 it.remove();
                 continue;
             }
-            double cx = core.getX()+0.5, cy = core.getY()+1.1, cz = core.getZ()+0.5;
+            var chamber = validation.chamber();
+            double cx = (chamber.min().getX()+chamber.max().getX()+1)/2.0, cy = chamber.min().getY()+0.6, cz = (chamber.min().getZ()+chamber.max().getZ()+1)/2.0;
             if (age < 60) {
                 double progress = age / 60.0;
                 for (int x : new int[]{-2,2}) for (int z : new int[]{-2,2}) {
-                    double px = cx + x*(1-progress), pz = cz + z*(1-progress);
+                    double px = cx + x*chamber.width()/4.0*(1-progress), pz = cz + z*chamber.depth()/4.0*(1-progress);
                     double py = cy + 1.5*(1-progress) + Math.sin(age*0.18)*0.2;
                     level.sendParticles(ParticleTypes.ENCHANT, px, py, pz, 2, .08,.08,.08,0);
                     level.sendParticles(ParticleTypes.END_ROD, px, py, pz, 1,0,0,0,0);
