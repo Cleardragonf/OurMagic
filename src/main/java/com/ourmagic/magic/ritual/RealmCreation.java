@@ -35,19 +35,26 @@ public final class RealmCreation {
         return id.getNamespace().equals("ourmagic")&&id.getPath().startsWith("realm/");
     }
     private static final class RealmData extends SavedData {
-        final Set<ResourceLocation> addresses=new LinkedHashSet<>();
+        final Map<ResourceLocation,RealmProfile> addresses=new LinkedHashMap<>();
         static RealmData load(CompoundTag tag){
             RealmData data=new RealmData();
             ListTag list=tag.getList("Addresses",8);
             for(int i=0;i<list.size();i++){
                 ResourceLocation id=ResourceLocation.tryParse(list.getString(i));
-                if(id!=null&&isRealm(id))data.addresses.add(id);
+                if(id!=null&&isRealm(id))data.addresses.put(id,RealmProfile.DEFAULT);
+            }
+            CompoundTag profiles=tag.getCompound("Profiles");
+            for(String key:profiles.getAllKeys()){
+                ResourceLocation id=ResourceLocation.tryParse(key);
+                if(id!=null&&isRealm(id))data.addresses.put(id,RealmProfile.load(profiles.getCompound(key)));
             }
             return data;
         }
         @Override public CompoundTag save(CompoundTag tag){
             ListTag list=new ListTag();
-            for(ResourceLocation id:addresses)list.add(StringTag.valueOf(id.toString()));
+            CompoundTag profiles=new CompoundTag();
+            for(var entry:addresses.entrySet()){list.add(StringTag.valueOf(entry.getKey().toString()));profiles.put(entry.getKey().toString(),entry.getValue().save());}
+            tag.put("Profiles",profiles);
             tag.put("Addresses",list);return tag;
         }
     }
@@ -56,30 +63,30 @@ public final class RealmCreation {
     }
     @SubscribeEvent public static void restore(ServerStartingEvent event){
         MinecraftServer server=event.getServer();
-        for(ResourceLocation id:data(server).addresses){
-            try{open(server,id);}
+        for(var entry:data(server).addresses.entrySet()){
+            ResourceLocation id=entry.getKey();
+            try{open(server,id,entry.getValue());}
             catch(RuntimeException failure){throw new IllegalStateException("Cannot restore OurMagic realm "+id,failure);}
         }
     }
-    public static ServerLevel create(ServerLevel source){
+    public static ServerLevel create(ServerLevel source,RealmProfile profile){
         MinecraftServer server=source.getServer();
         if(!server.isSameThread())throw new IllegalStateException("Realm creation must run on server thread");
         RealmData data=data(server);
         if(data.addresses.size()>=32)throw new IllegalStateException("Realm limit reached");
         ResourceLocation id;
         do{id=new ResourceLocation(OurMagic.MOD_ID,"realm/"+UUID.randomUUID());}
-        while(data.addresses.contains(id)||server.getLevel(ResourceKey.create(Registries.DIMENSION,id))!=null);
-        ServerLevel realm=open(server,id);
-        data.addresses.add(id);data.setDirty();
+        while(data.addresses.containsKey(id)||server.getLevel(ResourceKey.create(Registries.DIMENSION,id))!=null);
+        ServerLevel realm=open(server,id,profile);
+        data.addresses.put(id,profile);data.setDirty();
         server.overworld().getDataStorage().save();
         return realm;
     }
-    private static ServerLevel open(MinecraftServer server,ResourceLocation id){
+    private static ServerLevel open(MinecraftServer server,ResourceLocation id,RealmProfile profile){
         ResourceKey<Level> key=ResourceKey.create(Registries.DIMENSION,id);
         ServerLevel existing=server.getLevel(key);
         if(existing!=null)return existing;
-        LevelStem template=server.registryAccess().registryOrThrow(Registries.LEVEL_STEM).get(new ResourceLocation(OurMagic.MOD_ID,"arcane_realm"));
-        if(template==null)throw new IllegalStateException("Realm template missing");
+        LevelStem template=profile.stem(server);
         LevelStorageSource.LevelStorageAccess storage=ObfuscationReflectionHelper.getPrivateValue(MinecraftServer.class,server,"f_129744_");
         Executor executor=ObfuscationReflectionHelper.getPrivateValue(MinecraftServer.class,server,"f_129738_");
         if(storage==null||executor==null)throw new IllegalStateException("Server world access unavailable");
@@ -91,7 +98,7 @@ public final class RealmCreation {
         };
         ServerLevel realm=new ServerLevel(server,executor,storage,
             new DerivedLevelData(server.getWorldData(),server.getWorldData().overworldData()),
-            key,new LevelStem(template.type(),template.generator()),progress,false,
+            key,template,progress,false,
             BiomeManager.obfuscateSeed(server.getWorldData().worldGenOptions().seed()),List.of(),false,
             server.overworld().getRandomSequences());
         server.forgeGetWorldMap().put(key,realm);
