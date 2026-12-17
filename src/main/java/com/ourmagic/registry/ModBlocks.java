@@ -177,7 +177,7 @@ public final class ModBlocks {
     public static final RegistryObject<Block> RUNIC_ASSEMBLY_ALTAR = BLOCKS.register("runic_assembly_altar",
             () -> new com.ourmagic.runic.RunicAssemblyBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 4)));
     public static final RegistryObject<Block> RUNE_ENGRAVER = BLOCKS.register("rune_engraver",
-            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 8)));
+            () -> new com.ourmagic.runic.RuneEngraverBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 8)));
     public static final RegistryObject<Block> RUNIC_STABILIZER = BLOCKS.register("runic_stabilizer",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 9)));
     public static final RegistryObject<Block> RUNIC_FORGE_BRICKS = BLOCKS.register("runic_forge_bricks",
