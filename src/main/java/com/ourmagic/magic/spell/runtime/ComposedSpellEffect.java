@@ -42,29 +42,23 @@ public class ComposedSpellEffect implements ChainableEffect {
 
     @Override
     public boolean cast(SpellContext context) {
-        return targetSelector.select(context)
-                .map(origin -> {
-                    double radius = areaSelector.radius(context);
-                    if (radius > 0.0D) {
-                        if (origin.entity().map(entity -> entity != context.player()).orElse(true)) {
-                            context.beam(origin.position(), targetingParticle(context));
-                        }
-                        areaRingParticle.ifPresent(particle -> context.lingeringRing(origin.position(), particle, radius));
-                    }
+        return targetSelector.select(context).map(origin->castAt(context,origin)).orElse(false);
+    }
 
-                    List<SpellTarget> targets = areaSelector.select(context, origin);
-                    SpellContext payloadContext = radius > 0.0D ? context.withoutBeams().asAreaCast(origin.position()) : context;
-                    boolean applied = false;
-                    for (SpellTarget target : targets) {
-                        if (MagicStatusEffects.tryReflectSpell(payloadContext, target)) {
-                            applied = true;
-                            continue;
-                        }
-                        applied |= payload.apply(payloadContext, target);
-                    }
-                    return applied;
-                })
-                .orElse(false);
+    public boolean castAt(SpellContext context,SpellTarget origin){
+        double radius=areaSelector.radius(context);
+        if(radius>0.0D){
+            if(origin.entity().map(entity->entity!=context.player()).orElse(true))context.beam(origin.position(),targetingParticle(context));
+            areaRingParticle.ifPresent(particle->context.lingeringRing(origin.position(),particle,radius));
+        }
+        List<SpellTarget> targets=areaSelector.select(context,origin);
+        SpellContext payloadContext=radius>0.0D?context.withoutBeams().asAreaCast(origin.position()):context;
+        boolean applied=false;
+        for(SpellTarget target:targets){
+            if(MagicStatusEffects.tryReflectSpell(payloadContext,target)){applied=true;continue;}
+            applied|=payload.apply(payloadContext,target);
+        }
+        return applied;
     }
 
     @Override

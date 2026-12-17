@@ -66,6 +66,19 @@ public final class RunicSpellBindings {
     public static int cooldown(Binding b){return Math.max(20,SpellRegistry.get(b.recipe()).cooldownTicks());}
     public static boolean activate(ServerPlayer owner,ItemStack equipment,Trigger trigger,SpellTarget target){
         if(!RunicInscriptions.awakened(equipment)||!owner.isAlive()||owner.isSpectator())return false;
+        for(var recipe:RunicInscriptions.recipes(equipment)){
+            if(recipe.trigger()!=trigger||!recipe.supports(equipment))continue;
+            String shape=SpellRegistry.shapeKey(recipe.recipe());
+            var actual=shape.equals("target")||shape.equals("target_aoe")||shape.equals("ally_target_aoe")?target:SpellTarget.living(owner);
+            if(actual==null)continue;
+            if(shape.equals("target")&&actual.entity().filter(e->e.isAlive()).isEmpty())continue;
+            if(!(SpellRegistry.get(recipe.recipe()) instanceof com.ourmagic.magic.spell.BaseSpell spell))continue;
+            if(!RunicInscriptions.reserveRecipe(equipment,recipe,owner.serverLevel().getGameTime()))continue;
+            var data=new WandData("runic_equipment","Runic equipment",1f,List.of(),0,0);
+            var context=new SpellContext(owner.serverLevel(),owner,equipment,data,spell).withoutBeams();
+            if(spell.castAt(context,actual)){owner.getInventory().setChanged();return true;}
+            RunicInscriptions.refundRecipe(equipment,recipe);
+        }
         for(var expression:RunicInscriptions.expressions(equipment)){
             var binding=resolve(expression,RunicInscriptions.kind(equipment));
             if(binding==null||binding.trigger()!=trigger||!supports(equipment,expression))continue;

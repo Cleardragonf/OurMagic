@@ -19,7 +19,7 @@ public final class AsuranWritingScreen extends Screen{
     @Override protected void init(){
         panel=Math.min(width-12,320);left=(width-panel)/2;top=Math.max(4,(height-218)/2);
         input=new EditBox(font,left+10,top+32,panel-20,20,Component.literal("Asuran expression"));
-        input.setMaxLength(48);input.setFilter(s->s.matches("[a-zA-Z ]*"));input.setValue(book.hasTag()?book.getTag().getString("SelectedAsuran"):"");addRenderableWidget(input);
+        input.setMaxLength(128);input.setFilter(s->s.matches("[a-zA-Z_+@ ]*"));input.setValue(book.hasTag()?(book.getTag().contains("SelectedAsuranRecipe")?book.getTag().getString("SelectedAsuranRecipe"):book.getTag().getString("SelectedAsuran")):"");addRenderableWidget(input);
         int cell=(panel-20)/13;
         for(int i=0;i<26;i++){
             char letter=(char)('A'+i);boolean known=GrimoireKnowledge.stage(book,AsuranLanguage.letterKey(letter))>=3;
@@ -37,11 +37,13 @@ public final class AsuranWritingScreen extends Screen{
         g.drawCenteredString(font,"Asuran Writing Desk",width/2,top+12,0xFFEBD6FF);
         String text=input.getValue().toUpperCase(Locale.ROOT);
         var expression=AsuranLanguage.parse(text).orElse(null);
-        select.active=expression!=null&&expression.known(book);
-        g.drawCenteredString(font,AsuranManuscriptItem.glyphs(text),width/2,top+62,0xFFDDBBFF);
-        String state=expression==null?"Incomplete or invalid grammar":!expression.known(book)?"Undiscovered language":expression.meaning();
+        var recipe=AsuranSpellRecipe.parse(text).orElse(null);
+        select.active=recipe!=null||expression!=null&&expression.known(book);
+        g.drawCenteredString(font,AsuranManuscriptItem.glyphs(recipe==null?text:recipe.text()),width/2,top+62,0xFFDDBBFF);
+        String state=recipe!=null?(recipe.known(book)?"Prepare complete spell":"Study spell terminology"):expression==null?"Incomplete or invalid grammar":!expression.known(book)?"Undiscovered language":expression.meaning();
         g.drawCenteredString(font,state,width/2,top+151,select.active?0xFF99EEAA:0xFFE1BD70);
-        if(expression!=null)g.drawCenteredString(font,"Capacity "+expression.capacity()+" | Study tier "+expression.tier(),width/2,top+166,0xFFEBD6FF);
+        if(recipe!=null)g.drawCenteredString(font,"Capacity "+recipe.capacity()+" | Study tier "+recipe.tier(),width/2,top+166,0xFFEBD6FF);
+        else if(expression!=null)g.drawCenteredString(font,"Capacity "+expression.capacity()+" | Study tier "+expression.tier(),width/2,top+166,0xFFEBD6FF);
         super.render(g,mx,my,partial);
     }
     @Override public boolean isPauseScreen(){return false;}

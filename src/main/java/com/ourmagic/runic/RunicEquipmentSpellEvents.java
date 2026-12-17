@@ -30,7 +30,7 @@ public final class RunicEquipmentSpellEvents {
                 for(var slot:new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}){
                     var stack=owner.getItemBySlot(slot);
                     if(RunicInscriptions.kind(stack)==null)continue;
-                    if(RunicSpellBindings.activate(owner,stack,RunicSpellBindings.Trigger.HURT,SpellTarget.living(owner)))break;
+                    if(RunicSpellBindings.activate(owner,stack,RunicSpellBindings.Trigger.HURT,event.getSource().getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker?SpellTarget.living(attacker):null))break;
                 }
             }
         }finally{CASTING.set(false);}
@@ -39,7 +39,7 @@ public final class RunicEquipmentSpellEvents {
     public static void block(ShieldBlockEvent event){
         if(CASTING.get()||event.isCanceled()||event.getBlockedDamage()<=0||!(event.getEntity() instanceof ServerPlayer owner))return;
         var shield=owner.getUseItem();if(RunicInscriptions.kind(shield)!=RunicAssembly.SHIELD)return;
-        CASTING.set(true);try{RunicSpellBindings.activate(owner,shield,RunicSpellBindings.Trigger.BLOCK,SpellTarget.living(owner));}finally{CASTING.set(false);}
+        CASTING.set(true);try{RunicSpellBindings.activate(owner,shield,RunicSpellBindings.Trigger.BLOCK,event.getDamageSource().getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker?SpellTarget.living(attacker):null);}finally{CASTING.set(false);}
     }
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void mine(BlockEvent.BreakEvent event){

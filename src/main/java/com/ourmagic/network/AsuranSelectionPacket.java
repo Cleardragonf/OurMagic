@@ -9,8 +9,8 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.function.Supplier;
 
 public record AsuranSelectionPacket(BlockPos pos,String text){
-    public static void encode(AsuranSelectionPacket p,FriendlyByteBuf b){b.writeBlockPos(p.pos);b.writeUtf(p.text,48);}
-    public static AsuranSelectionPacket decode(FriendlyByteBuf b){return new AsuranSelectionPacket(b.readBlockPos(),b.readUtf(48));}
+    public static void encode(AsuranSelectionPacket p,FriendlyByteBuf b){b.writeBlockPos(p.pos);b.writeUtf(p.text,128);}
+    public static AsuranSelectionPacket decode(FriendlyByteBuf b){return new AsuranSelectionPacket(b.readBlockPos(),b.readUtf(128));}
     public static void handle(AsuranSelectionPacket p,Supplier<NetworkEvent.Context> supplier){
         var c=supplier.get();c.enqueueWork(()->{
             var player=c.getSender();if(player==null)return;
@@ -19,12 +19,28 @@ public record AsuranSelectionPacket(BlockPos pos,String text){
                 ||!level.getBlockState(p.pos).is(ModBlocks.RUNE_ENGRAVER.get()))return;
             var book=player.getOffhandItem();
             if(!book.is(ModItems.GRIMOIRE.get()))return;
+            var recipe=AsuranSpellRecipe.parse(p.text).orElse(null);
+            if(recipe!=null){
+                var study=RunicScriptoriumPattern.validate(level,p.pos);
+                if(!study.complete()||study.study().tier()<recipe.tier()){player.displayClientMessage(Component.literal("Insufficient Scriptorium tier"),false);return;}
+                if(!recipe.known(book)){
+                    if(!com.ourmagic.magic.SpellIngredients.has(player.getInventory(),recipe.recipe())||!recipe.study(book)){
+                        player.displayClientMessage(Component.literal("Research original spell and supply its ingredients"),false);return;
+                    }
+                    com.ourmagic.magic.SpellIngredients.consume(player.getInventory(),recipe.recipe());
+                    player.displayClientMessage(Component.literal("Asuran terminology study advanced; repeat until learned"),false);
+                }else{
+                    book.getOrCreateTag().putString("SelectedAsuranRecipe",recipe.key());book.getOrCreateTag().remove("SelectedAsuran");
+                    player.displayClientMessage(Component.literal("Prepared "+recipe.text()),false);
+                }
+                player.getInventory().setChanged();player.inventoryMenu.broadcastChanges();return;
+            }
             var expression=AsuranLanguage.parse(p.text).orElse(null);
             var study=RunicScriptoriumPattern.validate(level,p.pos);
             if(expression==null||!expression.known(book)||!study.complete()||study.study().tier()<expression.tier()){
                 player.displayClientMessage(Component.literal("Invalid expression, missing knowledge or study tier"),false);return;
             }
-            book.getOrCreateTag().putString("SelectedAsuran",expression.text());
+            book.getOrCreateTag().putString("SelectedAsuran",expression.text());book.getOrCreateTag().remove("SelectedAsuranRecipe");
             player.getInventory().setChanged();player.containerMenu.broadcastChanges();player.inventoryMenu.broadcastChanges();
             player.displayClientMessage(Component.literal("Selected "+expression.text()+"; hold equipment and right-click engraver to inscribe"),false);
         });c.setPacketHandled(true);

@@ -120,6 +120,12 @@ public class BaseSpell implements Spell {
         return cast;
     }
 
+    /** Equipment provides the real event origin; reuse the original composed shape and payload. */
+    public boolean castAt(SpellContext context,com.ourmagic.magic.spell.shapes.SpellTarget origin){
+        if(!(effect instanceof com.ourmagic.magic.spell.runtime.ComposedSpellEffect composed))return false;
+        return composed.castAt(context,origin);
+    }
+
     @Override
     public boolean supportsUpgrade(String upgrade) {
         return supportedUpgrades.contains(upgrade)

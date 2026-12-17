@@ -14,6 +14,7 @@ public class RunicEquipmentItem extends Item {
             lines.add(Component.literal((RunicInscriptions.awakened(stack)?"Empowered":"Dormant inscriptions")+" | "+RunicInscriptions.used(stack)+"/"+s.capacity()+" rune capacity"));
             for(var rune:RunicInscriptions.runes(stack))lines.add(Component.literal("Rune: "+rune.id+" ("+rune.element.displayName()+")"));
             for(var expression:RunicInscriptions.expressions(stack))lines.add(AsuranManuscriptItem.glyphs(expression.text()));
+            for(var recipe:RunicInscriptions.recipes(stack))lines.add(AsuranManuscriptItem.glyphs(recipe.text()));
             for(var type:com.ourmagic.magic.energy.MagicEnergyType.values()){
                 int max=RunicInscriptions.maxCharge(stack,type);
                 if(max>0)lines.add(Component.literal(type.displayName()+" charge: "+RunicInscriptions.charge(stack,type)+"/"+max));

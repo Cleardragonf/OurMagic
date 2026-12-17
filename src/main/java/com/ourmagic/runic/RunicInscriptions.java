@@ -28,8 +28,22 @@ public final class RunicInscriptions {
         for(int i=0;i<tags.size();i++)AsuranLanguage.parse(tags.getString(i)).ifPresent(e->result.put(e.text(),e));
         return List.copyOf(result.values());
     }
-    public static int used(ItemStack stack){return runes(stack).stream().mapToInt(r->r.capacity).sum()+expressions(stack).stream().mapToInt(AsuranLanguage.Expression::capacity).sum();}
-    public static boolean hasInscriptions(ItemStack stack){return data(stack).contains(RUNES)||data(stack).contains(WORDS);}
+    public static List<AsuranSpellRecipe> recipes(ItemStack stack){
+        var tags=data(stack).getList("SpellRecipes",Tag.TAG_STRING);
+        var result=new LinkedHashMap<String,AsuranSpellRecipe>();
+        for(int i=0;i<tags.size();i++)AsuranSpellRecipe.parse(tags.getString(i)).ifPresent(r->result.put(r.key(),r));
+        return List.copyOf(result.values());
+    }
+    public static String engraveRecipe(ItemStack equipment,ItemStack book,AsuranSpellRecipe recipe,int tier){
+        if(!recipe.supports(equipment)||tier<recipe.tier()||!recipe.known(book))return "Missing spell knowledge, literacy, conductivity or study tier";
+        if(hasInscriptions(equipment)&&!valid(equipment))return "Invalid existing inscriptions";
+        if(recipes(equipment).contains(recipe))return "Recipe already inscribed";
+        if(used(equipment)+recipe.capacity()>RunicEquipmentStats.of(kind(equipment),equipment).capacity())return "Insufficient rune capacity";
+        var d=data(equipment);var list=d.getList("SpellRecipes",Tag.TAG_STRING);list.add(StringTag.valueOf(recipe.key()));d.put("SpellRecipes",list);
+        d.putBoolean(AWAKENED,false);equipment.getOrCreateTag().put(TAG,d);return "Inscribed dormant "+recipe.text();
+    }
+    public static int used(ItemStack stack){return runes(stack).stream().mapToInt(r->r.capacity).sum()+expressions(stack).stream().mapToInt(AsuranLanguage.Expression::capacity).sum()+recipes(stack).stream().mapToInt(AsuranSpellRecipe::capacity).sum();}
+    public static boolean hasInscriptions(ItemStack stack){return data(stack).contains(RUNES)||data(stack).contains(WORDS)||data(stack).contains("SpellRecipes");}
     public static String engraveExpression(ItemStack equipment,ItemStack book,String text,int tier){
         var expression=AsuranLanguage.parse(text).orElse(null);var k=kind(equipment);
         if(expression==null||!expression.accepts(k))return "Invalid or incompatible Asuran expression";
@@ -52,7 +66,8 @@ public final class RunicInscriptions {
         var k=kind(stack);if(k==null)return false;
         var list=data(stack).getList(RUNES,Tag.TAG_STRING);var runes=runes(stack);
         var words=expressions(stack);var raw=data(stack).getList(WORDS,Tag.TAG_STRING);
-        return (!runes.isEmpty()||!words.isEmpty())&&runes.size()==list.size()&&words.size()==raw.size()
+        var spells=recipes(stack);
+        return spells.size()==data(stack).getList("SpellRecipes",Tag.TAG_STRING).size()&&spells.stream().allMatch(r->r.supports(stack))&&(!runes.isEmpty()||!words.isEmpty()||!spells.isEmpty())&&runes.size()==list.size()&&words.size()==raw.size()
             &&words.stream().allMatch(e->e.accepts(k))&&runes.stream().allMatch(r->r.accepts(k))
             &&used(stack)<=RunicEquipmentStats.of(k,stack).capacity();
     }
@@ -73,7 +88,7 @@ public final class RunicInscriptions {
     }
     public static int maxCharge(ItemStack stack,MagicEnergyType type){
         if(!valid(stack))return 0;
-        return runes(stack).stream().filter(r->r.element==type).mapToInt(r->r.capacity*20).sum()+expressions(stack).stream().filter(e->e.energyType()==type).mapToInt(e->e.capacity()*20).sum();
+        return runes(stack).stream().filter(r->r.element==type).mapToInt(r->r.capacity*20).sum()+expressions(stack).stream().filter(e->e.energyType()==type).mapToInt(e->e.capacity()*20).sum()+recipes(stack).stream().filter(r->r.element()==type).mapToInt(AsuranSpellRecipe::reservoir).sum();
     }
     public static int charge(ItemStack stack,MagicEnergyType type){
         return Math.max(0,Math.min(maxCharge(stack,type),data(stack).getCompound(CHARGE).getInt(type.serializedName())));
@@ -98,6 +113,7 @@ public final class RunicInscriptions {
             int cost=(int)Math.ceil(expression.energy()*(1.25-conductivity*0.045)*(affinity?0.85:1));
             result.merge(expression.energyType(),Math.max(1,cost),Integer::sum);
         }
+        if(!awakened)for(var recipe:recipes(stack))result.merge(recipe.element(),recipe.awakening(),Integer::sum);
         for(var type:MagicEnergyType.values()){
             int missing=maxCharge(stack,type)-charge(stack,type);
             if(missing>0)result.merge(type,missing,Integer::sum);
@@ -109,6 +125,19 @@ public final class RunicInscriptions {
         var d=data(stack);var charge=new CompoundTag();
         for(var type:MagicEnergyType.values()){int max=maxCharge(stack,type);if(max>0)charge.putInt(type.serializedName(),max);}
         d.put(CHARGE,charge);d.putBoolean(AWAKENED,true);stack.getOrCreateTag().put(TAG,d);
+    }
+    public static boolean reserveRecipe(ItemStack stack,AsuranSpellRecipe recipe,long now){
+        if(!awakened(stack)||!recipes(stack).contains(recipe)||charge(stack,recipe.element())<recipe.cost())return false;
+        var d=data(stack);var times=d.getCompound("SpellCooldowns");
+        if(times.getLong(recipe.key())>now)return false;
+        var c=d.getCompound(CHARGE);c.putInt(recipe.element().serializedName(),charge(stack,recipe.element())-recipe.cost());
+        times.putLong(recipe.key(),now+Math.max(20,com.ourmagic.magic.SpellRegistry.get(recipe.recipe()).cooldownTicks()));
+        d.put("SpellCooldowns",times);d.put(CHARGE,c);stack.getOrCreateTag().put(TAG,d);return true;
+    }
+    public static void refundRecipe(ItemStack stack,AsuranSpellRecipe recipe){
+        var d=data(stack);var c=d.getCompound(CHARGE);var times=d.getCompound("SpellCooldowns");
+        c.putInt(recipe.element().serializedName(),Math.min(maxCharge(stack,recipe.element()),charge(stack,recipe.element())+recipe.cost()));
+        times.remove(recipe.key());d.put("SpellCooldowns",times);d.put(CHARGE,c);stack.getOrCreateTag().put(TAG,d);
     }
     public static boolean beginSpell(ItemStack stack,AsuranLanguage.Expression expression,int cost,long now,int cooldown){
         if(cost<=0||!awakened(stack)||!expressions(stack).contains(expression)||charge(stack,expression.energyType())<cost)return false;

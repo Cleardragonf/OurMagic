@@ -48,6 +48,15 @@ public final class RuneEngraverBlock extends Block {
                 }
                 if(held.isEmpty()&&!player.isShiftKeyDown())return InteractionResult.CONSUME;
                 if(RunicInscriptions.kind(held)!=null&&!player.isShiftKeyDown()){
+                    var recipe=AsuranSpellRecipe.parse(book.getOrCreateTag().getString("SelectedAsuranRecipe")).orElse(null);
+                    if(recipe!=null){
+                        if(!com.ourmagic.magic.SpellIngredients.has(player.getInventory(),recipe.recipe())){
+                            player.displayClientMessage(Component.literal("Missing complete spell ingredients: "+recipe.recipe()),false);return InteractionResult.CONSUME;
+                        }
+                        String message=RunicInscriptions.engraveRecipe(held,book,recipe,tier);
+                        if(message.startsWith("Inscribed dormant ")){com.ourmagic.magic.SpellIngredients.consume(player.getInventory(),recipe.recipe());player.getInventory().setChanged();}
+                        player.displayClientMessage(Component.literal(message),false);return InteractionResult.CONSUME;
+                    }
                     var expression=AsuranLanguage.parse(book.getOrCreateTag().getString("SelectedAsuran")).orElse(null);
                     if(expression!=null){
                         if(expression.action()!=null){

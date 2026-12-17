@@ -15,6 +15,7 @@ public final class AsuranSurfaceWriting {
         List<Line> result=new ArrayList<>();
         for(var expression:RunicInscriptions.expressions(stack))
             result.add(line(stack,expression.text(),expression.energyType(),awakened));
+        for(var recipe:RunicInscriptions.recipes(stack))result.add(line(stack,recipe.text(),recipe.element(),awakened));
         return List.copyOf(result);
     }
     private static Line line(ItemStack stack,String text,MagicEnergyType type,boolean awakened){
