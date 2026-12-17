@@ -9,7 +9,7 @@ import java.util.*;
 
 /** Separate root data: never mutates the fused Components compound. */
 public final class RunicInscriptions {
-    private static final String TAG="OurMagicRunes", RUNES="Inscriptions", AWAKENED="Awakened", CHARGE="Charge";
+    private static final String TAG="OurMagicRunes", RUNES="Inscriptions", AWAKENED="Awakened", CHARGE="Charge", WORDS="Asuran";
     private RunicInscriptions(){}
     public static RunicAssembly kind(ItemStack stack){
         for(var k:RunicAssembly.values())if(stack.is(ModItems.RUNIC_EQUIPMENT.get(k).get())&&k.valid(stack))return k;
@@ -22,12 +22,32 @@ public final class RunicInscriptions {
         for(int i=0;i<list.size();i++){var rune=RunicRune.byId(list.getString(i));if(rune!=null)result.add(rune);}
         return List.copyOf(result);
     }
-    public static int used(ItemStack stack){return runes(stack).stream().mapToInt(r->r.capacity).sum();}
+    public static List<AsuranLanguage.Expression> expressions(ItemStack stack){
+        var tags=data(stack).getList(WORDS,Tag.TAG_STRING);
+        var result=new LinkedHashMap<String,AsuranLanguage.Expression>();
+        for(int i=0;i<tags.size();i++)AsuranLanguage.parse(tags.getString(i)).ifPresent(e->result.put(e.text(),e));
+        return List.copyOf(result.values());
+    }
+    public static int used(ItemStack stack){return runes(stack).stream().mapToInt(r->r.capacity).sum()+expressions(stack).stream().mapToInt(AsuranLanguage.Expression::capacity).sum();}
+    public static boolean hasInscriptions(ItemStack stack){return data(stack).contains(RUNES)||data(stack).contains(WORDS);}
+    public static String engraveExpression(ItemStack equipment,ItemStack book,String text,int tier){
+        var expression=AsuranLanguage.parse(text).orElse(null);var k=kind(equipment);
+        if(expression==null||!expression.accepts(k))return "Invalid or incompatible Asuran expression";
+        if(tier<expression.tier()||!expression.known(book))return "Missing Asuran knowledge or study tier";
+        if(hasInscriptions(equipment)&&!valid(equipment))return "Invalid existing inscriptions";
+        if(expressions(equipment).stream().anyMatch(e->e.text().equals(expression.text())))return "Expression already inscribed";
+        if(used(equipment)+expression.capacity()>RunicEquipmentStats.of(k,equipment).capacity())return "Insufficient rune capacity";
+        var d=data(equipment);var list=d.getList(WORDS,Tag.TAG_STRING);list.add(StringTag.valueOf(expression.text()));d.put(WORDS,list);
+        d.putBoolean(AWAKENED,false);equipment.getOrCreateTag().put(TAG,d);
+        return "Inscribed dormant "+expression.text();
+    }
     public static boolean awakened(ItemStack stack){return valid(stack)&&data(stack).getBoolean(AWAKENED);}
     public static boolean valid(ItemStack stack){
         var k=kind(stack);if(k==null)return false;
         var list=data(stack).getList(RUNES,Tag.TAG_STRING);var runes=runes(stack);
-        return !runes.isEmpty()&&runes.size()==list.size()&&runes.stream().allMatch(r->r.accepts(k))
+        var words=expressions(stack);var raw=data(stack).getList(WORDS,Tag.TAG_STRING);
+        return (!runes.isEmpty()||!words.isEmpty())&&runes.size()==list.size()&&words.size()==raw.size()
+            &&words.stream().allMatch(e->e.accepts(k))&&runes.stream().allMatch(r->r.accepts(k))
             &&used(stack)<=RunicEquipmentStats.of(k,stack).capacity();
     }
     public static String knowledgeKey(RunicRune rune){return "rune:"+rune.id;}
@@ -37,7 +57,7 @@ public final class RunicInscriptions {
         if(GrimoireKnowledge.stage(grimoire,knowledgeKey(rune))<3)return "Rune not discovered in this Grimoire";
         if(libraryTier<rune.tier)return "Requires library tier "+rune.tier;
         if(runes(equipment).contains(rune))return "Rune already inscribed";
-        if(data(equipment).contains(RUNES)&&!valid(equipment))return "Invalid existing inscriptions";
+        if(hasInscriptions(equipment)&&!valid(equipment))return "Invalid existing inscriptions";
         if(used(equipment)+rune.capacity>RunicEquipmentStats.of(k,equipment).capacity())return "Insufficient rune capacity";
         var d=data(equipment);var list=d.getList(RUNES,Tag.TAG_STRING);
         list.add(StringTag.valueOf(rune.id));d.put(RUNES,list);
@@ -47,7 +67,7 @@ public final class RunicInscriptions {
     }
     public static int maxCharge(ItemStack stack,MagicEnergyType type){
         if(!valid(stack))return 0;
-        return runes(stack).stream().filter(r->r.element==type).mapToInt(r->r.capacity*20).sum();
+        return runes(stack).stream().filter(r->r.element==type).mapToInt(r->r.capacity*20).sum()+expressions(stack).stream().filter(e->e.energyType()==type).mapToInt(e->e.capacity()*20).sum();
     }
     public static int charge(ItemStack stack,MagicEnergyType type){
         return Math.max(0,Math.min(maxCharge(stack,type),data(stack).getCompound(CHARGE).getInt(type.serializedName())));
@@ -65,6 +85,12 @@ public final class RunicInscriptions {
                 int cost=(int)Math.ceil(rune.energy*(1.25-conductivity*0.045)*(affinity?0.85:1));
                 result.merge(rune.element,Math.max(1,cost),Integer::sum);
             }
+        }
+        if(!awakened)for(var expression:expressions(stack)){
+            boolean affinity=k.pieces(stack).stream().anyMatch(p->(p.part()==RunicPart.RUNIC_CHANNEL||p.part()==RunicPart.RUNIC_FOCUS)
+                &&RunicMaterialStats.of(p.metal()).affinity().equals(expression.energyType().serializedName()));
+            int cost=(int)Math.ceil(expression.energy()*(1.25-conductivity*0.045)*(affinity?0.85:1));
+            result.merge(expression.energyType(),Math.max(1,cost),Integer::sum);
         }
         for(var type:MagicEnergyType.values()){
             int missing=maxCharge(stack,type)-charge(stack,type);

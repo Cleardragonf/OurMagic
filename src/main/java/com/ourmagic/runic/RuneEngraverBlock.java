@@ -22,6 +22,40 @@ public final class RuneEngraverBlock extends Block {
             var held=player.getMainHandItem();
             var book=player.getOffhandItem();
             if(book.is(com.ourmagic.registry.ModItems.GRIMOIRE.get())){
+                // Sneak with a research sample studies Asuran; ordinary click still studies symbols.
+                if(player.isShiftKeyDown()&&!held.isEmpty()){
+                    for(var word:AsuranLanguage.Word.values())if(held.is(word.sample)){
+                        if(tier<word.tier()){player.displayClientMessage(Component.literal("Asuran study requires library tier "+word.tier()),false);return InteractionResult.CONSUME;}
+                        if(AsuranLanguage.study(book,word)){held.shrink(1);player.getInventory().setChanged();}
+                        player.displayClientMessage(Component.literal(word.name()+" — "+word.meaning+" | Research "+com.ourmagic.magic.GrimoireKnowledge.stage(book,word.key())+"/3"),false);
+                        return InteractionResult.CONSUME;
+                    }
+                }
+                if(held.isEmpty()&&!player.isShiftKeyDown()){
+                    var known=AsuranLanguage.knownExpressions(book,tier);
+                    if(!known.isEmpty()){
+                        String old=book.getOrCreateTag().getString("SelectedAsuran");int index=-1;
+                        for(int i=0;i<known.size();i++)if(known.get(i).text().equals(old))index=i;
+                        var chosen=known.get((index+1)%known.size());book.getOrCreateTag().putString("SelectedAsuran",chosen.text());
+                        player.getInventory().setChanged();player.displayClientMessage(Component.literal("Selected Asuran: "+chosen.text()+" — "+chosen.meaning()),false);
+                        return InteractionResult.CONSUME;
+                    }
+                }
+                if(RunicInscriptions.kind(held)!=null&&!player.isShiftKeyDown()){
+                    var expression=AsuranLanguage.parse(book.getOrCreateTag().getString("SelectedAsuran")).orElse(null);
+                    if(expression!=null){
+                        int cost=expression.tier();int count=0;
+                        for(var sample:player.getInventory().items)if(sample.is(expression.element().sample))count+=sample.getCount();
+                        if(count<cost){player.displayClientMessage(Component.literal("Missing "+cost+" elemental engraving samples"),false);return InteractionResult.CONSUME;}
+                        String message=RunicInscriptions.engraveExpression(held,book,expression.text(),tier);
+                        if(message.startsWith("Inscribed dormant ")){
+                            int remaining=cost;
+                            for(var sample:player.getInventory().items)if(sample.is(expression.element().sample)&&remaining>0){int take=Math.min(remaining,sample.getCount());sample.shrink(take);remaining-=take;}
+                            player.getInventory().setChanged();
+                        }
+                        player.displayClientMessage(Component.literal(message),false);return InteractionResult.CONSUME;
+                    }
+                }
                 if(player.isShiftKeyDown()&&held.isEmpty()){
                     var known=java.util.Arrays.stream(RunicRune.values()).filter(r->com.ourmagic.magic.GrimoireKnowledge.stage(book,RunicInscriptions.knowledgeKey(r))>=3).toList();
                     if(known.isEmpty())player.displayClientMessage(Component.literal("No discovered runes"),false);

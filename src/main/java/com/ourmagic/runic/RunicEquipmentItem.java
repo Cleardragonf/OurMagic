@@ -10,9 +10,10 @@ public class RunicEquipmentItem extends Item {
         var s=RunicEquipmentStats.of(kind,stack);
         if(!kind.valid(stack)){lines.add(Component.literal("Unassembled"));return;}
         lines.add(Component.literal("Durability: "+s.durability()+" | Rune capacity: "+s.capacity()));
-        if(!RunicInscriptions.runes(stack).isEmpty()){
+        if(RunicInscriptions.hasInscriptions(stack)){
             lines.add(Component.literal((RunicInscriptions.awakened(stack)?"Empowered":"Dormant inscriptions")+" | "+RunicInscriptions.used(stack)+"/"+s.capacity()+" rune capacity"));
             for(var rune:RunicInscriptions.runes(stack))lines.add(Component.literal("Rune: "+rune.id+" ("+rune.element.displayName()+")"));
+            for(var expression:RunicInscriptions.expressions(stack))lines.add(Component.literal("Asuran: "+expression.text()+" — "+expression.meaning()));
             for(var type:com.ourmagic.magic.energy.MagicEnergyType.values()){
                 int max=RunicInscriptions.maxCharge(stack,type);
                 if(max>0)lines.add(Component.literal(type.displayName()+" charge: "+RunicInscriptions.charge(stack,type)+"/"+max));
