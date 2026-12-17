@@ -420,13 +420,17 @@ public final class WorldRituals extends SavedData {
                 destination=level.getServer().getLevel(target);
                 if(destination==null) return rejected(player,"Arcane realm not available in this world.");
                 BlockPos spawn=destination.getSharedSpawnPos();
-                destination.getChunk(spawn);
-                for(int dx=-4;dx<=4&&arrival==null;dx++) for(int dz=-4;dz<=4&&arrival==null;dz++) {
-                    BlockPos column=spawn.offset(dx,0,dz);
-                    if(!destination.hasChunkAt(column)) continue;
-                    BlockPos candidate=destination.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column);
-                    if(safeArrival(destination,player,candidate)) arrival=candidate;
+                if(sustained&&data.gateways.values().stream().anyMatch(p->p.caster.equals(player.getUUID())))
+                    return rejected(player,"You already sustain a ritual portal.");
+                // Do not overwrite the overworld or create a deck at the source of a self-loop.
+                if(destination==level)return rejected(player,"Select a different realm.");
+                try{
+                    arrival=RealmLanding.prepare(destination,player,spawn);
+                }catch(RuntimeException failure){
+                    OurMagic.LOGGER.error("Realm landing preparation failed",failure);
+                    return rejected(player,"Could not prepare the destination landing; offerings retained.");
                 }
+
             }
             if(arrival==null) return rejected(player,"No safe arrival point; offerings retained.");
             if(com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(destination,arrival)) return rejected(player,"Destination suppresses magic.");
@@ -528,7 +532,8 @@ public final class WorldRituals extends SavedData {
             travelers.sort(java.util.Comparator.comparing(entity->entity.getUUID().equals(gate.caster)));
             for(var entity:travelers){
                 if(entity.level()!=level||!entity.isAlive())continue;
-                BlockPos arrival=findGatewayArrival(destination,caster,entity,gate.arrival);
+                if(circle.design==RitualDesign.REALM_GATEWAY)RealmLanding.loadArea(destination,gate.arrival);
+                BlockPos arrival=findGatewayArrival(destination,caster,entity,gate.arrival,circle.design==RitualDesign.REALM_GATEWAY);
                 if(arrival==null){if(entity instanceof ServerPlayer p&&time%20==0)p.displayClientMessage(Component.literal("Gateway destination is obstructed; no safe arrival."),true);continue;}
                 double x=arrival.getX()+.5,y=arrival.getY(),z=arrival.getZ()+.5;
                 boolean moved;
@@ -610,13 +615,13 @@ public final class WorldRituals extends SavedData {
         }
     }
 
-    private static BlockPos findGatewayArrival(ServerLevel destination,ServerPlayer caster,net.minecraft.world.entity.Entity entity,BlockPos anchor){
+    private static BlockPos findGatewayArrival(ServerLevel destination,ServerPlayer caster,net.minecraft.world.entity.Entity entity,BlockPos anchor,boolean realm){
         for(int radius=0;radius<=4;radius++)for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++){
             if(Math.max(Math.abs(dx),Math.abs(dz))!=radius)continue;
             BlockPos pos=anchor.offset(dx,0,dz);
-            if(!safeArrival(destination,caster,pos)||com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(destination,pos))continue;
+            if(!(realm?RealmLanding.safe(destination,caster,pos):safeArrival(destination,caster,pos))||com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(destination,pos))continue;
             var bounds=entity.getBoundingBox().move(pos.getX()+.5-entity.getX(),pos.getY()-entity.getY(),pos.getZ()+.5-entity.getZ());
-            if(destination.noCollision(entity,bounds))return pos;
+            if(destination.noCollision(null,bounds))return pos;
         }
         return null;
     }
