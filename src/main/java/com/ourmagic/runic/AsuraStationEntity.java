@@ -26,28 +26,63 @@ public final class AsuraStationEntity extends BlockEntity implements MagicEnergy
     private AsuraWorkshopPattern.Formation ritual;
     private java.util.Map<MagicEnergyType,Integer> requested=java.util.Map.of();
     private int renderRadius;
+    public record VisualTransfer(BlockPos pos,int color,int amount){}
+    private java.util.List<VisualTransfer> visualTransfers=java.util.List.of();
+    private int visualStored,lastVisualBucket=-1;
+    private long awakeningUntil,visualTick;
+    public boolean renderPylon(){return pylon();}
+    public int renderStored(){return level instanceof ServerLevel?stored():visualStored;}
+    public java.util.List<VisualTransfer> renderTransfers(){return visualTransfers;}
+    public float renderProgress(float partial){
+        if(progress<=0||level==null)return 0;
+        return Math.max(0,Math.min(1,(progress+Math.max(0,Math.min(8,level.getGameTime()-visualTick+partial)))/(float)duration));
+    }
+    public float awakeningFlash(float partial){
+        return level==null?0:Math.max(0,Math.min(1,(awakeningUntil-level.getGameTime()-partial)/24f));
+    }
+    private void syncBuffer(){
+        int bucket=(stored()+249)/250;
+        if(bucket!=lastVisualBucket){lastVisualBucket=bucket;sync();}
+    }
     public ItemStack displayItem(){return item.copy();}
     public int ritualProgress(){return progress;}
     public int ritualDuration(){return duration;}
     public int renderRadius(){return renderRadius;}
     public int pylonColor(){return element.color();}
     private void sync(){setChanged();if(level instanceof ServerLevel)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
-    private void cancel(){ritual=null;requested=java.util.Map.of();progress=0;duration=RITUAL_TICKS;plan=java.util.List.of();renderRadius=0;sync();}
+    private void cancel(){ritual=null;requested=java.util.Map.of();progress=0;duration=RITUAL_TICKS;plan=java.util.List.of();visualTransfers=java.util.List.of();renderRadius=0;sync();}
     @Override public CompoundTag getUpdateTag(){
-        CompoundTag t=new CompoundTag();t.put("Equipment",item.save(new CompoundTag()));t.putInt("Progress",progress);t.putInt("Duration",duration);t.putInt("Radius",renderRadius);t.putString("Element",element.serializedName());return t;
+        CompoundTag t=new CompoundTag();t.put("Equipment",item.save(new CompoundTag()));t.putInt("Progress",progress);t.putInt("Duration",duration);t.putInt("Radius",renderRadius);t.putString("Element",element.serializedName());
+        t.putInt("Stored",stored());t.putLong("AwakeningUntil",awakeningUntil);
+        t.putLong("VisualTick",level==null?0:level.getGameTime());
+        var list=new net.minecraft.nbt.ListTag();
+        for(var transfer:plan){
+            var entry=new CompoundTag();entry.putLong("Pos",transfer.pos().asLong());entry.putInt("Color",transfer.type().color());entry.putInt("Amount",transfer.amount());list.add(entry);
+        }
+        t.put("VisualTransfers",list);return t;
     }
     @Override public void handleUpdateTag(CompoundTag t){
         item=ItemStack.of(t.getCompound("Equipment"));progress=t.getInt("Progress");duration=Math.max(RITUAL_TICKS,t.getInt("Duration"));renderRadius=t.getInt("Radius");
         for(var type:MagicEnergyType.values())if(type.serializedName().equals(t.getString("Element")))element=type;
+        visualStored=Math.max(0,Math.min(CAPACITY,t.getInt("Stored")));
+        visualTick=t.getLong("VisualTick");awakeningUntil=t.getLong("AwakeningUntil");
+        var list=t.getList("VisualTransfers",net.minecraft.nbt.Tag.TAG_COMPOUND);
+        var transfers=new java.util.ArrayList<VisualTransfer>();
+        for(int i=0;i<Math.min(16,list.size());i++){
+            var entry=list.getCompound(i);var pos=BlockPos.of(entry.getLong("Pos"));
+            if(pos.getY()==worldPosition.getY()&&Math.abs(pos.getX()-worldPosition.getX())<=AsuraWorkshopPattern.MAX_RADIUS&&Math.abs(pos.getZ()-worldPosition.getZ())<=AsuraWorkshopPattern.MAX_RADIUS)
+                transfers.add(new VisualTransfer(pos,entry.getInt("Color")&0xffffff,Math.max(0,Math.min(CAPACITY,entry.getInt("Amount")))));
+        }
+        visualTransfers=java.util.List.copyOf(transfers);
     }
     @Override public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket(){return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);}
-    @Override public net.minecraft.world.phys.AABB getRenderBoundingBox(){return new net.minecraft.world.phys.AABB(worldPosition).inflate(2,3,2);}
+    @Override public net.minecraft.world.phys.AABB getRenderBoundingBox(){return new net.minecraft.world.phys.AABB(worldPosition).inflate(Math.max(1,renderRadius+1),3,Math.max(1,renderRadius+1));}
     public AsuraStationEntity(BlockPos p,BlockState s){super(ModBlockEntities.ASURA_STATION.get(),p,s);}
     private boolean pylon(){return getBlockState().is(ModBlocks.ASURA_PYLON.get());}
     @Override public int receiveMagicEnergy(MagicEnergyType type,int amount,boolean simulate){
         if(!(level instanceof ServerLevel)||!pylon()||type!=element)return 0;
         int accepted=energy.receive(type,amount,simulate);
-        if(accepted>0&&!simulate)setChanged();
+        if(accepted>0&&!simulate){setChanged();syncBuffer();}
         return accepted;
     }
     public String pylonStatus(boolean cycle){
@@ -151,7 +186,7 @@ public final class AsuraStationEntity extends BlockEntity implements MagicEnergy
         // All-or-nothing final transfer: interruption never consumes any mana.
         for(var transfer:plan){
             var e=(AsuraStationEntity)server.getBlockEntity(transfer.pos());
-            e.energy.extract(transfer.type(),transfer.amount(),false);e.setChanged();
+            e.energy.extract(transfer.type(),transfer.amount(),false);e.setChanged();e.syncBuffer();
         }
         boolean recharging=RunicInscriptions.awakened(item);
         RunicInscriptions.finishEmpowerment(item);
@@ -161,6 +196,13 @@ public final class AsuraStationEntity extends BlockEntity implements MagicEnergy
         if(recharging)server.playSound(null,worldPosition,net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,net.minecraft.sounds.SoundSource.BLOCKS,1f,1.2f);
         server.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,worldPosition.getX()+.5,worldPosition.getY()+1.65,worldPosition.getZ()+.5,48,.45,.45,.45,.08);
         server.playSound(null,worldPosition,net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE,net.minecraft.sounds.SoundSource.BLOCKS,1f,.8f);
+        awakeningUntil=server.getGameTime()+24;
+        for(var transfer:plan){
+            int c=transfer.type().color();
+            var dust=new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(((c>>16)&255)/255f,((c>>8)&255)/255f,(c&255)/255f),1.4f);
+            server.sendParticles(dust,worldPosition.getX()+.5,worldPosition.getY()+1.65,worldPosition.getZ()+.5,20,.55,.35,.55,.02);
+        }
+        server.playSound(null,worldPosition,net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,net.minecraft.sounds.SoundSource.BLOCKS,.9f,.85f);
         cancel();
     }
     @Override protected void saveAdditional(CompoundTag tag){
@@ -174,6 +216,6 @@ public final class AsuraStationEntity extends BlockEntity implements MagicEnergy
         element=MagicEnergyType.ARCANE;
         for(var type:MagicEnergyType.values())if(type.serializedName().equals(tag.getString("Element")))element=type;
         energy.load(tag.getCompound("Energy"));item=ItemStack.of(tag.getCompound("Equipment"));
-        ritual=null;requested=java.util.Map.of();plan=java.util.List.of();duration=RITUAL_TICKS;progress=0;renderRadius=0;
+        ritual=null;requested=java.util.Map.of();plan=java.util.List.of();duration=RITUAL_TICKS;progress=0;renderRadius=0;visualTransfers=java.util.List.of();awakeningUntil=0;
     }
 }
