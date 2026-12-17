@@ -53,7 +53,8 @@ public final class WorldRituals extends SavedData {
     private final Map<UUID, Preview> previews = new HashMap<>();
     private final Map<UUID, Drawing> drawings = new HashMap<>();
     private final Map<BlockPos, Gateway> gateways = new HashMap<>();
-    private record Gateway(UUID caster, ResourceKey<Level> destination, BlockPos arrival, long nextCharge) {}
+    private static final int GATEWAY_FORMATION_TICKS=80;
+    private record Gateway(UUID caster, ResourceKey<Level> destination, BlockPos arrival, long nextCharge,long opensAt) {}
 
     private record Preview(BlockPos center, RitualDesign design, long expires) {}
     private record Circle(BlockPos center, RitualDesign design, UUID owner, RitualCircleState state, List<OfferingSlot> offerings) {}
@@ -273,6 +274,15 @@ public final class WorldRituals extends SavedData {
         player.displayClientMessage(Component.literal("Transmutation: "+produced+"/"+exchange.count()+" item(s); "+manaDraw+" MP, "+(lifeDraw*.5f)+" HP"+(produced<exchange.count()?"; excess dissipated.":".")),true);
         return Optional.of(true);
     }
+    /** Staff offhand exception is limited to casting at a realm gateway, never ordinary Warp. */
+    public static boolean aimsAtRealmGateway(ServerLevel level,ServerPlayer player){
+        Vec3 eye=player.getEyePosition();
+        BlockHitResult hit=level.clip(new ClipContext(eye,eye.add(player.getLookAngle().scale(8)),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
+        if(hit.getType()!=HitResult.Type.BLOCK||hit.getDirection()!=Direction.UP)return false;
+        Circle c=get(level).circles.get(hit.getBlockPos().above());
+        return c!=null&&c.design==RitualDesign.REALM_GATEWAY;
+    }
+
     public static Optional<Boolean> tryOtherRitual(ServerLevel level,ServerPlayer player,String spell,int baseMana) {
         boolean creation=spell.equals("realm_creation@point");
         boolean summon=spell.equals("summon_undead@point") || spell.equals("summon_beast@point") || spell.equals("summon_guardian@point") || spell.equals("summon_random@point");
@@ -423,11 +433,12 @@ public final class WorldRituals extends SavedData {
                     return rejected(player,"Destination is too close to this circle.");
                 if(!player.getAbilities().instabuild) mana.spend(cost);
                 for(int i=0;i<c.offerings.size();i++) if(!(c.design==RitualDesign.LOCATION_PORTAL&&i==0)) c.offerings.get(i).clear();
-                data.gateways.put(c.center,new Gateway(player.getUUID(),destination.dimension(),arrival,level.getGameTime()+20));
+                data.gateways.put(c.center,new Gateway(player.getUUID(),destination.dimension(),arrival,level.getGameTime()+GATEWAY_FORMATION_TICKS+20,level.getGameTime()+GATEWAY_FORMATION_TICKS));
                 data.circles.put(c.center,new Circle(c.center,c.design,c.owner,c.state.activate(),c.offerings));
                 data.setDirty(); ModNetwork.syncMana(player,mana); data.syncMarkings(level);
                 com.ourmagic.magic.GrimoireRealms.recordPortal(player,destination.dimension().location(),arrival,c.design==RitualDesign.REALM_GATEWAY);
-                player.displayClientMessage(Component.literal("Portal open — 1 MP/s. Enter last to close it."),true);
+                level.playSound(null,c.center,net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE,net.minecraft.sounds.SoundSource.BLOCKS,.8f,.65f);
+                player.displayClientMessage(Component.literal("Drawing magic into the gateway..."),true);
                 return Optional.of(true);
             }
             player.teleportTo(destination,arrival.getX()+.5,arrival.getY(),arrival.getZ()+.5,player.getYRot(),player.getXRot());
@@ -461,7 +472,7 @@ public final class WorldRituals extends SavedData {
                 PlayerMana mana=PlayerMana.get(caster);
                 if(!caster.getAbilities().instabuild && !mana.spend(1)) {closeGateway(level,center,caster);continue;}
                 ModNetwork.syncMana(caster,mana);
-                gateways.put(center,new Gateway(gate.caster,gate.destination,gate.arrival,time+20));
+                gateways.put(center,new Gateway(gate.caster,gate.destination,gate.arrival,time+20,gate.opensAt));
                 boolean intact=true;
                 for(RitualLayout.Step step:path(circle.design.layout())) if(step.mark()) {
                     BlockPos pos=at(center,step);
@@ -470,13 +481,16 @@ public final class WorldRituals extends SavedData {
                 }
                 if(!intact){closeGateway(level,center,caster);continue;}
             }
-            if(time%4==0){
-                for(int i=0;i<24;i++){
-                    double a=i*Math.PI/12+time*.04;
-                    level.sendParticles(ParticleTypes.END_ROD,center.getX()+.5+Math.cos(a)*circle.design.radius,center.getY()+.10,center.getZ()+.5+Math.sin(a)*circle.design.radius,1,0,0,0,0);
-                }
-                level.sendParticles(ParticleTypes.PORTAL,center.getX()+.5,center.getY()+.8,center.getZ()+.5,32,.5,.8,.5,.15);
+            if(time<gate.opensAt){
+                drawGatewayFormation(level,center,circle,time,gate.opensAt);
+                continue; // No entity can enter until the aperture is fully formed.
             }
+            if(time==gate.opensAt){
+                level.sendParticles(ParticleTypes.FLASH,center.getX()+.5,center.getY()+.4,center.getZ()+.5,1,0,0,0,0);
+                level.playSound(null,center,net.minecraft.sounds.SoundEvents.END_PORTAL_SPAWN,net.minecraft.sounds.SoundSource.BLOCKS,.65f,1.25f);
+                caster.displayClientMessage(Component.literal("Portal open — 1 MP/s. Enter last to close it."),true);
+            }
+            drawOpenGateway(level,center,circle,time);
             // The central aperture is deliberately smaller than the outer inscription.
             var box=new net.minecraft.world.phys.AABB(center).inflate(.6,0,.6).expandTowards(0,1,0);
             var travelers=level.getEntities((net.minecraft.world.entity.Entity)null,box,
@@ -508,6 +522,63 @@ public final class WorldRituals extends SavedData {
                 }
                 if(moved&&entity.getUUID().equals(gate.caster)){closeGateway(level,center,caster);break;}
             }
+        }
+    }
+
+    private static final DustParticleOptions GATE_VIOLET=new DustParticleOptions(new Vector3f(.56f,.17f,.95f),1.2f);
+    private static final DustParticleOptions GATE_CYAN=new DustParticleOptions(new Vector3f(.2f,.85f,1f),.85f);
+    private static final DustParticleOptions GATE_WHITE=new DustParticleOptions(new Vector3f(.95f,.9f,1f),.75f);
+
+    /** A travelling spiral, not random stationary smoke. All geometry is anchored to the circle. */
+    private static void drawGatewayFormation(ServerLevel level,BlockPos center,Circle circle,long time,long opensAt){
+        double x=center.getX()+.5,y=center.getY(),z=center.getZ()+.5;
+        double progress=1-(opensAt-time)/(double)GATEWAY_FORMATION_TICKS;
+        if(time%2==0){
+            // Illuminate the actual inscription in a clockwise sweep.
+            var marks=path(circle.design.layout());
+            int lit=(int)(marks.size()*Math.min(1,progress*2.8));
+            for(int i=0;i<lit;i+=3){
+                var step=marks.get(i);if(!step.mark())continue;
+                var pos=at(center,step);
+                level.sendParticles(GATE_CYAN,pos.getX()+.5,pos.getY()+.06,pos.getZ()+.5,1,0,0,0,0);
+            }
+            // Staggered streams originate at the outer circumference, spiral inward and rise.
+            for(int arm=0;arm<6;arm++)for(int k=0;k<9;k++){
+                double f=(progress*2.4+k/9.0)%1;
+                double radius=.14+circle.design.radius*(1-f);
+                double angle=arm*Math.PI/3+f*2.8+time*.055;
+                double height=.10+Math.sin(f*Math.PI)*.65+f*.3;
+                level.sendParticles(k%3==0?GATE_WHITE:GATE_VIOLET,x+Math.cos(angle)*radius,y+height,z+Math.sin(angle)*radius,1,0,0,0,0);
+            }
+            if(progress>.42){
+                double r=1.05*Math.min(1,(progress-.42)/.58);
+                for(int i=0;i<24;i++){
+                    double a=i*Math.PI/12+time*.10;
+                    level.sendParticles(i%4==0?GATE_WHITE:GATE_CYAN,x+Math.cos(a)*r,y+.08,z+Math.sin(a)*r,1,0,0,0,0);
+                }
+                level.sendParticles(ParticleTypes.REVERSE_PORTAL,x,y+.5,z,8,r*.4,.3,r*.4,.04);
+            }
+        }
+        if(time%16==0)level.playSound(null,center,net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,net.minecraft.sounds.SoundSource.BLOCKS,.7f,(float)(.6+progress));
+    }
+
+    private static void drawOpenGateway(ServerLevel level,BlockPos center,Circle circle,long time){
+        if(time%2!=0)return;
+        double x=center.getX()+.5,y=center.getY()+.08,z=center.getZ()+.5;
+        // A broad flat aperture and rotating spiral arms delineate the traversable area.
+        for(int i=0;i<32;i++){
+            double a=i*Math.PI/16+time*.065;
+            level.sendParticles(i%4==0?GATE_WHITE:GATE_CYAN,x+Math.cos(a)*1.05,y,z+Math.sin(a)*1.05,1,0,0,0,0);
+        }
+        for(int arm=0;arm<3;arm++)for(int k=1;k<=9;k++){
+            double r=k/9.0;
+            double a=arm*Math.PI*2/3+r*4.2-time*.12;
+            level.sendParticles(k%3==0?GATE_CYAN:GATE_VIOLET,x+Math.cos(a)*r,y+.03,z+Math.sin(a)*r,1,0,0,0,0);
+        }
+        level.sendParticles(ParticleTypes.REVERSE_PORTAL,x,y+.25,z,8,.6,.15,.6,.025);
+        if(time%8==0)for(int i=0;i<16;i++){
+            double a=i*Math.PI/8+time*.04;
+            level.sendParticles(GATE_VIOLET,x+Math.cos(a)*circle.design.radius,y,z+Math.sin(a)*circle.design.radius,1,0,0,0,0);
         }
     }
 
