@@ -492,16 +492,17 @@ public final class WorldRituals extends SavedData {
             }
             drawOpenGateway(level,center,circle,time);
             // The central aperture is deliberately smaller than the outer inscription.
-            var box=new net.minecraft.world.phys.AABB(center).inflate(.6,0,.6).expandTowards(0,1,0);
+            var box=new net.minecraft.world.phys.AABB(center).inflate(1.05,0,1.05).expandTowards(0,1.5,0);
             var travelers=level.getEntities((net.minecraft.world.entity.Entity)null,box,
                     entity->entity.isAlive()&&!entity.isSpectator()&&!entity.isPassenger()&&!entity.isVehicle()
-                            &&entity.position().distanceToSqr(Vec3.atBottomCenterOf(center))<2.25);
+                            &&Math.pow(entity.getX()-center.getX()-.5,2)+Math.pow(entity.getZ()-center.getZ()-.5,2)<=1.35*1.35
+                            &&entity.getY()>=center.getY()-.15&&entity.getY()<=center.getY()+1.6);
             // Move the caster last when multiple travelers enter on the same tick.
             travelers.sort(java.util.Comparator.comparing(entity->entity.getUUID().equals(gate.caster)));
             for(var entity:travelers){
                 if(entity.level()!=level||!entity.isAlive())continue;
                 BlockPos arrival=findGatewayArrival(destination,caster,entity,gate.arrival);
-                if(arrival==null)continue;
+                if(arrival==null){if(entity instanceof ServerPlayer p&&time%20==0)p.displayClientMessage(Component.literal("Gateway destination is obstructed; no safe arrival."),true);continue;}
                 double x=arrival.getX()+.5,y=arrival.getY(),z=arrival.getZ()+.5;
                 boolean moved;
                 if(entity instanceof ServerPlayer player){
@@ -566,16 +567,16 @@ public final class WorldRituals extends SavedData {
         if(time%2!=0)return;
         double x=center.getX()+.5,y=center.getY()+.08,z=center.getZ()+.5;
         // A broad flat aperture and rotating spiral arms delineate the traversable area.
-        for(int i=0;i<32;i++){
-            double a=i*Math.PI/16+time*.065;
-            level.sendParticles(i%4==0?GATE_WHITE:GATE_CYAN,x+Math.cos(a)*1.05,y,z+Math.sin(a)*1.05,1,0,0,0,0);
+        for(int i=0;i<16;i++){
+            double a=i*Math.PI/8+time*.065;
+            level.sendParticles(i%4==0?GATE_WHITE:GATE_CYAN,x+Math.cos(a)*1.35,y,z+Math.sin(a)*1.35,1,0,0,0,0);
         }
-        for(int arm=0;arm<3;arm++)for(int k=1;k<=9;k++){
-            double r=k/9.0;
+        for(int arm=0;arm<3;arm++)for(int k=1;k<=3;k++){
+            double r=1.15+k*.07;
             double a=arm*Math.PI*2/3+r*4.2-time*.12;
             level.sendParticles(k%3==0?GATE_CYAN:GATE_VIOLET,x+Math.cos(a)*r,y+.03,z+Math.sin(a)*r,1,0,0,0,0);
         }
-        level.sendParticles(ParticleTypes.REVERSE_PORTAL,x,y+.25,z,8,.6,.15,.6,.025);
+        if(time%8==0)level.sendParticles(ParticleTypes.REVERSE_PORTAL,x,y+.25,z,3,.6,.15,.6,.025);
         if(time%8==0)for(int i=0;i<16;i++){
             double a=i*Math.PI/8+time*.04;
             level.sendParticles(GATE_VIOLET,x+Math.cos(a)*circle.design.radius,y,z+Math.sin(a)*circle.design.radius,1,0,0,0,0);
@@ -729,7 +730,11 @@ public final class WorldRituals extends SavedData {
             List<RitualMarkingsPacket.Entry> entries=new ArrayList<>();
             for(Circle c:circles.values()) {
                 if(visible(level,player,c.center))
-                    entries.add(new RitualMarkingsPacket.Entry(c.center,c.design,-1,visualOfferings(c)));
+                    {
+                    Gateway gate=gateways.get(c.center);
+                    int stage=gate==null?-1:(int)Math.max(0,Math.min(GATEWAY_FORMATION_TICKS,GATEWAY_FORMATION_TICKS+level.getGameTime()-gate.opensAt));
+                    entries.add(new RitualMarkingsPacket.Entry(c.center,c.design,-1,visualOfferings(c),stage));
+                    }
             }
             for(Drawing d:drawings.values()) {
                 if(visible(level,player,d.center))
