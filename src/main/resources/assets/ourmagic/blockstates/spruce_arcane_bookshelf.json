@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ourmagic:block/spruce_arcane_bookshelf",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "ourmagic:block/spruce_arcane_bookshelf",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "ourmagic:block/spruce_arcane_bookshelf",
+      "y": 0
+    },
+    "facing=west": {
+      "model": "ourmagic:block/spruce_arcane_bookshelf",
+      "y": 90
+    }
+  }
+}

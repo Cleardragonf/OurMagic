@@ -11,15 +11,19 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.DistExecutor;
 
 public class GuideBookItem extends Item {
-    public GuideBookItem(Properties properties) {
+    private final int volume;
+
+    public GuideBookItem(Properties properties) { this(properties, 0); }
+    public GuideBookItem(Properties properties, int volume) {
         super(properties);
+        this.volume = volume;
     }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide) {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientAccess::openGuide);
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientAccess.openGuide(volume));
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
@@ -29,8 +33,8 @@ public class GuideBookItem extends Item {
         private ClientAccess() {
         }
 
-        private static void openGuide() {
-            com.ourmagic.client.GuideBookScreen.open();
+        private static void openGuide(int volume) {
+            com.ourmagic.client.GuideBookScreen.open(volume);
         }
     }
 }

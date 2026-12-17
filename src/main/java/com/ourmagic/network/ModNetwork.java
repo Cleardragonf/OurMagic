@@ -12,7 +12,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "15";
+    private static final String PROTOCOL_VERSION = "17";
     private static int packetId;
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
@@ -26,8 +26,18 @@ public final class ModNetwork {
     }
 
     public static void register() {
-        CHANNEL.messageBuilder(RealmDimensionPacket.class,packetId++,NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(RealmDimensionPacket::encode).decoder(RealmDimensionPacket::decode).consumerMainThread(RealmDimensionPacket::handle).add();
+        CHANNEL.messageBuilder(GrimoireTravelSelectPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(GrimoireTravelSelectPacket::encode).decoder(GrimoireTravelSelectPacket::decode)
+                .consumerMainThread(GrimoireTravelSelectPacket::handle).add();
+        CHANNEL.messageBuilder(GrimoireRealmPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(GrimoireRealmPacket::encode).decoder(GrimoireRealmPacket::decode)
+                .consumerMainThread(GrimoireRealmPacket::handle).add();
+        CHANNEL.messageBuilder(GrimoireJournalPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(GrimoireJournalPacket::encode).decoder(GrimoireJournalPacket::decode)
+                .consumerMainThread(GrimoireJournalPacket::handle).add();
+        CHANNEL.messageBuilder(GrimoireResearchTargetPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(GrimoireResearchTargetPacket::encode).decoder(GrimoireResearchTargetPacket::decode)
+                .consumerMainThread(GrimoireResearchTargetPacket::handle).add();
         CHANNEL.messageBuilder(RitualMarkingsPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(RitualMarkingsPacket::encode).decoder(RitualMarkingsPacket::decode)
                 .consumerMainThread(RitualMarkingsPacket::handle).add();

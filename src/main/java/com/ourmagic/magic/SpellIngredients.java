@@ -403,6 +403,7 @@ public final class SpellIngredients {
             case "recall" -> List.of(item("lodestone", Items.LODESTONE, 1), item("ender_pearl", Items.ENDER_PEARL, 2), item("echo_shard", Items.ECHO_SHARD, 1));
             case "regenerate" -> List.of(potion("regeneration_potion", Potions.REGENERATION, Items.POTION, 1), item("golden_apple", Items.GOLDEN_APPLE, 1));
             case "reveal" -> List.of(item("glow_ink_sac", Items.GLOW_INK_SAC, 1), item("spyglass", Items.SPYGLASS, 1));
+            case "ritual" -> List.of(item("amethyst_shard", Items.AMETHYST_SHARD, 2), item("redstone", Items.REDSTONE, 2));
             case "rune" -> List.of(item("chiseled_stone_bricks", Items.CHISELED_STONE_BRICKS, 1), item("redstone", Items.REDSTONE, 2), item("amethyst_shard", Items.AMETHYST_SHARD, 1));
             case "sanctuary" -> List.of(item("totem_of_undying", Items.TOTEM_OF_UNDYING, 1), item("golden_apple", Items.GOLDEN_APPLE, 1));
             case "scry" -> List.of(item("spyglass", Items.SPYGLASS, 1), item("glow_ink_sac", Items.GLOW_INK_SAC, 1));

@@ -82,8 +82,17 @@ public final class PlayerMana {
 
     public boolean regenerate() {
         int before = mana();
-        setMana(Math.min(maxMana(), before + regen()));
+        setMana((int)Math.min(maxMana(), (long)before + regen()));
         return mana() != before;
+    }
+
+    public void setMaxMana(int amount) {
+        tag.putInt(TAG_MAX_MANA, Math.max(1, amount));
+        setMana(mana());
+    }
+
+    public void setRegen(int amount) {
+        tag.putInt(TAG_REGEN, Math.max(0, amount));
     }
 
     public void addMaxMana(int amount) {
@@ -117,7 +126,7 @@ public final class PlayerMana {
         return true;
     }
 
-    private void setMana(int mana) {
+    public void setMana(int mana) {
         tag.putInt(TAG_MANA, Math.max(0, Math.min(maxMana(), mana)));
     }
 

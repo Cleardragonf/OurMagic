@@ -1,14 +1,23 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "ourmagic:hidden_talisman",
   "pattern": [
     " H ",
     "GAG",
     " H "
   ],
   "key": {
-    "A": { "item": "minecraft:amethyst_shard" },
-    "G": { "item": "minecraft:gold_ingot" },
-    "H": { "item": "minecraft:honeycomb" }
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "H": {
+      "item": "minecraft:honeycomb"
+    }
   },
-  "result": { "item": "ourmagic:sanctuary_talisman", "count": 1 }
+  "result": {
+    "item": "ourmagic:sanctuary_talisman",
+    "count": 1
+  }
 }

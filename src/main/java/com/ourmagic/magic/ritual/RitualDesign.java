@@ -5,7 +5,7 @@ public enum RitualDesign {
     SUMMONING("Summoning", 3, 2, 4, RitualCircleState.Consumption.SINGLE_USE, 1),
     LOCATION_PORTAL("Location Portal", 4, 3, 6, RitualCircleState.Consumption.REUSABLE, 0),
     REALM_GATEWAY("Realm Gateway", 6, 3, 8, RitualCircleState.Consumption.LIMITED_USES, 3),
-    REALM_CREATION("Realm Creation", 8, 3, 8, RitualCircleState.Consumption.REUSABLE, 0);
+    REALM_CREATION("Realm Creation", 6, 3, 8, RitualCircleState.Consumption.SINGLE_USE, 1);
 
     public final String label;
     public final int radius, rings, slots, uses;

@@ -74,6 +74,23 @@ public class GrimoireItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+        var research=com.ourmagic.magic.GrimoireKnowledge.entries(stack);
+        long ingredients=research.stream().filter(k->k.startsWith("spell:") && com.ourmagic.magic.GrimoireKnowledge.stage(stack,k)>=3).count();
+        long talismans=com.ourmagic.magic.GrimoireKnowledge.talismans().stream().filter(k->com.ourmagic.magic.GrimoireKnowledge.stage(stack,"talisman:"+k)>=3).count();
+        tooltip.add(Component.literal("Discovered spell ingredients: "+ingredients).withStyle(ChatFormatting.GREEN));
+        tooltip.add(Component.literal("Talisman recipes: "+talismans+"/12").withStyle(ChatFormatting.GOLD));
+        var destinations=com.ourmagic.magic.GrimoireRealms.entries(stack);
+        long portals=destinations.stream().filter(com.ourmagic.magic.GrimoireRealms::isPortal).count();
+        tooltip.add(Component.literal("Realm addresses: "+(destinations.size()-portals)+" | Portals: "+portals).withStyle(ChatFormatting.AQUA));
+        String target=com.ourmagic.magic.GrimoireKnowledge.target(stack);
+        tooltip.add(Component.literal("Active research: "+(target.isEmpty()?"None":target.replace("spell:","").replace("talisman:","").replace('_',' ').replace("@"," / "))).withStyle(ChatFormatting.LIGHT_PURPLE));
+        tooltip.add(Component.literal("Right click to browse research").withStyle(ChatFormatting.GRAY));
+        if(flag.isAdvanced()){
+            for(String spell:com.ourmagic.magic.GrimoireKnowledge.studiedSpells(stack).stream().limit(8).toList())
+                tooltip.add(Component.literal(spell.replace('_',' ').replace("@"," / ")).withStyle(ChatFormatting.GRAY));
+            for(String name:com.ourmagic.magic.GrimoireKnowledge.talismans()) if(com.ourmagic.magic.GrimoireKnowledge.stage(stack,"talisman:"+name)>=3)
+                tooltip.add(Component.literal(name+" talisman").withStyle(ChatFormatting.GOLD));
+        }
         int count = spellCount(stack);
         tooltip.add(Component.literal("Stored spell rolls: " + count).withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.literal("Magic: " + magicCharge(stack) + "/" + MAX_MAGIC_CHARGE).withStyle(magicCharge(stack) > 0 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.RED));

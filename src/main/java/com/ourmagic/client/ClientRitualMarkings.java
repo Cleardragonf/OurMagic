@@ -39,6 +39,18 @@ public final class ClientRitualMarkings {
         if(mc.level==null || !mc.level.dimension().location().toString().equals(packet.dimension())) return;
         snapshotLevel=mc.level; received=mc.level.getGameTime(); entries=packet.entries();
     }
+    public static RitualMarkingsPacket.Entry aimedRitual(){
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.player==null||mc.level==null||mc.level!=snapshotLevel)return null;
+        Vec3 eye=mc.player.getEyePosition();
+        var hit=mc.level.clip(new net.minecraft.world.level.ClipContext(eye,eye.add(mc.player.getLookAngle().scale(8)),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,mc.player));
+        if(hit.getType()!=net.minecraft.world.phys.HitResult.Type.BLOCK||hit.getDirection()!=net.minecraft.core.Direction.UP)return null;
+        BlockPos aimed=hit.getBlockPos().above();
+        return entries.stream().filter(e->e.progress()<0&&e.center().getY()==aimed.getY()
+                &&e.center().distSqr(aimed)<=e.design().radius*e.design().radius)
+                .min(java.util.Comparator.comparingDouble(e->e.center().distSqr(aimed))).orElse(null);
+    }
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event) {
         if(event.phase!=TickEvent.Phase.END) return;
         ClientLevel level=Minecraft.getInstance().level;
@@ -73,16 +85,7 @@ public final class ClientRitualMarkings {
                 }
             }
             buffers.endBatch(type);
-            // The vanilla End portal shader supplies an animated, opaque starfield without
-            // placing a vanilla portal block (which would send travelers to the End).
-            RenderType portalType=RenderType.endPortal();
-            for(var entry:entries){
-                if(entry.progress()!=-4)continue;
-                BlockPos center=entry.center();
-                if(!mc.level.hasChunkAt(center))continue;
-                drawPortal(pose,buffers.getBuffer(portalType),center);
-            }
-            buffers.endBatch(portalType);
+            renderGateways(pose,buffers,mc.level.getGameTime()+event.getPartialTick());
             for(var entry:entries) {
                 if(entry.progress()>=0) continue;
                 var points=entry.design().layout().offerings();
@@ -118,17 +121,51 @@ public final class ClientRitualMarkings {
             buffers.endBatch();
         } finally { pose.popPose(); }
     }
-    private static void drawPortal(PoseStack pose,VertexConsumer vertices,BlockPos center){
-        float x=(float)(center.getX()+.5),z=(float)(center.getZ()+.5);
-        float y=(float)(center.getY()+RitualPortalGeometry.SURFACE_Y);
-        float r=(float)RitualPortalGeometry.HALF_WIDTH;
-        var matrix=pose.last().pose();
-        // Top face, wound like the vanilla End portal renderer.
-        vertices.vertex(matrix,x-r,y,z+r).endVertex();
-        vertices.vertex(matrix,x+r,y,z+r).endVertex();
-        vertices.vertex(matrix,x+r,y,z-r).endVertex();
-        vertices.vertex(matrix,x-r,y,z-r).endVertex();
+    /** Render the vanilla animated dimensional shader on a circular mesh, without placing blocks. */
+    private static void renderGateways(PoseStack pose,net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers,double time){
+        RenderType portal=RenderType.endPortal();
+        VertexConsumer surface=buffers.getBuffer(portal);
+        for(var entry:entries){
+            if(entry.gatewayStage()<0)continue;
+            double stage=Math.min(80,entry.gatewayStage()+Math.max(0,time-received));
+            double progress=Math.max(0,Math.min(1,(stage-28)/52));
+            if(progress<=0)continue;
+            double radius=1.35*Math.sqrt(progress);
+            double x=entry.center().getX()+.5,y=entry.center().getY()+.045,z=entry.center().getZ()+.5;
+            // Position-only vertex format of the vanilla end portal render type.
+            for(int n=0;n<48;n++){
+                double a=n*Math.PI/24,b=(n+1)*Math.PI/24,m=(a+b)*.5;
+                var matrix=pose.last().pose();
+                surface.vertex(matrix,(float)x,(float)y,(float)z).endVertex();
+                surface.vertex(matrix,(float)(x+radius*Math.cos(b)),(float)y,(float)(z+radius*Math.sin(b))).endVertex();
+                surface.vertex(matrix,(float)(x+radius*Math.cos(m)),(float)y,(float)(z+radius*Math.sin(m))).endVertex();
+                surface.vertex(matrix,(float)(x+radius*Math.cos(a)),(float)y,(float)(z+radius*Math.sin(a))).endVertex();
+            }
+        }
+        buffers.endBatch(portal);
+        RenderType rim=RenderType.debugQuads();
+        VertexConsumer v=buffers.getBuffer(rim);
+        for(var entry:entries){
+            if(entry.gatewayStage()<0)continue;
+            double progress=Math.max(0,Math.min(1,(entry.gatewayStage()+Math.max(0,time-received)-28)/52));
+            if(progress<=0)continue;
+            double r=1.35*Math.sqrt(progress),x=entry.center().getX()+.5,y=entry.center().getY()+.051,z=entry.center().getZ()+.5;
+            for(int n=0;n<64;n++){
+                double a=n*Math.PI/32,b=(n+1)*Math.PI/32;
+                float pulse=(float)(.5+.5*Math.sin(a*5-time*.13));
+                rimVertex(pose,v,x,z,y,r+.045,a,pulse);
+                rimVertex(pose,v,x,z,y,r+.045,b,pulse);
+                rimVertex(pose,v,x,z,y,Math.max(0,r-.045),b,pulse);
+                rimVertex(pose,v,x,z,y,Math.max(0,r-.045),a,pulse);
+            }
+        }
+        buffers.endBatch(rim);
     }
+    private static void rimVertex(PoseStack pose,VertexConsumer v,double x,double z,double y,double r,double a,float pulse){
+        v.vertex(pose.last().pose(),(float)(x+r*Math.cos(a)),(float)y,(float)(z+r*Math.sin(a)))
+                .color(.35f+.35f*pulse,.55f+.4f*pulse,1f,1f).endVertex();
+    }
+
     private static void ribbon(PoseStack pose,VertexConsumer vertices,BlockPos center,
                                RitualLayout.Step a,RitualLayout.Step b,float light,int phase,long time) {
         double dx=b.x()-a.x(), dz=b.z()-a.z(), length=Math.hypot(dx,dz);

@@ -56,7 +56,8 @@ public final class WorldRituals extends SavedData {
     private final Map<BlockPos, Creation> creations=new HashMap<>();
     private final Map<BlockPos, Long> creationGlow=new HashMap<>();
     private final Map<BlockPos, Gateway> gateways = new HashMap<>();
-    private record Gateway(UUID caster, ResourceKey<Level> destination, BlockPos arrival, long nextCharge) {}
+    private static final int GATEWAY_FORMATION_TICKS=80;
+    private record Gateway(UUID caster, ResourceKey<Level> destination, BlockPos arrival, long nextCharge,long opensAt) {}
 
     private record Preview(BlockPos center, RitualDesign design, long expires) {}
     private record Circle(BlockPos center, RitualDesign design, UUID owner, RitualCircleState state, List<OfferingSlot> offerings) {}
@@ -204,14 +205,45 @@ public final class WorldRituals extends SavedData {
      * Empty means no ritual was targeted; false means a ritual was targeted but rejected.
      * Called before ordinary spell casting, so mana is charged exactly once.
      */
-    public static Optional<Boolean> tryTransmute(ServerLevel level,ServerPlayer player,int baseMana) {
+    private static Circle aimedCircle(ServerLevel level,ServerPlayer player,boolean anywhere){
         Vec3 eye=player.getEyePosition();
-        BlockHitResult hit=level.clip(new ClipContext(eye,eye.add(player.getLookAngle().scale(8)),
-                ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
-        if(hit.getType()!=HitResult.Type.BLOCK || hit.getDirection()!=Direction.UP) return Optional.empty();
+        BlockHitResult hit=level.clip(new ClipContext(eye,eye.add(player.getLookAngle().scale(8)),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
+        if(hit.getType()!=HitResult.Type.BLOCK||hit.getDirection()!=Direction.UP)return null;
+        BlockPos aimed=hit.getBlockPos().above();
         WorldRituals data=get(level);
-        Circle c=data.circles.get(hit.getBlockPos().above());
-        if(c==null) return Optional.empty();
+        Circle exact=data.circles.get(aimed);
+        if(exact!=null||!anywhere)return exact;
+        return data.circles.values().stream().filter(c->c.center.getY()==aimed.getY()&&c.center.distSqr(aimed)<=c.design.radius*c.design.radius).findFirst().orElse(null);
+    }
+
+    public static Optional<Boolean> tryUniversal(ServerLevel level,ServerPlayer player,int baseMana){
+        Circle c=aimedCircle(level,player,true);
+        if(c==null)return rejected(player,"Aim at a completed ritual circle.");
+        return switch(c.design){
+            case TRANSMUTATION -> tryTransmuteCircle(level,player,baseMana,c);
+            case SUMMONING -> tryOtherCircle(level,player,"summon_random@point",baseMana,c);
+            case LOCATION_PORTAL, REALM_GATEWAY -> tryOtherCircle(level,player,"warp@target",baseMana,c);
+            case REALM_CREATION -> tryOtherCircle(level,player,"realm_creation@point",baseMana,c);
+        };
+    }
+
+    private static int ritualSurcharge(Circle c){
+        return switch(c.design){
+            case TRANSMUTATION -> TransmutationValues.plan(c.offerings).map(TransmutationValues.Exchange::extraMana).orElse(-1);
+            case SUMMONING -> 10;
+            case LOCATION_PORTAL -> 15;
+            case REALM_GATEWAY -> 60;
+            case REALM_CREATION -> 150;
+        };
+    }
+
+    public static Optional<Boolean> tryTransmute(ServerLevel level,ServerPlayer player,int baseMana) {
+        Circle c=aimedCircle(level,player,false);
+        if(c==null)return Optional.empty();
+        return tryTransmuteCircle(level,player,baseMana,c);
+    }
+    private static Optional<Boolean> tryTransmuteCircle(ServerLevel level,ServerPlayer player,int baseMana,Circle c){
+        WorldRituals data=get(level);
         if(c.design!=RitualDesign.TRANSMUTATION) return rejected(player,"This is not a transmutation circle.");
         if(!c.owner.equals(player.getUUID()) || !player.mayBuild()) return rejected(player,"Only the owner may activate this circle.");
         if(c.state.state()!=RitualCircleState.State.DORMANT) return rejected(player,"Circle is not ready.");
@@ -227,7 +259,7 @@ public final class WorldRituals extends SavedData {
         var plan=TransmutationValues.plan(c.offerings);
         if(plan.isEmpty()) return rejected(player,"Slot 1: one plain output sample. Other slots: enough plain materials for at least one output. Fractional value is discarded.");
         var exchange=plan.get();
-        int cost=Math.max(1,baseMana)+exchange.extraMana();
+        int cost=Math.max(1,baseMana)+ritualSurcharge(c);
         PlayerMana mana=PlayerMana.get(player);
         // Once committed, the ritual consumes all inputs, even when underfunded.
         if(data.pendingOutputs.containsKey(c.center)) return rejected(player,"Previous output is still materializing.");
@@ -277,18 +309,36 @@ public final class WorldRituals extends SavedData {
         player.displayClientMessage(Component.literal("Transmutation: "+produced+"/"+exchange.count()+" item(s); "+manaDraw+" MP, "+(lifeDraw*.5f)+" HP"+(produced<exchange.count()?"; excess dissipated.":".")),true);
         return Optional.of(true);
     }
+    /** Staff offhand exception is limited to casting at a realm gateway, never ordinary Warp. */
+    public static boolean aimsAtRealmGateway(ServerLevel level,ServerPlayer player){
+        Circle c=aimedCircle(level,player,true);
+        return c!=null&&c.design==RitualDesign.REALM_GATEWAY;
+    }
+
     public static Optional<Boolean> tryOtherRitual(ServerLevel level,ServerPlayer player,String spell,int baseMana) {
+        boolean creation=spell.equals("realm_creation@point");
         boolean summon=spell.equals("summon_undead@point") || spell.equals("summon_beast@point") || spell.equals("summon_guardian@point") || spell.equals("summon_random@point");
         boolean sustained=spell.equals("warp@target");
         boolean portal=spell.equals("warp@self")||sustained;
-        if(spell.equals("realm_creation@target")) return startRealmCreation(level,player,baseMana);
-        if(!summon && !portal) return Optional.empty();
+        if(!creation && !summon && !portal) return Optional.empty();
         Vec3 eye=player.getEyePosition();
         BlockHitResult hit=level.clip(new ClipContext(eye,eye.add(player.getLookAngle().scale(8)),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
         if(hit.getType()!=HitResult.Type.BLOCK || hit.getDirection()!=Direction.UP) return Optional.empty();
         WorldRituals data=get(level); Circle c=data.circles.get(hit.getBlockPos().above());
-        if(c==null) return Optional.empty();
-        if(summon && c.design!=RitualDesign.SUMMONING || portal && c.design!=RitualDesign.LOCATION_PORTAL && c.design!=RitualDesign.REALM_GATEWAY)
+        if(creation){
+            BlockPos aimed=hit.getBlockPos().above();
+            c=data.circles.values().stream().filter(circle->circle.design==RitualDesign.REALM_CREATION && circle.center.getY()==aimed.getY() && circle.center.distSqr(aimed)<=circle.design.radius*circle.design.radius).findFirst().orElse(null);
+        }
+        if(c==null) return creation?rejected(player,"Aim at a Realm Creation circle."):Optional.empty();
+        return tryOtherCircle(level,player,spell,baseMana,c);
+    }
+    private static Optional<Boolean> tryOtherCircle(ServerLevel level,ServerPlayer player,String spell,int baseMana,Circle c){
+        WorldRituals data=get(level);
+        boolean creation=spell.equals("realm_creation@point");
+        boolean summon=spell.startsWith("summon_");
+        boolean sustained=spell.equals("warp@target");
+        boolean portal=spell.equals("warp@self")||sustained;
+        if(creation && c.design!=RitualDesign.REALM_CREATION || summon && c.design!=RitualDesign.SUMMONING || portal && c.design!=RitualDesign.LOCATION_PORTAL && c.design!=RitualDesign.REALM_GATEWAY)
             return rejected(player,"Wrong ritual design for this spell.");
         if(!c.owner.equals(player.getUUID()) || !player.mayBuild() || c.state.state()!=RitualCircleState.State.DORMANT || data.gateways.containsKey(c.center))
             return rejected(player,"Only the owner may activate a dormant ritual.");
@@ -301,11 +351,38 @@ public final class WorldRituals extends SavedData {
         }
         if(!level.getBlockState(c.center).isAir() || !level.getBlockState(c.center.above()).isAir() || !dry(level,c.center))
             return rejected(player,"Clear the center.");
-        var address=RealmWorlds.address(c.offerings.get(0).portion(1));
-        int cost=Math.max(1,baseMana)+(summon?10:c.design==RitualDesign.LOCATION_PORTAL?15:25);
+        int cost=Math.max(1,baseMana)+ritualSurcharge(c);
         PlayerMana mana=PlayerMana.get(player);
-        if(!player.getAbilities().instabuild&&!mana.has(cost)) return rejected(player,"Ritual requires "+cost+" MP.");
-        if(summon) {
+        boolean realmRitual=creation||c.design==RitualDesign.REALM_GATEWAY;
+        int manaDraw=player.getAbilities().instabuild?0:Math.min(cost,Math.max(0,mana.mana()));
+        int lifeDraw=player.getAbilities().instabuild?0:cost-manaDraw;
+        if(!player.getAbilities().instabuild && (lifeDraw>0&&(!realmRitual||lifeDraw>lifeCapacity(player))))
+            return rejected(player,realmRitual?"Ritual requires "+cost+" MP equivalent; mana and life can provide "+(manaDraw+lifeCapacity(player))+" without falling below half a heart.":"Ritual requires "+cost+" MP.");
+        if(creation){
+            if(!plain(c.offerings.get(0).portion(2),Items.NETHER_STAR,1)||!plain(c.offerings.get(4).portion(2),Items.AMETHYST_SHARD,1))
+                return rejected(player,"Realm Creation requires the star in position 1 and amethyst in position 5.");
+            RealmProfile profile;
+            try{profile=RealmProfile.fromOfferings(c.offerings);}
+            catch(IllegalArgumentException invalid){return rejected(player,invalid.getMessage());}
+            var eyes=level.getEntitiesOfClass(ItemEntity.class,new net.minecraft.world.phys.AABB(c.center).inflate(.35),
+                e->e.isAlive()&&e.getItem().is(Items.ENDER_EYE)&&!e.getItem().isEmpty());
+            if(eyes.isEmpty())return rejected(player,"Throw an Eye of Ender into the center.");
+            ServerLevel created;
+            level.sendParticles(ParticleTypes.REVERSE_PORTAL,c.center.getX()+.5,c.center.getY()+1,c.center.getZ()+.5,180,2,1.5,2,.25);
+            try{created=RealmCreation.create(level,profile);}
+            catch(RuntimeException failure){OurMagic.LOGGER.error("Realm creation failed",failure);return rejected(player,"Realm creation failed; offerings retained.");}
+            if(created==null||level.getServer().getLevel(created.dimension())!=created)
+                return rejected(player,"Realm registration failed; offerings retained.");
+            var offeredEye=eyes.get(0);offeredEye.getItem().shrink(1);if(offeredEye.getItem().isEmpty())offeredEye.discard();
+            for(int n=0;n<120;n++){
+                double angle=n*Math.PI*2/120;
+                level.sendParticles(new DustParticleOptions(new Vector3f(.1f,1f,.2f),1.5f),c.center.getX()+.5+Math.cos(angle)*c.design.radius,c.center.getY()+.15,c.center.getZ()+.5+Math.sin(angle)*c.design.radius,1,0,0,0,0);
+            }
+            com.ourmagic.magic.GrimoireRealms.recordPortal(player,created.dimension().location(),created.getSharedSpawnPos(),true);
+            com.ourmagic.magic.RealmAddressPaper.give(player,created.dimension().location());
+            player.sendSystemMessage(Component.literal("Realm created: "+created.dimension().location()));
+            player.sendSystemMessage(Component.literal("Realm properties: "+profile.description()));
+        } else if(summon) {
             ItemStack essence=c.offerings.get(0).portion(2);
             EntityType<? extends Mob> type=null;
             SummonPayload.Variant variant=SummonPayload.Variant.RANDOM;
@@ -322,16 +399,36 @@ public final class WorldRituals extends SavedData {
             if(c.design==RitualDesign.LOCATION_PORTAL) {
                 ItemStack compass=c.offerings.get(0).portion(2);
                 CompoundTag tag=compass.getTag();
-                if(!compass.is(Items.COMPASS)||compass.getCount()!=1||tag==null||!tag.contains("LodestonePos",10)
-                        ||!tag.getString("LodestoneDimension").equals(level.dimension().location().toString())
-                        ||!plain(c.offerings.get(1).portion(2),Items.ENDER_PEARL,1)||!plain(c.offerings.get(2).portion(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
-                    return rejected(player,"Location: north lodestone compass, next pearl, next amethyst; other slots empty.");
-                BlockPos target=net.minecraft.nbt.NbtUtils.readBlockPos(tag.getCompound("LodestonePos"));
-                if(!level.hasChunkAt(target)||!level.getBlockState(target).is(net.minecraft.world.level.block.Blocks.LODESTONE))
-                    return rejected(player,"Destination lodestone must be loaded and intact.");
-                for(Direction dir:Direction.Plane.HORIZONTAL) {
-                    BlockPos candidate=target.relative(dir);
-                    if(safeArrival(level,player,candidate)) {arrival=candidate;break;}
+                String selected=com.ourmagic.magic.GrimoireRealms.selected(com.ourmagic.magic.GrimoireKnowledge.researchBook(player));
+                if(!plain(c.offerings.get(1).portion(2),Items.ENDER_PEARL,1)||!plain(c.offerings.get(2).portion(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
+                    return rejected(player,"Location portal requires pearl and amethyst; other slots empty.");
+                if(!selected.isEmpty()){
+                    var target=com.ourmagic.magic.GrimoireRealms.parsePortal(selected);
+                    if(target==null||!target.dimension().equals(level.dimension().location()))
+                        return rejected(player,"Select a valid location portal in this dimension.");
+                    // Saved location addresses still require a nearby intact lodestone.
+                    if(!compass.isEmpty())return rejected(player,"Remove the compass to use the selected Grimoire address.");
+                    BlockPos anchor=target.position();
+                    if(!level.isInWorldBounds(anchor)||!level.getWorldBorder().isWithinBounds(anchor)||!level.hasChunkAt(anchor))
+                        return rejected(player,"Saved destination is outside the loaded world.");
+                    boolean lodestone=false;
+                    for(Direction dir:Direction.Plane.HORIZONTAL){
+                        BlockPos adjacent=anchor.relative(dir);
+                        if(level.hasChunkAt(adjacent)&&level.getBlockState(adjacent).is(net.minecraft.world.level.block.Blocks.LODESTONE))lodestone=true;
+                    }
+                    if(!lodestone)return rejected(player,"Saved destination lodestone is missing.");
+                    if(safeArrival(level,player,anchor))arrival=anchor;
+                }else{
+                    if(!compass.is(Items.COMPASS)||compass.getCount()!=1||tag==null||!tag.contains("LodestonePos",10)
+                            ||!tag.getString("LodestoneDimension").equals(level.dimension().location().toString()))
+                        return rejected(player,"Use a lodestone compass or a selected Grimoire portal address.");
+                    BlockPos target=net.minecraft.nbt.NbtUtils.readBlockPos(tag.getCompound("LodestonePos"));
+                    if(!level.hasChunkAt(target)||!level.getBlockState(target).is(net.minecraft.world.level.block.Blocks.LODESTONE))
+                        return rejected(player,"Destination lodestone must be loaded and intact.");
+                    for(Direction dir:Direction.Plane.HORIZONTAL){
+                        BlockPos candidate=target.relative(dir);
+                        if(safeArrival(level,player,candidate)){arrival=candidate;break;}
+                    }
                 }
             } else if(address!=null) {
                 if(!plain(c.offerings.get(1).portion(2),Items.DIAMOND,1)
@@ -346,16 +443,42 @@ public final class WorldRituals extends SavedData {
                         ||!plain(c.offerings.get(2).portion(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
                     return rejected(player,"Realm: north eye of ender, next diamond, next amethyst; other slots empty.");
                 ResourceKey<Level> realm=ResourceKey.create(Registries.DIMENSION,new ResourceLocation(OurMagic.MOD_ID,"arcane_realm"));
-                destination=level.getServer().getLevel((level.dimension().equals(realm)||RealmClaims.isPersonal(level.dimension())||RealmWorlds.isCreated(level.dimension()))?Level.OVERWORLD:realm);
+                String selected=com.ourmagic.magic.GrimoireRealms.selected(com.ourmagic.magic.GrimoireKnowledge.researchBook(player));
+                // A physical address in the offhand overrides a selected Grimoire destination.
+                ItemStack addressPaper=player.getOffhandItem();
+                if(com.ourmagic.magic.RealmAddressPaper.isAddressPaper(addressPaper)){
+                    var paperAddress=com.ourmagic.magic.RealmAddressPaper.address(addressPaper);
+                    if(paperAddress==null)return rejected(player,"Invalid realm address paper.");
+                    selected=paperAddress.toString();
+                }else if(addressPaper.is(Items.PAPER)&&addressPaper.hasCustomHoverName()){
+                    // Also accept older papers named with an exact realm address.
+                    var legacy=ResourceLocation.tryParse(addressPaper.getHoverName().getString());
+                    if(com.ourmagic.magic.RealmAddressPaper.allowed(legacy))selected=legacy.toString();
+                    else return rejected(player,"Paper must contain a valid realm address.");
+                }
+                ResourceKey<Level> target=level.dimension().equals(realm)||RealmCreation.isRealm(level.dimension().location())?Level.OVERWORLD:realm;
+                if(!selected.isEmpty()){
+                    var id=ResourceLocation.tryParse(selected);
+                    if(id==null)return rejected(player,"Select a valid realm address.");
+                    target=ResourceKey.create(Registries.DIMENSION,id);
+                    // Restrict gateways to OurMagic realms and the original return dimension.
+                    if(!target.equals(realm)&&!target.equals(Level.OVERWORLD)&&!RealmCreation.isRealm(id))
+                        return rejected(player,"This realm is not supported by the current gateway system.");
+                }
+                destination=level.getServer().getLevel(target);
                 if(destination==null) return rejected(player,"Arcane realm not available in this world.");
                 BlockPos spawn=destination.getSharedSpawnPos();
-                destination.getChunk(spawn);
-                for(int dx=-4;dx<=4&&arrival==null;dx++) for(int dz=-4;dz<=4&&arrival==null;dz++) {
-                    BlockPos column=spawn.offset(dx,0,dz);
-                    if(!destination.hasChunkAt(column)) continue;
-                    BlockPos candidate=destination.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column);
-                    if(safeArrival(destination,player,candidate)) arrival=candidate;
+                if(sustained&&data.gateways.values().stream().anyMatch(p->p.caster.equals(player.getUUID())))
+                    return rejected(player,"You already sustain a ritual portal.");
+                // Do not overwrite the overworld or create a deck at the source of a self-loop.
+                if(destination==level)return rejected(player,"Select a different realm.");
+                try{
+                    arrival=RealmLanding.prepare(destination,player,spawn);
+                }catch(RuntimeException failure){
+                    OurMagic.LOGGER.error("Realm landing preparation failed",failure);
+                    return rejected(player,"Could not prepare the destination landing; offerings retained.");
                 }
+
             }
             if(arrival==null) return rejected(player,"No safe arrival point; offerings retained.");
             if(com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(destination,arrival)) return rejected(player,"Destination suppresses magic.");
@@ -364,20 +487,23 @@ public final class WorldRituals extends SavedData {
                     return rejected(player,"You already sustain a ritual portal.");
                 if(destination==level && arrival.distSqr(c.center)<(c.design.radius+2)*(c.design.radius+2))
                     return rejected(player,"Destination is too close to this circle.");
-                if(!player.getAbilities().instabuild) mana.spend(cost);
-                for(int i=0;i<c.offerings.size();i++) if(!((c.design==RitualDesign.LOCATION_PORTAL||address!=null)&&i==0)) c.offerings.get(i).clear();
-                data.gateways.put(c.center,new Gateway(player.getUUID(),destination.dimension(),arrival,level.getGameTime()+20));
+                payRitualEnergy(level,player,mana,c.center,manaDraw,lifeDraw);
+                for(int i=0;i<c.offerings.size();i++) if(!(c.design==RitualDesign.LOCATION_PORTAL&&i==0)) c.offerings.get(i).clear();
+                data.gateways.put(c.center,new Gateway(player.getUUID(),destination.dimension(),arrival,level.getGameTime()+GATEWAY_FORMATION_TICKS+20,level.getGameTime()+GATEWAY_FORMATION_TICKS));
                 data.circles.put(c.center,new Circle(c.center,c.design,c.owner,c.state.activate(),c.offerings));
                 data.setDirty(); ModNetwork.syncMana(player,mana); data.syncMarkings(level);
-                player.displayClientMessage(Component.literal("Portal open — 1 MP/s. Enter last to close it."),true);
+                com.ourmagic.magic.GrimoireRealms.recordPortal(player,destination.dimension().location(),arrival,c.design==RitualDesign.REALM_GATEWAY);
+                level.playSound(null,c.center,net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE,net.minecraft.sounds.SoundSource.BLOCKS,.8f,.65f);
+                player.displayClientMessage(Component.literal("Drawing magic into the gateway... "+manaDraw+" MP"+(lifeDraw>0?", "+(lifeDraw*.5f)+" HP":"")),true);
                 return Optional.of(true);
             }
             player.teleportTo(destination,arrival.getX()+.5,arrival.getY(),arrival.getZ()+.5,player.getYRot(),player.getXRot());
             if(player.level()!=destination || player.distanceToSqr(arrival.getX()+.5,arrival.getY(),arrival.getZ()+.5)>1)
                 return rejected(player,"Teleport did not complete; offerings retained.");
+            com.ourmagic.magic.GrimoireRealms.recordPortal(player,destination.dimension().location(),arrival,c.design==RitualDesign.REALM_GATEWAY);
         }
-        if(!player.getAbilities().instabuild) mana.spend(cost);
-        for(int i=0;i<c.offerings.size();i++) if(!((c.design==RitualDesign.LOCATION_PORTAL||address!=null)&&i==0)) c.offerings.get(i).clear();
+        payRitualEnergy(level,player,mana,c.center,manaDraw,lifeDraw);
+        for(int i=0;i<c.offerings.size();i++) if(!(c.design==RitualDesign.LOCATION_PORTAL&&i==0)) c.offerings.get(i).clear();
         RitualCircleState next=c.state.activate().complete();
         if(next.state()==RitualCircleState.State.CONSUMED){
             List<ItemStack> retained=new ArrayList<>();
@@ -388,150 +514,23 @@ public final class WorldRituals extends SavedData {
         else data.circles.put(c.center,new Circle(c.center,c.design,c.owner,next,c.offerings));
         data.setDirty(); ModNetwork.syncMana(player,mana); data.syncMarkings(level);
         level.sendParticles(ParticleTypes.PORTAL,c.center.getX()+.5,c.center.getY()+.6,c.center.getZ()+.5,48,.7,.5,.7,.06);
-        player.displayClientMessage(Component.literal(c.design.label+" complete. "+cost+" MP."),true);
+        player.displayClientMessage(Component.literal(c.design.label+" complete. "+manaDraw+" MP"+(lifeDraw>0?", "+(lifeDraw*.5f)+" HP":"")+"."),true);
         return Optional.of(true);
     }
-    /** Dedicated creation spell: targets any floor point inside the circle, never opens a gateway. */
-    private static Optional<Boolean> startRealmCreation(ServerLevel level,ServerPlayer player,int baseMana){
-        if(!level.dimension().equals(Level.OVERWORLD))return rejected(player,"Realm Creation must be performed in the Overworld.");
-        Vec3 eye=player.getEyePosition();
-        BlockHitResult hit=level.clip(new ClipContext(eye,eye.add(player.getLookAngle().scale(16)),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
-        if(hit.getType()!=HitResult.Type.BLOCK||hit.getDirection()!=Direction.UP)return rejected(player,"Aim anywhere on a Realm Creation circle.");
-        WorldRituals data=get(level);
-        Circle c=data.circles.values().stream().filter(circle->circle.design==RitualDesign.REALM_CREATION
-                &&circle.center.getY()==hit.getBlockPos().getY()+1
-                &&Math.hypot(hit.getLocation().x-circle.center.getX()-.5,hit.getLocation().z-circle.center.getZ()-.5)<=circle.design.radius+.15)
-                .findFirst().orElse(null);
-        if(c==null)return rejected(player,"Aim anywhere on a Realm Creation circle.");
-        if(!c.owner.equals(player.getUUID())||!player.mayBuild()||c.state.state()!=RitualCircleState.State.DORMANT
-                ||data.creationGlow.containsKey(c.center)||data.creations.values().stream().anyMatch(job->job.caster.equals(player.getUUID())))
-            return rejected(player,"Only the owner may activate a dormant creation circle.");
-        if(!creationIntact(level,player,c))return rejected(player,"Circle must be intact, dry and outside anti-magic.");
-        if(!plain(c.offerings.get(0).portion(2),Items.NETHER_STAR,1)||!plain(c.offerings.get(4).portion(2),Items.AMETHYST_SHARD,1))
-            return rejected(player,"Creation requires a Nether Star in slot 1 and an Amethyst Shard in slot 5.");
-        var profile=RealmWorlds.profile(c.offerings.get(1).portion(1),c.offerings.get(2).portion(1),c.offerings.get(3).portion(1),
-                c.offerings.get(5).portion(1),c.offerings.get(6).portion(1),c.offerings.get(7).portion(1));
-        if(profile==null)return rejected(player,"Unknown or incompatible realm influence. See Guidebook.");
-        Vec3 center=Vec3.atBottomCenterOf(c.center);
-        ItemEntity catalyst=level.getEntitiesOfClass(ItemEntity.class,new net.minecraft.world.phys.AABB(c.center).inflate(.35,.25,.35),
-                item->validCatalyst(item,center)).stream().min(Comparator.comparingDouble(item->item.distanceToSqr(center))).orElse(null);
-        if(catalyst==null)return rejected(player,"Drop an Eye of Ender into the center.");
-        int cost=Math.max(1,baseMana)+100;
-        if(!player.getAbilities().instabuild&&!PlayerMana.get(player).has(cost))return rejected(player,"Ritual requires "+cost+" MP.");
-        catalyst.setPickUpDelay(100);
-        data.creations.put(c.center,new Creation(player.getUUID(),catalyst.getUUID(),profile,cost,level.getGameTime()));
-        data.circles.put(c.center,new Circle(c.center,c.design,c.owner,c.state.activate(),c.offerings));
-        data.setDirty();data.syncMarkings(level);
-        player.displayClientMessage(Component.literal("Weaving a new dimension..."),true);
-        return Optional.of(true);
+    private static int lifeCapacity(ServerPlayer player){
+        return (int)Math.floor(Math.max(0f,player.getHealth()-1f)*2f);
     }
-
-    private static boolean validCatalyst(ItemEntity item,Vec3 center){
-        return item.isAlive()&&item.getItem().is(Items.ENDER_EYE)&&!item.getItem().hasTag()
-                &&Math.abs(item.getY()-center.y)<.75&&Math.hypot(item.getX()-center.x,item.getZ()-center.z)<.65;
-    }
-    private static boolean creationIntact(ServerLevel level,ServerPlayer player,Circle c){
-        if(!level.hasChunkAt(c.center)||!dry(level,c.center)||!level.getBlockState(c.center).isAir()||!level.getBlockState(c.center.above()).isAir())return false;
-        for(RitualLayout.Step step:path(c.design.layout()))if(step.mark()){
-            BlockPos pos=at(c.center,step);
-            if(!level.hasChunkAt(pos)||!dry(level,pos)||!level.getBlockState(pos).isAir()
-                    ||!level.mayInteract(player,pos.below())||com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(level,pos))return false;
-        }
-        return !com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(level,c.center);
-    }
-
-    private void advanceCreations(ServerLevel level,long time){
-        creationGlow.entrySet().removeIf(entry->entry.getValue()<=time);
-        for(var entry:new ArrayList<>(creations.entrySet())){
-            BlockPos pos=entry.getKey();Creation job=entry.getValue();Circle c=circles.get(pos);
-            ServerPlayer player=level.getServer().getPlayerList().getPlayer(job.caster);
-            var entity=level.getEntity(job.catalyst);
-            Vec3 center=Vec3.atBottomCenterOf(pos);
-            if(c==null||player==null||player.level()!=level||!player.isAlive()||player.distanceToSqr(center)>1024
-                    ||!(entity instanceof ItemEntity catalyst)||!validCatalyst(catalyst,center)
-                    ||(time%10==0&&!creationIntact(level,player,c))){
-                abortCreation(level,pos,player);continue;
+    /** Payment follows validation and successful destination preparation. One HP supplies two MP. */
+    private static void payRitualEnergy(ServerLevel level,ServerPlayer player,PlayerMana mana,BlockPos center,int manaDraw,int lifeDraw){
+        if(player.getAbilities().instabuild)return;
+        if(manaDraw>0)mana.spend(manaDraw);
+        if(lifeDraw>0){
+            player.setHealth(Math.max(1f,player.getHealth()-lifeDraw*.5f));
+            Vec3 from=player.position().add(0,1,0),to=Vec3.atCenterOf(center);
+            for(int n=0;n<=16;n++){
+                Vec3 point=from.lerp(to,n/16.0);
+                level.sendParticles(ParticleTypes.SOUL,point.x,point.y,point.z,1,0,0,0,0);
             }
-            long age=time-job.start;
-            if(age<80){
-                if(time%2==0)creationParticles(level,c,age,false);
-                continue;
-            }
-            // World registration and initial chunk generation must remain on the server thread.
-            if(!creationIntact(level,player,c)||(!player.getAbilities().instabuild&&!PlayerMana.get(player).has(job.cost))){
-                abortCreation(level,pos,player);continue;
-            }
-            creations.remove(pos);
-            ServerLevel realm;
-            try{
-                realm=RealmWorlds.create(level.getServer(),job.profile);
-            }catch(RuntimeException failure){
-                OurMagic.LOGGER.error("Realm creation failed",failure);
-                restoreCreation(pos);syncMarkings(level);
-                player.displayClientMessage(Component.literal("Realm creation failed. Offerings retained."),true);
-                continue;
-            }
-            // Once registration succeeds the realm exists: never retry creation for a landing failure.
-            try{
-                realm.getChunk(realm.getSharedSpawnPos());
-            }catch(RuntimeException failure){
-                OurMagic.LOGGER.error("Realm registered but initial chunk preparation failed",failure);
-                player.displayClientMessage(Component.literal("Realm registered; initial terrain preparation failed. Check server log before visiting."),true);
-            }
-            catalyst.getItem().shrink(1);if(catalyst.getItem().isEmpty())catalyst.discard();
-            PlayerMana mana=PlayerMana.get(player);
-            if(!player.getAbilities().instabuild)mana.spend(job.cost);
-            for(OfferingSlot slot:c.offerings)slot.clear();
-            ItemStack paper=RealmWorlds.paper(realm.dimension(),job.profile);
-            if(!player.getInventory().add(paper))player.drop(paper,false);
-            restoreCreation(pos);creationGlow.put(pos,time+60);
-            ModNetwork.syncMana(player,mana);syncMarkings(level);
-            creationParticles(level,c,80,true);
-            player.displayClientMessage(Component.literal("Realm created! Take your address to a Realm Gateway."),true);
-        }
-        for(var entry:creationGlow.entrySet()){
-            Circle c=circles.get(entry.getKey());
-            if(c!=null&&time%4==0)creationParticles(level,c,Math.max(0,60-(entry.getValue()-time)),true);
-        }
-    }
-    private void restoreCreation(BlockPos pos){
-        Circle c=circles.get(pos);
-        if(c!=null&&c.state.state()==RitualCircleState.State.ACTIVE)
-            circles.put(pos,new Circle(c.center,c.design,c.owner,c.state.interrupt(),c.offerings));
-        setDirty();
-    }
-    private void abortCreation(ServerLevel level,BlockPos pos,ServerPlayer player){
-        creations.remove(pos);restoreCreation(pos);syncMarkings(level);
-        if(player!=null)player.displayClientMessage(Component.literal("Realm creation interrupted. Offerings retained."),true);
-    }
-    private static void creationParticles(ServerLevel level,Circle c,long age,boolean success){
-        Vec3 center=Vec3.atBottomCenterOf(c.center);
-        if(success){
-            float fade=age>=80?1f:Math.max(.15f,1f-age/60f);
-            var green=new DustParticleOptions(new Vector3f(.10f*fade,1f*fade,.32f*fade),1.4f);
-            for(int i=0;i<48;i++){
-                double a=2*Math.PI*i/48+age*.06;
-                level.sendParticles(green,center.x+Math.cos(a)*c.design.radius,center.y+.10,center.z+Math.sin(a)*c.design.radius,1,0,0,0,0);
-            }
-            if(age>=80)level.sendParticles(ParticleTypes.HAPPY_VILLAGER,center.x,center.y+1,center.z,45,1,.8,1,.03);
-            return;
-        }
-        double progress=Math.min(1,age/80.0);
-        // Streams from each offering spiral inward, forming a rotating miniature star field.
-        for(var point:c.design.layout().offerings()){
-            double a=Math.atan2(point.z(),point.x())+progress*Math.PI*2;
-            double radius=Math.hypot(point.x(),point.z())*(1-progress);
-            level.sendParticles(ParticleTypes.END_ROD,center.x+Math.cos(a)*radius,center.y+.2+Math.sin(progress*Math.PI)*2,center.z+Math.sin(a)*radius,1,0,0,0,0);
-        }
-        for(int i=0;i<24;i++){
-            double a=2*Math.PI*i/24+age*.11;
-            double radius=c.design.radius*(.95-.7*progress);
-            level.sendParticles(ParticleTypes.ENCHANT,center.x+Math.cos(a)*radius,center.y+.1+progress*2,center.z+Math.sin(a)*radius,1,0,0,0,0);
-        }
-        double globe=.35+progress*1.35;
-        for(int i=0;i<12;i++){
-            double a=age*.16+i*Math.PI/6;
-            level.sendParticles(ParticleTypes.PORTAL,center.x+Math.cos(a)*globe,center.y+1.5+Math.sin(a*2)*globe*.55,center.z+Math.sin(a)*globe,1,0,0,0,0);
         }
     }
 
@@ -549,9 +548,15 @@ public final class WorldRituals extends SavedData {
             }
             if(time>=gate.nextCharge) {
                 PlayerMana mana=PlayerMana.get(caster);
-                if(!caster.getAbilities().instabuild && !mana.spend(1)) {closeGateway(level,center,caster);continue;}
+                if(!caster.getAbilities().instabuild){
+                    if(mana.mana()>0)mana.spend(1);
+                    else if(circle.design==RitualDesign.REALM_GATEWAY&&lifeCapacity(caster)>=1){
+                        payRitualEnergy(level,caster,mana,center,0,1);
+                        caster.displayClientMessage(Component.literal("Gateway drawing life: 0.5 HP/s"),true);
+                    }else {closeGateway(level,center,caster);continue;}
+                }
                 ModNetwork.syncMana(caster,mana);
-                gateways.put(center,new Gateway(gate.caster,gate.destination,gate.arrival,time+20));
+                gateways.put(center,new Gateway(gate.caster,gate.destination,gate.arrival,time+20,gate.opensAt));
                 boolean intact=true;
                 for(RitualLayout.Step step:path(circle.design.layout())) if(step.mark()) {
                     BlockPos pos=at(center,step);
@@ -560,28 +565,29 @@ public final class WorldRituals extends SavedData {
                 }
                 if(!intact){closeGateway(level,center,caster);continue;}
             }
-            if(time%4==0){
-                for(int i=0;i<24;i++){
-                    double a=i*Math.PI/12+time*.04;
-                    level.sendParticles(ParticleTypes.END_ROD,center.getX()+.5+Math.cos(a)*circle.design.radius,center.getY()+.10,center.getZ()+.5+Math.sin(a)*circle.design.radius,1,0,0,0,0);
-                }
-                level.sendParticles(ParticleTypes.PORTAL,center.getX()+.5,center.getY()+.8,center.getZ()+.5,32,.5,.8,.5,.15);
+            if(time<gate.opensAt){
+                drawGatewayFormation(level,center,circle,time,gate.opensAt);
+                continue; // No entity can enter until the aperture is fully formed.
             }
-            // The same footprint is rendered as a horizontal End-style portal on the client.
-            var box=RitualPortalGeometry.entrance(center);
-            var travelers=new ArrayList<>(level.getEntities((net.minecraft.world.entity.Entity)null,box,
+            if(time==gate.opensAt){
+                level.sendParticles(ParticleTypes.FLASH,center.getX()+.5,center.getY()+.4,center.getZ()+.5,1,0,0,0,0);
+                level.playSound(null,center,net.minecraft.sounds.SoundEvents.END_PORTAL_SPAWN,net.minecraft.sounds.SoundSource.BLOCKS,.65f,1.25f);
+                caster.displayClientMessage(Component.literal("Portal open — 1 MP/s. Enter last to close it."),true);
+            }
+            drawOpenGateway(level,center,circle,time);
+            // The central aperture is deliberately smaller than the outer inscription.
+            var box=new net.minecraft.world.phys.AABB(center).inflate(1.05,0,1.05).expandTowards(0,1.5,0);
+            var travelers=level.getEntities((net.minecraft.world.entity.Entity)null,box,
                     entity->entity.isAlive()&&!entity.isSpectator()&&!entity.isPassenger()&&!entity.isVehicle()
-                            &&(entity instanceof net.minecraft.world.entity.LivingEntity || entity instanceof ItemEntity)));
+                            &&Math.pow(entity.getX()-center.getX()-.5,2)+Math.pow(entity.getZ()-center.getZ()-.5,2)<=1.35*1.35
+                            &&entity.getY()>=center.getY()-.15&&entity.getY()<=center.getY()+1.6);
             // Move the caster last when multiple travelers enter on the same tick.
             travelers.sort(java.util.Comparator.comparing(entity->entity.getUUID().equals(gate.caster)));
             for(var entity:travelers){
                 if(entity.level()!=level||!entity.isAlive())continue;
-                BlockPos arrival=findGatewayArrival(destination,caster,entity,gate.arrival);
-                if(arrival==null){
-                    if(entity instanceof ServerPlayer player&&time%20==0)
-                        player.displayClientMessage(Component.literal("Portal blocked: no safe landing space at destination."),true);
-                    continue;
-                }
+                if(circle.design==RitualDesign.REALM_GATEWAY)RealmLanding.loadArea(destination,gate.arrival);
+                BlockPos arrival=findGatewayArrival(destination,caster,entity,gate.arrival,circle.design==RitualDesign.REALM_GATEWAY);
+                if(arrival==null){if(entity instanceof ServerPlayer p&&time%20==0)p.displayClientMessage(Component.literal("Gateway destination is obstructed; no safe arrival."),true);continue;}
                 double x=arrival.getX()+.5,y=arrival.getY(),z=arrival.getZ()+.5;
                 boolean moved;
                 if(entity instanceof ServerPlayer player){
@@ -608,21 +614,70 @@ public final class WorldRituals extends SavedData {
         }
     }
 
-    private static BlockPos findGatewayArrival(ServerLevel destination,ServerPlayer caster,net.minecraft.world.entity.Entity entity,BlockPos anchor){
-        // A destination is frequently unloaded by the time someone enters a sustained gateway.
-        // Load its anchor chunk before checking collisions; unloaded is not the same as unsafe.
-        destination.getChunk(anchor);
-        for(int radius=0;radius<=6;radius++)for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++){
-            if(Math.max(Math.abs(dx),Math.abs(dz))!=radius)continue;
-            BlockPos column=anchor.offset(dx,0,dz);
-            if(!destination.hasChunkAt(column))destination.getChunk(column);
-            BlockPos surface=destination.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column);
-            for(BlockPos pos:List.of(column,surface)){
-                if(Math.abs(pos.getY()-anchor.getY())>12)continue;
-                if(!safeGatewayGround(destination,pos)||com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(destination,pos))continue;
-                var bounds=entity.getBoundingBox().move(pos.getX()+.5-entity.getX(),pos.getY()-entity.getY(),pos.getZ()+.5-entity.getZ());
-                if(destination.noCollision(entity,bounds))return pos;
+    private static final DustParticleOptions GATE_VIOLET=new DustParticleOptions(new Vector3f(.56f,.17f,.95f),1.2f);
+    private static final DustParticleOptions GATE_CYAN=new DustParticleOptions(new Vector3f(.2f,.85f,1f),.85f);
+    private static final DustParticleOptions GATE_WHITE=new DustParticleOptions(new Vector3f(.95f,.9f,1f),.75f);
+
+    /** A travelling spiral, not random stationary smoke. All geometry is anchored to the circle. */
+    private static void drawGatewayFormation(ServerLevel level,BlockPos center,Circle circle,long time,long opensAt){
+        double x=center.getX()+.5,y=center.getY(),z=center.getZ()+.5;
+        double progress=1-(opensAt-time)/(double)GATEWAY_FORMATION_TICKS;
+        if(time%2==0){
+            // Illuminate the actual inscription in a clockwise sweep.
+            var marks=path(circle.design.layout());
+            int lit=(int)(marks.size()*Math.min(1,progress*2.8));
+            for(int i=0;i<lit;i+=3){
+                var step=marks.get(i);if(!step.mark())continue;
+                var pos=at(center,step);
+                level.sendParticles(GATE_CYAN,pos.getX()+.5,pos.getY()+.06,pos.getZ()+.5,1,0,0,0,0);
             }
+            // Staggered streams originate at the outer circumference, spiral inward and rise.
+            for(int arm=0;arm<6;arm++)for(int k=0;k<9;k++){
+                double f=(progress*2.4+k/9.0)%1;
+                double radius=.14+circle.design.radius*(1-f);
+                double angle=arm*Math.PI/3+f*2.8+time*.055;
+                double height=.10+Math.sin(f*Math.PI)*.65+f*.3;
+                level.sendParticles(k%3==0?GATE_WHITE:GATE_VIOLET,x+Math.cos(angle)*radius,y+height,z+Math.sin(angle)*radius,1,0,0,0,0);
+            }
+            if(progress>.42){
+                double r=1.05*Math.min(1,(progress-.42)/.58);
+                for(int i=0;i<24;i++){
+                    double a=i*Math.PI/12+time*.10;
+                    level.sendParticles(i%4==0?GATE_WHITE:GATE_CYAN,x+Math.cos(a)*r,y+.08,z+Math.sin(a)*r,1,0,0,0,0);
+                }
+                level.sendParticles(ParticleTypes.REVERSE_PORTAL,x,y+.5,z,8,r*.4,.3,r*.4,.04);
+            }
+        }
+        if(time%16==0)level.playSound(null,center,net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,net.minecraft.sounds.SoundSource.BLOCKS,.7f,(float)(.6+progress));
+    }
+
+    private static void drawOpenGateway(ServerLevel level,BlockPos center,Circle circle,long time){
+        if(time%2!=0)return;
+        double x=center.getX()+.5,y=center.getY()+.08,z=center.getZ()+.5;
+        // A broad flat aperture and rotating spiral arms delineate the traversable area.
+        for(int i=0;i<16;i++){
+            double a=i*Math.PI/8+time*.065;
+            level.sendParticles(i%4==0?GATE_WHITE:GATE_CYAN,x+Math.cos(a)*1.35,y,z+Math.sin(a)*1.35,1,0,0,0,0);
+        }
+        for(int arm=0;arm<3;arm++)for(int k=1;k<=3;k++){
+            double r=1.15+k*.07;
+            double a=arm*Math.PI*2/3+r*4.2-time*.12;
+            level.sendParticles(k%3==0?GATE_CYAN:GATE_VIOLET,x+Math.cos(a)*r,y+.03,z+Math.sin(a)*r,1,0,0,0,0);
+        }
+        if(time%8==0)level.sendParticles(ParticleTypes.REVERSE_PORTAL,x,y+.25,z,3,.6,.15,.6,.025);
+        if(time%8==0)for(int i=0;i<16;i++){
+            double a=i*Math.PI/8+time*.04;
+            level.sendParticles(GATE_VIOLET,x+Math.cos(a)*circle.design.radius,y,z+Math.sin(a)*circle.design.radius,1,0,0,0,0);
+        }
+    }
+
+    private static BlockPos findGatewayArrival(ServerLevel destination,ServerPlayer caster,net.minecraft.world.entity.Entity entity,BlockPos anchor,boolean realm){
+        for(int radius=0;radius<=4;radius++)for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++){
+            if(Math.max(Math.abs(dx),Math.abs(dz))!=radius)continue;
+            BlockPos pos=anchor.offset(dx,0,dz);
+            if(!(realm?RealmLanding.safe(destination,caster,pos):safeArrival(destination,caster,pos))||com.ourmagic.magic.ward.WorldWards.isMagicSuppressedAt(destination,pos))continue;
+            var bounds=entity.getBoundingBox().move(pos.getX()+.5-entity.getX(),pos.getY()-entity.getY(),pos.getZ()+.5-entity.getZ());
+            if(destination.noCollision(null,bounds))return pos;
         }
         return null;
     }
@@ -790,7 +845,11 @@ public final class WorldRituals extends SavedData {
             List<RitualMarkingsPacket.Entry> entries=new ArrayList<>();
             for(Circle c:circles.values()) {
                 if(visible(level,player,c.center))
-                    entries.add(new RitualMarkingsPacket.Entry(c.center,c.design,creations.containsKey(c.center)?-2:creationGlow.containsKey(c.center)?-3:gateways.containsKey(c.center)?-4:-1,visualOfferings(c)));
+                    {
+                    Gateway gate=gateways.get(c.center);
+                    int stage=gate==null?-1:(int)Math.max(0,Math.min(GATEWAY_FORMATION_TICKS,GATEWAY_FORMATION_TICKS+level.getGameTime()-gate.opensAt));
+                    entries.add(new RitualMarkingsPacket.Entry(c.center,c.design,-1,visualOfferings(c),stage,ritualSurcharge(c)));
+                    }
             }
             for(Drawing d:drawings.values()) {
                 if(visible(level,player,d.center))
