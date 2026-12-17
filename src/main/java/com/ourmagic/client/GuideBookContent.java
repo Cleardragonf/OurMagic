@@ -360,11 +360,32 @@ final class GuideBookContent {
                     "Aim at the center and cast WARP + Self. Destination lodestone must be loaded with safe adjacent space.",
                     "The compass remains; the pearl and shard are consumed. This is direct travel, not a standing portal."
             )),
+            new Page("Realm Creation", "Create your own dimension", List.of(
+                    "Draw the Realm Creation design. Put one Nether Star in position 1 (north) and one Amethyst Shard in position 5 (south). Drop an Eye of Ender into the center.",
+                    "Slots 2, 3, 4, 6, 7 and 8 accept optional world modifiers. Use one item in each; empty positions use defaults.",
+                    "Cast Realm Creation + Point anywhere inside the circle. Hold a Grimoire to record the resulting address. The circle is consumed only upon success."
+            )),
+            new Page("Realm Biomes", "Position 2 - biome", List.of(
+                    "Saplings select their associated forest biomes. Jungle sapling creates jungle; bamboo creates bamboo jungle; mangrove propagule creates mangrove swamp.",
+                    "Cactus creates desert, red sand creates badlands, snow block creates snowy plains, lily pad creates swamp, mycelium creates mushroom fields.",
+                    "Moss block creates lush caves, dripstone block creates dripstone caves, sculk creates deep dark. Seagrass, kelp and coral create ocean biomes."
+            )),
+            new Page("Realm Terrain", "Positions 3 and 4 - shape and material", List.of(
+                    "Position 3: stone or grass block = normal terrain; deepslate = amplified; dirt = flat; feather = floating islands; dripstone block = caves.",
+                    "Position 4: place a building material to change the generated base rock. Try deepslate, tuff, calcite, granite, sandstone, blackstone, end stone, terracotta or obsidian.",
+                    "Surface soils, structures and other biome features may still use their usual blocks. Flat realms have a simple layered surface."
+            )),
+            new Page("Realm Environment", "Positions 6, 7 and 8", List.of(
+                    "Position 6: clock = normal day/night, glowstone dust or sunflower = noon, ink sac = midnight, redstone torch = dusk, torch = dawn.",
+                    "Position 7: water bucket = normal fluid, lava bucket = lava, empty bucket = dry generation.",
+                    "Position 8: bone meal = normal initial creature generation, wither rose = suppress initial creatures (does not prevent later natural spawning).",
+                    "Flat realms do not accept nondefault fluid or creature-generation modifiers."
+            )),
             new Page("Realm Gateway", "Three successful uses", List.of(
                     "First (north) slot: eye of ender. Next clockwise: diamond, then amethyst shard. Leave other slots empty.",
-                    "Aim at the center and cast WARP + Self. Travels to the Arcane Realm, or back to the Overworld from that realm.",
+                    "Select a saved realm address in your held Grimoire, then cast WARP + Target at the center to open a gateway, or WARP + Self for direct travel.",
                     "Arrivals use a safe position near the destination spawn. Bring chalk and return ingredients.",
-                    "The realm uses flower forest terrain in this first version. Test in a new disposable world."
+                    "Without a selected destination, the gateway uses the default Arcane Realm or returns to the Overworld from an OurMagic realm."
             )),
             new Page("Sustained Ritual Portals", "Travel together", List.of(
                     "Aim Warp Target at the ritual center to open a glowing gateway instead of teleporting immediately.",
