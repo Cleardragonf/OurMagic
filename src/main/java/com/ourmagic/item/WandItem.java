@@ -108,7 +108,7 @@ public class WandItem extends Item {
     public static boolean castActiveSpell(ServerPlayer player, ItemStack stack, float focusMultiplier) {
         if (stack.getItem() instanceof StaffItem) {
             String key=WandData.read(stack).activeSpell();
-            boolean addressException=(key.equals("warp@target")||key.equals("warp@self"))
+            boolean addressException=(key.equals("ritual@point")||key.equals("warp@target")||key.equals("warp@self"))
                     && com.ourmagic.magic.RealmAddressPaper.heldAddress(player.getOffhandItem())!=null
                     && player.level() instanceof ServerLevel gatewayLevel
                     && com.ourmagic.magic.ritual.WorldRituals.aimsAtRealmGateway(gatewayLevel,player);
@@ -157,7 +157,9 @@ public class WandItem extends Item {
         }
         int cooldownTicks = data.activeCooldownTicks();
         if (level instanceof ServerLevel ritualLevel) {
-            var ritual = data.activeSpell().equals("transmute@block")
+            var ritual = data.activeSpell().equals("ritual@point")
+                    ? com.ourmagic.magic.ritual.WorldRituals.tryUniversal(ritualLevel,player,manaCost)
+                    : data.activeSpell().equals("transmute@block")
                     ? com.ourmagic.magic.ritual.WorldRituals.tryTransmute(ritualLevel, player, manaCost)
                     : com.ourmagic.magic.ritual.WorldRituals.tryOtherRitual(ritualLevel,player,data.activeSpell(),manaCost);
             if (ritual.isPresent()) {
