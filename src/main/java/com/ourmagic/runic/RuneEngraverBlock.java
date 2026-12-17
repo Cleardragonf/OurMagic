@@ -50,6 +50,18 @@ public final class RuneEngraverBlock extends Block {
                 if(RunicInscriptions.kind(held)!=null&&!player.isShiftKeyDown()){
                     var expression=AsuranLanguage.parse(book.getOrCreateTag().getString("SelectedAsuran")).orElse(null);
                     if(expression!=null){
+                        if(expression.action()!=null){
+                            var binding=RunicSpellBindings.resolve(expression,RunicInscriptions.kind(held));
+                            if(binding==null){player.displayClientMessage(Component.literal("No compatible equipment spell"),false);return InteractionResult.CONSUME;}
+                            if(!com.ourmagic.magic.SpellIngredients.has(player.getInventory(),binding.recipe())){
+                                player.displayClientMessage(Component.literal("Missing original spell ingredients: "+binding.recipe()),false);return InteractionResult.CONSUME;
+                            }
+                            String message=RunicInscriptions.engraveExpression(held,book,expression.text(),tier);
+                            if(message.startsWith("Inscribed dormant ")){
+                                com.ourmagic.magic.SpellIngredients.consume(player.getInventory(),binding.recipe());player.getInventory().setChanged();
+                            }
+                            player.displayClientMessage(Component.literal(message),false);return InteractionResult.CONSUME;
+                        }
                         int cost=expression.tier();int count=0;
                         for(var sample:player.getInventory().items)if(sample.is(expression.element().sample))count+=sample.getCount();
                         if(count<cost){player.displayClientMessage(Component.literal("Missing "+cost+" elemental engraving samples"),false);return InteractionResult.CONSUME;}

@@ -34,6 +34,12 @@ public final class RunicInscriptions {
         var expression=AsuranLanguage.parse(text).orElse(null);var k=kind(equipment);
         if(expression==null||!expression.accepts(k))return "Invalid or incompatible Asuran expression";
         if(tier<expression.tier()||!expression.known(book))return "Missing Asuran knowledge or study tier";
+        if(expression.action()!=null){
+            var binding=RunicSpellBindings.resolve(expression,k);
+            if(binding==null)return "No compatible equipment spell for this phrase";
+            if(!RunicSpellBindings.supports(equipment,expression))return "Equipment conductivity too low for bound spell";
+            if(!RunicSpellBindings.knows(book,binding))return "Research the original spell: "+binding.recipe();
+        }
         if(hasInscriptions(equipment)&&!valid(equipment))return "Invalid existing inscriptions";
         if(expressions(equipment).stream().anyMatch(e->e.text().equals(expression.text())))return "Expression already inscribed";
         if(used(equipment)+expression.capacity()>RunicEquipmentStats.of(k,equipment).capacity())return "Insufficient rune capacity";
@@ -103,6 +109,18 @@ public final class RunicInscriptions {
         var d=data(stack);var charge=new CompoundTag();
         for(var type:MagicEnergyType.values()){int max=maxCharge(stack,type);if(max>0)charge.putInt(type.serializedName(),max);}
         d.put(CHARGE,charge);d.putBoolean(AWAKENED,true);stack.getOrCreateTag().put(TAG,d);
+    }
+    public static boolean beginSpell(ItemStack stack,AsuranLanguage.Expression expression,int cost,long now,int cooldown){
+        if(cost<=0||!awakened(stack)||!expressions(stack).contains(expression)||charge(stack,expression.energyType())<cost)return false;
+        var d=data(stack);var times=d.getCompound("SpellCooldowns");
+        if(times.getLong(expression.text())>now)return false;
+        var c=d.getCompound(CHARGE);c.putInt(expression.energyType().serializedName(),charge(stack,expression.energyType())-cost);
+        times.putLong(expression.text(),now+Math.max(1,cooldown));d.put("SpellCooldowns",times);d.put(CHARGE,c);stack.getOrCreateTag().put(TAG,d);return true;
+    }
+    public static void refundSpell(ItemStack stack,AsuranLanguage.Expression expression,int cost){
+        var d=data(stack);var c=d.getCompound(CHARGE);var times=d.getCompound("SpellCooldowns");
+        c.putInt(expression.energyType().serializedName(),Math.min(maxCharge(stack,expression.energyType()),charge(stack,expression.energyType())+cost));
+        times.remove(expression.text());d.put("SpellCooldowns",times);d.put(CHARGE,c);stack.getOrCreateTag().put(TAG,d);
     }
     /** Server-side ability consumers must call only after verifying the gameplay action. */
     public static boolean consume(ItemStack stack,RunicRune rune,int amount){

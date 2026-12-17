@@ -8,7 +8,7 @@ import java.util.*;
 /** Canonical, bounded magical grammar. No arbitrary text executes as magic. */
 public final class AsuranLanguage {
     private AsuranLanguage(){}
-    public enum Role { ELEMENT, ACTION, MODIFIER }
+    public enum Role { ELEMENT, ACTION, MODIFIER, TARGET }
     public enum Word {
         PHEYEER(Role.ELEMENT,"Fire",Items.BLAZE_POWDER,MagicEnergyType.FIRE),
         VAEL(Role.ELEMENT,"Water",Items.PRISMARINE_SHARD,MagicEnergyType.WATER),
@@ -23,19 +23,23 @@ public final class AsuranLanguage {
         MENDRA(Role.ACTION,"Restore",Items.GOLDEN_CARROT,null),
         DRAEV(Role.ACTION,"Absorb",Items.LAPIS_LAZULI,null),
         ETHRA(Role.ACTION,"Reflect",Items.QUARTZ,null),
+        VORAK(Role.ACTION,"Push",Items.PISTON,null),
+        TAER(Role.TARGET,"Target",Items.ARROW,null),
+        SELUN(Role.TARGET,"Self",Items.COMPASS,null),
         MAGNAR(Role.MODIFIER,"Amplify",Items.GLOWSTONE_DUST,null),
         VELOR(Role.MODIFIER,"Sustain",Items.CLOCK,null);
         public final Role role;public final String meaning;public final Item sample;public final MagicEnergyType element;
         Word(Role role,String meaning,Item sample,MagicEnergyType element){this.role=role;this.meaning=meaning;this.sample=sample;this.element=element;}
-        public int tier(){return role==Role.MODIFIER?3:role==Role.ACTION?2:1;}
+        public int tier(){return role==Role.MODIFIER?3:role==Role.ACTION||role==Role.TARGET?2:1;}
         public String key(){return "asuran:word:"+name().toLowerCase(Locale.ROOT);}
     }
-    public record Expression(Word element,Word action,Word modifier){
-        public String text(){return element.name()+(action==null?"":" "+action.name())+(modifier==null?"":" "+modifier.name());}
-        public String meaning(){return element.meaning+(action==null?"":" "+action.meaning)+(modifier==null?"":" "+modifier.meaning);}
+    public record Expression(Word element,Word action,Word modifier,Word target){
+        public Expression(Word element,Word action,Word modifier){this(element,action,modifier,null);}
+        public String text(){return element.name()+(action==null?"":" "+action.name())+(target==null?"":" "+target.name())+(modifier==null?"":" "+modifier.name());}
+        public String meaning(){return element.meaning+(action==null?"":" "+action.meaning)+(target==null?"":" "+target.meaning)+(modifier==null?"":" "+modifier.meaning);}
         public MagicEnergyType energyType(){return element.element;}
         public int tier(){return modifier!=null?3:action!=null?2:1;}
-        public int capacity(){return 14+element.name().length()+ (action==null?0:8+action.name().length())+(modifier==null?0:10+modifier.name().length());}
+        public int capacity(){return 14+element.name().length()+ (action==null?0:8+action.name().length())+(target==null?0:4+target.name().length())+(modifier==null?0:10+modifier.name().length());}
         public int energy(){return capacity()*55;}
         public int strength(){return modifier==Word.MAGNAR?4:action!=null?3:2;}
         public boolean accepts(RunicAssembly kind){
@@ -43,13 +47,14 @@ public final class AsuranLanguage {
             if(action==null)return true;
             boolean defense=kind!=RunicAssembly.SWORD&&kind!=RunicAssembly.PICKAXE;
             return switch(action){
-                case VARTH,ZYREN -> kind==RunicAssembly.SWORD;
-                case KAEL,DRAEV,ETHRA,MENDRA -> defense;
+                case VARTH,ZYREN,VORAK -> kind==RunicAssembly.SWORD;
+                case DRAEV -> defense||kind==RunicAssembly.PICKAXE;
+                case KAEL,ETHRA,MENDRA -> defense;
                 default -> false;
             };
         }
         public boolean known(ItemStack book){
-            for(Word w:new Word[]{element,action,modifier})if(w!=null){
+            for(Word w:new Word[]{element,action,modifier,target})if(w!=null){
                 if(GrimoireKnowledge.stage(book,w.key())<3)return false;
                 for(char c:w.name().toCharArray())if(GrimoireKnowledge.stage(book,letterKey(c))<3)return false;
             }
@@ -60,16 +65,23 @@ public final class AsuranLanguage {
     public static Optional<Expression> parse(String input){
         if(input==null||input.length()>48)return Optional.empty();
         String normalized=input.strip().toUpperCase(Locale.ROOT);
-        if(!normalized.matches("[A-Z]+( +[A-Z]+){0,2}"))return Optional.empty();
+        if(!normalized.matches("[A-Z]+( +[A-Z]+){0,3}"))return Optional.empty();
         String[] tokens=normalized.split(" +");
         try{
-            Word e=Word.valueOf(tokens[0]),a=tokens.length>1?Word.valueOf(tokens[1]):null,m=tokens.length>2?Word.valueOf(tokens[2]):null;
+            Word e=Word.valueOf(tokens[0]),a=tokens.length>1?Word.valueOf(tokens[1]):null,m=null,t=null;
+            int index=2;
+            if(index<tokens.length&&Word.valueOf(tokens[index]).role==Role.TARGET)t=Word.valueOf(tokens[index++]);
+            if(index<tokens.length)m=Word.valueOf(tokens[index++]);
+            if(tokens.length>2&&index!=tokens.length)return Optional.empty();
             if(e.role!=Role.ELEMENT||a!=null&&a.role!=Role.ACTION||m!=null&&m.role!=Role.MODIFIER)return Optional.empty();
             if(a==Word.MENDRA&&e!=Word.VYRA&&e!=Word.VAEL)return Optional.empty();
             if(a==Word.ETHRA&&e!=Word.AETHYR&&e!=Word.NOXAR&&e!=Word.THARUN)return Optional.empty();
             if(a==Word.DRAEV&&e!=Word.AETHYR&&e!=Word.NOXAR&&e!=Word.VAEL)return Optional.empty();
             if(m==Word.VELOR&&a==Word.ETHRA)return Optional.empty();
-            return Optional.of(new Expression(e,a,m));
+            if(a==Word.VORAK&&(e!=Word.VAEL||t!=Word.TAER))return Optional.empty();
+            if(t==Word.TAER&&a!=Word.VARTH&&a!=Word.VORAK)return Optional.empty();
+            if(t==Word.SELUN&&a!=Word.KAEL&&a!=Word.MENDRA)return Optional.empty();
+            return Optional.of(new Expression(e,a,m,t));
         }catch(IllegalArgumentException ex){return Optional.empty();}
     }
     public static List<Expression> knownExpressions(ItemStack book,int tier){
