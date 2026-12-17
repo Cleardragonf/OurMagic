@@ -46,6 +46,7 @@ public final class ClientSetup {
             BlockEntityRenderers.register(ModBlockEntities.ARCANE_CRUCIBLE.get(), ArcaneCrucibleRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.RUNIC_CASTING.get(), RunicCastingRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.RUNIC_ASSEMBLY.get(), RunicAssemblyRenderer::new);
+            BlockEntityRenderers.register(ModBlockEntities.RUNE_ENGRAVER.get(), RuneEngraverRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.MOLTEN_TRANSPORT.get(), MoltenFaucetRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.ARCANE_BOOKSHELF.get(), ArcaneBookshelfRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.MAGIC_BATTERY.get(), MagicBatteryBlockEntityRenderer::new);

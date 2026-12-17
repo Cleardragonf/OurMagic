@@ -64,6 +64,7 @@ public final class ModBlockEntities {
 
     public static final RegistryObject<BlockEntityType<com.ourmagic.runic.RunicCastingEntity>> RUNIC_CASTING=BLOCK_ENTITIES.register("runic_casting",()->BlockEntityType.Builder.of(com.ourmagic.runic.RunicCastingEntity::new,ModBlocks.RUNIC_CASTING_TABLE.get(),ModBlocks.RUNIC_CASTING_BASIN.get()).build(null));
     public static final RegistryObject<BlockEntityType<com.ourmagic.runic.RunicAssemblyEntity>> RUNIC_ASSEMBLY=BLOCK_ENTITIES.register("runic_assembly",()->BlockEntityType.Builder.of(com.ourmagic.runic.RunicAssemblyEntity::new,ModBlocks.RUNIC_ASSEMBLY_ALTAR.get()).build(null));
+    public static final RegistryObject<BlockEntityType<com.ourmagic.runic.RuneEngraverEntity>> RUNE_ENGRAVER=BLOCK_ENTITIES.register("rune_engraver",()->BlockEntityType.Builder.of(com.ourmagic.runic.RuneEngraverEntity::new,ModBlocks.RUNE_ENGRAVER.get()).build(null));
     private ModBlockEntities() {
     }
 

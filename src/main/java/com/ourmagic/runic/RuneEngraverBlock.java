@@ -10,13 +10,30 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** The engraver is the study controller; engraving itself is a later transaction. */
-public final class RuneEngraverBlock extends Block {
+/** Scriptorium study controller and physical engraving workstation. */
+public final class RuneEngraverBlock extends net.minecraft.world.level.block.BaseEntityBlock {
     public RuneEngraverBlock(Properties properties){super(properties);}
+    @Override public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos p,BlockState s){return new RuneEngraverEntity(p,s);}
+    @Override public net.minecraft.world.level.block.RenderShape getRenderShape(BlockState s){return net.minecraft.world.level.block.RenderShape.MODEL;}
+    @Override public <T extends net.minecraft.world.level.block.entity.BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(Level l,BlockState s,net.minecraft.world.level.block.entity.BlockEntityType<T> t){
+        return l.isClientSide?null:(level,pos,state,e)->{if(e instanceof RuneEngraverEntity engraver)engraver.tickServer();};
+    }
+    @Override public void onRemove(BlockState s,Level l,BlockPos p,BlockState next,boolean moving){
+        if(!s.is(next.getBlock())&&!l.isClientSide&&l.getBlockEntity(p) instanceof RuneEngraverEntity engraver)engraver.dropEquipment();
+        super.onRemove(s,l,p,next,moving);
+    }
     @Override public InteractionResult use(BlockState state,Level level,BlockPos pos,Player player,
             InteractionHand hand,BlockHitResult hit) {
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
         if(AsuraConstructionGuide.handle(level,pos,player,hand,AsuraConstructionGuide.Kind.ENGRAVER))return InteractionResult.sidedSuccess(level.isClientSide);
+        if(level.getBlockEntity(pos) instanceof RuneEngraverEntity engraver&&engraver.occupied()){
+            if(!level.isClientSide){
+                if(engraver.active())player.displayClientMessage(Component.literal("Engraving underway"),true);
+                else if(player.getMainHandItem().isEmpty())engraver.collect(player);
+                else player.displayClientMessage(Component.literal("Collect the engraved equipment with an empty hand"),true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if(level.isClientSide && player.getMainHandItem().isEmpty() && !player.isShiftKeyDown()
             &&player.getOffhandItem().is(com.ourmagic.registry.ModItems.GRIMOIRE.get())){
             net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
@@ -24,6 +41,7 @@ public final class RuneEngraverBlock extends Block {
             return InteractionResult.SUCCESS;
         }
         if(!level.isClientSide) {
+            if(!(level.getBlockEntity(pos) instanceof RuneEngraverEntity engraver))return InteractionResult.CONSUME;
             var result=RunicScriptoriumPattern.validate(level,pos);
             int tier=result.complete()?result.study().tier():0;
             var held=player.getMainHandItem();
@@ -63,8 +81,13 @@ public final class RuneEngraverBlock extends Block {
                         if(!com.ourmagic.magic.SpellIngredients.has(player.getInventory(),recipe.recipe())){
                             player.displayClientMessage(Component.literal("Missing complete spell ingredients: "+recipe.recipe()),false);return InteractionResult.CONSUME;
                         }
-                        String message=RunicInscriptions.engraveRecipe(held,reference,recipe,tier);
-                        if(message.startsWith("Inscribed dormant ")){com.ourmagic.magic.SpellIngredients.consume(player.getInventory(),recipe.recipe());player.getInventory().setChanged();}
+                        var engraved=held.copyWithCount(1);
+                        String message=RunicInscriptions.engraveRecipe(engraved,reference,recipe,tier);
+                        if(message.startsWith("Inscribed dormant ")){
+                            engraver.begin(held,engraved,recipe.text(),recipe.element().color());
+                            com.ourmagic.magic.SpellIngredients.consume(player.getInventory(),recipe.recipe());player.getInventory().setChanged();
+                            message="Engraving started";
+                        }
                         player.displayClientMessage(Component.literal(message),false);return InteractionResult.CONSUME;
                     }
                     var expression=AsuranLanguage.parse(book.getOrCreateTag().getString("SelectedAsuran")).orElse(null);
@@ -76,17 +99,23 @@ public final class RuneEngraverBlock extends Block {
                             if(!com.ourmagic.magic.SpellIngredients.has(player.getInventory(),binding.recipe())){
                                 player.displayClientMessage(Component.literal("Missing original spell ingredients: "+binding.recipe()),false);return InteractionResult.CONSUME;
                             }
-                            String message=RunicInscriptions.engraveExpression(held,reference,expression.text(),tier);
+                            var engraved=held.copyWithCount(1);
+                            String message=RunicInscriptions.engraveExpression(engraved,reference,expression.text(),tier);
                             if(message.startsWith("Inscribed dormant ")){
+                                engraver.begin(held,engraved,expression.text(),expression.energyType().color());
                                 com.ourmagic.magic.SpellIngredients.consume(player.getInventory(),binding.recipe());player.getInventory().setChanged();
+                                message="Engraving started";
                             }
                             player.displayClientMessage(Component.literal(message),false);return InteractionResult.CONSUME;
                         }
                         int cost=expression.tier();int count=0;
                         for(var sample:player.getInventory().items)if(sample.is(expression.element().sample))count+=sample.getCount();
                         if(count<cost){player.displayClientMessage(Component.literal("Missing "+cost+" elemental engraving samples"),false);return InteractionResult.CONSUME;}
-                        String message=RunicInscriptions.engraveExpression(held,reference,expression.text(),tier);
+                        var engraved=held.copyWithCount(1);
+                        String message=RunicInscriptions.engraveExpression(engraved,reference,expression.text(),tier);
                         if(message.startsWith("Inscribed dormant ")){
+                            engraver.begin(held,engraved,expression.text(),expression.energyType().color());
+                            message="Engraving started";
                             int remaining=cost;
                             for(var sample:player.getInventory().items)if(sample.is(expression.element().sample)&&remaining>0){int take=Math.min(remaining,sample.getCount());sample.shrink(take);remaining-=take;}
                             player.getInventory().setChanged();
@@ -121,8 +150,12 @@ public final class RuneEngraverBlock extends Block {
                     net.minecraft.world.item.ItemStack catalyst=net.minecraft.world.item.ItemStack.EMPTY;
                     for(var sample:player.getInventory().items)if(sample.is(rune.catalyst)){catalyst=sample;break;}
                     if(catalyst.isEmpty()){player.displayClientMessage(Component.literal("Missing engraving catalyst: "+rune.catalyst.getDescription().getString()),false);return InteractionResult.CONSUME;}
-                    String message=RunicInscriptions.engrave(held,book,rune,Math.max(1,tier));
-                    if(message.startsWith("Inscribed dormant ")){catalyst.shrink(1);player.getInventory().setChanged();}
+                    var engraved=held.copyWithCount(1);
+                    String message=RunicInscriptions.engrave(engraved,book,rune,Math.max(1,tier));
+                    if(message.startsWith("Inscribed dormant ")){
+                        engraver.begin(held,engraved,rune.id.toUpperCase(java.util.Locale.ROOT),rune.element.color());
+                        catalyst.shrink(1);player.getInventory().setChanged();message="Engraving started";
+                    }
                     player.displayClientMessage(Component.literal(message),false);return InteractionResult.CONSUME;
                 }
             }
