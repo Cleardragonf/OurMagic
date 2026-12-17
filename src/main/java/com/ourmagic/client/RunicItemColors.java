@@ -60,7 +60,7 @@ public final class RunicItemColors {
     }
 
     // Explicit stable indices shared with the baked model faces.
-    private static String[] slots(RunicAssembly kind) {
+    public static String[] slots(RunicAssembly kind) {
         return switch (kind) {
             case BLADE -> new String[]{"body", "left_edge", "right_edge", "channel"};
             case HILT -> new String[]{"guard", "core", "pommel", "grip"};
@@ -77,11 +77,15 @@ public final class RunicItemColors {
     public static int equipment(RunicAssembly kind, ItemStack stack, int tint) {
         String[] paths = slots(kind);
         if (tint < 0 || tint >= paths.length || !kind.valid(stack)) return 0xFFFFFF;
-        String path = paths[tint];
+        return colorForSlot(kind, stack, paths[tint], 0x555555);
+    }
+
+    public static int colorForSlot(RunicAssembly kind, ItemStack stack, String path, int absent) {
+        if (!kind.valid(stack)) return 0xFFFFFF;
         for (var piece : kind.pieces(stack))
             if (piece.slot().equals(path)) return metal(piece.metal());
         var fabric = kind.softParts(stack).get(path);
         // Optional absent padding/strap uses a subdued neutral finish.
-        return fabric == null ? 0x555555 : soft(fabric);
+        return fabric == null ? absent : soft(fabric);
     }
 }

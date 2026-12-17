@@ -10,6 +10,21 @@ import java.util.*;
 public final class RunicArmorItem extends ArmorItem {
     private final RunicAssembly kind;
     public RunicArmorItem(RunicAssembly kind,Type type,Properties p){super(ArmorMaterials.IRON,type,p);this.kind=kind;}
+    @Override public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+        consumer.accept(new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
+            @Override public net.minecraft.client.model.HumanoidModel<?> getHumanoidArmorModel(
+                    net.minecraft.world.entity.LivingEntity entity, ItemStack stack, EquipmentSlot slot,
+                    net.minecraft.client.model.HumanoidModel<?> original) {
+                if (!kind.valid(stack)) return original;
+                return com.ourmagic.client.RunicWornArmorModel.forStack(kind, stack, original);
+            }
+        });
+    }
+    @Override public String getArmorTexture(ItemStack stack, net.minecraft.world.entity.Entity entity,
+            EquipmentSlot slot, String type) {
+        return kind.valid(stack) ? "ourmagic:textures/models/armor/runic_neutral.png"
+            : "minecraft:textures/models/armor/iron_layer_" + (slot == EquipmentSlot.LEGS ? "2" : "1") + ".png";
+    }
     @Override public boolean canApplyAtEnchantingTable(ItemStack stack,net.minecraft.world.item.enchantment.Enchantment enchantment){
         return enchantment!=net.minecraft.world.item.enchantment.Enchantments.MENDING&&super.canApplyAtEnchantingTable(stack,enchantment);
     }
