@@ -24,7 +24,7 @@ public final class RunicEquipmentSpellEvents {
         try{
             if(event.getSource().getEntity() instanceof ServerPlayer owner
                 &&event.getSource().getDirectEntity()==owner&&event.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
-                &&RunicInscriptions.kind(owner.getMainHandItem())==RunicAssembly.SWORD)
+                &&RunicInscriptions.kind(owner.getMainHandItem())!=null&&RunicInscriptions.kind(owner.getMainHandItem()).weapon())
                 RunicSpellBindings.activate(owner,owner.getMainHandItem(),RunicSpellBindings.Trigger.HIT,SpellTarget.living(event.getEntity()));
             if(event.getEntity() instanceof ServerPlayer owner){
                 for(var slot:new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}){
@@ -45,7 +45,7 @@ public final class RunicEquipmentSpellEvents {
     public static void mine(BlockEvent.BreakEvent event){
         if(CASTING.get()||event.isCanceled()||!(event.getPlayer() instanceof ServerPlayer owner)||owner.isCreative())return;
         var tool=owner.getMainHandItem();
-        if(RunicInscriptions.kind(tool)!=RunicAssembly.PICKAXE||!tool.isCorrectToolForDrops(event.getState()))return;
+        if((RunicInscriptions.kind(tool)==null||!RunicInscriptions.kind(tool).tool())||!tool.isCorrectToolForDrops(event.getState()))return;
         CASTING.set(true);try{RunicSpellBindings.activate(owner,tool,RunicSpellBindings.Trigger.MINE,SpellTarget.block(event.getPos()));}finally{CASTING.set(false);}
         // Gather uses already-existing dropped entities; the just-mined block's drops may not exist yet.
         var drops=owner.serverLevel().getEntitiesOfClass(ItemEntity.class,new AABB(event.getPos()).inflate(3),e->e.isAlive()&&!e.hasPickUpDelay());
@@ -58,7 +58,7 @@ public final class RunicEquipmentSpellEvents {
         if(CASTING.get()||event.isCanceled()||!(event.getEntity() instanceof ServerPlayer owner))return;
         if(event.getAction()!=net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action.START)return;
         var stack=owner.getMainHandItem();var k=RunicInscriptions.kind(stack);
-        if(k!=RunicAssembly.SWORD&&k!=RunicAssembly.PICKAXE)return;
+        if(k==null||(!k.weapon()&&!k.tool()))return;
         CASTING.set(true);try{RunicSpellBindings.activate(owner,stack,RunicSpellBindings.Trigger.CONTACT,SpellTarget.block(event.getPos()));}finally{CASTING.set(false);}
     }
     @SubscribeEvent

@@ -70,6 +70,13 @@ public final class RunicItemColors {
             case HELMET -> new String[]{"shell", "visor", "neck", "fastener", "channel", "focus", "lining", "padding", "strap"};
             case CHESTPLATE -> new String[]{"front", "back", "left_shoulder", "right_shoulder", "left_arm", "right_arm", "left_elbow", "right_elbow", "reinforcement", "fastener", "channel", "focus", "lining", "padding", "strap"};
             case LEGGINGS -> new String[]{"waist", "left_thigh", "right_thigh", "left_knee", "right_knee", "left_shin", "right_shin", "fastener", "channel", "focus", "lining", "padding", "strap"};
+            case AXE -> new String[]{"head","edge","binding","shaft","focus","channel","grip"};
+            case SHOVEL -> new String[]{"head","edge","binding","shaft","focus","channel","grip"};
+            case HOE -> new String[]{"head","edge","binding","shaft","focus","channel","grip"};
+            case DAGGER -> new String[]{"body","left_edge","right_edge","guard","core","pommel","focus","channel","grip"};
+            case GREATSWORD -> new String[]{"body","left_edge","right_edge","guard","core","pommel","focus","channel","grip"};
+            case WARHAMMER -> new String[]{"head","left_face","right_face","binding","shaft","focus","channel","grip"};
+            case SPEAR -> new String[]{"head","point","binding","shaft","focus","channel","grip"};
             case BOOTS -> new String[]{"left_shell", "right_shell", "left_toe", "right_toe", "left_heel", "right_heel", "left_ankle", "right_ankle", "channel", "focus", "lining", "padding", "strap"};
         };
     }

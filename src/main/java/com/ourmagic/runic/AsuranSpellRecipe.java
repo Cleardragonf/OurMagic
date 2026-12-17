@@ -52,13 +52,13 @@ public record AsuranSpellRecipe(String recipe, RunicSpellBindings.Trigger trigge
     public boolean accepts(RunicAssembly k){
         if(k==null)return false;
         return switch(trigger){
-            case HIT->k==RunicAssembly.SWORD;
+            case HIT->k.weapon();
             case BLOCK->k==RunicAssembly.SHIELD;
             case HURT->k==RunicAssembly.HELMET||k==RunicAssembly.CHESTPLATE||k==RunicAssembly.LEGGINGS||k==RunicAssembly.BOOTS;
             case FALL->k==RunicAssembly.BOOTS;
-            case MINE->k==RunicAssembly.PICKAXE;
+            case MINE->k.tool();
             case MOVE->k==RunicAssembly.BOOTS;
-            case CONTACT->k==RunicAssembly.SWORD||k==RunicAssembly.PICKAXE;
+            case CONTACT->k.weapon()||k.tool();
             case CONDITION->k==RunicAssembly.HELMET||k==RunicAssembly.CHESTPLATE||k==RunicAssembly.LEGGINGS||k==RunicAssembly.BOOTS;
             default->false;
         };

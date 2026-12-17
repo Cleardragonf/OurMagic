@@ -130,7 +130,7 @@ public final class ModItems {
     public static final java.util.Map<com.ourmagic.runic.RunicAssembly,RegistryObject<Item>> RUNIC_EQUIPMENT=new java.util.EnumMap<>(com.ourmagic.runic.RunicAssembly.class);
     static {
         for(var kind:com.ourmagic.runic.RunicAssembly.values()) RUNIC_EQUIPMENT.put(kind,ITEMS.register("runic_"+kind.id,()->switch(kind){
-            case SWORD,PICKAXE -> new com.ourmagic.runic.RunicCombatItem(kind,new Item.Properties());
+            case SWORD,PICKAXE,AXE,SHOVEL,HOE,DAGGER,GREATSWORD,WARHAMMER,SPEAR -> new com.ourmagic.runic.RunicCombatItem(kind,new Item.Properties());
             case SHIELD -> new com.ourmagic.runic.RunicShieldItem(new Item.Properties());
             case HELMET,CHESTPLATE,LEGGINGS,BOOTS -> new com.ourmagic.runic.RunicArmorItem(kind,net.minecraft.world.item.ArmorItem.Type.valueOf(kind.name()),new Item.Properties());
             default -> new com.ourmagic.runic.RunicEquipmentItem(kind,new Item.Properties().stacksTo(1));

@@ -37,7 +37,21 @@ public enum RunicPart {
     HEEL_PLATE(144),
     ANKLE_JOINT(72),
     ARMOR_REINFORCEMENT(144),
-    ARMOR_FASTENER(72);
+    ARMOR_FASTENER(72),
+    AXE_BODY(288),
+    AXE_EDGE(144),
+    SHOVEL_BODY(288),
+    SHOVEL_EDGE(144),
+    HOE_BODY(144),
+    HOE_EDGE(72),
+    DAGGER_BODY(144),
+    DAGGER_EDGE(72),
+    GREATSWORD_BODY(576),
+    GREATSWORD_EDGE(288),
+    HAMMER_BODY(576),
+    HAMMER_FACE(144),
+    SPEAR_BODY(288),
+    SPEAR_POINT(144);
     public final int amount;
     public final String id;
     RunicPart(int amount){this.amount=amount;this.id=name().toLowerCase(Locale.ROOT);}

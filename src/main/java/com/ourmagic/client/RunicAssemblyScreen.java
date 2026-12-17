@@ -10,6 +10,7 @@ import java.util.List;
 public final class RunicAssemblyScreen extends ResponsiveContainerScreen<RunicAssemblyMenu>{
     private final List<Button> choices=new ArrayList<>();
     private Button assemble;
+    private int blueprintPage;
     public RunicAssemblyScreen(RunicAssemblyMenu m,Inventory inv,Component title){
         super(m,inv,title);imageWidth=340;imageHeight=312;inventoryLabelX=84;inventoryLabelY=218;
     }
@@ -18,14 +19,15 @@ public final class RunicAssemblyScreen extends ResponsiveContainerScreen<RunicAs
     @Override protected void init(){
         super.init();choices.clear();
         for(var k:RunicAssembly.values()){
-            Button b=addRenderableWidget(ArcaneButton.arcane(Component.literal(label(k.id)),button->send(k.ordinal())).bounds(leftPos+10,topPos+30+k.ordinal()*19,86,18).build());
+            Button b=addRenderableWidget(ArcaneButton.arcane(Component.literal(label(k.id)),button->send(k.ordinal())).bounds(leftPos+10,topPos+30+(k.ordinal()%8)*19,86,18).build());
             choices.add(b);
         }
+        addRenderableWidget(ArcaneButton.arcane(Component.literal("More blueprints"),b->blueprintPage=(blueprintPage+1)%((RunicAssembly.values().length+7)/8)).bounds(leftPos+10,topPos+184,86,18).build());
         assemble=addRenderableWidget(ArcaneButton.arcane(Component.literal("Assemble"),b->send(RunicAssemblyMenu.ASSEMBLE)).bounds(leftPos+240,topPos+202,88,18).build());
     }
     @Override protected void containerTick(){
         super.containerTick();boolean locked=menu.locked()||menu.hasComponents()||!menu.getCarried().isEmpty();
-        for(int i=0;i<choices.size();i++)choices.get(i).active=!locked&&i!=menu.kind().ordinal();
+        for(int i=0;i<choices.size();i++){choices.get(i).visible=i/8==blueprintPage;choices.get(i).active=!locked&&i!=menu.kind().ordinal();}
         if(assemble!=null)assemble.active=!menu.locked()&&!menu.preview().isEmpty();
     }
     @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my){

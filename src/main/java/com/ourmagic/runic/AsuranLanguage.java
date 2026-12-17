@@ -45,10 +45,10 @@ public final class AsuranLanguage {
         public boolean accepts(RunicAssembly kind){
             if(kind==null||kind==RunicAssembly.BLADE||kind==RunicAssembly.HILT)return false;
             if(action==null)return true;
-            boolean defense=kind!=RunicAssembly.SWORD&&kind!=RunicAssembly.PICKAXE;
+            boolean defense=kind.defense();
             return switch(action){
-                case VARTH,ZYREN,VORAK -> kind==RunicAssembly.SWORD;
-                case DRAEV -> defense||kind==RunicAssembly.PICKAXE;
+                case VARTH,ZYREN,VORAK -> kind.weapon();
+                case DRAEV -> defense||kind.tool();
                 case KAEL,ETHRA,MENDRA -> defense;
                 default -> false;
             };

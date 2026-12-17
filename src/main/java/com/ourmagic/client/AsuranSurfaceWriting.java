@@ -43,6 +43,7 @@ public final class AsuranSurfaceWriting {
         return switch(kind){
             case SWORD -> List.of("blade.channel");
             case PICKAXE -> List.of("head");
+            case AXE,SHOVEL,HOE,DAGGER,GREATSWORD,WARHAMMER,SPEAR -> List.of("channel");
             case HELMET,CHESTPLATE,LEGGINGS -> List.of("channel");
             case BOOTS -> List.of("left_shell","right_shell");
             case SHIELD -> List.of("face");

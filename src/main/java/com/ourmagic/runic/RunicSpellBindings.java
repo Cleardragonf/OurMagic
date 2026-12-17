@@ -17,7 +17,7 @@ public final class RunicSpellBindings {
     public static Binding resolve(AsuranLanguage.Expression e,RunicAssembly kind){
         if(e==null||kind==null)return null;
         var element=e.element();var action=e.action();
-        if(kind==RunicAssembly.SWORD&&(action==AsuranLanguage.Word.VARTH||action==AsuranLanguage.Word.VORAK||e.target()==AsuranLanguage.Word.TAER)){
+        if(kind.weapon()&&(action==AsuranLanguage.Word.VARTH||action==AsuranLanguage.Word.VORAK||e.target()==AsuranLanguage.Word.TAER)){
             if(action==AsuranLanguage.Word.VORAK&&element==AsuranLanguage.Word.VAEL)return binding("push@target",Trigger.HIT,5);
             if(action!=AsuranLanguage.Word.VARTH)return null;
             return switch(element){
@@ -29,7 +29,7 @@ public final class RunicSpellBindings {
                 default -> null;
             };
         }
-        if(kind==RunicAssembly.PICKAXE&&element==AsuranLanguage.Word.AETHYR&&action==AsuranLanguage.Word.DRAEV)
+        if(kind.tool()&&element==AsuranLanguage.Word.AETHYR&&action==AsuranLanguage.Word.DRAEV)
             return binding("gather@items_self_aoe",Trigger.MINE,5);
         if(kind==RunicAssembly.SHIELD||kind==RunicAssembly.HELMET||kind==RunicAssembly.CHESTPLATE||kind==RunicAssembly.LEGGINGS||kind==RunicAssembly.BOOTS){
             Trigger trigger=kind==RunicAssembly.SHIELD?Trigger.BLOCK:Trigger.HURT;

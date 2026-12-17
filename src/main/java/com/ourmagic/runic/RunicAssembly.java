@@ -12,7 +12,17 @@ public enum RunicAssembly {
     HELMET("shell:HELMET_SHELL","visor:VISOR","neck:NECK_GUARD","fastener:ARMOR_FASTENER","channel:RUNIC_CHANNEL","focus:RUNIC_FOCUS","lining:SOFT","padding:OPTIONAL_SOFT","strap:OPTIONAL_SOFT"),
     CHESTPLATE("front:CHEST_FRONT_PLATE","back:CHEST_BACK_PLATE","left_shoulder:PAULDRON","right_shoulder:PAULDRON","left_arm:ARM_PLATE","right_arm:ARM_PLATE","left_elbow:ELBOW_JOINT","right_elbow:ELBOW_JOINT","reinforcement:ARMOR_REINFORCEMENT","fastener:ARMOR_FASTENER","channel:RUNIC_CHANNEL","focus:RUNIC_FOCUS","lining:SOFT","padding:OPTIONAL_SOFT","strap:OPTIONAL_SOFT"),
     LEGGINGS("waist:WAIST_PLATE","left_thigh:THIGH_PLATE","right_thigh:THIGH_PLATE","left_knee:KNEE_JOINT","right_knee:KNEE_JOINT","left_shin:SHIN_PLATE","right_shin:SHIN_PLATE","fastener:ARMOR_FASTENER","channel:RUNIC_CHANNEL","focus:RUNIC_FOCUS","lining:SOFT","padding:OPTIONAL_SOFT","strap:OPTIONAL_SOFT"),
-    BOOTS("left_shell:BOOT_SHELL","right_shell:BOOT_SHELL","left_toe:TOE_CAP","right_toe:TOE_CAP","left_heel:HEEL_PLATE","right_heel:HEEL_PLATE","left_ankle:ANKLE_JOINT","right_ankle:ANKLE_JOINT","channel:RUNIC_CHANNEL","focus:RUNIC_FOCUS","lining:SOFT","padding:OPTIONAL_SOFT","strap:OPTIONAL_SOFT");
+    BOOTS("left_shell:BOOT_SHELL","right_shell:BOOT_SHELL","left_toe:TOE_CAP","right_toe:TOE_CAP","left_heel:HEEL_PLATE","right_heel:HEEL_PLATE","left_ankle:ANKLE_JOINT","right_ankle:ANKLE_JOINT","channel:RUNIC_CHANNEL","focus:RUNIC_FOCUS","lining:SOFT","padding:OPTIONAL_SOFT","strap:OPTIONAL_SOFT"),
+    AXE("head:AXE_BODY","edge:AXE_EDGE","binding:TOOL_BINDING","shaft:TOOL_SHAFT","focus:RUNIC_FOCUS","channel:RUNIC_CHANNEL","grip:SOFT"),
+    SHOVEL("head:SHOVEL_BODY","edge:SHOVEL_EDGE","binding:TOOL_BINDING","shaft:TOOL_SHAFT","focus:RUNIC_FOCUS","channel:RUNIC_CHANNEL","grip:SOFT"),
+    HOE("head:HOE_BODY","edge:HOE_EDGE","binding:TOOL_BINDING","shaft:TOOL_SHAFT","focus:RUNIC_FOCUS","channel:RUNIC_CHANNEL","grip:SOFT"),
+    DAGGER("body:DAGGER_BODY","left_edge:DAGGER_EDGE","right_edge:DAGGER_EDGE","guard:CROSSGUARD","core:HANDLE_CORE","pommel:POMMEL","focus:RUNIC_FOCUS","channel:RUNIC_CHANNEL","grip:SOFT"),
+    GREATSWORD("body:GREATSWORD_BODY","left_edge:GREATSWORD_EDGE","right_edge:GREATSWORD_EDGE","guard:CROSSGUARD","core:HANDLE_CORE","pommel:POMMEL","focus:RUNIC_FOCUS","channel:RUNIC_CHANNEL","grip:SOFT"),
+    WARHAMMER("head:HAMMER_BODY","left_face:HAMMER_FACE","right_face:HAMMER_FACE","binding:TOOL_BINDING","shaft:TOOL_SHAFT","focus:RUNIC_FOCUS","channel:RUNIC_CHANNEL","grip:SOFT"),
+    SPEAR("head:SPEAR_BODY","point:SPEAR_POINT","binding:TOOL_BINDING","shaft:TOOL_SHAFT","focus:RUNIC_FOCUS","channel:RUNIC_CHANNEL","grip:SOFT");
+    public boolean weapon(){return this==SWORD||this==AXE||this==DAGGER||this==GREATSWORD||this==WARHAMMER||this==SPEAR;}
+    public boolean tool(){return this==PICKAXE||this==AXE||this==SHOVEL||this==HOE;}
+    public boolean defense(){return this==SHIELD||this==HELMET||this==CHESTPLATE||this==LEGGINGS||this==BOOTS;}
     public final String id;
     public final List<Slot> slots;
     RunicAssembly(String... definitions){
