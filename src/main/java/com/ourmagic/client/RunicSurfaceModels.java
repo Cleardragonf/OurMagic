@@ -98,6 +98,7 @@ public final class RunicSurfaceModels {
         private final BakedModel base;
         private final int[] surfaces;
         private final TextureAtlasSprite[] sprites=new TextureAtlasSprite[26];
+        private final TextureAtlasSprite[] emissiveSprites=new TextureAtlasSprite[26];
         Surface(BakedModel original,int[] surfaces) {
             super(original);
             this.base=original;
@@ -108,7 +109,7 @@ public final class RunicSurfaceModels {
             return transformed==base?this:new Surface(transformed,surfaces);
         }
         @Override public List<BakedModel> getRenderPasses(ItemStack stack,boolean fabulous) {
-            return List.of(this);
+            return hasGlow()?List.of(this,new Glow(this)):List.of(this);
         }
         @Override public List<BakedQuad> getQuads(BlockState state,Direction side,RandomSource random) {
             return remap(base.getQuads(state,side,random));
@@ -116,19 +117,25 @@ public final class RunicSurfaceModels {
         @Override public List<BakedQuad> getQuads(BlockState state,Direction side,RandomSource random,ModelData data,RenderType layer) {
             return remap(base.getQuads(state,side,random,data,layer));
         }
-        private List<BakedQuad> remap(List<BakedQuad> input) {
+        private boolean hasGlow() {
+            for(int index:surfaces) if(RunicIllumination.luminous(index)) return true;
+            return false;
+        }
+        private List<BakedQuad> remap(List<BakedQuad> input) { return remap(input,false); }
+        private List<BakedQuad> remap(List<BakedQuad> input,boolean glow) {
             if(input.isEmpty()) return input;
             List<BakedQuad> output=new ArrayList<>(input.size());
             for(BakedQuad quad:input) {
                 int tint=quad.getTintIndex();
-                if(tint<0||tint>=surfaces.length) {output.add(quad);continue;}
+                if(tint<0||tint>=surfaces.length) {if(!glow)output.add(quad);continue;}
                 int material=surfaces[tint];
-                if(material<0) continue;
+                if(material<0 || (glow&&!RunicIllumination.luminous(material))) continue;
                 if(material>=SPRITES.length) {output.add(quad);continue;}
-                TextureAtlasSprite target=sprites[material];
+                TextureAtlasSprite[] cache=glow?emissiveSprites:sprites;
+                TextureAtlasSprite target=cache[material];
                 if(target==null) {
-                    target=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(SPRITES[material]);
-                    sprites[material]=target;
+                    target=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(glow?new ResourceLocation(OurMagic.MOD_ID,"runic_emissive/"+material):SPRITES[material]);
+                    cache[material]=target;
                 }
                 TextureAtlasSprite old=quad.getSprite();
                 float du=old.getU1()-old.getU0(),dv=old.getV1()-old.getV0();
@@ -140,12 +147,33 @@ public final class RunicSurfaceModels {
                     int i=vertex*stride;
                     float u=(Float.intBitsToFloat(data[i+4])-old.getU0())/du;
                     float v=(Float.intBitsToFloat(data[i+5])-old.getV0())/dv;
+                    if(glow && stride>=8) {
+                        // Move the overlay slightly along its face normal to avoid z fighting.
+                        var normal=quad.getDirection().getNormal();
+                        data[i]=Float.floatToRawIntBits(Float.intBitsToFloat(data[i])+normal.getX()*0.0005f);
+                        data[i+1]=Float.floatToRawIntBits(Float.intBitsToFloat(data[i+1])+normal.getY()*0.0005f);
+                        data[i+2]=Float.floatToRawIntBits(Float.intBitsToFloat(data[i+2])+normal.getZ()*0.0005f);
+                        data[i+6]=RunicIllumination.FULL_BRIGHT;
+                    }
                     data[i+4]=Float.floatToRawIntBits(target.getU0()+u*(target.getU1()-target.getU0()));
                     data[i+5]=Float.floatToRawIntBits(target.getV0()+v*(target.getV1()-target.getV0()));
                 }
-                output.add(new BakedQuad(data,tint,quad.getDirection(),target,quad.isShade(),quad.hasAmbientOcclusion()));
+                output.add(new BakedQuad(data,glow?-1:tint,quad.getDirection(),target,!glow&&quad.isShade(),!glow&&quad.hasAmbientOcclusion()));
             }
             return output;
+        }
+    }
+    private static final class Glow extends BakedModelWrapper<BakedModel> {
+        private final Surface surface;
+        Glow(Surface surface) {super(surface.base);this.surface=surface;}
+        @Override public List<RenderType> getRenderTypes(ItemStack stack,boolean fabulous) {
+            return List.of(RunicIllumination.itemLayer());
+        }
+        @Override public List<BakedQuad> getQuads(BlockState state,Direction side,RandomSource random) {
+            return surface.remap(surface.base.getQuads(state,side,random),true);
+        }
+        @Override public List<BakedQuad> getQuads(BlockState state,Direction side,RandomSource random,ModelData data,RenderType layer) {
+            return surface.remap(surface.base.getQuads(state,side,random,data,null),true);
         }
     }
 }

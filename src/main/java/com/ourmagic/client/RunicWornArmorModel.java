@@ -137,10 +137,20 @@ public final class RunicWornArmorModel extends HumanoidModel<LivingEntity> {
 
     @Override public void renderToBuffer(PoseStack pose,VertexConsumer vertices,int light,int overlay,
             float red,float green,float blue,float alpha) {
+        renderRegions(pose,vertices,light,overlay,red,green,blue,alpha,false,0);
+    }
+
+    public void renderGlow(PoseStack pose,VertexConsumer vertices,long ticks) {
+        renderRegions(pose,vertices,RunicIllumination.FULL_BRIGHT,
+            net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,1,1,1,1,true,ticks);
+    }
+
+    private void renderRegions(PoseStack pose,VertexConsumer vertices,int light,int overlay,
+            float red,float green,float blue,float alpha,boolean glow,long ticks) {
         if (colors == null) return;
         for (int i=0;i<regions.size();i++) {
             int color=colors[i];
-            if(color<0) continue; // optional absent fabrics are not geometry
+            if(color<0 || (glow&&!RunicIllumination.luminous(materials[i]))) continue; // optional absent fabrics are not geometry
             Region region=regions.get(i);
             pose.pushPose();
             if (young) {
@@ -148,8 +158,14 @@ public final class RunicWornArmorModel extends HumanoidModel<LivingEntity> {
                 else { pose.scale(0.5f,0.5f,0.5f); pose.translate(0,1.5f,0); }
             }
             limb(region.limb()).translateAndRotate(pose);
-            region.geometry()[materials[i]].render(pose,vertices,light,overlay,
-                red*((color>>16)&255)/255f,green*((color>>8)&255)/255f,blue*(color&255)/255f,alpha);
+            if(glow) {
+                pose.scale(1.0008f,1.0008f,1.0008f);
+                region.geometry()[materials[i]].render(pose,vertices,light,overlay,1,1,1,
+                    alpha*RunicIllumination.intensity(materials[i],ticks));
+            } else {
+                region.geometry()[materials[i]].render(pose,vertices,light,overlay,
+                    red*((color>>16)&255)/255f,green*((color>>8)&255)/255f,blue*(color&255)/255f,alpha);
+            }
             pose.popPose();
         }
     }

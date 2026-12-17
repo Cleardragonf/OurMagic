@@ -189,6 +189,98 @@
           "height": 1
         }
       ]
+    },
+    {
+      "type": "minecraft:unstitch",
+      "resource": "ourmagic:models/armor/runic_emissive_atlas",
+      "divisor_x": 8,
+      "divisor_y": 8,
+      "regions": [
+        {
+          "sprite": "ourmagic:runic_emissive/4",
+          "x": 4,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:runic_emissive/5",
+          "x": 5,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:runic_emissive/6",
+          "x": 6,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:runic_emissive/16",
+          "x": 0,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:runic_emissive/17",
+          "x": 1,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:runic_emissive/18",
+          "x": 2,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:runic_emissive/19",
+          "x": 3,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:runic_emissive/20",
+          "x": 4,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:runic_emissive/21",
+          "x": 5,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:runic_emissive/22",
+          "x": 6,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:runic_emissive/23",
+          "x": 7,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "sprite": "ourmagic:runic_emissive/24",
+          "x": 0,
+          "y": 3,
+          "width": 1,
+          "height": 1
+        }
+      ]
     }
   ]
 }
