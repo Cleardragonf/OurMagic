@@ -15,6 +15,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEnergyReceiver {
     public static final int AMBIENT = 20, ENERGY_CAPACITY = 50000;
     private final MagicEnergyStorage energy = new MagicEnergyStorage(ENERGY_CAPACITY);
+    private net.minecraft.world.item.ItemStack input=net.minecraft.world.item.ItemStack.EMPTY;
+    private int progress;
+    private final int[] molten=new int[MoltenMetals.values().length];
     private int temperature = AMBIENT;
     private boolean enabled;
     private RunicForgePattern.Validation validation;
@@ -38,6 +41,35 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
             +energy.stored(MagicEnergyType.ARCANE)+"/"+ENERGY_CAPACITY+" | Fire ME "
             +energy.stored(MagicEnergyType.FIRE)+"/"+ENERGY_CAPACITY;
     }
+    public int totalMolten() { return java.util.Arrays.stream(molten).sum(); }
+    public String moltenStatus() {
+        StringBuilder b=new StringBuilder("Molten storage: "+totalMolten()+" mB");
+        for(MoltenMetals m:MoltenMetals.values()) if(molten[m.ordinal()]>0)
+            b.append(" | ").append(m.name()).append(": ").append(molten[m.ordinal()]).append(" mB");
+        return b.append(" | Input: ").append(input.isEmpty()?"empty":input.getCount()+" "+input.getHoverName().getString()).append(" | Melt progress: ").append(progress).append("/40").toString();
+    }
+    public int insert(net.minecraft.world.item.ItemStack stack) {
+        if(!(level instanceof ServerLevel server)||MoltenMetals.recipe(stack.getItem())==null
+            ||!RunicForgePattern.validate(server,worldPosition).complete()) return 0;
+        if(!input.isEmpty()&&!net.minecraft.world.item.ItemStack.isSameItemSameTags(input,stack)) return 0;
+        int count=Math.min(stack.getCount(),stack.getMaxStackSize()-input.getCount());
+        if(count<=0) return 0;
+        if(input.isEmpty()) { input=stack.copy(); input.setCount(count); } else input.grow(count);
+        setChanged(); return count;
+    }
+    public net.minecraft.world.item.ItemStack removeInput() {
+        var result=input; input=net.minecraft.world.item.ItemStack.EMPTY; progress=0; setChanged(); return result;
+    }
+    private void melt(RunicForgePattern.Chamber c) {
+        if(input.isEmpty()) return;
+        var recipe=MoltenMetals.recipe(input.getItem());
+        if(recipe==null||temperature<recipe.metal().meltingPoint||totalMolten()+recipe.amount()>c.capacityMb()) return;
+        progress+=5;
+        if(progress>=40) {
+            molten[recipe.metal().ordinal()]+=recipe.amount(); input.shrink(1); progress=0;
+        }
+        setChanged();
+    }
     public int temperature() { return temperature; }
     public void tickServer() {
         if (!(level instanceof ServerLevel server)) return;
@@ -59,6 +91,7 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
                 energy.extract(MagicEnergyType.FIRE,fireCost,false);
                 temperature=Math.min(ceiling,temperature+Math.min(40,4*c.heaters()));
                 heated=true;
+                melt(c);
                 setChanged();
                 if(server.getGameTime()%10==0) {
                     double x=(c.min().getX()+c.max().getX()+1)/2.0;
@@ -79,6 +112,10 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         temperature=Math.max(AMBIENT,Math.min(3500,tag.getInt("Temperature")));
         enabled=tag.getBoolean("HeatingEnabled");
         validation=null;
+        input=net.minecraft.world.item.ItemStack.of(tag.getCompound("MeltInput"));
+        progress=Math.max(0,Math.min(35,tag.getInt("MeltProgress")));
+        int[] saved=tag.getIntArray("MoltenMetals");
+        for(int i=0;i<molten.length;i++) molten[i]=i<saved.length?Math.max(0,Math.min(512000,saved[i])):0;
     }
     @Override protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
@@ -87,5 +124,8 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         tag.put("ArcaneEnergy",stored);
         tag.putInt("Temperature",temperature);
         tag.putBoolean("HeatingEnabled",enabled);
+        tag.put("MeltInput",input.save(new CompoundTag()));
+        tag.putInt("MeltProgress",progress);
+        tag.putIntArray("MoltenMetals",molten);
     }
 }

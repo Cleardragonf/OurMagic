@@ -15,12 +15,24 @@ public final class RunicForgeEvents {
     private RunicForgeEvents() {}
     @SubscribeEvent
     public static void inspect(PlayerInteractEvent.RightClickBlock event) {
-        if(event.getHand()!=InteractionHand.MAIN_HAND||!event.getItemStack().isEmpty()
+        if(event.getHand()!=InteractionHand.MAIN_HAND
             ||!event.getLevel().getBlockState(event.getPos()).is(ModBlocks.ARCANE_CRUCIBLE.get())) return;
+        boolean loading=MoltenMetals.recipe(event.getItemStack().getItem())!=null;
+        if(!loading&&!event.getItemStack().isEmpty()) return;
         if(event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof ServerPlayer player) {
             var result=RunicForgePattern.validate(level,event.getPos());
             if(level.getBlockEntity(event.getPos()) instanceof ArcaneCrucibleEntity crucible) {
-                if(player.isShiftKeyDown()) crucible.toggleHeating();
+                if(loading) {
+                    if(player.isShiftKeyDown()) {
+                        var returned=crucible.removeInput();
+                        if(!returned.isEmpty()&&!player.getInventory().add(returned)) player.drop(returned,false);
+                    } else {
+                        int count=crucible.insert(event.getItemStack());
+                        if(count>0) event.getItemStack().shrink(count);
+                        player.sendSystemMessage(Component.literal("Loaded "+count+" items"));
+                    }
+                } else if(player.isShiftKeyDown()) crucible.toggleHeating();
+                player.sendSystemMessage(Component.literal(crucible.moltenStatus()));
                 player.sendSystemMessage(Component.literal(crucible.status()));
             }
             if(!result.complete()) player.sendSystemMessage(Component.literal("Arcane Crucible: "+result.error()));

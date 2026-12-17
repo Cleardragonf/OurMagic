@@ -84,5 +84,8 @@
   "block.ourmagic.runic_faucet": "Runic Faucet",
   "block.ourmagic.runic_casting_table": "Runic Casting Table",
   "block.ourmagic.molten_reservoir": "Molten Reservoir",
-  "block.ourmagic.runic_conduit": "Runic Conduit"
+  "block.ourmagic.runic_conduit": "Runic Conduit",
+  "fluid_type.ourmagic.molten_copper": "Molten Copper",
+  "fluid_type.ourmagic.molten_gold": "Molten Gold",
+  "fluid_type.ourmagic.molten_iron": "Molten Iron"
 }

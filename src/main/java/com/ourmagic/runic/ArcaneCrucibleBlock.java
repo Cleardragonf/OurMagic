@@ -14,6 +14,12 @@ public final class ArcaneCrucibleBlock extends BaseEntityBlock {
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new ArcaneCrucibleEntity(pos, state);
     }
+    @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
+        if(!state.is(next.getBlock())&&!level.isClientSide&&level.getBlockEntity(pos) instanceof ArcaneCrucibleEntity crucible) {
+            net.minecraft.world.Containers.dropItemStack(level,pos.getX(),pos.getY(),pos.getZ(),crucible.removeInput());
+        }
+        super.onRemove(state,level,pos,next,moving);
+    }
     @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide) return null;

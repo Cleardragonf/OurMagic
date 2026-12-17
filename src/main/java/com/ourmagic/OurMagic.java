@@ -27,6 +27,7 @@ public class OurMagic {
 
     public OurMagic() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        com.ourmagic.runic.MoltenMetals.register(modBus);
         ModBlocks.register(modBus);
         ModBlockEntities.register(modBus);
         ModEntities.register(modBus);
