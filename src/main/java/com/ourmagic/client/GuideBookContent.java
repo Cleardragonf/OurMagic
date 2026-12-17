@@ -9,7 +9,7 @@ import java.util.List;
  */
 final class GuideBookContent {
     enum Visual {
-        NONE, PREVIEW_SELF, PREVIEW_TARGET, PREVIEW_AREA, KNOWLEDGE_ITEM, SPELL_PAPER_ITEM, WIZARD_TRADES, MANA_SOURCES, BATTERY_NETWORK, WARD_NETWORK, WARD_SHAPES,
+        NONE, PREVIEW_SELF, PREVIEW_TARGET, PREVIEW_AREA, KNOWLEDGE_ITEM, SPELL_PAPER_ITEM, WIZARD_TRADES, MANA_SOURCES, BATTERY_NETWORK, QUANTUM_NETWORK, WARD_NETWORK, WARD_SHAPES,
         WAND_SHAPELESS,
         WAND_GRID,
         WAND_COMBINE,
@@ -557,7 +557,7 @@ final class GuideBookContent {
                     "Quantum Storage Core: a terminal for every Crystal Drive Bay within 8 blocks.",
                     "Crystal Drive Bay: holds Crystal Drives. Right-click to insert or remove drives. Breaking a bay returns its drives.",
                     "Insert, extract and search items from the core screen."
-            )),
+            ), Visual.QUANTUM_NETWORK),
             new Page("Crystal Drive Bay", "Crafting recipe", List.of(), Visual.RECIPE, "crystal_drive_bay"),
             new Page("Cracked Crystal Drive", "Crafting recipe", List.of(), Visual.RECIPE, "cracked_crystal_drive"),
             new Page("Clear Crystal Drive", "Crafting recipe", List.of(), Visual.RECIPE, "clear_crystal_drive"),
