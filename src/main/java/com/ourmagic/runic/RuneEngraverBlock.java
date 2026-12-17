@@ -16,6 +16,7 @@ public final class RuneEngraverBlock extends Block {
     @Override public InteractionResult use(BlockState state,Level level,BlockPos pos,Player player,
             InteractionHand hand,BlockHitResult hit) {
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
+        if(AsuraConstructionGuide.handle(level,pos,player,hand,AsuraConstructionGuide.Kind.ENGRAVER))return InteractionResult.sidedSuccess(level.isClientSide);
         if(level.isClientSide && player.getMainHandItem().isEmpty() && !player.isShiftKeyDown()
             &&player.getOffhandItem().is(com.ourmagic.registry.ModItems.GRIMOIRE.get())){
             net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,

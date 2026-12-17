@@ -39,6 +39,7 @@ public final class RunicCastingEntity extends BlockEntity implements IFluidHandl
         if(accepted>0&&action.execute()){
             if(liquid.isEmpty()){liquid=f.copy();liquid.setAmount(accepted);}else liquid.grow(accepted);
             setChanged();
+            if(level instanceof ServerLevel server)server.sendParticles(net.minecraft.core.particles.ParticleTypes.LAVA,worldPosition.getX()+.5,worldPosition.getY()+.85,worldPosition.getZ()+.5,2,.1,.03,.1,0);
         }
         return accepted;
     }
@@ -51,6 +52,7 @@ public final class RunicCastingEntity extends BlockEntity implements IFluidHandl
             if(m==null)return;
             output=basin()?new ItemStack(m.blockItem()):part().create(m);
             liquid=FluidStack.EMPTY;cooling=0;
+            if(level instanceof ServerLevel server){server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,worldPosition.getX()+.5,worldPosition.getY()+.9,worldPosition.getZ()+.5,8,.18,.08,.18,.015);server.playSound(null,worldPosition,net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH,net.minecraft.sounds.SoundSource.BLOCKS,.35f,1.5f);}
         }
         setChanged();
     }

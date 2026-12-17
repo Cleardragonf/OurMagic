@@ -1,0 +1,65 @@
+package com.ourmagic.client;
+
+import com.ourmagic.OurMagic;
+import com.ourmagic.runic.AsuraConstructionGuide;
+import com.ourmagic.registry.ModBlocks;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import java.util.*;
+
+/** Local, temporary wireframe guide. No packets or world writes. */
+@Mod.EventBusSubscriber(modid=OurMagic.MOD_ID,value=Dist.CLIENT)
+public final class AsuraGuideOverlay {
+    private static Level world;
+    private static BlockPos anchor;
+    private static AsuraConstructionGuide.Kind kind;
+    private static int tier=1;
+    private static long until;
+    private static List<AsuraConstructionGuide.Cell> cells=List.of();
+    public static void activate(BlockPos pos,AsuraConstructionGuide.Kind next,boolean cycle,Direction facing){
+        var mc=Minecraft.getInstance();if(mc.level==null||mc.player==null)return;
+        boolean same=world==mc.level&&pos.equals(anchor)&&next==kind&&mc.level.getGameTime()<until;
+        if(same&&!cycle){cells=List.of();until=0;mc.player.displayClientMessage(Component.literal("Construction guide hidden"),true);return;}
+        tier=same&&cycle&&next==AsuraConstructionGuide.Kind.PEDESTAL?tier%3+1:1;
+        world=mc.level;anchor=pos.immutable();kind=next;until=world.getGameTime()+1200;
+        cells=AsuraConstructionGuide.blueprint(world,anchor,kind,tier,facing);
+        mc.player.displayClientMessage(Component.literal(next+" guide"+(next==AsuraConstructionGuide.Kind.PEDESTAL?" tier "+tier+" | Sneak-click to cycle":"")+" | Violet missing, red obstruction, green placed | Click again to hide"),false);
+        if(next==AsuraConstructionGuide.Kind.ENGRAVER)mc.player.displayClientMessage(Component.literal("Example library: inward-facing Arcane Bookshelves, at least four books, enclosed room"),false);
+        if(next==AsuraConstructionGuide.Kind.ALTAR)mc.player.displayClientMessage(Component.literal("Example forge: add casting stations and mana supply separately"),false);
+    }
+    @SubscribeEvent
+    public static void render(RenderLevelStageEvent event){
+        if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_PARTICLES||cells.isEmpty())return;
+        var mc=Minecraft.getInstance();
+        if(mc.level!=world||mc.player==null||world.getGameTime()>=until||mc.player.distanceToSqr(anchor.getX()+.5,anchor.getY()+.5,anchor.getZ()+.5)>64*64){cells=List.of();return;}
+        var camera=event.getCamera().getPosition();
+        PoseStack pose=event.getPoseStack();pose.pushPose();pose.translate(-camera.x,-camera.y,-camera.z);
+        var buffers=mc.renderBuffers().bufferSource();var consumer=buffers.getBuffer(RenderType.lines());
+        for(var cell:cells){
+            var p=cell.pos();if(!world.hasChunkAt(p)||world.isOutsideBuildHeight(p))continue;
+            var state=world.getBlockState(p);
+            boolean good=switch(cell.role()){
+                case EXACT->state.is(cell.block());
+                case SOLID->net.minecraft.world.level.block.Block.isShapeFullBlock(state.getCollisionShape(world,p));
+                case SHELF->world.getBlockEntity(p) instanceof com.ourmagic.block.entity.ArcaneBookshelfEntity;
+                case CLEAR->state.isAir();
+            };
+            if(cell.role()==AsuraConstructionGuide.Role.CLEAR&&good)continue;
+            boolean blocked=!good&&!state.isAir();
+            float r=good?.25f:blocked?1f:.68f,g=good?.85f:blocked?.2f:.38f,b=good?.45f:blocked?.2f:1f;
+            LevelRenderer.renderLineBox(pose,consumer,new AABB(p).deflate(.025),r,g,b,good?.28f:.85f);
+        }
+        buffers.endBatch(RenderType.lines());pose.popPose();
+    }
+}

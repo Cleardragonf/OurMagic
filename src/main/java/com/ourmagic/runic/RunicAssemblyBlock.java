@@ -13,6 +13,7 @@ public final class RunicAssemblyBlock extends BaseEntityBlock {
     @Override public RenderShape getRenderShape(BlockState s){return RenderShape.MODEL;}
     @Override public InteractionResult use(BlockState s,Level l,BlockPos p,Player player,InteractionHand hand,BlockHitResult hit){
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
+        if(AsuraConstructionGuide.handle(l,p,player,hand,AsuraConstructionGuide.Kind.ALTAR))return InteractionResult.sidedSuccess(l.isClientSide);
         if(player instanceof net.minecraft.server.level.ServerPlayer server&&l.getBlockEntity(p) instanceof RunicAssemblyEntity)
             net.minecraftforge.network.NetworkHooks.openScreen(server,new net.minecraft.world.SimpleMenuProvider(
                 (id,inventory,user)->new com.ourmagic.ui.RunicAssemblyMenu(id,inventory,p),

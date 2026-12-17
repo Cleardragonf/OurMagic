@@ -22,6 +22,7 @@ public final class AsuraStationBlock extends BaseEntityBlock {
     @Override public RenderShape getRenderShape(BlockState s){return RenderShape.MODEL;}
     @Override public InteractionResult use(BlockState s,Level l,BlockPos p,Player player,InteractionHand hand,BlockHitResult hit){
         if(hand!=InteractionHand.MAIN_HAND||player.getItemInHand(hand).is(ModItems.MAGIC_LINKER.get()))return InteractionResult.PASS;
+        if(!pylon&&AsuraConstructionGuide.handle(l,p,player,hand,AsuraConstructionGuide.Kind.PEDESTAL))return InteractionResult.sidedSuccess(l.isClientSide);
         if(!l.isClientSide&&l.getBlockEntity(p) instanceof AsuraStationEntity e){
             String message=pylon?e.pylonStatus(player.isShiftKeyDown()&&player.getItemInHand(hand).isEmpty()):e.interact(player);
             player.displayClientMessage(Component.literal(message),false);
