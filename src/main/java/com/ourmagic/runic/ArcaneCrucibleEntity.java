@@ -78,6 +78,18 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
             +energy.stored(MagicEnergyType.ARCANE)+"/"+ENERGY_CAPACITY+" | Fire ME "
             +energy.stored(MagicEnergyType.FIRE)+"/"+ENERGY_CAPACITY;
     }
+    public RunicForgePattern.Chamber validatedChamber() {
+        if (!(level instanceof ServerLevel server)) return null;
+        validation=RunicForgePattern.validate(server,worldPosition);
+        return validation.chamber();
+    }
+    public int drainMetal(MoltenMetals metal,int amount,boolean simulate) {
+        if (!(level instanceof ServerLevel)||amount<=0||validatedChamber()==null
+                ||temperature<metal.meltingPoint) return 0;
+        int taken=Math.min(amount,molten[metal.ordinal()]);
+        if(!simulate&&taken>0) { molten[metal.ordinal()]-=taken; setChanged(); syncRender(); }
+        return taken;
+    }
     public int totalMolten() { return java.util.Arrays.stream(molten).sum(); }
     public String moltenStatus() {
         StringBuilder b=new StringBuilder("Molten storage: "+totalMolten()+" mB");

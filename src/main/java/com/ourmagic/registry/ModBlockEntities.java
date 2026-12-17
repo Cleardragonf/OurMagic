@@ -58,6 +58,9 @@ public final class ModBlockEntities {
     public static final RegistryObject<BlockEntityType<com.ourmagic.runic.ArcaneCrucibleEntity>> ARCANE_CRUCIBLE = BLOCK_ENTITIES.register("arcane_crucible",
             () -> BlockEntityType.Builder.of(com.ourmagic.runic.ArcaneCrucibleEntity::new, ModBlocks.ARCANE_CRUCIBLE.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<com.ourmagic.runic.MoltenTransportEntity>> MOLTEN_TRANSPORT = BLOCK_ENTITIES.register("molten_transport",
+            () -> BlockEntityType.Builder.of(com.ourmagic.runic.MoltenTransportEntity::new, ModBlocks.CRUCIBLE_DRAIN.get(), ModBlocks.RUNIC_FAUCET.get(), ModBlocks.MOLTEN_RESERVOIR.get()).build(null));
+
     private ModBlockEntities() {
     }
 
