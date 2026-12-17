@@ -78,7 +78,7 @@ public final class RunicSpellBindings {
             if(!RunicInscriptions.reserveRecipe(equipment,recipe,owner.serverLevel().getGameTime()))continue;
             var data=new WandData("runic_equipment","Runic equipment",1f,List.of(),0,0);
             var context=new SpellContext(owner.serverLevel(),owner,equipment,data,spell).withoutBeams();
-            if(spell.castAt(context,actual)){RunicArtifactFeedback.cast(owner,equipment,recipe.element(),actual.position(),recipe.cost());return true;}
+            if(spell.castAt(context,actual)){RunicArtifactFeedback.castRecipe(owner,equipment,recipe,actual.position());return true;}
             RunicInscriptions.refundRecipe(equipment,recipe);
         }
         for(var expression:RunicInscriptions.expressions(equipment)){

@@ -32,6 +32,10 @@ public final class RunicArtifactFeedback {
             }
         };
     }
+    public static void castRecipe(ServerPlayer owner,ItemStack stack,AsuranSpellRecipe recipe,Vec3 target){
+        var costs=RunicEnergyProfile.costs(stack,recipe);
+        for(var entry:costs.entrySet())cast(owner,stack,entry.getKey(),target,entry.getValue());
+    }
     public static void cast(ServerPlayer owner,ItemStack stack,MagicEnergyType type,Vec3 target,int cost){
         long now=owner.serverLevel().getGameTime();
         var pulse=stack.getOrCreateTag().getCompound("OurMagicArtifactPulse");

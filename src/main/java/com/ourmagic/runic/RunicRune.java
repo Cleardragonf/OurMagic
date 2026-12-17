@@ -24,6 +24,10 @@ public enum RunicRune {
         this.id=name().toLowerCase(Locale.ROOT);this.element=element;this.capacity=capacity;
         this.tier=tier;this.catalyst=catalyst;this.energy=energy;this.category=category;
     }
+    public String asuran(){return switch(this){
+        case FLAME->"PHEYEER";case GUARD->"KAEL";case CURRENT->"VAEL";case VITALITY->"VYRA";
+        case SURGE->"SYRAETH";case SHADOW->"NOXAR";case RESONANCE->"AETHYR";case EXCAVATION->"THARAK";
+    };}
     public boolean accepts(RunicAssembly kind){
         if(kind==RunicAssembly.BLADE||kind==RunicAssembly.HILT)return false;
         return switch(category){

@@ -56,8 +56,8 @@ public record AsuranCondition(List<Clause> clauses,List<String> joins){
                 case BURNING->p.isOnFire();
                 case SUBMERGED->p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER);
                 case EFFECT_ACTIVE->RunicEffectAwareness.active(p,c.effect());
-                case MANA_BELOW->RunicInscriptions.charge(stack,recipe.element())*100L<RunicInscriptions.maxCharge(stack,recipe.element())*(long)c.threshold();
-                case MANA_ABOVE->RunicInscriptions.charge(stack,recipe.element())*100L>RunicInscriptions.maxCharge(stack,recipe.element())*(long)c.threshold();
+                case MANA_BELOW->RunicEnergyProfile.percent(stack,recipe)<c.threshold();
+                case MANA_ABOVE->RunicEnergyProfile.percent(stack,recipe)>c.threshold();
                 default->true;
             };
             group&=c.negated()?!value:value;

@@ -40,8 +40,10 @@ public record AsuranSpellRecipe(String recipe, RunicSpellBindings.Trigger trigge
     public String text(){
         String prefix=switch(element){case FIRE->"PHEYEER";case WATER->"VAEL";case EARTH->"THARUN";case STORM->"SYRAETH";case LIFE->"VYRA";case DARK->"NOXAR";default->"AETHYR";};
         String when=switch(trigger){case HIT->"VARTH";case BLOCK->"KAEL";case HURT->"RHAEN";case FALL->"FALRA";case MINE->"THARAK";case MOVE->"RAEVAN";case CONTACT->"TOVRA";case CONDITION->"DRAKEL";};
-        return prefix+" "+String.join(" EN ",SpellRegistry.payloadParts(recipe).stream().map(WORDS::get).toList())+" "+WORDS.get(SpellRegistry.shapeKey(recipe))+" "+when+condition.glyphs();
+        String energy=String.join(" EN ",RunicEnergyProfile.elements(this).stream().map(AsuranSpellRecipe::elementWord).toList());
+        return energy+" "+String.join(" EN ",SpellRegistry.payloadParts(recipe).stream().map(WORDS::get).toList())+" "+WORDS.get(SpellRegistry.shapeKey(recipe))+" "+when+condition.glyphs();
     }
+    private static String elementWord(MagicEnergyType type){return switch(type){case FIRE->"PHEYEER";case WATER->"VAEL";case EARTH->"THARUN";case STORM->"SYRAETH";case LIFE->"VYRA";case DARK->"NOXAR";default->"AETHYR";};}
     public int tier(){return SpellRegistry.payloadParts(recipe).size()>1||condition.kind()!=AsuranCondition.Kind.ALWAYS?3:2;}
     public int capacity(){return (condition.complexity()*8)+16+SpellRegistry.payloadParts(recipe).size()*12+ (SpellRegistry.shapeKey(recipe).contains("aoe")?12:0)+(int)Math.ceil(SpellRegistry.get(recipe).maxManaCost()/4.0);}
     public int cost(){return Math.max(1,SpellRegistry.get(recipe).manaCost())*10;}
@@ -75,7 +77,7 @@ public record AsuranSpellRecipe(String recipe, RunicSpellBindings.Trigger trigge
     }
     public List<String> terms(){
         List<String> result=new ArrayList<>(SpellRegistry.payloadParts(recipe));
-        result.add("shape:"+SpellRegistry.shapeKey(recipe));result.add("trigger:"+trigger.name().toLowerCase(Locale.ROOT));result.add("element:"+element.serializedName());result.addAll(condition.terms());return result;
+        result.add("shape:"+SpellRegistry.shapeKey(recipe));result.add("trigger:"+trigger.name().toLowerCase(Locale.ROOT));for(var type:RunicEnergyProfile.elements(this))result.add("element:"+type.serializedName());result.addAll(condition.terms());return result;
     }
     /** Study exact researched spell with original ingredients, three stages per terminology set. */
     public boolean study(ItemStack book){

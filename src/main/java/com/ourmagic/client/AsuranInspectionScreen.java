@@ -42,16 +42,15 @@ public final class AsuranInspectionScreen extends Screen{
             content.add(Component.literal(RunicInscriptions.awakened(equipment)?"Empowered":"Dormant or uninscribed"));
             content.add(Component.literal("Capacity "+RunicInscriptions.used(equipment)+"/"+stats.capacity()+" | Conductivity "+stats.conductivity()));
             for(var type:MagicEnergyType.values()){int max=RunicInscriptions.maxCharge(equipment,type);if(max>0)content.add(Component.literal(type.displayName()+" charge "+RunicInscriptions.charge(equipment,type)+"/"+max));}
-            for(var rune:RunicInscriptions.runes(equipment))content.add(Component.literal("Symbol: "+rune.id));
+            for(var rune:RunicInscriptions.runes(equipment))content.add(AsuranManuscriptItem.glyphs(rune.asuran()));
             for(var expression:RunicInscriptions.expressions(equipment)){
-                content.add(Component.literal(""));content.add(AsuranManuscriptItem.glyphs(expression.text()));content.add(Component.literal(expression.text()));
-                content.add(Component.literal(expression.meaning()));
+                content.add(Component.literal(""));content.add(AsuranManuscriptItem.glyphs(expression.text()));
                 var binding=RunicSpellBindings.resolve(expression,k);
-                if(binding!=null)content.add(Component.literal(binding.recipe()+" | "+binding.trigger()+" | "+RunicSpellBindings.castCost(binding,expression)+" ME"));
+                if(binding!=null)content.add(Component.literal("Cast "+RunicSpellBindings.castCost(binding,expression)+" ME"));
             }
             for(var recipe:RunicInscriptions.recipes(equipment)){
-                content.add(Component.literal(""));content.add(AsuranManuscriptItem.glyphs(recipe.text()));content.add(Component.literal(recipe.text()));
-                content.add(Component.literal(recipe.key()));content.add(Component.literal("Cast "+recipe.cost()+" ME | Capacity "+recipe.capacity()+" | Tier "+recipe.tier()));
+                content.add(Component.literal(""));content.add(AsuranManuscriptItem.glyphs(recipe.text()));for(var entry:RunicEnergyProfile.costs(equipment,recipe).entrySet())content.add(Component.literal(entry.getKey().displayName()+" cost "+entry.getValue()+" ME"));
+                content.add(Component.literal("Capacity "+recipe.capacity()+" | Tier "+recipe.tier()));
             }
         }
         for(var line:content){if(line.getString().isEmpty())wrapped.add(FormattedCharSequence.EMPTY);else wrapped.addAll(font.split(line,panel-22));}
