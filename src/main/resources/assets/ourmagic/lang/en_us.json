@@ -173,5 +173,14 @@
   "fluid_type.ourmagic.molten_mithril": "Molten Mithril",
   "material.ourmagic.molten_mithril": "Mithril",
   "item.ourmagic.mithril_ingot": "Mithril Ingot",
-  "item.ourmagic.mithril_billet": "Mithril Billet"
+  "item.ourmagic.mithril_billet": "Mithril Billet",
+  "item.ourmagic.runic_blade": "Runic Blade",
+  "item.ourmagic.runic_hilt": "Runic Hilt",
+  "item.ourmagic.runic_sword": "Runic Sword",
+  "item.ourmagic.runic_shield": "Runic Shield",
+  "item.ourmagic.runic_pickaxe": "Runic Pickaxe",
+  "item.ourmagic.runic_helmet": "Runic Helmet",
+  "item.ourmagic.runic_chestplate": "Runic Chestplate",
+  "item.ourmagic.runic_leggings": "Runic Leggings",
+  "item.ourmagic.runic_boots": "Runic Boots"
 }

@@ -1,0 +1,61 @@
+package com.ourmagic.runic;
+import java.util.*;
+import com.ourmagic.registry.ModItems;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.*;
+public enum RunicAssembly {
+    BLADE("body:BLADE_BODY","left_edge:CUTTING_EDGE","right_edge:CUTTING_EDGE","channel:RUNIC_CHANNEL"),
+    HILT("guard:CROSSGUARD","core:HANDLE_CORE","pommel:POMMEL","grip:LEATHER"),
+    SWORD("blade:@BLADE","hilt:@HILT","focus:RUNIC_FOCUS"),
+    SHIELD("body:SHIELD_BODY","face:SHIELD_FACEPLATE","rim:SHIELD_RIM","boss:SHIELD_BOSS","channel:RUNIC_CHANNEL","focus:RUNIC_FOCUS","grip:LEATHER","binding:LEATHER"),
+    PICKAXE("head:PICKAXE_HEAD_BODY","left_tip:MINING_TIP","right_tip:MINING_TIP","binding:TOOL_BINDING","shaft:TOOL_SHAFT","focus:RUNIC_FOCUS","channel:RUNIC_CHANNEL","grip:LEATHER"),
+    HELMET("shell:HELMET_SHELL","visor:VISOR","neck:NECK_GUARD","fastener:ARMOR_FASTENER","channel:RUNIC_CHANNEL","focus:RUNIC_FOCUS","lining:LEATHER"),
+    CHESTPLATE("front:CHEST_FRONT_PLATE","back:CHEST_BACK_PLATE","left_shoulder:PAULDRON","right_shoulder:PAULDRON","left_arm:ARM_PLATE","right_arm:ARM_PLATE","left_elbow:ELBOW_JOINT","right_elbow:ELBOW_JOINT","reinforcement:ARMOR_REINFORCEMENT","fastener:ARMOR_FASTENER","channel:RUNIC_CHANNEL","focus:RUNIC_FOCUS","lining:LEATHER"),
+    LEGGINGS("waist:WAIST_PLATE","left_thigh:THIGH_PLATE","right_thigh:THIGH_PLATE","left_knee:KNEE_JOINT","right_knee:KNEE_JOINT","left_shin:SHIN_PLATE","right_shin:SHIN_PLATE","fastener:ARMOR_FASTENER","channel:RUNIC_CHANNEL","focus:RUNIC_FOCUS","lining:LEATHER"),
+    BOOTS("left_shell:BOOT_SHELL","right_shell:BOOT_SHELL","left_toe:TOE_CAP","right_toe:TOE_CAP","left_heel:HEEL_PLATE","right_heel:HEEL_PLATE","left_ankle:ANKLE_JOINT","right_ankle:ANKLE_JOINT","channel:RUNIC_CHANNEL","focus:RUNIC_FOCUS","lining:LEATHER");
+    public final String id;
+    public final List<Slot> slots;
+    RunicAssembly(String... definitions){
+        id=name().toLowerCase(Locale.ROOT);
+        slots=Arrays.stream(definitions).map(s->s.split(":")).map(s->new Slot(s[0],s[1])).toList();
+    }
+    public record Slot(String name,String type){
+        public boolean accepts(ItemStack stack){
+            if(stack.isEmpty())return false;
+            if(type.equals("LEATHER"))return stack.is(Items.LEATHER);
+            if(type.startsWith("@")){
+                var assembly=RunicAssembly.valueOf(type.substring(1));
+                return stack.is(ModItems.RUNIC_EQUIPMENT.get(assembly).get())&&assembly.valid(stack);
+            }
+            return stack.is(ModItems.RUNIC_COMPONENT.get())&&stack.hasTag()
+                &&RunicPart.valueOf(type).id.equals(stack.getTag().getString("Part"))
+                &&MoltenMetals.byId(stack.getTag().getString("Material"))!=null;
+        }
+    }
+    public boolean valid(ItemStack stack){
+        if(!stack.hasTag())return false;
+        var data=stack.getTag().getCompound("Components");
+        for(var slot:slots)if(!slot.accepts(ItemStack.of(data.getCompound(slot.name))))return false;
+        return true;
+    }
+    public ItemStack assemble(Map<String,ItemStack> parts){
+        for(var slot:slots)if(!slot.accepts(parts.getOrDefault(slot.name,ItemStack.EMPTY)))return ItemStack.EMPTY;
+        ItemStack result=new ItemStack(ModItems.RUNIC_EQUIPMENT.get(this).get());
+        CompoundTag data=new CompoundTag();
+        for(var slot:slots){var piece=parts.get(slot.name).copy();piece.setCount(1);data.put(slot.name,piece.save(new CompoundTag()));}
+        result.getOrCreateTag().put("Components",data);return result;
+    }
+    public List<Piece> pieces(ItemStack stack){
+        List<Piece> result=new ArrayList<>();collect(stack,"",result);return result;
+    }
+    private void collect(ItemStack stack,String prefix,List<Piece> result){
+        if(!valid(stack))return;
+        var data=stack.getTag().getCompound("Components");
+        for(var slot:slots){
+            var piece=ItemStack.of(data.getCompound(slot.name));
+            if(slot.type.startsWith("@"))valueOf(slot.type.substring(1)).collect(piece,prefix+slot.name+".",result);
+            else if(!slot.type.equals("LEATHER"))result.add(new Piece(prefix+slot.name,RunicPart.valueOf(slot.type),MoltenMetals.byId(piece.getTag().getString("Material"))));
+        }
+    }
+    public record Piece(String slot,RunicPart part,MoltenMetals metal){}
+}
