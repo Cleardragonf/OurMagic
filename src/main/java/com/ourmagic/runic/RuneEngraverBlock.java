@@ -16,12 +16,27 @@ public final class RuneEngraverBlock extends Block {
     @Override public InteractionResult use(BlockState state,Level level,BlockPos pos,Player player,
             InteractionHand hand,BlockHitResult hit) {
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
+        if(level.isClientSide && player.getMainHandItem().isEmpty() && !player.isShiftKeyDown()
+            &&player.getOffhandItem().is(com.ourmagic.registry.ModItems.GRIMOIRE.get())){
+            net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                ()->()->com.ourmagic.client.AsuranWritingScreen.open(pos,player.getOffhandItem()));
+            return InteractionResult.SUCCESS;
+        }
         if(!level.isClientSide) {
             var result=RunicScriptoriumPattern.validate(level,pos);
             int tier=result.complete()?result.study().tier():0;
             var held=player.getMainHandItem();
             var book=player.getOffhandItem();
             if(book.is(com.ourmagic.registry.ModItems.GRIMOIRE.get())){
+                var manuscript=AsuranManuscriptItem.word(held);
+                if(manuscript!=null){
+                    if(tier<manuscript.tier())player.displayClientMessage(Component.literal("Translation requires Scriptorium tier "+manuscript.tier()),false);
+                    else if(AsuranLanguage.study(book,manuscript)){
+                        held.shrink(1);player.getInventory().setChanged();
+                        player.displayClientMessage(Component.literal("Translated fragment: "+AsuranManuscriptItem.translate(book,manuscript)),false);
+                    }else player.displayClientMessage(Component.literal("Already translated: "+manuscript.meaning),false);
+                    return InteractionResult.CONSUME;
+                }
                 // Sneak with a research sample studies Asuran; ordinary click still studies symbols.
                 if(player.isShiftKeyDown()&&!held.isEmpty()){
                     for(var word:AsuranLanguage.Word.values())if(held.is(word.sample)){
@@ -31,16 +46,7 @@ public final class RuneEngraverBlock extends Block {
                         return InteractionResult.CONSUME;
                     }
                 }
-                if(held.isEmpty()&&!player.isShiftKeyDown()){
-                    var known=AsuranLanguage.knownExpressions(book,tier);
-                    if(!known.isEmpty()){
-                        String old=book.getOrCreateTag().getString("SelectedAsuran");int index=-1;
-                        for(int i=0;i<known.size();i++)if(known.get(i).text().equals(old))index=i;
-                        var chosen=known.get((index+1)%known.size());book.getOrCreateTag().putString("SelectedAsuran",chosen.text());
-                        player.getInventory().setChanged();player.displayClientMessage(Component.literal("Selected Asuran: "+chosen.text()+" — "+chosen.meaning()),false);
-                        return InteractionResult.CONSUME;
-                    }
-                }
+                if(held.isEmpty()&&!player.isShiftKeyDown())return InteractionResult.CONSUME;
                 if(RunicInscriptions.kind(held)!=null&&!player.isShiftKeyDown()){
                     var expression=AsuranLanguage.parse(book.getOrCreateTag().getString("SelectedAsuran")).orElse(null);
                     if(expression!=null){

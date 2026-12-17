@@ -67,7 +67,7 @@ public final class RunicScriptoriumPattern {
             for(int i=0;i<6;i++) {
                 var book=shelf.book(i);
                 if(book.isEmpty())continue;
-                if(book.is(Items.ENCHANTED_BOOK)||book.getItem() instanceof GrimoireItem
+                if(AsuranManuscriptItem.word(book)!=null||book.is(Items.ENCHANTED_BOOK)||book.getItem() instanceof GrimoireItem
                     ||book.getItem() instanceof GuideBookItem||book.getItem() instanceof WardBookItem)magical++;
                 else ordinary++;
             }

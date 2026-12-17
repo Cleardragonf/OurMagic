@@ -50,6 +50,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.RUNIC_STABILIZER.get());
                 output.accept(ModItems.RUNIC_FORGE_BRICKS.get());
                 output.accept(ModItems.GRIMOIRE.get());
+                output.accept(ModItems.ASURAN_MANUSCRIPT.get());
                 output.accept(ModItems.ARCANE_BOOKSHELF.get());
                 output.accept(ModItems.SPRUCE_ARCANE_BOOKSHELF.get());
                 output.accept(ModItems.BIRCH_ARCANE_BOOKSHELF.get());

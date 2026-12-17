@@ -25,6 +25,10 @@ public final class ArcaneKnowledgeEvents {
         }
 
         boolean magicUser = isMagicUser(event.getEntity().getType());
+        if(magicUser&&event.getEntity().getRandom().nextFloat()<0.20f){
+            var fragment=com.ourmagic.runic.AsuranManuscriptItem.create(event.getEntity().getRandom());
+            event.getDrops().add(new ItemEntity(event.getEntity().level(),event.getEntity().getX(),event.getEntity().getY(),event.getEntity().getZ(),fragment));
+        }
         float chance = magicUser ? MAGIC_USER_DROP_CHANCE : GENERAL_DROP_CHANCE;
         if (event.getEntity().getRandom().nextFloat() > chance) {
             return;
