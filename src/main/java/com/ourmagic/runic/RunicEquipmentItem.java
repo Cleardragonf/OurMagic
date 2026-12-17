@@ -10,6 +10,7 @@ public class RunicEquipmentItem extends Item {
         var s=RunicEquipmentStats.of(kind,stack);
         if(!kind.valid(stack)){lines.add(Component.literal("Unassembled"));return;}
         lines.add(Component.literal("Durability: "+s.durability()+" | Rune capacity: "+s.capacity()));
+        kind.softParts(stack).forEach((slot,m)->lines.add(Component.literal(slot+": ").append(Component.translatable("soft.ourmagic."+m.id)).append(" ("+m.element+" +"+m.resistance+"%)")));
         for(var p:kind.pieces(stack))lines.add(Component.literal(p.slot()+": ").append(Component.translatable("material.ourmagic."+p.metal().id)));
     }
     @Override public void appendHoverText(ItemStack stack,Level level,List<Component> lines,TooltipFlag flag){tooltip(kind,stack,lines);}

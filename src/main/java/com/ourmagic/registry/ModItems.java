@@ -130,6 +130,10 @@ public final class ModItems {
             default -> new com.ourmagic.runic.RunicEquipmentItem(kind,new Item.Properties().stacksTo(1));
         }));
     }
+    public static final RegistryObject<Item> RUNIC_LOOM=ITEMS.register("runic_loom",()->new BlockItem(ModBlocks.RUNIC_LOOM.get(),new Item.Properties()));
+    public static final RegistryObject<Item> RUNIC_FABRIC=ITEMS.register("runic_fabric",()->new com.ourmagic.runic.RunicFabricItem(new Item.Properties()));
+    public static final java.util.Map<String,RegistryObject<Item>> RAW_HIDES=new java.util.LinkedHashMap<>();
+    static {for(String id:new String[]{"polar_bear_fur","wolf_hide","goat_hide","hoglin_hide","strider_hide"})RAW_HIDES.put(id,ITEMS.register(id,()->new Item(new Item.Properties())));}
     private ModItems() {
     }
 

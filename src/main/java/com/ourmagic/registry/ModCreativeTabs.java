@@ -40,6 +40,9 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.ARCANE_CRUCIBLE.get());
                 output.accept(ModItems.RUNIC_CASTING_BASIN.get());
                 output.accept(ModItems.RUNIC_ASSEMBLY_ALTAR.get());
+                output.accept(ModItems.RUNIC_LOOM.get());
+                for(var hide:ModItems.RAW_HIDES.values())output.accept(hide.get());
+                for(var fabric:com.ourmagic.runic.RunicSoftMaterial.values())output.accept(fabric.create());
                 output.accept(ModItems.RUNE_ENGRAVER.get());
                 output.accept(ModItems.RUNIC_STABILIZER.get());
                 output.accept(ModItems.RUNIC_FORGE_BRICKS.get());

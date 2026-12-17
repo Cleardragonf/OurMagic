@@ -191,6 +191,7 @@ public final class ModBlocks {
     public static final RegistryObject<Block> MOLTEN_RESERVOIR = BLOCKS.register("molten_reservoir", () -> new com.ourmagic.runic.MoltenTransportBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 0)));
     public static final RegistryObject<Block> RUNIC_CONDUIT = BLOCKS.register("runic_conduit", () -> new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 0)));
 
+    public static final RegistryObject<Block> RUNIC_LOOM=BLOCKS.register("runic_loom",()->new com.ourmagic.runic.RunicLoomBlock(BlockBehaviour.Properties.copy(Blocks.LOOM).strength(2.5f).lightLevel(s->5)));
     private ModBlocks() {
     }
 
