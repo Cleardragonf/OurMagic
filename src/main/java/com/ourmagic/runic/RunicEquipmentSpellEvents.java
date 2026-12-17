@@ -46,6 +46,7 @@ public final class RunicEquipmentSpellEvents {
         if(CASTING.get()||event.isCanceled()||!(event.getPlayer() instanceof ServerPlayer owner)||owner.isCreative())return;
         var tool=owner.getMainHandItem();
         if(RunicInscriptions.kind(tool)!=RunicAssembly.PICKAXE||!tool.isCorrectToolForDrops(event.getState()))return;
+        CASTING.set(true);try{RunicSpellBindings.activate(owner,tool,RunicSpellBindings.Trigger.MINE,SpellTarget.block(event.getPos()));}finally{CASTING.set(false);}
         // Gather uses already-existing dropped entities; the just-mined block's drops may not exist yet.
         var drops=owner.serverLevel().getEntitiesOfClass(ItemEntity.class,new AABB(event.getPos()).inflate(3),e->e.isAlive()&&!e.hasPickUpDelay());
         CASTING.set(true);try{
@@ -53,8 +54,25 @@ public final class RunicEquipmentSpellEvents {
         }finally{CASTING.set(false);}
     }
     @SubscribeEvent(priority=EventPriority.LOWEST)
+    public static void contact(net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock event){
+        if(CASTING.get()||event.isCanceled()||!(event.getEntity() instanceof ServerPlayer owner))return;
+        if(event.getAction()!=net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action.START)return;
+        var stack=owner.getMainHandItem();var k=RunicInscriptions.kind(stack);
+        if(k!=RunicAssembly.SWORD&&k!=RunicAssembly.PICKAXE)return;
+        CASTING.set(true);try{RunicSpellBindings.activate(owner,stack,RunicSpellBindings.Trigger.CONTACT,SpellTarget.block(event.getPos()));}finally{CASTING.set(false);}
+    }
+    @SubscribeEvent
+    public static void move(net.minecraftforge.event.TickEvent.PlayerTickEvent event){
+        if(event.phase!=net.minecraftforge.event.TickEvent.Phase.END||CASTING.get()||!(event.player instanceof ServerPlayer owner)||owner.isSpectator()||owner.getAbilities().flying)return;
+        if(owner.tickCount%2!=0||owner.getDeltaMovement().horizontalDistanceSqr()<.0004)return;
+        var boots=owner.getItemBySlot(EquipmentSlot.FEET);
+        if(RunicInscriptions.kind(boots)!=RunicAssembly.BOOTS||!RunicInscriptions.awakened(boots))return;
+        var target=RunicEnvironmentalTargets.waterAhead(owner,boots);if(target==null)return;
+        CASTING.set(true);try{RunicSpellBindings.activate(owner,boots,RunicSpellBindings.Trigger.MOVE,target);}finally{CASTING.set(false);}
+    }
+    @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void fall(net.minecraftforge.event.entity.living.LivingFallEvent event){
         if(CASTING.get()||event.isCanceled()||event.getDistance()<3||!(event.getEntity() instanceof ServerPlayer owner))return;
-        CASTING.set(true);try{RunicSpellBindings.activate(owner,owner.getItemBySlot(EquipmentSlot.FEET),RunicSpellBindings.Trigger.FALL,SpellTarget.living(owner));}finally{CASTING.set(false);}
+        CASTING.set(true);try{RunicSpellBindings.activate(owner,owner.getItemBySlot(EquipmentSlot.FEET),RunicSpellBindings.Trigger.FALL,SpellTarget.block(owner.blockPosition().below()));}finally{CASTING.set(false);}
     }
 }

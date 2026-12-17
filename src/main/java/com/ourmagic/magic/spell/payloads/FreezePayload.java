@@ -35,7 +35,16 @@ public class FreezePayload implements PayloadEffect {
             applied = true;
         }
         if (target.block().isPresent() && context.level().getBlockState(target.block().get()).is(Blocks.WATER)) {
-            context.level().setBlockAndUpdate(target.block().get(), Blocks.FROSTED_ICE.defaultBlockState());
+            var pos=target.block().get();
+            if(context.data().template().equals("runic_equipment")){
+                if(!com.ourmagic.runic.RunicEnvironmentalTargets.canFreeze(context.player(),target,context.wand()))return false;
+                var snapshot=net.minecraftforge.common.util.BlockSnapshot.create(context.level().dimension(),context.level(),pos);
+                if(!context.level().setBlock(pos,Blocks.FROSTED_ICE.defaultBlockState(),3))return false;
+                if(net.minecraftforge.event.ForgeEventFactory.onBlockPlace(context.player(),snapshot,net.minecraft.core.Direction.UP)){
+                    snapshot.restore(true,false);return false;
+                }
+                context.level().scheduleTick(pos,Blocks.FROSTED_ICE,60+context.player().getRandom().nextInt(60));
+            }else context.level().setBlockAndUpdate(pos, Blocks.FROSTED_ICE.defaultBlockState());
             applied = true;
         }
 

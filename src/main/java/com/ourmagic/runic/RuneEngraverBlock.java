@@ -28,6 +28,7 @@ public final class RuneEngraverBlock extends Block {
             var held=player.getMainHandItem();
             var book=player.getOffhandItem();
             if(book.is(com.ourmagic.registry.ModItems.GRIMOIRE.get())){
+                var reference=AsuranLibrary.reference(level,result,book);
                 var manuscript=AsuranManuscriptItem.word(held);
                 if(manuscript!=null){
                     if(tier<manuscript.tier())player.displayClientMessage(Component.literal("Translation requires Scriptorium tier "+manuscript.tier()),false);
@@ -50,22 +51,24 @@ public final class RuneEngraverBlock extends Block {
                 if(RunicInscriptions.kind(held)!=null&&!player.isShiftKeyDown()){
                     var recipe=AsuranSpellRecipe.parse(book.getOrCreateTag().getString("SelectedAsuranRecipe")).orElse(null);
                     if(recipe!=null){
+                        if(!result.complete()){player.displayClientMessage(Component.literal("Scriptorium required"),false);return InteractionResult.CONSUME;}
                         if(!com.ourmagic.magic.SpellIngredients.has(player.getInventory(),recipe.recipe())){
                             player.displayClientMessage(Component.literal("Missing complete spell ingredients: "+recipe.recipe()),false);return InteractionResult.CONSUME;
                         }
-                        String message=RunicInscriptions.engraveRecipe(held,book,recipe,tier);
+                        String message=RunicInscriptions.engraveRecipe(held,reference,recipe,tier);
                         if(message.startsWith("Inscribed dormant ")){com.ourmagic.magic.SpellIngredients.consume(player.getInventory(),recipe.recipe());player.getInventory().setChanged();}
                         player.displayClientMessage(Component.literal(message),false);return InteractionResult.CONSUME;
                     }
                     var expression=AsuranLanguage.parse(book.getOrCreateTag().getString("SelectedAsuran")).orElse(null);
                     if(expression!=null){
+                        if(!result.complete()){player.displayClientMessage(Component.literal("Scriptorium required"),false);return InteractionResult.CONSUME;}
                         if(expression.action()!=null){
                             var binding=RunicSpellBindings.resolve(expression,RunicInscriptions.kind(held));
                             if(binding==null){player.displayClientMessage(Component.literal("No compatible equipment spell"),false);return InteractionResult.CONSUME;}
                             if(!com.ourmagic.magic.SpellIngredients.has(player.getInventory(),binding.recipe())){
                                 player.displayClientMessage(Component.literal("Missing original spell ingredients: "+binding.recipe()),false);return InteractionResult.CONSUME;
                             }
-                            String message=RunicInscriptions.engraveExpression(held,book,expression.text(),tier);
+                            String message=RunicInscriptions.engraveExpression(held,reference,expression.text(),tier);
                             if(message.startsWith("Inscribed dormant ")){
                                 com.ourmagic.magic.SpellIngredients.consume(player.getInventory(),binding.recipe());player.getInventory().setChanged();
                             }
@@ -74,7 +77,7 @@ public final class RuneEngraverBlock extends Block {
                         int cost=expression.tier();int count=0;
                         for(var sample:player.getInventory().items)if(sample.is(expression.element().sample))count+=sample.getCount();
                         if(count<cost){player.displayClientMessage(Component.literal("Missing "+cost+" elemental engraving samples"),false);return InteractionResult.CONSUME;}
-                        String message=RunicInscriptions.engraveExpression(held,book,expression.text(),tier);
+                        String message=RunicInscriptions.engraveExpression(held,reference,expression.text(),tier);
                         if(message.startsWith("Inscribed dormant ")){
                             int remaining=cost;
                             for(var sample:player.getInventory().items)if(sample.is(expression.element().sample)&&remaining>0){int take=Math.min(remaining,sample.getCount());sample.shrink(take);remaining-=take;}

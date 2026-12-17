@@ -19,11 +19,12 @@ public record AsuranSelectionPacket(BlockPos pos,String text){
                 ||!level.getBlockState(p.pos).is(ModBlocks.RUNE_ENGRAVER.get()))return;
             var book=player.getOffhandItem();
             if(!book.is(ModItems.GRIMOIRE.get()))return;
+            var study=RunicScriptoriumPattern.validate(level,p.pos);
+            var reference=AsuranLibrary.reference(level,study,book);
             var recipe=AsuranSpellRecipe.parse(p.text).orElse(null);
             if(recipe!=null){
-                var study=RunicScriptoriumPattern.validate(level,p.pos);
                 if(!study.complete()||study.study().tier()<recipe.tier()){player.displayClientMessage(Component.literal("Insufficient Scriptorium tier"),false);return;}
-                if(!recipe.known(book)){
+                if(!recipe.known(reference)){
                     if(!com.ourmagic.magic.SpellIngredients.has(player.getInventory(),recipe.recipe())||!recipe.study(book)){
                         player.displayClientMessage(Component.literal("Research original spell and supply its ingredients"),false);return;
                     }
@@ -35,9 +36,12 @@ public record AsuranSelectionPacket(BlockPos pos,String text){
                 }
                 player.getInventory().setChanged();player.inventoryMenu.broadcastChanges();return;
             }
-            var expression=AsuranLanguage.parse(p.text).orElse(null);
-            var study=RunicScriptoriumPattern.validate(level,p.pos);
-            if(expression==null||!expression.known(book)||!study.complete()||study.study().tier()<expression.tier()){
+            var translation=AsuranLibrary.translate(p.text,reference);
+            if(!translation.valid()){
+                player.displayClientMessage(Component.literal(translation.missing().isEmpty()?"Invalid Asuran grammar":"Missing translation: "+String.join(", ",translation.missing())),false);return;
+            }
+            var expression=AsuranLanguage.parse(translation.canonical()).orElse(null);
+            if(expression==null||!expression.known(reference)||!study.complete()||study.study().tier()<expression.tier()){
                 player.displayClientMessage(Component.literal("Invalid expression, missing knowledge or study tier"),false);return;
             }
             book.getOrCreateTag().putString("SelectedAsuran",expression.text());book.getOrCreateTag().remove("SelectedAsuranRecipe");

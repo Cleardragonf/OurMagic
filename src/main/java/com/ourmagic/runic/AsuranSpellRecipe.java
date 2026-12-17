@@ -9,10 +9,10 @@ import java.util.*;
 /** Lossless recipe inscription. Registry remains authoritative for composition and shape. */
 public record AsuranSpellRecipe(String recipe, RunicSpellBindings.Trigger trigger, MagicEnergyType element) {
     // Explicitly audited payloads only: no world editing, summoning, wards or player-mana shields.
-    private static final Set<String> PAYLOADS=Set.of("push","fire","lightning","missile","bind","lifedrain","heal","fortify","fireguard","bubble","fallguard","agility","regenerate","blind","stun","gravity","echo","cleanse","reflect","anchor","levitate","curse","hex","silence","reveal","blastguard","gather");
-    private static final Set<String> SHAPES=Set.of("target","self","target_aoe","aoe","ally_aoe","ally_target_aoe","items_self_aoe");
+    private static final Set<String> PAYLOADS=Set.of("push","fire","lightning","missile","bind","lifedrain","heal","fortify","fireguard","bubble","fallguard","agility","regenerate","blind","stun","gravity","echo","cleanse","reflect","anchor","levitate","curse","hex","silence","reveal","blastguard","gather","frost");
+    private static final Set<String> SHAPES=Set.of("target","self","target_aoe","aoe","ally_aoe","ally_target_aoe","items_self_aoe","block");
     private static final Map<String,String> WORDS=Map.ofEntries(
-        Map.entry("push","VORAK"),Map.entry("fire","PHEYEER"),Map.entry("lightning","SYRAETH"),Map.entry("missile","AETHYR"),Map.entry("bind","KETHAR"),Map.entry("lifedrain","NOXAR DRAEV"),Map.entry("heal","MENDRA"),Map.entry("fortify","KAEL"),Map.entry("fireguard","PHEYEER KAEL"),Map.entry("bubble","VAEL KAEL"),Map.entry("fallguard","SYRAETH KAEL"),Map.entry("agility","RAEVAN"),Map.entry("regenerate","VYRA VELOR"),Map.entry("blind","NETHAR"),Map.entry("stun","KORATH"),Map.entry("gravity","THARUN DRETH"),Map.entry("echo","ETHREN"),Map.entry("cleanse","SAEL"),Map.entry("reflect","ETHRA"),Map.entry("anchor","THARUN KETHAR"),Map.entry("levitate","AELOR"),Map.entry("curse","NOXAR"),Map.entry("hex","NOXAR MAGNAR"),Map.entry("silence","SILRA"),Map.entry("reveal","LUMAR"),Map.entry("blastguard","THARUN KAEL"),Map.entry("gather","AETHYR DRAEV"),
+        Map.entry("push","VORAK"),Map.entry("fire","PHEYEER"),Map.entry("lightning","SYRAETH"),Map.entry("missile","AETHYR"),Map.entry("bind","KETHAR"),Map.entry("lifedrain","NOXAR DRAEV"),Map.entry("heal","MENDRA"),Map.entry("fortify","KAEL"),Map.entry("fireguard","PHEYEER KAEL"),Map.entry("bubble","VAEL KAEL"),Map.entry("fallguard","SYRAETH KAEL"),Map.entry("agility","RAEVAN"),Map.entry("regenerate","VYRA VELOR"),Map.entry("blind","NETHAR"),Map.entry("stun","KORATH"),Map.entry("gravity","THARUN DRETH"),Map.entry("echo","ETHREN"),Map.entry("cleanse","SAEL"),Map.entry("reflect","ETHRA"),Map.entry("anchor","THARUN KETHAR"),Map.entry("levitate","AELOR"),Map.entry("curse","NOXAR"),Map.entry("hex","NOXAR MAGNAR"),Map.entry("silence","SILRA"),Map.entry("reveal","LUMAR"),Map.entry("blastguard","THARUN KAEL"),Map.entry("gather","AETHYR DRAEV"),Map.entry("frost","KRYTH"),Map.entry("block","KARN"),
         Map.entry("target","TAER"),Map.entry("self","SELUN"),Map.entry("target_aoe","TAER ORAETH"),Map.entry("aoe","SELUN ORAETH"),Map.entry("ally_aoe","SELUN ALYRA ORAETH"),Map.entry("ally_target_aoe","TAER ALYRA ORAETH"),Map.entry("items_self_aoe","SELUN ITHRA ORAETH"));
     public static Optional<AsuranSpellRecipe> parse(String raw){
         if(raw==null||raw.length()>128)return Optional.empty();
@@ -25,14 +25,17 @@ public record AsuranSpellRecipe(String recipe, RunicSpellBindings.Trigger trigge
             if(payloads.isEmpty()||!PAYLOADS.containsAll(payloads)||!SHAPES.contains(shape)||!SpellRegistry.isValidRecipe(fields[0]))return Optional.empty();
             if(shape.equals("items_self_aoe")&&trigger!=RunicSpellBindings.Trigger.MINE)return Optional.empty();
             if((shape.equals("target")||shape.equals("target_aoe")||shape.equals("ally_target_aoe"))&&trigger!=RunicSpellBindings.Trigger.HIT&&trigger!=RunicSpellBindings.Trigger.BLOCK&&trigger!=RunicSpellBindings.Trigger.HURT)return Optional.empty();
-            if(trigger==RunicSpellBindings.Trigger.MOVE)return Optional.empty();
+            if(shape.equals("block")){
+                if(!payloads.equals(List.of("frost")))return Optional.empty();
+                if(trigger!=RunicSpellBindings.Trigger.MOVE&&trigger!=RunicSpellBindings.Trigger.FALL&&trigger!=RunicSpellBindings.Trigger.MINE&&trigger!=RunicSpellBindings.Trigger.CONTACT)return Optional.empty();
+            }else if(trigger==RunicSpellBindings.Trigger.MOVE||trigger==RunicSpellBindings.Trigger.CONTACT)return Optional.empty();
             return Optional.of(new AsuranSpellRecipe(fields[0],trigger,element));
         }catch(IllegalArgumentException e){return Optional.empty();}
     }
     public String key(){return recipe+" "+trigger.name().toLowerCase(Locale.ROOT)+" "+element.name().toLowerCase(Locale.ROOT);}
     public String text(){
         String prefix=switch(element){case FIRE->"PHEYEER";case WATER->"VAEL";case EARTH->"THARUN";case STORM->"SYRAETH";case LIFE->"VYRA";case DARK->"NOXAR";default->"AETHYR";};
-        String when=switch(trigger){case HIT->"VARTH";case BLOCK->"KAEL";case HURT->"RHAEN";case FALL->"FALRA";case MINE->"THARAK";case MOVE->"RAEVAN";};
+        String when=switch(trigger){case HIT->"VARTH";case BLOCK->"KAEL";case HURT->"RHAEN";case FALL->"FALRA";case MINE->"THARAK";case MOVE->"RAEVAN";case CONTACT->"TOVRA";};
         return prefix+" "+String.join(" EN ",SpellRegistry.payloadParts(recipe).stream().map(WORDS::get).toList())+" "+WORDS.get(SpellRegistry.shapeKey(recipe))+" "+when;
     }
     public int tier(){return SpellRegistry.payloadParts(recipe).size()>1?3:2;}
@@ -48,6 +51,8 @@ public record AsuranSpellRecipe(String recipe, RunicSpellBindings.Trigger trigge
             case HURT->k==RunicAssembly.HELMET||k==RunicAssembly.CHESTPLATE||k==RunicAssembly.LEGGINGS||k==RunicAssembly.BOOTS;
             case FALL->k==RunicAssembly.BOOTS;
             case MINE->k==RunicAssembly.PICKAXE;
+            case MOVE->k==RunicAssembly.BOOTS;
+            case CONTACT->k==RunicAssembly.SWORD||k==RunicAssembly.PICKAXE;
             default->false;
         };
     }

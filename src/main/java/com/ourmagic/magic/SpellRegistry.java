@@ -101,7 +101,7 @@ public final class SpellRegistry {
             "summon_arcane",
             "summon_swarm",
             "transmute",
-            "warp", "realm_creation"
+            "warp"
     );
     private static final Map<String, Set<String>> PAYLOAD_COMBOS = payloadCombos();
     private static final List<RandomSpellRecipe> RANDOM_RECIPES = List.of(

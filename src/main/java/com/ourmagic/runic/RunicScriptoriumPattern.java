@@ -22,7 +22,7 @@ public final class RunicScriptoriumPattern {
     public static final int MIN_INTERIOR=12, MIN_SHELVES=2, MIN_BOOKS=4;
     private RunicScriptoriumPattern() {}
 
-    public record Study(int volume,int shelves,int occupied,int magical,int ordinary,int tier) {}
+    public record Study(int volume,int shelves,int occupied,int magical,int ordinary,int tier,List<BlockPos> shelfPositions) {public Study {shelfPositions=List.copyOf(shelfPositions);}}
     public record Validation(Study study,String error) {
         public boolean complete(){return study!=null;}
     }
@@ -77,7 +77,7 @@ public final class RunicScriptoriumPattern {
         // Breadth requirements prevent one fully stocked shelf from unlocking a large library tier.
         int tier=shelves.size()>=8&&occupied>=32&&magical>=12?3:
                  shelves.size()>=4&&occupied>=16&&magical>=4?2:1;
-        return new Validation(new Study(visited.size(),shelves.size(),occupied,magical,ordinary,tier),"");
+        return new Validation(new Study(visited.size(),shelves.size(),occupied,magical,ordinary,tier,new ArrayList<>(shelves)),"");
     }
     private static boolean available(Level level,BlockPos pos) {
         return !level.isOutsideBuildHeight(pos)&&level.hasChunkAt(pos);
