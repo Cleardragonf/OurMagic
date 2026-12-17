@@ -1,0 +1,5 @@
+# VI-G / VI-F.2 specialized equipment
+
+Initial gameplay roles: dagger held mobility, spear Forge entity reach, greatsword bounded hostile-mob sweep, warhammer brief slowness. Axes strip/scrape/unwax, shovels flatten paths, hoes till soil via Forge tool-modification hooks; pickaxes and other tools derive mining speed from edge/tip hardness and stability while preserving existing harvest tiers. Each tool action uses durability. Physical effects do not draw magical charge; existing Asuran triggers remain separate. Secondary sweep suppresses equipment spell events to prevent recursive casts.
+
+Provisional values: dagger +5% held movement, spear +0.75 entity reach, sweep maximum three hostile targets and three damage each, hammer 25 ticks Slowness. No root-dirt conversion, campfire extinguishing, multi-block harvesting or special shield disable in this pass. Forge compile and gameplay testing pending. Manual tests: both hands, permission-denied tool actions, canceled Forge tool modification, tool durability, harvest tier, sweep allies and recursion, spear reach on multiplayer, dagger removal and hammer effect.

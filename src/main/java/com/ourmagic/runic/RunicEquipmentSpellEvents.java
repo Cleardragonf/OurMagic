@@ -19,7 +19,7 @@ public final class RunicEquipmentSpellEvents {
     private static final ThreadLocal<Boolean> CASTING=ThreadLocal.withInitial(()->false);
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void hurt(LivingHurtEvent event){
-        if(CASTING.get()||event.isCanceled()||event.getAmount()<=0)return;
+        if(CASTING.get()||RunicEquipmentBehaviors.secondaryAttack()||event.isCanceled()||event.getAmount()<=0)return;
         CASTING.set(true);
         try{
             if(event.getSource().getEntity() instanceof ServerPlayer owner
