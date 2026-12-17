@@ -38,6 +38,18 @@ public final class ClientRitualMarkings {
         if(mc.level==null || !mc.level.dimension().location().toString().equals(packet.dimension())) return;
         snapshotLevel=mc.level; received=mc.level.getGameTime(); entries=packet.entries();
     }
+    public static RitualMarkingsPacket.Entry aimedRitual(){
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.player==null||mc.level==null||mc.level!=snapshotLevel)return null;
+        Vec3 eye=mc.player.getEyePosition();
+        var hit=mc.level.clip(new net.minecraft.world.level.ClipContext(eye,eye.add(mc.player.getLookAngle().scale(8)),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,mc.player));
+        if(hit.getType()!=net.minecraft.world.phys.HitResult.Type.BLOCK||hit.getDirection()!=net.minecraft.core.Direction.UP)return null;
+        BlockPos aimed=hit.getBlockPos().above();
+        return entries.stream().filter(e->e.progress()<0&&e.center().getY()==aimed.getY()
+                &&e.center().distSqr(aimed)<=e.design().radius*e.design().radius)
+                .min(java.util.Comparator.comparingDouble(e->e.center().distSqr(aimed))).orElse(null);
+    }
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event) {
         if(event.phase!=TickEvent.Phase.END) return;
         ClientLevel level=Minecraft.getInstance().level;
