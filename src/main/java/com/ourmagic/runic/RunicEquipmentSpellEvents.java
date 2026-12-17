@@ -63,8 +63,17 @@ public final class RunicEquipmentSpellEvents {
     }
     @SubscribeEvent
     public static void move(net.minecraftforge.event.TickEvent.PlayerTickEvent event){
-        if(event.phase!=net.minecraftforge.event.TickEvent.Phase.END||CASTING.get()||!(event.player instanceof ServerPlayer owner)||owner.isSpectator()||owner.getAbilities().flying)return;
-        if(owner.tickCount%2!=0||owner.getDeltaMovement().horizontalDistanceSqr()<.0004)return;
+        if(event.phase!=net.minecraftforge.event.TickEvent.Phase.END||CASTING.get()||!(event.player instanceof ServerPlayer owner)||owner.isSpectator() )return;
+        if(owner.tickCount%10==0){
+            CASTING.set(true);
+            try{
+                for(var slot:new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}){
+                    var item=owner.getItemBySlot(slot);
+                    if(RunicInscriptions.kind(item)!=null&&RunicSpellBindings.activate(owner,item,RunicSpellBindings.Trigger.CONDITION,SpellTarget.living(owner)))break;
+                }
+            }finally{CASTING.set(false);}
+        }
+        if(owner.getAbilities().flying||owner.tickCount%2!=0||owner.getDeltaMovement().horizontalDistanceSqr()<.0004)return;
         var boots=owner.getItemBySlot(EquipmentSlot.FEET);
         if(RunicInscriptions.kind(boots)!=RunicAssembly.BOOTS||!RunicInscriptions.awakened(boots))return;
         var target=RunicEnvironmentalTargets.waterAhead(owner,boots);if(target==null)return;

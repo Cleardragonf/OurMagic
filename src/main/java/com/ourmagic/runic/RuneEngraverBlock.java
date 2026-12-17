@@ -29,6 +29,13 @@ public final class RuneEngraverBlock extends Block {
             var book=player.getOffhandItem();
             if(book.is(com.ourmagic.registry.ModItems.GRIMOIRE.get())){
                 var reference=AsuranLibrary.reference(level,result,book);
+                if(held.getItem() instanceof AsuranDictionaryItem){
+                    if(!result.complete())player.displayClientMessage(Component.literal("A complete Scriptorium is required to transcribe dictionaries"),false);
+                    else if(AsuranDictionaryItem.copyFrom(held,book)){
+                        player.getInventory().setChanged();player.displayClientMessage(Component.literal("Completed personal translations copied into dictionary"),false);
+                    }else player.displayClientMessage(Component.literal("No new completed personal translations to copy"),false);
+                    return InteractionResult.CONSUME;
+                }
                 var manuscript=AsuranManuscriptItem.word(held);
                 if(manuscript!=null){
                     if(tier<manuscript.tier())player.displayClientMessage(Component.literal("Translation requires Scriptorium tier "+manuscript.tier()),false);

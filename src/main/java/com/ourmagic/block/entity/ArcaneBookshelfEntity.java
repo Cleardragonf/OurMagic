@@ -21,7 +21,7 @@ public class ArcaneBookshelfEntity extends BlockEntity {
     private final NonNullList<ItemStack> books=NonNullList.withSize(6,ItemStack.EMPTY);
     public ArcaneBookshelfEntity(BlockPos p,BlockState s){super(ModBlockEntities.ARCANE_BOOKSHELF.get(),p,s);}
     public ItemStack book(int slot){return books.get(slot);}
-    public static boolean accepts(ItemStack s){return s.getItem() instanceof com.ourmagic.runic.AsuranManuscriptItem||s.is(Items.BOOK)||s.is(Items.WRITTEN_BOOK)||s.is(Items.WRITABLE_BOOK)||s.is(Items.ENCHANTED_BOOK)||s.getItem() instanceof GrimoireItem||s.getItem() instanceof GuideBookItem||s.getItem() instanceof WardBookItem;}
+    public static boolean accepts(ItemStack s){return s.getItem() instanceof com.ourmagic.runic.AsuranDictionaryItem||s.getItem() instanceof com.ourmagic.runic.AsuranManuscriptItem||s.is(Items.BOOK)||s.is(Items.WRITTEN_BOOK)||s.is(Items.WRITABLE_BOOK)||s.is(Items.ENCHANTED_BOOK)||s.getItem() instanceof GrimoireItem||s.getItem() instanceof GuideBookItem||s.getItem() instanceof WardBookItem;}
     public void interact(int slot,Player player,InteractionHand hand){
         ItemStack held=player.getItemInHand(hand),stored=books.get(slot);
         if(!stored.isEmpty()&&held.isEmpty()){

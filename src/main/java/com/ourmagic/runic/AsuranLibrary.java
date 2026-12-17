@@ -17,6 +17,10 @@ public final class AsuranLibrary {
             if(!level.hasChunkAt(pos)||!(level.getBlockEntity(pos) instanceof ArcaneBookshelfEntity shelf))continue;
             for(int i=0;i<6;i++){
                 var book=shelf.book(i);
+                if(book.getItem() instanceof AsuranDictionaryItem){
+                    for(String key:AsuranDictionaryItem.entries(book))GrimoireKnowledge.learn(view,key,3);
+                    continue;
+                }
                 if(!(book.getItem() instanceof GrimoireItem))continue;
                 // Complete entries only. Partial research from distinct books cannot be pooled.
                 for(String key:GrimoireKnowledge.entries(book))

@@ -7,7 +7,8 @@ import net.minecraft.world.item.ItemStack;
 import java.util.*;
 
 /** Lossless recipe inscription. Registry remains authoritative for composition and shape. */
-public record AsuranSpellRecipe(String recipe, RunicSpellBindings.Trigger trigger, MagicEnergyType element) {
+public record AsuranSpellRecipe(String recipe, RunicSpellBindings.Trigger trigger, MagicEnergyType element,AsuranCondition condition) {
+    public AsuranSpellRecipe(String recipe,RunicSpellBindings.Trigger trigger,MagicEnergyType element){this(recipe,trigger,element,AsuranCondition.ALWAYS);}
     // Explicitly audited payloads only: no world editing, summoning, wards or player-mana shields.
     private static final Set<String> PAYLOADS=Set.of("push","fire","lightning","missile","bind","lifedrain","heal","fortify","fireguard","bubble","fallguard","agility","regenerate","blind","stun","gravity","echo","cleanse","reflect","anchor","levitate","curse","hex","silence","reveal","blastguard","gather","frost");
     private static final Set<String> SHAPES=Set.of("target","self","target_aoe","aoe","ally_aoe","ally_target_aoe","items_self_aoe","block");
@@ -16,30 +17,33 @@ public record AsuranSpellRecipe(String recipe, RunicSpellBindings.Trigger trigge
         Map.entry("target","TAER"),Map.entry("self","SELUN"),Map.entry("target_aoe","TAER ORAETH"),Map.entry("aoe","SELUN ORAETH"),Map.entry("ally_aoe","SELUN ALYRA ORAETH"),Map.entry("ally_target_aoe","TAER ALYRA ORAETH"),Map.entry("items_self_aoe","SELUN ITHRA ORAETH"));
     public static Optional<AsuranSpellRecipe> parse(String raw){
         if(raw==null||raw.length()>128)return Optional.empty();
-        String[] fields=raw.strip().toLowerCase(Locale.ROOT).split(" ",-1);
-        if(fields.length!=3||!fields[0].matches("[a-z_]+(\\+[a-z_]+){0,2}@[a-z_]+"))return Optional.empty();
+        String[] fields=raw.strip().toLowerCase(Locale.ROOT).split(" +",4);
+        if(fields.length<3||!fields[0].matches("[a-z_]+(\\+[a-z_]+){0,2}@[a-z_]+"))return Optional.empty();
         try{
             var trigger=RunicSpellBindings.Trigger.valueOf(fields[1].toUpperCase(Locale.ROOT));
             var element=MagicEnergyType.valueOf(fields[2].toUpperCase(Locale.ROOT));
+            var condition=AsuranCondition.parse(fields.length==4?fields[3]:"");if(condition==null)return Optional.empty();
             var payloads=SpellRegistry.payloadParts(fields[0]);var shape=SpellRegistry.shapeKey(fields[0]);
             if(payloads.isEmpty()||!PAYLOADS.containsAll(payloads)||!SHAPES.contains(shape)||!SpellRegistry.isValidRecipe(fields[0]))return Optional.empty();
             if(shape.equals("items_self_aoe")&&trigger!=RunicSpellBindings.Trigger.MINE)return Optional.empty();
             if((shape.equals("target")||shape.equals("target_aoe")||shape.equals("ally_target_aoe"))&&trigger!=RunicSpellBindings.Trigger.HIT&&trigger!=RunicSpellBindings.Trigger.BLOCK&&trigger!=RunicSpellBindings.Trigger.HURT)return Optional.empty();
+            if(trigger==RunicSpellBindings.Trigger.CONDITION&&(condition.kind()==AsuranCondition.Kind.ALWAYS||!shape.equals("self")))return Optional.empty();
+            if(trigger==RunicSpellBindings.Trigger.CONDITION&&!Set.of("heal","regenerate","fireguard","bubble","fortify","cleanse","agility","fallguard","blastguard").containsAll(payloads))return Optional.empty();
             if(shape.equals("block")){
                 if(!payloads.equals(List.of("frost")))return Optional.empty();
                 if(trigger!=RunicSpellBindings.Trigger.MOVE&&trigger!=RunicSpellBindings.Trigger.FALL&&trigger!=RunicSpellBindings.Trigger.MINE&&trigger!=RunicSpellBindings.Trigger.CONTACT)return Optional.empty();
             }else if(trigger==RunicSpellBindings.Trigger.MOVE||trigger==RunicSpellBindings.Trigger.CONTACT)return Optional.empty();
-            return Optional.of(new AsuranSpellRecipe(fields[0],trigger,element));
+            return Optional.of(new AsuranSpellRecipe(fields[0],trigger,element,condition));
         }catch(IllegalArgumentException e){return Optional.empty();}
     }
-    public String key(){return recipe+" "+trigger.name().toLowerCase(Locale.ROOT)+" "+element.name().toLowerCase(Locale.ROOT);}
+    public String key(){return recipe+" "+trigger.name().toLowerCase(Locale.ROOT)+" "+element.name().toLowerCase(Locale.ROOT)+condition.suffix();}
     public String text(){
         String prefix=switch(element){case FIRE->"PHEYEER";case WATER->"VAEL";case EARTH->"THARUN";case STORM->"SYRAETH";case LIFE->"VYRA";case DARK->"NOXAR";default->"AETHYR";};
-        String when=switch(trigger){case HIT->"VARTH";case BLOCK->"KAEL";case HURT->"RHAEN";case FALL->"FALRA";case MINE->"THARAK";case MOVE->"RAEVAN";case CONTACT->"TOVRA";};
-        return prefix+" "+String.join(" EN ",SpellRegistry.payloadParts(recipe).stream().map(WORDS::get).toList())+" "+WORDS.get(SpellRegistry.shapeKey(recipe))+" "+when;
+        String when=switch(trigger){case HIT->"VARTH";case BLOCK->"KAEL";case HURT->"RHAEN";case FALL->"FALRA";case MINE->"THARAK";case MOVE->"RAEVAN";case CONTACT->"TOVRA";case CONDITION->"DRAKEL";};
+        return prefix+" "+String.join(" EN ",SpellRegistry.payloadParts(recipe).stream().map(WORDS::get).toList())+" "+WORDS.get(SpellRegistry.shapeKey(recipe))+" "+when+condition.glyphs();
     }
-    public int tier(){return SpellRegistry.payloadParts(recipe).size()>1?3:2;}
-    public int capacity(){return 16+SpellRegistry.payloadParts(recipe).size()*12+ (SpellRegistry.shapeKey(recipe).contains("aoe")?12:0)+(int)Math.ceil(SpellRegistry.get(recipe).maxManaCost()/4.0);}
+    public int tier(){return SpellRegistry.payloadParts(recipe).size()>1||condition.kind()!=AsuranCondition.Kind.ALWAYS?3:2;}
+    public int capacity(){return (condition.kind()==AsuranCondition.Kind.ALWAYS?0:8)+16+SpellRegistry.payloadParts(recipe).size()*12+ (SpellRegistry.shapeKey(recipe).contains("aoe")?12:0)+(int)Math.ceil(SpellRegistry.get(recipe).maxManaCost()/4.0);}
     public int cost(){return Math.max(1,SpellRegistry.get(recipe).manaCost())*10;}
     public int reservoir(){return Math.max(capacity()*20,cost()*3);}
     public int awakening(){return capacity()*55;}
@@ -53,6 +57,7 @@ public record AsuranSpellRecipe(String recipe, RunicSpellBindings.Trigger trigge
             case MINE->k==RunicAssembly.PICKAXE;
             case MOVE->k==RunicAssembly.BOOTS;
             case CONTACT->k==RunicAssembly.SWORD||k==RunicAssembly.PICKAXE;
+            case CONDITION->k==RunicAssembly.HELMET||k==RunicAssembly.CHESTPLATE||k==RunicAssembly.LEGGINGS||k==RunicAssembly.BOOTS;
             default->false;
         };
     }
@@ -70,7 +75,7 @@ public record AsuranSpellRecipe(String recipe, RunicSpellBindings.Trigger trigge
     }
     public List<String> terms(){
         List<String> result=new ArrayList<>(SpellRegistry.payloadParts(recipe));
-        result.add("shape:"+SpellRegistry.shapeKey(recipe));result.add("trigger:"+trigger.name().toLowerCase(Locale.ROOT));result.add("element:"+element.serializedName());return result;
+        result.add("shape:"+SpellRegistry.shapeKey(recipe));result.add("trigger:"+trigger.name().toLowerCase(Locale.ROOT));result.add("element:"+element.serializedName());result.addAll(condition.terms());return result;
     }
     /** Study exact researched spell with original ingredients, three stages per terminology set. */
     public boolean study(ItemStack book){

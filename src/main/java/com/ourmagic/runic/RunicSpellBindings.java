@@ -12,7 +12,7 @@ import java.util.*;
 /** Equipment chooses an explicit event target. Only audited existing recipes are admitted. */
 public final class RunicSpellBindings {
     private RunicSpellBindings(){}
-    public enum Trigger { HIT, BLOCK, HURT, FALL, MOVE, MINE, CONTACT }
+    public enum Trigger { HIT, BLOCK, HURT, FALL, MOVE, MINE, CONTACT, CONDITION }
     public record Binding(String recipe,Trigger trigger,int minimumConductivity){}
     public static Binding resolve(AsuranLanguage.Expression e,RunicAssembly kind){
         if(e==null||kind==null)return null;
@@ -67,10 +67,11 @@ public final class RunicSpellBindings {
     public static boolean activate(ServerPlayer owner,ItemStack equipment,Trigger trigger,SpellTarget target){
         if(!RunicInscriptions.awakened(equipment)||!owner.isAlive()||owner.isSpectator())return false;
         for(var recipe:RunicInscriptions.recipes(equipment)){
-            if(recipe.trigger()!=trigger||!recipe.supports(equipment))continue;
+            if(recipe.trigger()!=trigger||!recipe.supports(equipment)||!recipe.condition().matches(owner))continue;
             String shape=SpellRegistry.shapeKey(recipe.recipe());
             var actual=shape.equals("target")||shape.equals("target_aoe")||shape.equals("ally_target_aoe")||shape.equals("block")?target:SpellTarget.living(owner);
             if(actual==null)continue;
+            if(shape.equals("self")&&SpellRegistry.payloadParts(recipe.recipe()).equals(List.of("heal"))&&owner.getHealth()>=owner.getMaxHealth())continue;
             if(shape.equals("block")&&!RunicEnvironmentalTargets.canFreeze(owner,actual,equipment))continue;
             if(shape.equals("target")&&actual.entity().filter(e->e.isAlive()).isEmpty())continue;
             if(!(SpellRegistry.get(recipe.recipe()) instanceof com.ourmagic.magic.spell.BaseSpell spell))continue;
