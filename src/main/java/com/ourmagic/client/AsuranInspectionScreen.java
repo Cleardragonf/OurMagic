@@ -27,7 +27,7 @@ public final class AsuranInspectionScreen extends Screen{
     }
     private void choose(int index){selectedSlot=index;page=0;rebuild();}
     @Override protected void init(){
-        panel=Math.min(380,width-16);left=(width-panel)/2;top=12;rows=Math.max(1,(height-110)/12);
+        panel=Math.min(380,width-16);left=(width-panel)/2;top=12;rows=Math.max(1,(height-(worn?110:90))/12);
         rebuild();
         if(worn)for(int i=0;i<4;i++){final int index=i;addRenderableWidget(Button.builder(Component.literal(SLOTS[i].getName()),b->choose(index)).bounds(left+5+i*(panel-10)/4,top+34,(panel-10)/4-2,20).build());}
         addRenderableWidget(Button.builder(Component.literal("Previous"),b->page=Math.max(0,page-1)).bounds(left+8,height-32,75,20).build());
@@ -67,5 +67,6 @@ public final class AsuranInspectionScreen extends Screen{
         g.drawCenteredString(font,(page+1)+" / "+pages(),width/2,height-26,0xFFCCAAFF);
         super.render(g,x,y,partial);
     }
+    @Override public boolean mouseScrolled(double x,double y,double delta){page=Math.max(0,Math.min(pages()-1,page+(delta>0?-1:1)));return true;}
     @Override public boolean isPauseScreen(){return false;}
 }

@@ -32,7 +32,7 @@ public record AsuranSelectionPacket(BlockPos pos,String text){
                     player.displayClientMessage(Component.literal("Asuran terminology study advanced; repeat until learned"),false);
                 }else{
                     book.getOrCreateTag().putString("SelectedAsuranRecipe",recipe.key());book.getOrCreateTag().remove("SelectedAsuran");
-                    player.displayClientMessage(Component.literal("Prepared "+recipe.text()),false);
+                    player.displayClientMessage(Component.literal("Prepared inscription").append(" ").append(AsuranManuscriptItem.glyphs(recipe.text())),false);
                 }
                 player.getInventory().setChanged();player.inventoryMenu.broadcastChanges();return;
             }
@@ -46,7 +46,7 @@ public record AsuranSelectionPacket(BlockPos pos,String text){
             }
             book.getOrCreateTag().putString("SelectedAsuran",expression.text());book.getOrCreateTag().remove("SelectedAsuranRecipe");
             player.getInventory().setChanged();player.containerMenu.broadcastChanges();player.inventoryMenu.broadcastChanges();
-            player.displayClientMessage(Component.literal("Selected "+expression.text()+"; hold equipment and right-click engraver to inscribe"),false);
+            player.displayClientMessage(Component.literal("Selected ").append(AsuranManuscriptItem.glyphs(expression.text())).append("; hold equipment and right-click engraver to inscribe"),false);
         });c.setPacketHandled(true);
     }
 }
