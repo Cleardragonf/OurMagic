@@ -106,10 +106,16 @@ public class WandItem extends Item {
     }
 
     public static boolean castActiveSpell(ServerPlayer player, ItemStack stack, float focusMultiplier) {
-        if (stack.getItem() instanceof StaffItem &&
-                (player.getMainHandItem() != stack || !player.getOffhandItem().isEmpty())) {
-            player.displayClientMessage(Component.literal("Staff casting requires both hands. Hold the staff in your main hand and empty your offhand.").withStyle(ChatFormatting.RED), true);
-            return false;
+        if (stack.getItem() instanceof StaffItem) {
+            String key=WandData.read(stack).activeSpell();
+            boolean addressException=(key.equals("warp@target")||key.equals("warp@self"))
+                    && com.ourmagic.magic.RealmAddressPaper.heldAddress(player.getOffhandItem())!=null
+                    && player.level() instanceof ServerLevel gatewayLevel
+                    && com.ourmagic.magic.ritual.WorldRituals.aimsAtRealmGateway(gatewayLevel,player);
+            if(player.getMainHandItem()!=stack||(!player.getOffhandItem().isEmpty()&&!addressException)){
+                player.displayClientMessage(Component.literal("Staff casting requires both hands. Only realm address paper is allowed when activating a Realm Gateway.").withStyle(ChatFormatting.RED),true);
+                return false;
+            }
         }
         Level level = player.level();
         if (MagicStatusEffects.isSilenced(player)) {
@@ -157,6 +163,10 @@ public class WandItem extends Item {
             if (ritual.isPresent()) {
                 if (ritual.get()) {
                     if (chantingBonus != null) PlayerChanting.consume(player, spell);
+                    if(stack.getItem() instanceof StaffItem){
+                        stack.getOrCreateTag().putLong("OurMagicStaffCastTick",ritualLevel.getGameTime());
+                        stack.getOrCreateTag().putString("OurMagicStaffCastShape",SpellRegistry.shapeKey(data.activeSpell()));
+                    }
                     data.setCooldownUntil(player.level().getGameTime() + cooldownTicks);
                     data.save(stack);
                     player.getInventory().setChanged();
