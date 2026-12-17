@@ -53,6 +53,8 @@ public class GuideBookScreen extends ResponsiveScreen {
     private static final int GAP_H = 5;
     private static final int CHAPTER_ROW_H = 26;
 
+    private final GuideMultiblockPreview batteryPreview=new GuideMultiblockPreview(true);
+    private final GuideMultiblockPreview quantumPreview=new GuideMultiblockPreview(false);
     private int chapter;
     private int page;
     private int pointerX,pointerY;
@@ -228,7 +230,7 @@ public class GuideBookScreen extends ResponsiveScreen {
             case KNOWLEDGE_ITEM, SPELL_PAPER_ITEM -> 64;
             case WIZARD_TRADES -> 108;
             case MANA_SOURCES -> 198;
-            case BATTERY_NETWORK -> 72;
+            case BATTERY_NETWORK, QUANTUM_NETWORK -> 154;
             case WARD_NETWORK -> 76;
             case WARD_SHAPES -> 100;
             case NONE -> 0;
@@ -275,6 +277,7 @@ public class GuideBookScreen extends ResponsiveScreen {
             }
             return true;
         }
+        if(batteryPreview.click(designX,designY,button)||quantumPreview.click(designX,designY,button))return true;
         if (button == 0) {
             for (LinkRegion link : links) {
                 if (designX >= link.x() && designX < link.x()+link.w() && designY >= link.y() && designY < link.y()+LINE_H) {
@@ -298,6 +301,7 @@ public class GuideBookScreen extends ResponsiveScreen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         hoveredTooltip = List.of();
+        batteryPreview.beginFrame();quantumPreview.beginFrame();
         links.clear();
         renderBackground(graphics);
         int designMouseX = designMouseX(mouseX);
@@ -320,7 +324,17 @@ public class GuideBookScreen extends ResponsiveScreen {
     @Override
     public boolean mouseScrolled(double mouseX,double mouseY,double delta) {
         if(chapterMenu)return true;
+        if(batteryPreview.scroll(designMouse(mouseX),designMouse(mouseY),delta)||quantumPreview.scroll(designMouse(mouseX),designMouse(mouseY),delta))return true;
         return screenMouseScrolled(designMouse(mouseX),designMouse(mouseY),delta);
+    }
+
+    @Override public boolean mouseDragged(double mx,double my,int button,double dx,double dy){
+        if(button==0&&(batteryPreview.drag(dx/uiScale,dy/uiScale)||quantumPreview.drag(dx/uiScale,dy/uiScale)))return true;
+        return super.mouseDragged(mx,my,button,dx,dy);
+    }
+    @Override public boolean mouseReleased(double mx,double my,int button){
+        boolean a=batteryPreview.release(),b=quantumPreview.release();
+        return a||b||super.mouseReleased(mx,my,button);
     }
 
     private void drawBook(GuiGraphics graphics, int left, int top) {
@@ -472,7 +486,8 @@ public class GuideBookScreen extends ResponsiveScreen {
             case PREVIEW_SELF, PREVIEW_TARGET, PREVIEW_AREA -> GuideSpellPreview.render(graphics,font,x+TEXT_X,y,visual);
             case KNOWLEDGE_ITEM, SPELL_PAPER_ITEM -> renderLearningItem(graphics,x,y,visual);
             case WIZARD_TRADES, MANA_SOURCES -> y;
-            case BATTERY_NETWORK -> renderBatteryNetwork(graphics,x,y);
+            case BATTERY_NETWORK -> batteryPreview.render(graphics,font,x+TEXT_X,y,mouseX,mouseY,uiScale,tip->hoveredTooltip=tip);
+            case QUANTUM_NETWORK -> quantumPreview.render(graphics,font,x+TEXT_X,y,mouseX,mouseY,uiScale,tip->hoveredTooltip=tip);
             case WARD_NETWORK -> renderWardNetwork(graphics,x,y);
             case WARD_SHAPES -> renderWardShapes(graphics,x,y);
             case NONE -> y;
