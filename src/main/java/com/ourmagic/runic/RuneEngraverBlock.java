@@ -18,12 +18,14 @@ public final class RuneEngraverBlock extends Block {
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
         if(!level.isClientSide) {
             var result=RunicScriptoriumPattern.validate(level,pos);
-            if(!result.complete())player.displayClientMessage(Component.literal("Runic Scriptorium: "+result.error()),false);
+            if(!result.complete())player.displayClientMessage(Component.literal("Standalone Rune Engraver | Optional Scriptorium: "+result.error()),false);
             else {
                 var study=result.study();
                 player.displayClientMessage(Component.literal("Runic Scriptorium | Tier "+study.tier()
                     +" | Workspace: "+study.volume()+" | Shelves: "+study.shelves()
                     +" | Books: "+study.occupied()+" | Magical texts: "+study.magical()),false);
+            }
+            {
                 for(var kind:RunicAssembly.values()) {
                     var held=player.getMainHandItem();
                     if(held.is(com.ourmagic.registry.ModItems.RUNIC_EQUIPMENT.get(kind).get())&&kind.valid(held)) {

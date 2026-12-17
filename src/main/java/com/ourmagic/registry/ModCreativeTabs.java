@@ -44,6 +44,9 @@ public final class ModCreativeTabs {
                 for(var hide:ModItems.RAW_HIDES.values())output.accept(hide.get());
                 for(var fabric:com.ourmagic.runic.RunicSoftMaterial.values())output.accept(fabric.create());
                 output.accept(ModItems.RUNE_ENGRAVER.get());
+                output.accept(ModItems.ASURA_PEDESTAL.get());
+                output.accept(ModItems.ASURA_PYLON.get());
+                output.accept(ModItems.ASURA_RITUAL_FLOOR.get());
                 output.accept(ModItems.RUNIC_STABILIZER.get());
                 output.accept(ModItems.RUNIC_FORGE_BRICKS.get());
                 output.accept(ModItems.GRIMOIRE.get());

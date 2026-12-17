@@ -207,5 +207,8 @@
   "item.ourmagic.wolf_hide": "Wolf Hide",
   "item.ourmagic.goat_hide": "Goat Hide",
   "item.ourmagic.hoglin_hide": "Hoglin Hide",
-  "item.ourmagic.strider_hide": "Strider Hide"
+  "item.ourmagic.strider_hide": "Strider Hide",
+  "block.ourmagic.asura_pedestal": "Empowerment Pedestal",
+  "block.ourmagic.asura_pylon": "Asura Pylon",
+  "block.ourmagic.asura_ritual_floor": "Asura Ritual Floor"
 }

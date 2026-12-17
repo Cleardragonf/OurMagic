@@ -93,6 +93,9 @@ public final class ModItems {
     public static final RegistryObject<Item> ARCANE_CRUCIBLE = ITEMS.register("arcane_crucible", () -> new BlockItem(ModBlocks.ARCANE_CRUCIBLE.get(), new Item.Properties()));
     public static final RegistryObject<Item> RUNIC_CASTING_BASIN = ITEMS.register("runic_casting_basin", () -> new BlockItem(ModBlocks.RUNIC_CASTING_BASIN.get(), new Item.Properties()));
     public static final RegistryObject<Item> RUNIC_ASSEMBLY_ALTAR = ITEMS.register("runic_assembly_altar", () -> new BlockItem(ModBlocks.RUNIC_ASSEMBLY_ALTAR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ASURA_PEDESTAL=ITEMS.register("asura_pedestal",()->new BlockItem(ModBlocks.ASURA_PEDESTAL.get(),new Item.Properties()));
+    public static final RegistryObject<Item> ASURA_PYLON=ITEMS.register("asura_pylon",()->new BlockItem(ModBlocks.ASURA_PYLON.get(),new Item.Properties()));
+    public static final RegistryObject<Item> ASURA_RITUAL_FLOOR=ITEMS.register("asura_ritual_floor",()->new BlockItem(ModBlocks.ASURA_RITUAL_FLOOR.get(),new Item.Properties()));
     public static final RegistryObject<Item> RUNE_ENGRAVER = ITEMS.register("rune_engraver", () -> new BlockItem(ModBlocks.RUNE_ENGRAVER.get(), new Item.Properties()));
     public static final RegistryObject<Item> RUNIC_STABILIZER = ITEMS.register("runic_stabilizer", () -> new BlockItem(ModBlocks.RUNIC_STABILIZER.get(), new Item.Properties()));
     public static final RegistryObject<Item> RUNIC_FORGE_BRICKS = ITEMS.register("runic_forge_bricks", () -> new BlockItem(ModBlocks.RUNIC_FORGE_BRICKS.get(), new Item.Properties()));

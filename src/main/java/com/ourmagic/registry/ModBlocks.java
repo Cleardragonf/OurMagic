@@ -176,6 +176,9 @@ public final class ModBlocks {
             () -> new com.ourmagic.runic.RunicCastingBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 3)));
     public static final RegistryObject<Block> RUNIC_ASSEMBLY_ALTAR = BLOCKS.register("runic_assembly_altar",
             () -> new com.ourmagic.runic.RunicAssemblyBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 4)));
+    public static final RegistryObject<Block> ASURA_PEDESTAL=BLOCKS.register("asura_pedestal",()->new com.ourmagic.runic.AsuraStationBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4f).lightLevel(x->5),false));
+    public static final RegistryObject<Block> ASURA_PYLON=BLOCKS.register("asura_pylon",()->new com.ourmagic.runic.AsuraStationBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4f).lightLevel(x->8),true));
+    public static final RegistryObject<Block> ASURA_RITUAL_FLOOR=BLOCKS.register("asura_ritual_floor",()->new Block(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_TILES).strength(3f)));
     public static final RegistryObject<Block> RUNE_ENGRAVER = BLOCKS.register("rune_engraver",
             () -> new com.ourmagic.runic.RuneEngraverBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 12.0F).requiresCorrectToolForDrops().lightLevel(state -> 8)));
     public static final RegistryObject<Block> RUNIC_STABILIZER = BLOCKS.register("runic_stabilizer",
