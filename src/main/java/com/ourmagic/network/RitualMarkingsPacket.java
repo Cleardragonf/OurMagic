@@ -16,16 +16,16 @@ import java.util.function.Supplier;
 /** Dimension-local visual snapshot. Progress -1 denotes a finished inscription. */
 public record RitualMarkingsPacket(String dimension,List<Entry> entries) {
     public record Offering(int itemId,int count) {}
-    public record Entry(BlockPos center,RitualDesign design,int progress,List<Offering> offerings,int gatewayStage) {
+    public record Entry(BlockPos center,RitualDesign design,int progress,List<Offering> offerings,int gatewayStage,int manaSurcharge) {
         public Entry { offerings=List.copyOf(offerings); }
-        public Entry(BlockPos center,RitualDesign design,int progress,List<Offering> offerings){this(center,design,progress,offerings,-1);}
+        public Entry(BlockPos center,RitualDesign design,int progress,List<Offering> offerings){this(center,design,progress,offerings,-1,-1);}
     }
     public RitualMarkingsPacket { entries=List.copyOf(entries); }
     public static void encode(RitualMarkingsPacket packet,FriendlyByteBuf buf) {
         buf.writeUtf(packet.dimension,256); buf.writeVarInt(packet.entries.size());
         for(Entry e:packet.entries) {
             buf.writeBlockPos(e.center); buf.writeEnum(e.design); buf.writeVarInt(e.progress);
-            buf.writeVarInt(e.gatewayStage); buf.writeVarInt(e.offerings.size());
+            buf.writeVarInt(e.gatewayStage); buf.writeVarInt(e.manaSurcharge); buf.writeVarInt(e.offerings.size());
             for(Offering slot:e.offerings) {buf.writeVarInt(slot.itemId());buf.writeVarInt(slot.count());}
         }
     }
@@ -40,6 +40,8 @@ public record RitualMarkingsPacket(String dimension,List<Entry> entries) {
             if(progress< -1 || progress>8192) throw new IllegalArgumentException("Invalid ritual progress");
             int gatewayStage=buf.readVarInt();
             if(gatewayStage< -1||gatewayStage>80)throw new IllegalArgumentException("Invalid gateway stage");
+            int manaSurcharge=buf.readVarInt();
+            if(manaSurcharge< -1)throw new IllegalArgumentException("Invalid ritual surcharge");
             int slots=buf.readVarInt();
             if(slots<0 || slots>8 || (progress<0?slots!=design.slots:slots!=0)) throw new IllegalArgumentException("Invalid offering count");
             List<Offering> offerings=new ArrayList<>(slots);
@@ -49,7 +51,7 @@ public record RitualMarkingsPacket(String dimension,List<Entry> entries) {
                 if(quantity<0||quantity>16384)throw new IllegalArgumentException("Invalid offering quantity");
                 offerings.add(new Offering(id,quantity));
             }
-            entries.add(new Entry(center,design,progress,offerings,gatewayStage));
+            entries.add(new Entry(center,design,progress,offerings,gatewayStage,manaSurcharge));
         }
         return new RitualMarkingsPacket(dimension,entries);
     }
