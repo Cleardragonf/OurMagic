@@ -52,9 +52,6 @@ public final class WorldRituals extends SavedData {
     private final Map<BlockPos, List<ItemStack>> pendingOutputs = new HashMap<>();
     private final Map<UUID, Preview> previews = new HashMap<>();
     private final Map<UUID, Drawing> drawings = new HashMap<>();
-    private record Creation(UUID caster, UUID catalyst, RealmWorlds.Profile profile, int cost, long start) {}
-    private final Map<BlockPos, Creation> creations=new HashMap<>();
-    private final Map<BlockPos, Long> creationGlow=new HashMap<>();
     private final Map<BlockPos, Gateway> gateways = new HashMap<>();
     private static final int GATEWAY_FORMATION_TICKS=80;
     private record Gateway(UUID caster, ResourceKey<Level> destination, BlockPos arrival, long nextCharge,long opensAt) {}
@@ -180,7 +177,6 @@ public final class WorldRituals extends SavedData {
                 player.displayClientMessage(Component.literal(d.design.label+" circle inscribed."),true);
             }
         }
-        advanceCreations(level,time);
         advanceGateways(level,time);
         if(time%4==0) {
             deliverOutputs(level);
@@ -197,7 +193,7 @@ public final class WorldRituals extends SavedData {
                 BlockPos pos=at(c.center,s);
                 if(level.hasChunkAt(pos) && !dry(level,pos)) { ruined=true; break; }
             }
-            if(ruined && !gateways.containsKey(c.center) && !creations.containsKey(c.center) && releaseOfferings(level,c)) { existing.remove(); setDirty(); }
+            if(ruined && !gateways.containsKey(c.center) && releaseOfferings(level,c)) { existing.remove(); setDirty(); }
         }
     }
 
@@ -396,6 +392,8 @@ public final class WorldRituals extends SavedData {
                 return rejected(player,"Summon could not materialize; offerings retained.");
         } else {
             ServerLevel destination=level; BlockPos arrival=null;
+            ResourceLocation offeredAddress=c.design==RitualDesign.REALM_GATEWAY?com.ourmagic.magic.RealmAddressPaper.heldAddress(c.offerings.get(0).portion(2)):null;
+            ResourceKey<Level> address=offeredAddress==null?null:ResourceKey.create(Registries.DIMENSION,offeredAddress);
             if(c.design==RitualDesign.LOCATION_PORTAL) {
                 ItemStack compass=c.offerings.get(0).portion(2);
                 CompoundTag tag=compass.getTag();
@@ -431,6 +429,7 @@ public final class WorldRituals extends SavedData {
                     }
                 }
             } else if(address!=null) {
+                if(c.offerings.get(0).count()!=1)return rejected(player,"Use exactly one realm address paper.");
                 if(!plain(c.offerings.get(1).portion(2),Items.DIAMOND,1)
                         ||!plain(c.offerings.get(2).portion(2),Items.AMETHYST_SHARD,1)||!emptyAfter(c,3))
                     return rejected(player,"Address gateway: address paper, diamond, amethyst shard.");

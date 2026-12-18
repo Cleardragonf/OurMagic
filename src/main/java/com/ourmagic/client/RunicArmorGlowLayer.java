@@ -22,7 +22,18 @@ public final class RunicArmorGlowLayer<T extends LivingEntity,M extends Humanoid
     @SubscribeEvent
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
         for(String skin:event.getSkins()) attach(event.getSkin(skin));
-        for(var type:event.getEntityTypes()) attach(event.getRenderer(type));
+        for(var type:net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE){
+            attachEntity(event,type);
+        }
+    }
+    @SuppressWarnings({"rawtypes","unchecked"})
+    private static void attachEntity(EntityRenderersEvent.AddLayers event,net.minecraft.world.entity.EntityType<?> type){
+        // Forge 1.20.1 exposes getRenderer, not a renderer-key enumeration.
+        // The generic return is erased to EntityRenderer; filter before adding a living layer.
+        try {
+            net.minecraft.client.renderer.entity.EntityRenderer<?> renderer=event.getRenderer((net.minecraft.world.entity.EntityType)type);
+            if(renderer instanceof LivingEntityRenderer<?,?> living)attach(living);
+        } catch(ClassCastException ignored){ /* Non-living renderer. */ }
     }
     @SuppressWarnings({"rawtypes","unchecked"})
     private static void attach(LivingEntityRenderer<?,?> renderer) {
