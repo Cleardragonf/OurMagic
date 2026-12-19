@@ -14,8 +14,8 @@ import java.util.*;
 /** Example buildable blueprints, not new validation constraints. */
 public final class AsuraConstructionGuide {
     private AsuraConstructionGuide(){}
-    public enum Kind { PEDESTAL, ALTAR, ENGRAVER }
-    public enum Role { EXACT, SOLID, SHELF, CLEAR }
+    public enum Kind { PEDESTAL, ALTAR, ENGRAVER, CRUCIBLE }
+    public enum Role { EXACT, SOLID, SHELF, CLEAR, FORGE_FLOOR, FORGE_WALL }
     public record Cell(BlockPos pos,Block block,Role role){}
     public static boolean handle(Level level,BlockPos pos,Player player,InteractionHand hand,Kind kind){
         if(hand!=InteractionHand.MAIN_HAND||!player.getItemInHand(hand).is(ModItems.ASURAN_INSPECTION_SHARD.get()))return false;
@@ -46,6 +46,43 @@ public final class AsuraConstructionGuide {
                 else if(p.equals(engraver))exact(cells,p,ModBlocks.RUNE_ENGRAVER.get());
                 else clear(cells,p);
                 clear(cells,p.above());clear(cells,p.above(2));
+            }
+        }else if(kind==Kind.CRUCIBLE){
+            // The clicked controller is always in the lowest wall, looking into the chamber.
+            // Preserve an already-valid chamber on the first preset.
+            var valid=RunicForgePattern.validate(level,anchor);
+            if(tier==1&&valid.complete()){
+                var c=valid.chamber();
+                int x0=c.min().getX()-1,x1=c.max().getX()+1,z0=c.min().getZ()-1,z1=c.max().getZ()+1,y0=c.min().getY();
+                for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){
+                    BlockPos floor=new BlockPos(x,y0-1,z);
+                    cells.put(floor,new Cell(floor,ModBlocks.RUNIC_FORGE_BRICKS.get(),Role.FORGE_FLOOR));
+                    for(int y=y0;y<=c.max().getY();y++){
+                        BlockPos p=new BlockPos(x,y,z);
+                        if(p.equals(anchor))exact(cells,p,ModBlocks.ARCANE_CRUCIBLE.get());
+                        else if(x==x0||x==x1||z==z0||z==z1)cells.put(p,new Cell(p,ModBlocks.RUNIC_FORGE_BRICKS.get(),Role.FORGE_WALL));
+                        else clear(cells,p);
+                    }
+                    clear(cells,new BlockPos(x,c.max().getY()+1,z));
+                }
+            }else{
+                int size=tier==1?2:tier==2?4:8,height=tier==1?1:tier==2?3:8;
+                int left=-(size/2),right=left+size+1;
+                // Face the controller from outside; the chamber extends away from the player.
+                for(int x=left;x<=right;x++)for(int z=0;z<=size+1;z++){
+                    BlockPos floor=at(anchor,facing,x,z,-1);
+                    if(x==0&&z==1)exact(cells,floor,ModBlocks.ARCANE_HEATING_CORE.get());
+                    else cells.put(floor,new Cell(floor,ModBlocks.RUNIC_FORGE_BRICKS.get(),Role.FORGE_FLOOR));
+                    for(int y=0;y<height;y++){
+                        BlockPos p=at(anchor,facing,x,z,y);
+                        boolean border=x==left||x==right||z==0||z==size+1;
+                        if(p.equals(anchor))exact(cells,p,ModBlocks.ARCANE_CRUCIBLE.get());
+                        else if(y==0&&x==right&&z==1)exact(cells,p,ModBlocks.CRUCIBLE_DRAIN.get());
+                        else if(border)cells.put(p,new Cell(p,ModBlocks.RUNIC_FORGE_BRICKS.get(),Role.FORGE_WALL));
+                        else clear(cells,p);
+                    }
+                    clear(cells,at(anchor,facing,x,z,height));
+                }
             }
         }else{
             var parents=AsuraWorkshopIntegration.parents(level,anchor,kind==Kind.ENGRAVER);

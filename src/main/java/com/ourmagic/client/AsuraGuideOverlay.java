@@ -25,16 +25,19 @@ public final class AsuraGuideOverlay {
     private static BlockPos anchor;
     private static AsuraConstructionGuide.Kind kind;
     private static int tier=1;
+    private static Direction guideFacing;
     private static long until;
     private static List<AsuraConstructionGuide.Cell> cells=List.of();
     public static void activate(BlockPos pos,AsuraConstructionGuide.Kind next,boolean cycle,Direction facing){
         var mc=Minecraft.getInstance();if(mc.level==null||mc.player==null)return;
         boolean same=world==mc.level&&pos.equals(anchor)&&next==kind&&mc.level.getGameTime()<until;
         if(same&&!cycle){cells=List.of();until=0;mc.player.displayClientMessage(Component.literal("Construction guide hidden"),true);return;}
-        tier=same&&cycle&&next==AsuraConstructionGuide.Kind.PEDESTAL?tier%3+1:1;
+        tier=same&&cycle&&(next==AsuraConstructionGuide.Kind.PEDESTAL||next==AsuraConstructionGuide.Kind.CRUCIBLE)?tier%3+1:1;
+        if(!same)guideFacing=facing;
         world=mc.level;anchor=pos.immutable();kind=next;until=world.getGameTime()+1200;
-        cells=AsuraConstructionGuide.blueprint(world,anchor,kind,tier,facing);
+        cells=AsuraConstructionGuide.blueprint(world,anchor,kind,tier,guideFacing);
         mc.player.displayClientMessage(Component.literal(next+" guide"+(next==AsuraConstructionGuide.Kind.PEDESTAL?" tier "+tier+" | Sneak-click to cycle":"")+" | Violet missing, red obstruction, green placed | Click again to hide"),false);
+        if(next==AsuraConstructionGuide.Kind.CRUCIBLE)mc.player.displayClientMessage(Component.literal("Crucible: sneak-click to cycle 2x2x1 / 4x4x3 / 8x8x8 interior presets. First preset follows an existing valid chamber. Face the desired interior when opening."),false);
         if(next==AsuraConstructionGuide.Kind.ENGRAVER)mc.player.displayClientMessage(Component.literal("Example library: inward-facing Arcane Bookshelves, at least four books, enclosed room"),false);
         if(next==AsuraConstructionGuide.Kind.ALTAR)mc.player.displayClientMessage(Component.literal("Example forge: add casting stations and mana supply separately"),false);
     }
@@ -54,6 +57,8 @@ public final class AsuraGuideOverlay {
                 case SOLID->net.minecraft.world.level.block.Block.isShapeFullBlock(state.getCollisionShape(world,p));
                 case SHELF->world.getBlockEntity(p) instanceof com.ourmagic.block.entity.ArcaneBookshelfEntity;
                 case CLEAR->state.isAir();
+                case FORGE_FLOOR->state.is(ModBlocks.RUNIC_FORGE_BRICKS.get())||state.is(ModBlocks.ARCANE_HEATING_CORE.get());
+                case FORGE_WALL->state.is(ModBlocks.RUNIC_FORGE_BRICKS.get())||state.is(ModBlocks.RUNIC_GLASS.get())||state.is(ModBlocks.CRUCIBLE_DRAIN.get())||state.is(ModBlocks.ARCANE_HEATING_CORE.get())||state.is(ModBlocks.RUNIC_STABILIZER.get());
             };
             if(cell.role()==AsuraConstructionGuide.Role.CLEAR&&good)continue;
             boolean blocked=!good&&!state.isAir();

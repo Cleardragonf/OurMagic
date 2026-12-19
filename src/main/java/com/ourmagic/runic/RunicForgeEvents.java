@@ -17,6 +17,12 @@ public final class RunicForgeEvents {
     public static void inspect(PlayerInteractEvent.RightClickBlock event) {
         if(event.getHand()!=InteractionHand.MAIN_HAND
             ||!event.getLevel().getBlockState(event.getPos()).is(ModBlocks.ARCANE_CRUCIBLE.get())) return;
+        // Intercept before the non-material early return, on both logical sides.
+        if(AsuraConstructionGuide.handle(event.getLevel(),event.getPos(),event.getEntity(),event.getHand(),AsuraConstructionGuide.Kind.CRUCIBLE)){
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+            event.setCanceled(true);
+            return;
+        }
         boolean fused=RunicRecovery.of(event.getItemStack())!=null;
         boolean loading=fused||MoltenMetals.recipe(event.getItemStack().getItem())!=null;
         var alloy=RunicAlloy.forCatalyst(event.getItemStack().getItem());

@@ -1,0 +1,3 @@
+# Standalone Crucible construction guide
+
+Right-click the Arcane Crucible with an Asuran Inspection Shard in the main hand to toggle the same local wireframe overlay used by the Assembly Altar. Face the intended interior. Sneak-click while active cycles three interior presets (2x2x1, 4x4x3, 8x8x8); first preset follows a valid existing chamber. Floor/wall alternatives match the forge validator, except the example requires a designated heating core and drain. The drain is optional for validation. Empty-hand inspection and heating remain unchanged. Test on standalone controller, existing valid forge, and attached workshop; confirm toggle, cycle, orientation, invalid cells and no inventory changes. Compilation and in-game verification pending.
