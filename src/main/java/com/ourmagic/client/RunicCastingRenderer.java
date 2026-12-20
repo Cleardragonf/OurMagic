@@ -30,6 +30,10 @@ public final class RunicCastingRenderer implements BlockEntityRenderer<RunicCast
         int amount = entity.renderAmount();
         int capacity = entity.renderCapacity();
 
+        if (!output.isEmpty() && entity.renderBasin()) {
+            poses.pushPose();poses.translate(.5,.51,.5);poses.scale(.65f,.65f,.65f);
+            Minecraft.getInstance().getItemRenderer().renderStatic(output,ItemDisplayContext.NONE,light,overlay,poses,buffers,entity.getLevel(),0);poses.popPose();return;
+        }
         if (!output.isEmpty()) {
             if (!mold.isEmpty()) item(entity, mold, poses, buffers, light, overlay, 1.04f, 0.85f);
             item(entity, output, poses, buffers, light, overlay, 1.18f, 0.75f);
@@ -46,9 +50,12 @@ public final class RunicCastingRenderer implements BlockEntityRenderer<RunicCast
         float r = ((metal.tint >> 16) & 255) / 255f * heat;
         float g = ((metal.tint >> 8) & 255) / 255f * heat;
         float b = (metal.tint & 255) / 255f * heat;
-        float top = 1.025f + fraction * 0.12f;
+        float top = entity.renderBasin()?3f/16f+fraction*10f/16f:1.025f+fraction*.12f;
         var sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(LAVA);
         VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
+        if(entity.renderBasin()){
+            quad(out,poses.last(),sprite,r,g,b,overlay,3f/16f,top,3f/16f,3f/16f,top,13f/16f,13f/16f,top,13f/16f,13f/16f,top,3f/16f);return;
+        }
         // Kept inset from the block edge so distinct neighboring molds stay legible.
         quad(out, poses.last(), sprite, r, g, b, overlay,
              .16f, top, .16f, .16f, top, .84f, .84f, top, .84f, .84f, top, .16f);

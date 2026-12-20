@@ -24,11 +24,11 @@ public final class MoltenFaucetRenderer implements BlockEntityRenderer<MoltenTra
         var out=buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
         float t=(e.getLevel().getGameTime()%24000)+partial;
         float radius=.075f+.009f*(float)Math.sin(t*.7);
-        float a=.5f-radius,b=.5f+radius,top=7f/16f,low=.025f;
+        float a=.5f-radius,b=.5f+radius,top=5f/16f,low=.025f;
         // End at the actual visible casting surface when the receiver is a casting station.
         if(e.getLevel().getBlockEntity(e.getBlockPos().below()) instanceof com.ourmagic.runic.RunicCastingEntity cast
                 &&cast.renderCapacity()>0){
-            low=.025f+.12f*Math.min(1f,cast.renderAmount()/(float)cast.renderCapacity());
+            low=cast.renderBasin()?(-1f+3f/16f+10f/16f*Math.min(1f,cast.renderAmount()/(float)cast.renderCapacity())):.025f+.12f*Math.min(1f,cast.renderAmount()/(float)cast.renderCapacity());
         }
         float r=((metal.tint>>16)&255)/255f,g=((metal.tint>>8)&255)/255f,bl=(metal.tint&255)/255f;
         quad(out,poses.last(),sprite,r,g,bl,overlay,0,0,-1,t,a,low,a,b,low,a,b,top,a,a,top,a);

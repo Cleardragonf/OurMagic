@@ -16,7 +16,7 @@ public final class MoltenTransportBlock extends BaseEntityBlock {
     @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state) { return new MoltenTransportEntity(pos,state); }
     private static final net.minecraft.world.phys.shapes.VoxelShape FAUCET_SHAPE=
         net.minecraft.world.phys.shapes.Shapes.or(
-            box(0,10,0,16,16,16),box(5,7,5,11,10,11));
+            box(4,8,0,12,15,16),box(0,8,4,16,15,12),box(5,5,5,11,11,11),box(4,15,4,12,16,9));
     @Override public net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state,net.minecraft.world.level.BlockGetter level,BlockPos pos,net.minecraft.world.phys.shapes.CollisionContext context){
         return state.is(com.ourmagic.registry.ModBlocks.RUNIC_FAUCET.get())?FAUCET_SHAPE:super.getShape(state,level,pos,context);
     }

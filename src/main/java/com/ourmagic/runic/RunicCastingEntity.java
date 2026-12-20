@@ -50,6 +50,7 @@ public final class RunicCastingEntity extends BlockEntity implements IFluidHandl
     }
     private LazyOptional<IFluidHandler> cap=LazyOptional.of(()->this);
     public RunicCastingEntity(BlockPos p,BlockState s){super(ModBlockEntities.RUNIC_CASTING.get(),p,s);}
+    public boolean renderBasin(){return basin();}
     private boolean basin(){return getBlockState().is(ModBlocks.RUNIC_CASTING_BASIN.get());}
     private RunicPart part(){for(var p:RunicPart.values())if(mold.is(ModItems.RUNIC_MOLDS.get(p).get()))return p;return null;}
     private int required(){var p=part();return basin()?1296:p==null?0:p.amount*batchSize();}
