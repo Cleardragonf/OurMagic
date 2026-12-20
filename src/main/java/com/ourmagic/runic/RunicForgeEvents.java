@@ -23,6 +23,17 @@ public final class RunicForgeEvents {
             event.setCanceled(true);
             return;
         }
+        // Empty-hand ordinary interaction opens the management menu, even if the structure is incomplete.
+        if(event.getItemStack().isEmpty()&&!event.getEntity().isShiftKeyDown()){
+            if(event.getEntity() instanceof ServerPlayer player&&event.getLevel().getBlockEntity(event.getPos()) instanceof ArcaneCrucibleEntity crucible){
+                crucible.validatedChamber();
+                net.minecraftforge.network.NetworkHooks.openScreen(player,new net.minecraft.world.SimpleMenuProvider(
+                    (id,inventory,user)->new com.ourmagic.ui.ArcaneCrucibleMenu(id,inventory,event.getPos()),
+                    Component.literal("Arcane Crucible")),buf->buf.writeBlockPos(event.getPos()));
+            }
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+            event.setCanceled(true);return;
+        }
         boolean fused=RunicRecovery.of(event.getItemStack())!=null;
         boolean loading=fused||MoltenMetals.recipe(event.getItemStack().getItem())!=null;
         var alloy=RunicAlloy.forCatalyst(event.getItemStack().getItem());

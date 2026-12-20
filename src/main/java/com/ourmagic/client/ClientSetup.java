@@ -42,6 +42,7 @@ public final class ClientSetup {
                     return 0;
                 });
             MenuScreens.register(ModMenus.RUNIC_ASSEMBLY.get(), RunicAssemblyScreen::new);
+            MenuScreens.register(ModMenus.ARCANE_CRUCIBLE.get(), ArcaneCrucibleScreen::new);
             MenuScreens.register(ModMenus.WAND.get(), WandScreen::new);
             MenuScreens.register(ModMenus.SPELLCRAFT.get(), SpellcraftScreen::new);
             MenuScreens.register(ModMenus.WARD_CRAFTER.get(), WardCrafterScreen::new);

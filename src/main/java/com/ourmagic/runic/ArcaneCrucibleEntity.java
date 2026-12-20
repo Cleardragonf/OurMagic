@@ -17,6 +17,27 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
     private final MagicEnergyStorage energy = new MagicEnergyStorage(ENERGY_CAPACITY);
     private net.minecraft.world.item.ItemStack input=net.minecraft.world.item.ItemStack.EMPTY;
     private int progress;
+    private net.minecraft.world.item.ItemStack catalyst=net.minecraft.world.item.ItemStack.EMPTY;
+    public net.minecraft.world.item.ItemStack menuItem(int slot){return slot==0?input:catalyst;}
+    public static boolean acceptsMenuItem(int slot,net.minecraft.world.item.ItemStack stack){
+        return !stack.isEmpty()&&(slot==0?(MoltenMetals.recipe(stack.getItem())!=null||RunicRecovery.of(stack)!=null):slot==1&&RunicAlloy.forCatalyst(stack.getItem())!=null);
+    }
+    public void setMenuItem(int slot,net.minecraft.world.item.ItemStack stack){
+        if(!(level instanceof ServerLevel)||slot<0||slot>1||!stack.isEmpty()&&!acceptsMenuItem(slot,stack))return;
+        if(slot==0){
+            if(stack.isEmpty()||!net.minecraft.world.item.ItemStack.isSameItemSameTags(input,stack))progress=0;
+            input=stack;
+        }else catalyst=stack;
+        setChanged();
+    }
+    public void menuInventoryChanged(){if(input.isEmpty())progress=0;setChanged();}
+    public int meltProgress(){return progress;}
+    public boolean heatingEnabled(){return enabled;}
+    public int storedEnergy(MagicEnergyType type){return energy.stored(type);}
+    public RunicForgePattern.Chamber menuChamber(){return validation==null?null:validation.chamber();}
+    public int maxTemperature(){var c=menuChamber();return c==null?AMBIENT:Math.min(3500,800+200*c.heaters()+150*c.stabilizers());}
+    public String alloyFromMenu(){return alloy(RunicAlloy.forCatalyst(catalyst.getItem()),catalyst);}
+    public net.minecraft.world.item.ItemStack removeCatalyst(){var result=catalyst;catalyst=net.minecraft.world.item.ItemStack.EMPTY;setChanged();return result;}
     private final int[] molten=new int[MoltenMetals.values().length];
     private int temperature = AMBIENT;
     private boolean enabled;
@@ -265,6 +286,7 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         enabled=tag.getBoolean("HeatingEnabled");
         validation=null;
         input=net.minecraft.world.item.ItemStack.of(tag.getCompound("MeltInput"));
+        catalyst=net.minecraft.world.item.ItemStack.of(tag.getCompound("AlloyCatalyst"));
         progress=Math.max(0,Math.min(35,tag.getInt("MeltProgress")));
         int[] saved=tag.getIntArray("MoltenMetals");
         for(int i=0;i<molten.length;i++) molten[i]=i<saved.length?Math.max(0,Math.min(512000,saved[i])):0;
@@ -277,6 +299,7 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         tag.putInt("Temperature",temperature);
         tag.putBoolean("HeatingEnabled",enabled);
         tag.put("MeltInput",input.save(new CompoundTag()));
+        tag.put("AlloyCatalyst",catalyst.save(new CompoundTag()));
         tag.putInt("MeltProgress",progress);
         tag.putIntArray("MoltenMetals",molten);
     }

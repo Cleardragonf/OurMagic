@@ -27,6 +27,7 @@ public final class ModMenus {
     public static final RegistryObject<MenuType<QuantumStorageMenu>> QUANTUM_STORAGE = MENUS.register("quantum_storage", () -> IForgeMenuType.create(QuantumStorageMenu::new));
 
     public static final RegistryObject<MenuType<com.ourmagic.ui.RunicAssemblyMenu>> RUNIC_ASSEMBLY=MENUS.register("runic_assembly",()->IForgeMenuType.create(com.ourmagic.ui.RunicAssemblyMenu::new));
+    public static final RegistryObject<MenuType<com.ourmagic.ui.ArcaneCrucibleMenu>> ARCANE_CRUCIBLE=MENUS.register("arcane_crucible",()->IForgeMenuType.create(com.ourmagic.ui.ArcaneCrucibleMenu::new));
     private ModMenus() {
     }
 
