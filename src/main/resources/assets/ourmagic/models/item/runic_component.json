@@ -148,5 +148,349 @@
         }
       }
     }
+  ],
+  "overrides": [
+    {
+      "predicate": {
+        "ourmagic:part": 1
+      },
+      "model": "ourmagic:item/component/blade_body"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 2
+      },
+      "model": "ourmagic:item/component/cutting_edge"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 3
+      },
+      "model": "ourmagic:item/component/runic_channel"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 4
+      },
+      "model": "ourmagic:item/component/crossguard"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 5
+      },
+      "model": "ourmagic:item/component/runic_focus"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 6
+      },
+      "model": "ourmagic:item/component/handle_core"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 7
+      },
+      "model": "ourmagic:item/component/pommel"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 8
+      },
+      "model": "ourmagic:item/component/shield_body"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 9
+      },
+      "model": "ourmagic:item/component/shield_faceplate"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 10
+      },
+      "model": "ourmagic:item/component/shield_rim"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 11
+      },
+      "model": "ourmagic:item/component/shield_boss"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 12
+      },
+      "model": "ourmagic:item/component/pickaxe_head_body"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 13
+      },
+      "model": "ourmagic:item/component/mining_tip"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 14
+      },
+      "model": "ourmagic:item/component/tool_binding"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 15
+      },
+      "model": "ourmagic:item/component/tool_shaft"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 16
+      },
+      "model": "ourmagic:item/component/helmet_shell"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 17
+      },
+      "model": "ourmagic:item/component/visor"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 18
+      },
+      "model": "ourmagic:item/component/neck_guard"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 19
+      },
+      "model": "ourmagic:item/component/chest_front_plate"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 20
+      },
+      "model": "ourmagic:item/component/chest_back_plate"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 21
+      },
+      "model": "ourmagic:item/component/pauldron"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 22
+      },
+      "model": "ourmagic:item/component/arm_plate"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 23
+      },
+      "model": "ourmagic:item/component/elbow_joint"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 24
+      },
+      "model": "ourmagic:item/component/waist_plate"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 25
+      },
+      "model": "ourmagic:item/component/thigh_plate"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 26
+      },
+      "model": "ourmagic:item/component/knee_joint"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 27
+      },
+      "model": "ourmagic:item/component/shin_plate"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 28
+      },
+      "model": "ourmagic:item/component/boot_shell"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 29
+      },
+      "model": "ourmagic:item/component/toe_cap"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 30
+      },
+      "model": "ourmagic:item/component/heel_plate"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 31
+      },
+      "model": "ourmagic:item/component/ankle_joint"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 32
+      },
+      "model": "ourmagic:item/component/armor_reinforcement"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 33
+      },
+      "model": "ourmagic:item/component/armor_fastener"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 34
+      },
+      "model": "ourmagic:item/component/axe_body"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 35
+      },
+      "model": "ourmagic:item/component/axe_edge"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 36
+      },
+      "model": "ourmagic:item/component/shovel_body"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 37
+      },
+      "model": "ourmagic:item/component/shovel_edge"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 38
+      },
+      "model": "ourmagic:item/component/hoe_body"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 39
+      },
+      "model": "ourmagic:item/component/hoe_edge"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 40
+      },
+      "model": "ourmagic:item/component/dagger_body"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 41
+      },
+      "model": "ourmagic:item/component/dagger_edge"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 42
+      },
+      "model": "ourmagic:item/component/greatsword_body"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 43
+      },
+      "model": "ourmagic:item/component/greatsword_edge"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 44
+      },
+      "model": "ourmagic:item/component/hammer_body"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 45
+      },
+      "model": "ourmagic:item/component/hammer_face"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 46
+      },
+      "model": "ourmagic:item/component/spear_body"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 47
+      },
+      "model": "ourmagic:item/component/spear_point"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 48
+      },
+      "model": "ourmagic:item/component/bow_reinforcement"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 49
+      },
+      "model": "ourmagic:item/component/bow_riser"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 50
+      },
+      "model": "ourmagic:item/component/bow_nock"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 51
+      },
+      "model": "ourmagic:item/component/arrow_nock"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 52
+      },
+      "model": "ourmagic:item/component/broadhead"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 53
+      },
+      "model": "ourmagic:item/component/bodkin"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 54
+      },
+      "model": "ourmagic:item/component/blunt"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 55
+      },
+      "model": "ourmagic:item/component/barbed"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 56
+      },
+      "model": "ourmagic:item/component/crescent"
+    },
+    {
+      "predicate": {
+        "ourmagic:part": 57
+      },
+      "model": "ourmagic:item/component/runic_arrowhead"
+    }
   ]
 }

@@ -29,6 +29,10 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            net.minecraft.client.renderer.item.ItemProperties.register(ModItems.RUNIC_COMPONENT.get(),new net.minecraft.resources.ResourceLocation("ourmagic","part"),(stack,level,entity,seed)->{
+                var part=stack.hasTag()?com.ourmagic.runic.RunicPart.read(stack.getTag().getString("Part")):null;
+                return part==null?0f:part.ordinal()+1f;
+            });
             var bow=ModItems.RUNIC_EQUIPMENT.get(com.ourmagic.runic.RunicAssembly.BOW).get();
             net.minecraft.client.renderer.item.ItemProperties.register(bow,new net.minecraft.resources.ResourceLocation("pulling"),(stack,level,entity,seed)->entity!=null&&entity.isUsingItem()&&entity.getUseItem()==stack?1f:0f);
             net.minecraft.client.renderer.item.ItemProperties.register(bow,new net.minecraft.resources.ResourceLocation("pull"),(stack,level,entity,seed)->entity!=null&&entity.isUsingItem()&&entity.getUseItem()==stack?(stack.getUseDuration()-entity.getUseItemRemainingTicks())/(float)com.ourmagic.runic.RunicRangedStats.bow(stack).drawTicks():0f);
