@@ -1,0 +1,3 @@
+# Textured construction ghosts
+
+The shared AsuraGuideOverlay draws missing blueprint cells using the actual registered block's baked model and block atlas UVs, with 48% alpha and full-bright lighting. Existing correct blocks retain green outlines; occupied invalid cells retain red outlines; required empty space has no ghost. All four stations share the renderer. No block placement, world mutation or item consumption occurs. The model uses the default block state (orientation-specific previews and block-entity special renderers are not included). Compile and in-game visual verification pending.
