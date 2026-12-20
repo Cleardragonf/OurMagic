@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "minecraft:block/deepslate_bricks",
-    "stone": "minecraft:block/deepslate_bricks",
-    "metal": "minecraft:block/copper_block",
-    "dark": "minecraft:block/polished_deepslate",
-    "rune": "minecraft:block/amethyst_block"
+    "particle": "ourmagic:block/casting_stone",
+    "stone": "ourmagic:block/casting_stone",
+    "metal": "ourmagic:block/casting_bronze",
+    "dark": "ourmagic:block/casting_dark",
+    "rune": "ourmagic:block/casting_rune"
   },
   "elements": [
     {

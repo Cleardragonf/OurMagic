@@ -35,11 +35,11 @@ public final class RunicCastingRenderer implements BlockEntityRenderer<RunicCast
             Minecraft.getInstance().getItemRenderer().renderStatic(output,ItemDisplayContext.NONE,light,overlay,poses,buffers,entity.getLevel(),0);poses.popPose();return;
         }
         if (!output.isEmpty()) {
-            if (!mold.isEmpty()) item(entity, mold, poses, buffers, light, overlay, 1.04f, 0.85f);
+            if (!mold.isEmpty()) item(entity, mold, poses, buffers, light, overlay, 1.36f, 0.85f);
             item(entity, output, poses, buffers, light, overlay, 1.18f, 0.75f);
             return;
         }
-        if (!mold.isEmpty()) item(entity, mold, poses, buffers, light, overlay, 1.08f, 0.85f);
+        if (!mold.isEmpty()) item(entity, mold, poses, buffers, light, overlay, 1.36f, 0.85f);
         MoltenMetals metal = entity.renderMetal();
         if (metal == null || capacity <= 0 || amount <= 0) return;
 
