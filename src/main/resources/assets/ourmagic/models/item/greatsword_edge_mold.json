@@ -3,8 +3,8 @@
   "textures": {
     "particle": "minecraft:block/deepslate_bricks",
     "stone": "minecraft:block/deepslate_bricks",
-    "metal": "minecraft:block/copper_block",
-    "dark": "minecraft:block/polished_deepslate",
+    "metal": "ourmagic:block/casting_bronze",
+    "dark": "ourmagic:block/casting_dark",
     "rune": "minecraft:block/amethyst_block"
   },
   "elements": [
@@ -1196,13 +1196,13 @@
   "display": {
     "gui": {
       "rotation": [
-        45,
+        65,
         0,
         0
       ],
       "translation": [
         0,
-        0,
+        2.6,
         0
       ],
       "scale": [
