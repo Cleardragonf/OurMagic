@@ -15,23 +15,41 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEnergyReceiver {
     public static final int AMBIENT = 20, ENERGY_CAPACITY = 50000;
     private final MagicEnergyStorage energy = new MagicEnergyStorage(ENERGY_CAPACITY);
-    private net.minecraft.world.item.ItemStack input=net.minecraft.world.item.ItemStack.EMPTY;
-    private int progress;
+    public static final int MAX_INPUTS=512, CATALYST_SLOT=MAX_INPUTS, MELT_TICKS=40;
+    private final net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> inputs=net.minecraft.core.NonNullList.withSize(MAX_INPUTS,net.minecraft.world.item.ItemStack.EMPTY);
+    private final int[] progress=new int[MAX_INPUTS];
     private net.minecraft.world.item.ItemStack catalyst=net.minecraft.world.item.ItemStack.EMPTY;
-    public net.minecraft.world.item.ItemStack menuItem(int slot){return slot==0?input:catalyst;}
+    public record MeltVisual(int slot,net.minecraft.world.item.ItemStack stack,int progress){}
+    private java.util.List<MeltVisual> renderInputs=java.util.List.of();
+    private net.minecraft.nbt.ListTag lastVisualInputs=new net.minecraft.nbt.ListTag();
+    public java.util.List<MeltVisual> renderInputs(){return renderInputs;}
+    public int inputLimit(){var c=menuChamber();return c==null?0:Math.min(MAX_INPUTS,c.volume());}
+    public int accessibleInputs(){int n=inputLimit();for(int i=MAX_INPUTS-1;i>=n;i--)if(!inputs.get(i).isEmpty())return i+1;return n;}
+    public net.minecraft.world.item.ItemStack menuItem(int slot){return slot==CATALYST_SLOT?catalyst:inputs.get(slot);}
     public static boolean acceptsMenuItem(int slot,net.minecraft.world.item.ItemStack stack){
-        return !stack.isEmpty()&&(slot==0?(MoltenMetals.recipe(stack.getItem())!=null||RunicRecovery.of(stack)!=null):slot==1&&RunicAlloy.forCatalyst(stack.getItem())!=null);
+        return !stack.isEmpty()&&(slot>=0&&slot<MAX_INPUTS?(MoltenMetals.recipe(stack.getItem())!=null||RunicRecovery.of(stack)!=null):slot==CATALYST_SLOT&&RunicAlloy.forCatalyst(stack.getItem())!=null);
     }
     public void setMenuItem(int slot,net.minecraft.world.item.ItemStack stack){
-        if(!(level instanceof ServerLevel)||slot<0||slot>1||!stack.isEmpty()&&!acceptsMenuItem(slot,stack))return;
-        if(slot==0){
-            if(stack.isEmpty()||!net.minecraft.world.item.ItemStack.isSameItemSameTags(input,stack))progress=0;
-            input=stack;
-        }else catalyst=stack;
+        if(!(level instanceof ServerLevel)||slot<0||slot>CATALYST_SLOT||!stack.isEmpty()&&!acceptsMenuItem(slot,stack))return;
+        if(slot==CATALYST_SLOT)catalyst=stack;
+        else{
+            if(stack.isEmpty()||!net.minecraft.world.item.ItemStack.isSameItemSameTags(inputs.get(slot),stack))progress[slot]=0;
+            inputs.set(slot,stack);
+        }
         setChanged();
     }
-    public void menuInventoryChanged(){if(input.isEmpty())progress=0;setChanged();}
-    public int meltProgress(){return progress;}
+    public void menuInventoryChanged(){for(int i=0;i<MAX_INPUTS;i++)if(inputs.get(i).isEmpty())progress[i]=0;setChanged();}
+    public int meltProgress(int slot){return progress[slot];}
+    private boolean hasActiveInput(){for(int i=0;i<inputLimit();i++)if(!inputs.get(i).isEmpty())return true;return false;}
+    private net.minecraft.nbt.ListTag visualTag(){
+        var result=new net.minecraft.nbt.ListTag();
+        // Prefer processing stacks; cap world rendering independently of inventory size.
+        for(int pass=0;pass<2;pass++)for(int i=0;i<inputLimit()&&result.size()<12;i++){
+            var stack=inputs.get(i);if(stack.isEmpty()||(progress[i]>0)!=(pass==0))continue;
+            var tag=new CompoundTag();tag.putInt("Slot",i);tag.putInt("Progress",progress[i]);tag.put("Item",stack.copyWithCount(1).save(new CompoundTag()));result.add(tag);
+        }
+        return result;
+    }
     public boolean heatingEnabled(){return enabled;}
     public int storedEnergy(MagicEnergyType type){return energy.stored(type);}
     public RunicForgePattern.Chamber menuChamber(){return validation==null?null:validation.chamber();}
@@ -53,9 +71,11 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         if (!(level instanceof ServerLevel server)) return;
         var next = validation != null && validation.complete() ? validation.chamber() : null;
         int heat=temperature/25;
+        var visuals=visualTag();
         if (!java.util.Objects.equals(next,renderChamber)
                 || !java.util.Arrays.equals(lastSyncedMolten,molten)
-                || heat!=lastSyncedHeat || heatingVisual!=lastSyncedHeating) {
+                || heat!=lastSyncedHeat || heatingVisual!=lastSyncedHeating || !visuals.equals(lastVisualInputs)) {
+            lastVisualInputs=visuals;
             lastSyncedHeat=heat;
             lastSyncedHeating=heatingVisual;
             renderChamber=next;
@@ -68,6 +88,7 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         tag.putIntArray("MoltenMetals",molten);
         tag.putInt("RenderTemperature",temperature);
         tag.putBoolean("RenderHeating",heatingVisual);
+        tag.put("RenderInputs",visualTag());
         if(renderChamber!=null) {
             tag.putLong("RenderMin",renderChamber.min().asLong());
             tag.putLong("RenderMax",renderChamber.max().asLong());
@@ -77,6 +98,9 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
     @Override public void handleUpdateTag(CompoundTag tag) {
         temperature=Math.max(AMBIENT,Math.min(3500,tag.getInt("RenderTemperature")));
         heatingVisual=tag.getBoolean("RenderHeating");
+        var shown=new java.util.ArrayList<MeltVisual>();var visual=tag.getList("RenderInputs",10);
+        for(int i=0;i<Math.min(12,visual.size());i++){var v=visual.getCompound(i);var item=net.minecraft.world.item.ItemStack.of(v.getCompound("Item"));if(!item.isEmpty())shown.add(new MeltVisual(v.getInt("Slot"),item,Math.max(0,Math.min(40,v.getInt("Progress")))));}
+        renderInputs=java.util.List.copyOf(shown);
         int[] amounts=tag.getIntArray("MoltenMetals");
         for(int i=0;i<molten.length;i++) molten[i]=i<amounts.length?Math.max(0,Math.min(512000,amounts[i])):0;
         renderChamber=tag.contains("RenderMin")&&tag.contains("RenderMax")
@@ -130,7 +154,7 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         for(var entry:recipe.inputs.entrySet())if(moltenAmount(entry.getKey())<entry.getValue())
             return "Needs "+entry.getValue()+" mB "+entry.getKey().name();
         if(totalMolten()>c.capacityMb())return "Chamber over capacity";
-        int fire=recipe.amount*2,arcane=recipe.amount/24;
+        int fire=RunicThermalBalance.processingFire(recipe.amount),arcane=recipe.amount/24;
         if(energy.extract(MagicEnergyType.FIRE,fire,true)!=fire||energy.extract(MagicEnergyType.ARCANE,arcane,true)!=arcane)
             return "Insufficient Fire or Arcane ME for alloying";
         energy.extract(MagicEnergyType.FIRE,fire,false);
@@ -138,6 +162,7 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         for(var entry:recipe.inputs.entrySet())molten[entry.getKey().ordinal()]-=entry.getValue();
         molten[recipe.output.ordinal()]+=recipe.amount;
         catalyst.shrink(1);setChanged();syncRender();
+        processBurst(c,recipe.output,32,true);
         return "Created "+recipe.amount+" mB "+recipe.output.name();
     }
     public String repair(net.minecraft.server.level.ServerPlayer player,net.minecraft.world.item.ItemStack equipment){
@@ -160,7 +185,7 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
             if(count<material.getCount())return "Repair requires "+material.getCount()+" "+material.getHoverName().getString();
         }
         int volume=metals.values().stream().mapToInt(Integer::intValue).sum();
-        int fire=volume*2,arcane=Math.max(1,(volume+23)/24);
+        int fire=RunicThermalBalance.processingFire(volume),arcane=Math.max(1,(volume+23)/24);
         if(energy.extract(MagicEnergyType.FIRE,fire,true)!=fire||energy.extract(MagicEnergyType.ARCANE,arcane,true)!=arcane)
             return "Insufficient Fire or Arcane ME for repair";
         energy.extract(MagicEnergyType.FIRE,fire,false);energy.extract(MagicEnergyType.ARCANE,arcane,false);
@@ -180,40 +205,77 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         StringBuilder b=new StringBuilder("Molten storage: "+totalMolten()+" mB");
         for(MoltenMetals m:MoltenMetals.values()) if(molten[m.ordinal()]>0)
             b.append(" | ").append(m.name()).append(": ").append(molten[m.ordinal()]).append(" mB");
-        return b.append(" | Input: ").append(input.isEmpty()?"empty":input.getCount()+" "+input.getHoverName().getString()).append(" | Melt progress: ").append(progress).append("/40").toString();
+        int occupied=0;for(var item:inputs)if(!item.isEmpty())occupied++;
+        return b.append(" | Inputs: ").append(occupied).append("/").append(inputLimit()).toString();
     }
     public int insert(net.minecraft.world.item.ItemStack stack) {
-        if(!(level instanceof ServerLevel server)||(MoltenMetals.recipe(stack.getItem())==null&&RunicRecovery.of(stack)==null)
-            ||!RunicForgePattern.validate(server,worldPosition).complete()) return 0;
-        if(!input.isEmpty()&&!net.minecraft.world.item.ItemStack.isSameItemSameTags(input,stack)) return 0;
-        int count=Math.min(stack.getCount(),stack.getMaxStackSize()-input.getCount());
-        if(count<=0) return 0;
-        if(input.isEmpty()) { input=stack.copy(); input.setCount(count); } else input.grow(count);
-        setChanged(); return count;
+        if(!(level instanceof ServerLevel)||!acceptsMenuItem(0,stack)||validatedChamber()==null)return 0;
+        int remaining=stack.getCount();
+        for(int pass=0;pass<2;pass++)for(int i=0;i<inputLimit()&&remaining>0;i++){
+            var old=inputs.get(i);
+            if(pass==0?(old.isEmpty()||!net.minecraft.world.item.ItemStack.isSameItemSameTags(old,stack)):!old.isEmpty())continue;
+            int count=Math.min(remaining,stack.getMaxStackSize()-old.getCount());if(count<=0)continue;
+            if(old.isEmpty())setMenuItem(i,stack.copyWithCount(count));else old.grow(count);
+            remaining-=count;
+        }
+        if(remaining!=stack.getCount())setChanged();return stack.getCount()-remaining;
     }
-    public net.minecraft.world.item.ItemStack removeInput() {
-        var result=input; input=net.minecraft.world.item.ItemStack.EMPTY; progress=0; setChanged(); return result;
+    public net.minecraft.world.item.ItemStack removeInput(){
+        for(int i=MAX_INPUTS-1;i>=0;i--)if(!inputs.get(i).isEmpty()){
+            var result=inputs.get(i);setMenuItem(i,net.minecraft.world.item.ItemStack.EMPTY);return result;
+        }
+        return net.minecraft.world.item.ItemStack.EMPTY;
     }
-    private void melt(RunicForgePattern.Chamber c) {
-        if(input.isEmpty()) return;
-        var recovery=RunicRecovery.of(input);
-        if(recovery!=null){
-            if(temperature<recovery.temperature()||totalMolten()+recovery.volume()>c.capacityMb())return;
-            progress+=5;
-            if(progress>=40){
-                recovery.metals().forEach((metal,amount)->molten[metal.ordinal()]+=amount);
-                for(var fabric:recovery.fabrics())net.minecraft.world.Containers.dropItemStack(level,worldPosition.getX()+.5,worldPosition.getY()+1,worldPosition.getZ()+.5,fabric.copy());
-                input.shrink(1);progress=0;
+    public void dropAllInputs(){
+        if(!(level instanceof ServerLevel))return;
+        for(int i=0;i<MAX_INPUTS;i++)if(!inputs.get(i).isEmpty()){
+            var item=inputs.get(i);setMenuItem(i,net.minecraft.world.item.ItemStack.EMPTY);
+            net.minecraft.world.Containers.dropItemStack(level,worldPosition.getX(),worldPosition.getY(),worldPosition.getZ(),item);
+        }
+    }
+    private int eligibleInputs(RunicForgePattern.Chamber c){
+        int free=c.capacityMb()-totalMolten(),count=0;
+        for(int i=0;i<inputLimit();i++){
+            var item=inputs.get(i);if(item.isEmpty())continue;
+            var recovery=RunicRecovery.of(item);var recipe=MoltenMetals.recipe(item.getItem());
+            if(recovery!=null?temperature>=recovery.temperature()&&recovery.volume()<=free:recipe!=null&&temperature>=recipe.metal().meltingPoint&&recipe.amount()<=free)count++;
+        }
+        return count;
+    }
+    private void melt(RunicForgePattern.Chamber c){
+        int bursts=0;
+        for(int i=0;i<inputLimit();i++){
+            var input=inputs.get(i);if(input.isEmpty()){progress[i]=0;continue;}
+            var recovery=RunicRecovery.of(input);
+            if(recovery!=null){
+                if(temperature<recovery.temperature()||totalMolten()+recovery.volume()>c.capacityMb())continue;
+                progress[i]+=5;
+                if(progress[i]>=MELT_TICKS){
+                    recovery.metals().forEach((metal,amount)->molten[metal.ordinal()]+=amount);
+                    for(var fabric:recovery.fabrics())net.minecraft.world.Containers.dropItemStack(level,worldPosition.getX()+.5,worldPosition.getY()+1,worldPosition.getZ()+.5,fabric.copy());
+                    input.shrink(1);progress[i]=0;
+                    if(bursts++<3)processBurst(c,null,8,false);
+                }
+                setChanged();continue;
             }
-            setChanged();return;
+            var recipe=MoltenMetals.recipe(input.getItem());
+            if(recipe==null||temperature<recipe.metal().meltingPoint||totalMolten()+recipe.amount()>c.capacityMb())continue;
+            progress[i]+=5;
+            if(progress[i]>=MELT_TICKS){
+                molten[recipe.metal().ordinal()]+=recipe.amount();input.shrink(1);progress[i]=0;
+                if(bursts++<3)processBurst(c,recipe.metal(),8,false);
+            }
+            setChanged();
         }
-        var recipe=MoltenMetals.recipe(input.getItem());
-        if(recipe==null||temperature<recipe.metal().meltingPoint||totalMolten()+recipe.amount()>c.capacityMb()) return;
-        progress+=5;
-        if(progress>=40) {
-            molten[recipe.metal().ordinal()]+=recipe.amount(); input.shrink(1); progress=0;
-        }
-        setChanged();
+    }
+    private void processBurst(RunicForgePattern.Chamber c,MoltenMetals metal,int count,boolean alloy){
+        if(!(level instanceof ServerLevel server))return;
+        double x=(c.min().getX()+c.max().getX()+1)/2.0,z=(c.min().getZ()+c.max().getZ()+1)/2.0;
+        double y=c.min().getY()+Math.min(c.height()-.1,totalMolten()/(1000.0*c.width()*c.depth())+.25);
+        int tint=metal==null?0xffb674:metal.tint;
+        var dust=new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(((tint>>16)&255)/255f,((tint>>8)&255)/255f,(tint&255)/255f),1.1f);
+        server.sendParticles(dust,x,y,z,count,c.width()*.18,.2,c.depth()*.18,.02);
+        if(alloy){server.sendParticles(ParticleTypes.ENCHANT,x,y,z,24,.5,.35,.5,.1);server.playSound(null,worldPosition,net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,net.minecraft.sounds.SoundSource.BLOCKS,.8f,.85f);}
     }
     public int temperature() { return temperature; }
     public void tickServer() {
@@ -228,14 +290,14 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         if(!validation.complete()) enabled=false;
         if(enabled) {
             var c=validation.chamber();
-            int ceiling=Math.min(3500,800+200*c.heaters()+150*c.stabilizers());
+            int ceiling=maxTemperature();
             int arcaneCost=1+c.stabilizers()/4;
-            int fireCost=40+2*c.volume()+20*c.heaters();
+            int fireCost=RunicThermalBalance.firePerCycle(c,temperature>=ceiling&&!hasActiveInput(),eligibleInputs(c));
             if(energy.extract(MagicEnergyType.ARCANE,arcaneCost,true)==arcaneCost
                     && energy.extract(MagicEnergyType.FIRE,fireCost,true)==fireCost) {
                 energy.extract(MagicEnergyType.ARCANE,arcaneCost,false);
                 energy.extract(MagicEnergyType.FIRE,fireCost,false);
-                temperature=Math.min(ceiling,temperature+Math.min(40,4*c.heaters()));
+                temperature=Math.min(ceiling,temperature+RunicThermalBalance.heatGain(c));
                 heated=true;
                 melt(c);
                 setChanged();
@@ -251,7 +313,7 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
             }
         }
         heatingVisual=heated;
-        if(!heated) temperature=Math.max(AMBIENT,temperature-6);
+        if(!heated) temperature=Math.max(AMBIENT,temperature-RunicThermalBalance.HEAT_LOSS);
         if(old!=temperature||wasEnabled!=enabled) setChanged();
         syncRender();
     }
@@ -285,9 +347,15 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         temperature=Math.max(AMBIENT,Math.min(3500,tag.getInt("Temperature")));
         enabled=tag.getBoolean("HeatingEnabled");
         validation=null;
-        input=net.minecraft.world.item.ItemStack.of(tag.getCompound("MeltInput"));
+        for(int i=0;i<MAX_INPUTS;i++){inputs.set(i,net.minecraft.world.item.ItemStack.EMPTY);progress[i]=0;}
+        if(tag.contains("MeltInputs",9)){
+            var list=tag.getList("MeltInputs",10);
+            for(int j=0;j<list.size();j++){var entry=list.getCompound(j);int slot=entry.getInt("Slot");
+                if(slot>=0&&slot<MAX_INPUTS){inputs.set(slot,net.minecraft.world.item.ItemStack.of(entry.getCompound("Item")));progress[slot]=Math.max(0,Math.min(35,entry.getInt("Progress")));}}
+        }else{
+            inputs.set(0,net.minecraft.world.item.ItemStack.of(tag.getCompound("MeltInput")));progress[0]=Math.max(0,Math.min(35,tag.getInt("MeltProgress")));
+        }
         catalyst=net.minecraft.world.item.ItemStack.of(tag.getCompound("AlloyCatalyst"));
-        progress=Math.max(0,Math.min(35,tag.getInt("MeltProgress")));
         int[] saved=tag.getIntArray("MoltenMetals");
         for(int i=0;i<molten.length;i++) molten[i]=i<saved.length?Math.max(0,Math.min(512000,saved[i])):0;
     }
@@ -298,9 +366,12 @@ public final class ArcaneCrucibleEntity extends BlockEntity implements MagicEner
         tag.put("ArcaneEnergy",stored);
         tag.putInt("Temperature",temperature);
         tag.putBoolean("HeatingEnabled",enabled);
-        tag.put("MeltInput",input.save(new CompoundTag()));
+        var list=new net.minecraft.nbt.ListTag();
+        for(int i=0;i<MAX_INPUTS;i++)if(!inputs.get(i).isEmpty()){
+            var entry=new CompoundTag();entry.putInt("Slot",i);entry.put("Item",inputs.get(i).save(new CompoundTag()));entry.putInt("Progress",progress[i]);list.add(entry);
+        }
+        tag.put("MeltInputs",list);
         tag.put("AlloyCatalyst",catalyst.save(new CompoundTag()));
-        tag.putInt("MeltProgress",progress);
         tag.putIntArray("MoltenMetals",molten);
     }
 }

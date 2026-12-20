@@ -22,7 +22,7 @@ public final class ArcaneCrucibleRenderer implements BlockEntityRenderer<ArcaneC
     @Override public int getViewDistance() { return 96; }
     @Override public void render(ArcaneCrucibleEntity e,float partial,PoseStack poses,MultiBufferSource buffers,int light,int overlay) {
         var c=e.renderChamber();
-        if(c==null||e.totalMolten()==0) return;
+        if(c==null) return;
         var origin=e.getBlockPos();
         float x=c.min().getX()-origin.getX(), z=c.min().getZ()-origin.getZ();
         float bottom=c.min().getY()-origin.getY()+0.002f;
@@ -64,6 +64,26 @@ public final class ArcaneCrucibleRenderer implements BlockEntityRenderer<ArcaneC
                 }
             }
             y=top;
+        }
+        renderInputs(e,c,partial,poses,buffers,light,overlay,x,z,bottom,y,time);
+    }
+    private static void renderInputs(ArcaneCrucibleEntity e,com.ourmagic.runic.RunicForgePattern.Chamber c,float partial,PoseStack poses,MultiBufferSource buffers,int light,int overlay,float x,float z,float bottom,float surface,float time){
+        var items=e.renderInputs();if(items.isEmpty())return;
+        int count=items.size();
+        for(int i=0;i<count;i++){
+            var item=items.get(i);float progress=item.progress()/40f;
+            double angle=i*2.399963229728653;
+            float radius=count==1?0:Math.min(c.width(),c.depth())*.30f*(float)Math.sqrt((i+.5)/count);
+            float px=x+c.width()/2f+(float)Math.cos(angle)*radius,pz=z+c.depth()/2f+(float)Math.sin(angle)*radius;
+            float py=Math.min(bottom+c.height()+.1f,Math.max(bottom+.25f,surface+.28f))+.18f*(1-progress)+.045f*(float)Math.sin(time*.12+i);
+            float scale=.48f*(1-.72f*progress);
+            poses.pushPose();poses.translate(px,py,pz);
+            poses.mulPose(com.mojang.math.Axis.YP.rotationDegrees(time*3+i*37));
+            poses.mulPose(com.mojang.math.Axis.XP.rotationDegrees(15+progress*55));
+            poses.scale(scale,scale,scale);
+            Minecraft.getInstance().getItemRenderer().renderStatic(item.stack(),net.minecraft.world.item.ItemDisplayContext.GROUND,
+                e.renderHeating()?LightTexture.FULL_BRIGHT:light,overlay,poses,buffers,e.getLevel(),item.slot());
+            poses.popPose();
         }
     }
     private static float wave(float px,float pz,float top,float bottom,float max,float time,float heat,float x,float z,int width,int depth){
