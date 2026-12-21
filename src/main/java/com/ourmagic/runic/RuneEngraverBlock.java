@@ -26,6 +26,15 @@ public final class RuneEngraverBlock extends net.minecraft.world.level.block.Bas
             InteractionHand hand,BlockHitResult hit) {
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
         if(AsuraConstructionGuide.handle(level,pos,player,hand,AsuraConstructionGuide.Kind.ENGRAVER))return InteractionResult.sidedSuccess(level.isClientSide);
+        if(player.getMainHandItem().isEmpty()&&!player.isShiftKeyDown()&&!player.getOffhandItem().is(com.ourmagic.registry.ModItems.GRIMOIRE.get())){
+            if(player instanceof net.minecraft.server.level.ServerPlayer server)
+                net.minecraftforge.network.NetworkHooks.openScreen(server,new net.minecraft.world.SimpleMenuProvider(
+                    (id,inv,p)->new com.ourmagic.ui.RuneEngraverMenu(id,inv,pos),Component.literal("Rune Engraver")),pos);
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return operate(state,level,pos,player,hand,hit,player.isShiftKeyDown());
+    }
+    public InteractionResult operate(BlockState state,Level level,BlockPos pos,Player player,InteractionHand hand,BlockHitResult hit,boolean sneak){
         if(level.getBlockEntity(pos) instanceof RuneEngraverEntity engraver&&engraver.occupied()){
             if(!level.isClientSide){
                 if(engraver.active())player.displayClientMessage(Component.literal("Engraving underway"),true);
@@ -34,7 +43,7 @@ public final class RuneEngraverBlock extends net.minecraft.world.level.block.Bas
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if(level.isClientSide && player.getMainHandItem().isEmpty() && !player.isShiftKeyDown()
+        if(level.isClientSide && player.getMainHandItem().isEmpty() && !sneak
             &&player.getOffhandItem().is(com.ourmagic.registry.ModItems.GRIMOIRE.get())){
             net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
                 ()->()->com.ourmagic.client.AsuranWritingScreen.open(pos,player.getOffhandItem()));
@@ -65,7 +74,7 @@ public final class RuneEngraverBlock extends net.minecraft.world.level.block.Bas
                     return InteractionResult.CONSUME;
                 }
                 // Sneak with a research sample studies Asuran; ordinary click still studies symbols.
-                if(player.isShiftKeyDown()&&!held.isEmpty()){
+                if(sneak&&!held.isEmpty()){
                     for(var word:AsuranLanguage.Word.values())if(held.is(word.sample)){
                         if(tier<word.tier()){player.displayClientMessage(Component.literal("Asuran study requires library tier "+word.tier()),false);return InteractionResult.CONSUME;}
                         if(AsuranLanguage.study(book,word)){held.shrink(1);player.getInventory().setChanged();}
@@ -73,8 +82,8 @@ public final class RuneEngraverBlock extends net.minecraft.world.level.block.Bas
                         return InteractionResult.CONSUME;
                     }
                 }
-                if(held.isEmpty()&&!player.isShiftKeyDown())return InteractionResult.CONSUME;
-                if(RunicInscriptions.kind(held)!=null&&!player.isShiftKeyDown()){
+                if(held.isEmpty()&&!sneak)return InteractionResult.CONSUME;
+                if(RunicInscriptions.kind(held)!=null&&!sneak){
                     int batch=RunicInscriptions.kind(held)==RunicAssembly.ARROW?held.getCount():1;
                     var recipe=AsuranSpellRecipe.parse(book.getOrCreateTag().getString("SelectedAsuranRecipe")).orElse(null);
                     if(recipe!=null){
@@ -124,7 +133,7 @@ public final class RuneEngraverBlock extends net.minecraft.world.level.block.Bas
                         player.displayClientMessage(Component.literal(message),false);return InteractionResult.CONSUME;
                     }
                 }
-                if(player.isShiftKeyDown()&&held.isEmpty()){
+                if(sneak&&held.isEmpty()){
                     var known=java.util.Arrays.stream(RunicRune.values()).filter(r->com.ourmagic.magic.GrimoireKnowledge.stage(book,RunicInscriptions.knowledgeKey(r))>=3).toList();
                     if(known.isEmpty())player.displayClientMessage(Component.literal("No discovered runes"),false);
                     else {
@@ -145,7 +154,7 @@ public final class RuneEngraverBlock extends net.minecraft.world.level.block.Bas
                     }else player.displayClientMessage(Component.literal("Rune already discovered: "+rune.id),false);
                     return InteractionResult.CONSUME;
                 }
-                if(RunicInscriptions.kind(held)!=null&&player.isShiftKeyDown()){
+                if(RunicInscriptions.kind(held)!=null&&sneak){
                     var rune=RunicRune.byId(book.getOrCreateTag().getString("SelectedRunicRune"));
                     if(rune==null){player.displayClientMessage(Component.literal("Select a discovered rune with empty main hand"),false);return InteractionResult.CONSUME;}
                     int batch=RunicInscriptions.kind(held)==RunicAssembly.ARROW?held.getCount():1;

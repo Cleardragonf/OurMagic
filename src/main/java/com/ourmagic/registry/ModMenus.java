@@ -28,6 +28,7 @@ public final class ModMenus {
 
     public static final RegistryObject<MenuType<com.ourmagic.ui.RunicAssemblyMenu>> RUNIC_ASSEMBLY=MENUS.register("runic_assembly",()->IForgeMenuType.create(com.ourmagic.ui.RunicAssemblyMenu::new));
     public static final RegistryObject<MenuType<com.ourmagic.ui.ArcaneCrucibleMenu>> ARCANE_CRUCIBLE=MENUS.register("arcane_crucible",()->IForgeMenuType.create(com.ourmagic.ui.ArcaneCrucibleMenu::new));
+    public static final RegistryObject<MenuType<com.ourmagic.ui.RuneEngraverMenu>> RUNE_ENGRAVER=MENUS.register("rune_engraver",()->IForgeMenuType.create(com.ourmagic.ui.RuneEngraverMenu::new));
     private ModMenus() {
     }
 

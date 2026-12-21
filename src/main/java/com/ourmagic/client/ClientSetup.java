@@ -45,6 +45,7 @@ public final class ClientSetup {
                         return switch(piece.part()){case BROADHEAD->1;case BODKIN->2;case BLUNT->3;case BARBED->4;case CRESCENT->5;case RUNIC_ARROWHEAD->6;default->0;};
                     return 0;
                 });
+            MenuScreens.register(ModMenus.RUNE_ENGRAVER.get(), RuneEngraverScreen::new);
             MenuScreens.register(ModMenus.RUNIC_ASSEMBLY.get(), RunicAssemblyScreen::new);
             MenuScreens.register(ModMenus.ARCANE_CRUCIBLE.get(), ArcaneCrucibleScreen::new);
             MenuScreens.register(ModMenus.WAND.get(), WandScreen::new);
