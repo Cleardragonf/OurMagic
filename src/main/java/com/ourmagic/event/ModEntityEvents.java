@@ -18,6 +18,7 @@ public final class ModEntityEvents {
 
     @SubscribeEvent
     public static void entityAttributes(EntityAttributeCreationEvent event) {
+        event.put(ModEntities.RUNIC_SENTINEL.get(), com.ourmagic.entity.RunicSentinelEntity.createAttributes().build());
         event.put(ModEntities.WARLOCK.get(), WarlockEntity.createAttributes().build());
     }
 
