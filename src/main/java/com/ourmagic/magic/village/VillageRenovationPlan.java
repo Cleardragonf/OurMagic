@@ -96,8 +96,9 @@ public final class VillageRenovationPlan {
         for(Change change:changes) {
             BlockPos p=origin.offset(change.offset());
             if(!level.hasChunkAt(p)||level.isOutsideBuildHeight(p)||!level.getWorldBorder().isWithinBounds(p)
-                    ||level.getBlockEntity(p)!=null)return false;
+                     )return false;
             var actual=level.getBlockState(p);
+            if(level.getBlockEntity(p)!=null&&!(actual.getBlock() instanceof net.minecraft.world.level.block.BedBlock))return false;
             // Occupants are relocated after preparation; furniture is separately verified and removed.
             if(!sameState(actual,change.expected())&&!(change.expected().isAir()
                     &&actual.getBlock() instanceof net.minecraft.world.level.block.BedBlock))return false;
