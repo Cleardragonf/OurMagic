@@ -8,12 +8,15 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.saveddata.SavedData;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.List;
 
 /** Dimension-local settlement identity and resource ledger. All mutations on the server thread. */
 public final class VillageDevelopmentData extends SavedData {
     private static final String ID = "ourmagic_village_development";
     public enum Resource { WOOD, STONE, FOOD }
     public enum Work { BUILD, HARVEST_WOOD, MINE_STONE, REQUEST_SUPPLIES, IDLE }
+    // Village-only construction cost; does not alter vanilla recipes.
+    public static final int BED_WOOD_COST = 3;
     private static final int MAX_STOCK = 100000;
     private final Map<Long, Settlement> settlements = new LinkedHashMap<>();
     private static final class Settlement {
@@ -38,9 +41,15 @@ public final class VillageDevelopmentData extends SavedData {
         s.observedAt = gameTime;
         setDirty();
     }
+    public List<Long> settlementKeys() { return List.copyOf(settlements.keySet()); }
+    public int population(ChunkPos start) { return require(start).population; }
+    public long observedAt(ChunkPos start) { return require(start).observedAt; }
+    public int bedWoodDemand(ChunkPos start) {
+        return Math.min(64, housingShortage(start)) * BED_WOOD_COST;
+    }
     public int housingShortage(ChunkPos start) {
         Settlement s = require(start);
-        return Math.max(0, s.population - s.beds + 2);
+        return s.observedAt < 0 || s.population == 0 ? 0 : (int)Math.max(0L, (long)s.population - s.beds + 2);
     }
     public int stock(ChunkPos start, Resource resource) {
         return require(start).stock[resource.ordinal()];
