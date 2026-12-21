@@ -113,6 +113,7 @@ public final class ModItems {
     public static final RegistryObject<Item> BAKING_OVEN = ITEMS.register("baking_oven", () -> new BlockItem(ModBlocks.BAKING_OVEN.get(), new Item.Properties()));
     public static final RegistryObject<Item> SMOKEHOUSE = ITEMS.register("smokehouse", () -> new BlockItem(ModBlocks.SMOKEHOUSE.get(), new Item.Properties()));
     public static final RegistryObject<Item> CULINARY_SALT = ITEMS.register("culinary_salt", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SALT_DEPOSIT = ITEMS.register("salt_deposit", () -> new BlockItem(ModBlocks.SALT_DEPOSIT.get(), new Item.Properties()));
     public static final RegistryObject<Item> CURED_BEEF = ITEMS.register("cured_beef", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationMod(0.9F).build())));
     public static final RegistryObject<Item> SALTED_BEEF = ITEMS.register("salted_beef", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> CURED_PORK = ITEMS.register("cured_pork", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationMod(0.9F).build())));
