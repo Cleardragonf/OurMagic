@@ -116,6 +116,7 @@ public final class ModItems {
     public static final RegistryObject<Item> SALTWATER_BUCKET = ITEMS.register("saltwater_bucket", () -> new Item(new Item.Properties().stacksTo(1).craftRemainder(net.minecraft.world.item.Items.BUCKET)));
     public static final RegistryObject<Item> SALT_DEPOSIT = ITEMS.register("salt_deposit", () -> new BlockItem(ModBlocks.SALT_DEPOSIT.get(), new Item.Properties()));
     public static final RegistryObject<Item> SALT_BASIN = ITEMS.register("salt_basin", () -> new BlockItem(ModBlocks.SALT_BASIN.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PREPARATION_COUNTER = ITEMS.register("preparation_counter", () -> new BlockItem(ModBlocks.PREPARATION_COUNTER.get(), new Item.Properties()));
     public static final RegistryObject<Item> CURED_BEEF = ITEMS.register("cured_beef", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationMod(0.9F).build())));
     public static final RegistryObject<Item> SALTED_BEEF = ITEMS.register("salted_beef", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> CURED_PORK = ITEMS.register("cured_pork", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationMod(0.9F).build())));
