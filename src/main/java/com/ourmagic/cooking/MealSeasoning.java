@@ -1,0 +1,37 @@
+package com.ourmagic.cooking;
+
+import com.ourmagic.registry.ModItems;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
+
+public enum MealSeasoning {
+    BASIL, ROSEMARY, MINT, GARLIC, GINGER, CHILI;
+    public static final String KEY="OurMagicSeasoning";
+    public static MealSeasoning fromIngredient(ItemStack s){
+        if(s.is(ModItems.DRIED_BASIL.get()))return BASIL;
+        if(s.is(ModItems.DRIED_ROSEMARY.get()))return ROSEMARY;
+        if(s.is(ModItems.DRIED_MINT.get()))return MINT;
+        if(s.is(ModItems.DRIED_GARLIC.get()))return GARLIC;
+        if(s.is(ModItems.DRIED_GINGER.get()))return GINGER;
+        if(s.is(ModItems.DRIED_CHILI_PEPPER.get()))return CHILI;
+        return null;
+    }
+    public static MealSeasoning read(ItemStack s){
+        if(!s.hasTag())return null;
+        try{return valueOf(s.getTag().getString(KEY));}catch(IllegalArgumentException e){return null;}
+    }
+    public void write(ItemStack s){s.getOrCreateTag().putString(KEY,name());}
+    public void apply(Player p){
+        switch(this){
+            case BASIL -> {} 
+            case ROSEMARY -> p.addEffect(new MobEffectInstance(MobEffects.SATURATION,40,0));
+            case MINT -> p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,600,0));
+            case GARLIC -> p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,300,0));
+            case GINGER -> p.addEffect(new MobEffectInstance(MobEffects.REGENERATION,100,0));
+            case CHILI -> p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST,300,0));
+        }
+        if(this==BASIL)p.getFoodData().setSaturation(Math.min(p.getFoodData().getFoodLevel(),p.getFoodData().getSaturationLevel()+2F));
+    }
+}
