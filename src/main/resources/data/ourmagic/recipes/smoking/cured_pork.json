@@ -1,0 +1,11 @@
+{
+  "type": "ourmagic:smokehouse",
+  "ingredient": {
+    "item": "ourmagic:salted_porkchop"
+  },
+  "count": 1,
+  "ticks": 800,
+  "result": {
+    "item": "ourmagic:cured_pork"
+  }
+}
