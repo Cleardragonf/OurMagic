@@ -26,14 +26,16 @@ public enum MealSeasoning {
         try{return valueOf(s.getTag().getString(KEY));}catch(IllegalArgumentException e){return null;}
     }
     public void write(ItemStack s){s.getOrCreateTag().putString(KEY,name());}
-    public void apply(Player p){
+    public void apply(Player p){apply(p,CulinaryMastery.Quality.NORMAL);}
+    public void apply(Player p,CulinaryMastery.Quality quality){
+        if(quality==CulinaryMastery.Quality.RUINED)return;
         switch(this){
             case BASIL -> {} 
             case ROSEMARY -> p.addEffect(new MobEffectInstance(MobEffects.SATURATION,2,0));
-            case MINT -> p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,600,0));
-            case GARLIC -> p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,300,0));
-            case GINGER -> p.addEffect(new MobEffectInstance(MobEffects.REGENERATION,100,0));
-            case CHILI -> p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST,300,0));
+            case MINT -> p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,CulinaryMastery.effectDuration(600,quality),0));
+            case GARLIC -> p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,CulinaryMastery.effectDuration(300,quality),0));
+            case GINGER -> p.addEffect(new MobEffectInstance(MobEffects.REGENERATION,CulinaryMastery.effectDuration(100,quality),0));
+            case CHILI -> p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST,CulinaryMastery.effectDuration(300,quality),0));
         }
         if(this==BASIL)p.getFoodData().setSaturation(Math.min(p.getFoodData().getFoodLevel(),p.getFoodData().getSaturationLevel()+2F));
     }
