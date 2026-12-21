@@ -111,5 +111,20 @@
   "item.ourmagic.seared_steak": "Seared Steak",
   "item.ourmagic.fried_fish": "Fried Fish",
   "item.ourmagic.grilled_carrot": "Grilled Carrot",
-  "item.ourmagic.fried_mushroom": "Fried Mushroom"
+  "item.ourmagic.fried_mushroom": "Fried Mushroom",
+  "item.ourmagic.cookbook": "Culinary Compendium",
+  "screen.ourmagic.cookbook": "Culinary Compendium",
+  "screen.ourmagic.cookbook.search": "Search recipes",
+  "screen.ourmagic.cookbook.empty": "No matching recipes",
+  "screen.ourmagic.cookbook.station": "Station: %s",
+  "screen.ourmagic.cookbook.time": "Cooking: %s s",
+  "screen.ourmagic.cookbook.yield": "Yield: %s",
+  "screen.ourmagic.cookbook.hunger": "Hunger: %s",
+  "screen.ourmagic.cookbook.ingredients": "Ingredients (hover for details)",
+  "screen.ourmagic.cookbook.preparation": "Preparation",
+  "screen.ourmagic.cookbook.boiling": "Boiling",
+  "screen.ourmagic.cookbook.frying": "Frying",
+  "screen.ourmagic.cookbook.meals": "Meals",
+  "screen.ourmagic.cookbook.bowl": "Serve with an empty bowl",
+  "screen.ourmagic.cookbook.knife": "Requires a kitchen knife"
 }

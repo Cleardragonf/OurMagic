@@ -127,6 +127,7 @@ public final class ModItems {
     public static final RegistryObject<Item> FRIED_FISH = ITEMS.register("fried_fish", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(0.6F).build())));
     public static final RegistryObject<Item> GRILLED_CARROT = ITEMS.register("grilled_carrot", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationMod(0.6F).build())));
     public static final RegistryObject<Item> FRIED_MUSHROOM = ITEMS.register("fried_mushroom", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(3).saturationMod(0.6F).build())));
+    public static final RegistryObject<Item> COOKBOOK = ITEMS.register("cookbook", () -> new com.ourmagic.item.CookbookItem(new Item.Properties().stacksTo(1)));
     private ModItems() {
     }
 

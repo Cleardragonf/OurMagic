@@ -89,6 +89,7 @@ public final class ModCreativeTabs {
             .title(Component.translatable("itemGroup.ourmagic.cooking"))
             .icon(() -> new ItemStack(ModItems.HEARTY_SANDWICH.get()))
             .displayItems((parameters, output) -> {
+                output.accept(ModItems.COOKBOOK.get());
                 output.accept(ModItems.STOVE.get());
                 output.accept(ModItems.SKILLET.get());
                 output.accept(ModItems.FRIED_EGG.get());
