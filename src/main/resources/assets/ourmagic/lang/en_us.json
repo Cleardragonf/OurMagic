@@ -320,5 +320,13 @@
   "item.ourmagic.smoked_salmon": "Smoked Salmon",
   "item.ourmagic.smoked_cod": "Smoked Cod",
   "item.ourmagic.smoked_chicken": "Smoked Chicken",
-  "item.ourmagic.beef_jerky": "Beef Jerky"
+  "item.ourmagic.beef_jerky": "Beef Jerky",
+  "item.ourmagic.garlic_smoked_beef": "Garlic-Smoked Beef",
+  "item.ourmagic.prepared_garlic_smoked_beef": "Prepared Garlic-Smoked Beef",
+  "item.ourmagic.rosemary_smoked_pork": "Rosemary-Smoked Pork",
+  "item.ourmagic.prepared_rosemary_smoked_pork": "Prepared Rosemary-Smoked Pork",
+  "item.ourmagic.herb_smoked_chicken": "Herb-Smoked Chicken",
+  "item.ourmagic.prepared_herb_smoked_chicken": "Prepared Herb-Smoked Chicken",
+  "item.ourmagic.ginger_smoked_salmon": "Ginger-Smoked Salmon",
+  "item.ourmagic.prepared_ginger_smoked_salmon": "Prepared Ginger-Smoked Salmon"
 }
