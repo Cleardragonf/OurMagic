@@ -104,6 +104,7 @@ final class VillageRenovationNavigation {
         }
         if(matching&&now-a.lastMotion<100)return Result.MOVING;
         if(now<a.nextAttempt||s.spent>=PATHS_PER_LEVEL_TICK)return Result.WAITING;
+        if(matching&&now-a.lastMotion>=100) {a.failures++;if(a.firstFailure<0)a.firstFailure=now;}
         if(matching||ownsWalk(v,a.goal)) {
             if(ownsWalk(v,a.goal)) {
                 v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
