@@ -30,6 +30,10 @@ public final class ModEntities {
             () -> EntityType.Builder.of(com.ourmagic.entity.ArcaneRangerEntity::new, MobCategory.CREATURE)
                     .sized(0.6F, 1.95F).clientTrackingRange(8).build(OurMagic.MOD_ID + ":arcane_ranger"));
 
+    public static final RegistryObject<EntityType<com.ourmagic.entity.RunicGolemEntity>> RUNIC_GOLEM = ENTITIES.register("runic_golem",
+            () -> EntityType.Builder.of(com.ourmagic.entity.RunicGolemEntity::new, MobCategory.CREATURE)
+                    .sized(1.4F, 2.7F).clientTrackingRange(8).build(OurMagic.MOD_ID + ":runic_golem"));
+
     private ModEntities() {
     }
 
