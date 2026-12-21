@@ -109,7 +109,7 @@ public final class RunicAssemblyEntity extends BlockEntity {
                 kind=RunicAssembly.values()[(kind.ordinal()+1)%RunicAssembly.values().length];syncVisuals();return "Blueprint: "+kind.id;
             }
             if(assembleFor(player))return "Fusing "+kind.id;
-            return "Blueprint "+kind.id+" | Missing: "+kind.slots.stream().filter(s->!parts.containsKey(s.name())).map(RunicAssembly.Slot::name).toList();
+            return "Blueprint "+kind.id+" | Missing: "+kind.slots.stream().filter(s->!s.optional()&&!parts.containsKey(s.name())).map(RunicAssembly.Slot::name).toList();
         }
         for(var slot:kind.slots)if(!parts.containsKey(slot.name())&&slot.accepts(held)){
             int count=kind==RunicAssembly.ARROW?held.getCount():1;
