@@ -29,7 +29,7 @@ public final class VillageStructureConstruction {
         if(!tag.contains(VillageWorkerOrders.SETTLEMENT))return;
         var start=new ChunkPos(tag.getLong(VillageWorkerOrders.SETTLEMENT));
         var data=VillageDevelopmentData.get(level);
-        if(!data.contains(start))return;
+        if(!data.contains(start)||data.renovation(start)!=null)return;
         var active=data.activeBuild(start);
         if(active==null) {
             var queue=data.projects(start);
@@ -47,7 +47,8 @@ public final class VillageStructureConstruction {
         BlockPos origin=BlockPos.of(active.origin());
         var step=VillageConstructionTemplates.steps(active.type()).get(active.step());
         BlockPos p=origin.offset(step.offset());
-        if(!level.hasChunkAt(p) || !level.getWorldBorder().isWithinBounds(p) || level.isOutsideBuildHeight(p))return;
+        if(VillageRenovationRecovery.inActiveSite(VillageDevelopmentData.get(level),p)
+                    || !level.hasChunkAt(p) || !level.getWorldBorder().isWithinBounds(p) || level.isOutsideBuildHeight(p))return;
         if(v.distanceToSqr(p.getX()+.5,p.getY()+.5,p.getZ()+.5)>36) {
             // Approach the exterior at floor level, not an inaccessible roof block.
             v.getNavigation().moveTo(origin.getX()+2.5,origin.getY()+1,origin.getZ()-1.5,.6);return;
