@@ -42,6 +42,7 @@ public class RunicGolemEntity extends PathfinderMob {
                 }
             }
         });
+        goalSelector.addGoal(3, new com.ourmagic.magic.village.VillagePatrolGoal(this));
         goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 1.0));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.65));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
