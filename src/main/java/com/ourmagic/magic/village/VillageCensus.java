@@ -47,6 +47,9 @@ public final class VillageCensus {
                 .filter(poi -> bounds.contains(net.minecraft.world.phys.Vec3.atCenterOf(poi.getPos())))
                 .count();
         data.observe(start, population, beds, level.getGameTime());
+        int threats = level.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class,
+                new AABB(center).inflate(24,12,24), net.minecraft.world.entity.LivingEntity::isAlive).size();
+        VillageCorruptionData.observe(level,start,center,population,threats);
         VillageWorkforce.assess(level, data, start, center, villagers);
         if (villagers.stream().anyMatch(v -> !v.isBaby() && (v.getVillagerData().getProfession() == com.ourmagic.registry.ModVillagers.BUILDER.get() || v.getVillagerData().getProfession() == com.ourmagic.registry.ModVillagers.LUMBERJACK.get())))
             VillageCoppice.maintain(level, start, center);
