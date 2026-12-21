@@ -173,6 +173,24 @@ public class WorldWards extends SavedData {
     private final Map<Long, Long> perimeterLinks = new HashMap<>();
     private final Set<UUID> playersInLightWards = new HashSet<>();
 
+    /** Supply registered village guardians without draining private player cores. */
+    public static boolean supplyVillageGuardian(ServerLevel level, BlockPos barracks, BlockPos guardian, int cost) {
+        if (cost <= 0) return false;
+        WorldWards data = get(level);
+        for (var entry : data.villageShrines.entrySet()) {
+            BlockPos anchor = BlockPos.of(entry.getKey());
+            WardTerritory territory = data.territories.get(entry.getKey());
+            if (territory == null || !entry.getValue().equals(territory.owner)
+                    || !territory.spaces.contains(barracks.asLong())
+                    || !territory.spaces.contains(guardian.asLong())
+                    || !level.hasChunkAt(anchor)) continue;
+            var stone = WardStoneBlockEntity.getOrCreate(level, anchor);
+            if (stone.isPresent() && stone.get().magicFlow(MagicEnergyType.ARCANE) >= 500 + cost
+                    && stone.get().consumeMagicFlow(MagicEnergyType.ARCANE, cost, false)) return true;
+        }
+        return false;
+    }
+
     public static WorldWards get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(WorldWards::load, WorldWards::new, DATA_NAME);
     }
