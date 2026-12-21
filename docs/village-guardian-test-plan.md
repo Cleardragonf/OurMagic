@@ -3,7 +3,7 @@
 Target: Minecraft 1.20.1, Forge 47.4.1, Java 17. Use a disposable creative world with cheats. No tests below are marked passed until observed.
 
 ## Build
-Run `bash gradlew --no-daemon build` (Windows: `gradlew.bat build`), then `gradlew runClient`. Verify registry startup and no missing textures. Branch CI runs the build, not interactive gameplay.
+Run `bash gradlew --no-daemon build` (Windows: `gradlew.bat build`), then `gradlew runClient`. Verify registry startup and no missing textures. Build and gameplay verification are performed locally; no GitHub Actions workflow is required.
 
 ## Manual tests
 | ID | Procedure | Expected |
