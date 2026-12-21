@@ -40,6 +40,16 @@ public final class PantryStorageEntity extends BlockEntity {
         if(inserted>0)sync();
         return inserted;
     }
+    /** Server-side exact extraction after a kitchen plan has been revalidated. */
+    public ItemStack extractExact(int index, ItemStack expected, int count) {
+        if (level == null || level.isClientSide || index < 0 || index >= slots() || count <= 0) return ItemStack.EMPTY;
+        ItemStack current = stored.get(index);
+        if (!ItemStack.isSameItemSameTags(current, expected) || current.getCount() < count) return ItemStack.EMPTY;
+        ItemStack result = current.split(count);
+        if (current.isEmpty()) stored.set(index, ItemStack.EMPTY);
+        sync();
+        return result;
+    }
     public ItemStack take() {
         for(int i=slots()-1;i>=0;i--)if(!stored.get(i).isEmpty()){
             ItemStack result=stored.get(i);
