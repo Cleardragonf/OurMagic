@@ -29,6 +29,13 @@ public final class ModRecipeSerializers {
     public static final RegistryObject<RecipeSerializer<BakingRecipe>> BAKING = SERIALIZERS.register("baking", BakingRecipe.Serializer::new);
     public static final RegistryObject<net.minecraft.world.item.crafting.RecipeType<SmokingRecipe>> SMOKING_TYPE = TYPES.register("smokehouse", () -> new net.minecraft.world.item.crafting.RecipeType<SmokingRecipe>() {});
     public static final RegistryObject<RecipeSerializer<SmokingRecipe>> SMOKING = SERIALIZERS.register("smokehouse", SmokingRecipe.Serializer::new);
+    public static final RegistryObject<net.minecraft.world.item.crafting.RecipeType<PreparationRecipe>> PREPARATION_TYPE =
+            TYPES.register("preparation", () -> new net.minecraft.world.item.crafting.RecipeType<PreparationRecipe>() {
+                @Override public String toString() { return "ourmagic:preparation"; }
+            });
+    public static final RegistryObject<RecipeSerializer<PreparationRecipe>> PREPARATION =
+            SERIALIZERS.register("preparation", PreparationRecipe.Serializer::new);
+
     private ModRecipeSerializers() {
     }
 

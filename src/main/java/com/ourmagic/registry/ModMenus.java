@@ -26,6 +26,9 @@ public final class ModMenus {
     public static final RegistryObject<MenuType<ArcaneQuarryMenu>> ARCANE_QUARRY = MENUS.register("arcane_quarry", () -> IForgeMenuType.create(ArcaneQuarryMenu::new));
     public static final RegistryObject<MenuType<QuantumStorageMenu>> QUANTUM_STORAGE = MENUS.register("quantum_storage", () -> IForgeMenuType.create(QuantumStorageMenu::new));
 
+    public static final RegistryObject<MenuType<com.ourmagic.ui.PreparationCounterMenu>> PREPARATION_COUNTER =
+            MENUS.register("preparation_counter", () -> IForgeMenuType.create(com.ourmagic.ui.PreparationCounterMenu::new));
+
     private ModMenus() {
     }
 

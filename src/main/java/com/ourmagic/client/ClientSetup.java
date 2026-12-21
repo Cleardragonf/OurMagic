@@ -35,6 +35,7 @@ public final class ClientSetup {
             MenuScreens.register(ModMenus.CRYSTAL_DRIVE_BAY.get(), CrystalDriveBayScreen::new);
             MenuScreens.register(ModMenus.ARCANE_QUARRY.get(), ArcaneQuarryScreen::new);
             MenuScreens.register(ModMenus.QUANTUM_STORAGE.get(), QuantumStorageScreen::new);
+            MenuScreens.register(ModMenus.PREPARATION_COUNTER.get(), PreparationCounterScreen::new);
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.TEMPORARY_SHIELD.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.WARD_BOUNDARY.get(), RenderType.translucent());
             BlockEntityRenderers.register(ModBlockEntities.COOKING_POT.get(), CookingPotRenderer::new);
