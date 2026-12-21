@@ -66,6 +66,12 @@ public class RunicGolemEntity extends PathfinderMob {
                     if (doHurtTarget(enemy)) enemy.knockback(0.7, getX() - enemy.getX(), getZ() - enemy.getZ());
                 }
                 if (level() instanceof net.minecraft.server.level.ServerLevel server) {
+                    for (int i=0;i<24;i++) {
+                        double angle = i * Math.PI / 12;
+                        server.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+                                getX()+Math.cos(angle)*2.5, getY()+0.15, getZ()+Math.sin(angle)*2.5,
+                                1, 0, 0, 0, 0);
+                    }
                     server.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, getX(), getY()+0.2, getZ(), 20, 1.2, 0.1, 1.2, 0.03);
                 }
                 playSound(net.minecraft.sounds.SoundEvents.IRON_GOLEM_ATTACK, 1, 0.7F);
