@@ -96,3 +96,25 @@ tasks.named('processResources').configure {
     dependsOn tasks.named('generateStaffArt')
     from(staffArt)
 }
+
+// Cooking pixel-art assets generated from checked-in palette grids.
+def cookingArt = layout.buildDirectory.dir('generated/cookingArt')
+tasks.register('generateCookingArt') {
+    inputs.file('src/main/cooking-art/pixels.json')
+    outputs.dir(cookingArt)
+    doLast {
+        def data = new groovy.json.JsonSlurper().parse(file('src/main/cooking-art/pixels.json'))
+        data.each { name, spec ->
+            def image = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            spec.rows.eachWithIndex { row, y ->
+                row.toList().eachWithIndex { pixel, x ->
+                    if (pixel != '.') image.setRGB(x, y, (int)(0xff000000L | Long.parseLong(spec.palette[pixel],16)))
+                }
+            }
+            def target = cookingArt.get().file("assets/ourmagic/textures/${name}.png").asFile
+            target.parentFile.mkdirs()
+            javax.imageio.ImageIO.write(image, 'png', target)
+        }
+    }
+}
+tasks.named('processResources').configure { dependsOn tasks.named('generateCookingArt'); from(cookingArt) }

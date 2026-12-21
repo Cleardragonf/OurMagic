@@ -50,7 +50,7 @@ public final class CookbookScreen extends Screen {
             if(!match)continue;
             ItemStack result=output(recipe);
             if(result.isEmpty())continue;
-            if(result.getHoverName().getString().toLowerCase(Locale.ROOT).contains(query)||recipe.getId().toString().contains(query))all.add(recipe);
+            if(result.getHoverName().getString().toLowerCase(Locale.ROOT).contains(query)||recipe.getId().toString().contains(query)||recipe.getIngredients().stream().flatMap(i->java.util.Arrays.stream(i.getItems())).anyMatch(s->s.getHoverName().getString().toLowerCase(Locale.ROOT).contains(query)))all.add(recipe);
         }
         all.sort(Comparator.comparing((Recipe<?> x)->output(x).getHoverName().getString()).thenComparing(x->x.getId().toString()));
         recipes=all;offset=Math.min(offset,Math.max(0,recipes.size()-ROWS));

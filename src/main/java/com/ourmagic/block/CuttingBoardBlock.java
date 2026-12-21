@@ -42,6 +42,7 @@ public final class CuttingBoardBlock extends Block implements EntityBlock {
             } else if (held.is(ModItems.KITCHEN_KNIFE.get()) && board.contents().getCount() == 1 && !cut(level, board.contents()).isEmpty()) {
                 board.setContents(cut(level, board.contents()));
                 if (!player.getAbilities().instabuild) held.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+                if(level instanceof net.minecraft.server.level.ServerLevel server)server.sendParticles(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM,board.contents()),pos.getX()+.5,pos.getY()+.2,pos.getZ()+.5,6,.12,.04,.12,.04);
                 level.playSound(null,pos,SoundEvents.WOOD_HIT,SoundSource.BLOCKS,0.8F,1.2F);
             } else if (held.isEmpty() && !board.contents().isEmpty()) {
                 ItemStack result = board.contents().copy();

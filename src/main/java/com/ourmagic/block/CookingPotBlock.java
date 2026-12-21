@@ -29,6 +29,12 @@ public final class CookingPotBlock extends Block implements EntityBlock {
         }
         return InteractionResult.sidedSuccess(l.isClientSide);
     }
+    @Override public void animateTick(BlockState state,Level level,BlockPos pos,net.minecraft.util.RandomSource random){
+        if(level.getBlockEntity(pos) instanceof CookingPotEntity pot && (pot.count()==3 && pot.portions()==0) && com.ourmagic.cooking.CookingHeat.isHeated(level,pos)){
+            if(random.nextInt(3)==0)level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD,pos.getX()+.35+random.nextDouble()*.3,pos.getY()+.65,pos.getZ()+.35+random.nextDouble()*.3,0,.025,0);
+            if(random.nextInt(30)==0)level.playLocalSound(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5,net.minecraft.sounds.SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT,net.minecraft.sounds.SoundSource.BLOCKS,.25F,1.2F,false);
+        }
+    }
     @Override public void onRemove(BlockState s,Level l,BlockPos p,BlockState replacement,boolean moving){
         if(!s.is(replacement.getBlock())&&!l.isClientSide&&l.getBlockEntity(p) instanceof CookingPotEntity pot){
             while(pot.count()>0)Block.popResource(l,p,pot.removeInput());

@@ -15,16 +15,21 @@ public final class CookingPotEntity extends BlockEntity {
     private int portions,progress,total;
     private String recipeId="";
     public CookingPotEntity(BlockPos pos,BlockState state){super(ModBlockEntities.COOKING_POT.get(),pos,state);}
+    public ItemStack displayItem(int slot){return inputs.get(slot);}
+    public ItemStack displayMeal(){return meal;}
+    private void sync(){setChanged();if(level!=null&&!level.isClientSide)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
+    @Override public CompoundTag getUpdateTag(){return saveWithoutMetadata();}
+    @Override public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket(){return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);}
     public int count(){int n=0;for(ItemStack s:inputs)if(!s.isEmpty())n++;return n;}
     public int portions(){return portions;}
     public int percent(){return total>0?progress*100/total:0;}
     public boolean insert(ItemStack stack){
         if(portions>0||stack.isEmpty())return false;
-        for(int i=0;i<3;i++)if(inputs.get(i).isEmpty()){inputs.set(i,stack.copyWithCount(1));reset();setChanged();return true;}
+        for(int i=0;i<3;i++)if(inputs.get(i).isEmpty()){inputs.set(i,stack.copyWithCount(1));reset();sync();return true;}
         return false;
     }
-    public ItemStack removeInput(){for(int i=2;i>=0;i--)if(!inputs.get(i).isEmpty()){ItemStack s=inputs.set(i,ItemStack.EMPTY);reset();setChanged();return s;}return ItemStack.EMPTY;}
-    public ItemStack serve(){if(portions<=0)return ItemStack.EMPTY;ItemStack s=meal.copy();if(--portions==0)meal=ItemStack.EMPTY;setChanged();return s;}
+    public ItemStack removeInput(){for(int i=2;i>=0;i--)if(!inputs.get(i).isEmpty()){ItemStack s=inputs.set(i,ItemStack.EMPTY);reset();sync();return s;}return ItemStack.EMPTY;}
+    public ItemStack serve(){if(portions<=0)return ItemStack.EMPTY;ItemStack s=meal.copy();if(--portions==0)meal=ItemStack.EMPTY;sync();return s;}
     private void reset(){progress=0;total=0;recipeId="";}
     public static void tick(Level level,BlockPos pos,BlockState state,CookingPotEntity pot){
         if(pot.portions>0||pot.count()!=3)return;
@@ -34,7 +39,7 @@ public final class CookingPotEntity extends BlockEntity {
         PotRecipe recipe=match.get();
         if(!pot.recipeId.equals(recipe.getId().toString())||pot.total!=recipe.ticks()){pot.reset();pot.recipeId=recipe.getId().toString();pot.total=recipe.ticks();pot.setChanged();}
         if(!CookingHeat.isHeated(level,pos))return;
-        if(++pot.progress>=pot.total){pot.meal=recipe.assemble(c,level.registryAccess());pot.portions=recipe.portions();pot.inputs.clear();pot.reset();}
+        if(++pot.progress>=pot.total){pot.meal=recipe.assemble(c,level.registryAccess());pot.portions=recipe.portions();pot.inputs.clear();pot.reset();pot.sync();}
         pot.setChanged();
     }
     @Override protected void saveAdditional(CompoundTag tag){super.saveAdditional(tag);ContainerHelper.saveAllItems(tag,inputs);tag.put("Meal",meal.save(new CompoundTag()));tag.putInt("Portions",portions);tag.putInt("Progress",progress);tag.putInt("Total",total);tag.putString("Recipe",recipeId);}

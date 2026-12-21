@@ -1,0 +1,210 @@
+{
+  "item/kitchen_knife": {
+    "rows": [
+      "................",
+      ".............ss.",
+      "............sls.",
+      "...........slls.",
+      "..........slls..",
+      ".........slls...",
+      "........slls....",
+      ".......slls.....",
+      "......slls......",
+      ".....slls.......",
+      "....slls........",
+      "...hss..........",
+      "..hbh...........",
+      ".hbh............",
+      ".hh.............",
+      "................"
+    ],
+    "palette": {
+      "s": "737d86",
+      "l": "dce5e7",
+      "h": "493122",
+      "b": "9a633b"
+    }
+  },
+  "item/cookbook": {
+    "rows": [
+      "................",
+      "..hhhhhhhhhhh...",
+      "..hbbbbbbbbbh...",
+      "..hbggggggbbh...",
+      "..hbgbbbggbbh...",
+      "..hbggggggbbh...",
+      "..hbbbbbbbbbh...",
+      "..hbbggggbbbh...",
+      "..hbbgbbgbbbh...",
+      "..hbbggggbbbh...",
+      "..hbbbbbbbbbh...",
+      "..hhhhhhhhhhh...",
+      "..heeeeeeeeeh...",
+      "..hhhhhhhhhhh...",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "493122",
+      "b": "925c38",
+      "g": "e0b65b",
+      "e": "ead9b3"
+    }
+  },
+  "item/vegetable_soup": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...hhhhhhhhhh...",
+      "..hcccccccccch..",
+      ".hccacccaccacch.",
+      ".hccccacccccach.",
+      ".hcccccccccccch.",
+      "..hhhhhhhhhhhh..",
+      "..hbbbbbbbbbbh..",
+      "...hbbbbbbbbh...",
+      "....hbbbbbbh....",
+      ".....hhhhhh.....",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543b2b",
+      "b": "a16b40",
+      "c": "9c8b42",
+      "a": "db883e"
+    }
+  },
+  "item/beef_stew": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...hhhhhhhhhh...",
+      "..hcccccccccch..",
+      ".hccacccaccacch.",
+      ".hccccacccccach.",
+      ".hcccccccccccch.",
+      "..hhhhhhhhhhhh..",
+      "..hbbbbbbbbbbh..",
+      "...hbbbbbbbbh...",
+      "....hbbbbbbh....",
+      ".....hhhhhh.....",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543b2b",
+      "b": "a16b40",
+      "c": "75432b",
+      "a": "bd8150"
+    }
+  },
+  "item/chicken_soup": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...hhhhhhhhhh...",
+      "..hcccccccccch..",
+      ".hccacccaccacch.",
+      ".hccccacccccach.",
+      ".hcccccccccccch.",
+      "..hhhhhhhhhhhh..",
+      "..hbbbbbbbbbbh..",
+      "...hbbbbbbbbh...",
+      "....hbbbbbbh....",
+      ".....hhhhhh.....",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543b2b",
+      "b": "a16b40",
+      "c": "c29a48",
+      "a": "f1d79b"
+    }
+  },
+  "item/fish_stew": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...hhhhhhhhhh...",
+      "..hcccccccccch..",
+      ".hccacccaccacch.",
+      ".hccccacccccach.",
+      ".hcccccccccccch.",
+      "..hhhhhhhhhhhh..",
+      "..hbbbbbbbbbbh..",
+      "...hbbbbbbbbh...",
+      "....hbbbbbbh....",
+      ".....hhhhhh.....",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543b2b",
+      "b": "a16b40",
+      "c": "a48c59",
+      "a": "e3c6a1"
+    }
+  },
+  "item/forest_mushroom_soup": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...hhhhhhhhhh...",
+      "..hcccccccccch..",
+      ".hccacccaccacch.",
+      ".hccccacccccach.",
+      ".hcccccccccccch.",
+      "..hhhhhhhhhhhh..",
+      "..hbbbbbbbbbbh..",
+      "...hbbbbbbbbh...",
+      "....hbbbbbbh....",
+      ".....hhhhhh.....",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543b2b",
+      "b": "a16b40",
+      "c": "96714f",
+      "a": "d8c2a2"
+    }
+  },
+  "item/potato_soup": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...hhhhhhhhhh...",
+      "..hcccccccccch..",
+      ".hccacccaccacch.",
+      ".hccccacccccach.",
+      ".hcccccccccccch.",
+      "..hhhhhhhhhhhh..",
+      "..hbbbbbbbbbbh..",
+      "...hbbbbbbbbh...",
+      "....hbbbbbbh....",
+      ".....hhhhhh.....",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543b2b",
+      "b": "a16b40",
+      "c": "d0b87a",
+      "a": "f0dca0"
+    }
+  }
+}

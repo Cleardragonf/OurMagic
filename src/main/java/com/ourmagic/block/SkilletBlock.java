@@ -30,6 +30,12 @@ public final class SkilletBlock extends Block implements EntityBlock {
         }
         return InteractionResult.sidedSuccess(l.isClientSide);
     }
+    @Override public void animateTick(BlockState state,Level level,BlockPos pos,net.minecraft.util.RandomSource random){
+        if(level.getBlockEntity(pos) instanceof SkilletEntity pot && (!pot.contents().isEmpty() && !pot.finished()) && com.ourmagic.cooking.CookingHeat.isHeated(level,pos)){
+            if(random.nextInt(3)==0)level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,pos.getX()+.35+random.nextDouble()*.3,pos.getY()+.65,pos.getZ()+.35+random.nextDouble()*.3,0,.025,0);
+            if(random.nextInt(30)==0)level.playLocalSound(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5,net.minecraft.sounds.SoundEvents.FIRE_AMBIENT,net.minecraft.sounds.SoundSource.BLOCKS,.25F,1.2F,false);
+        }
+    }
     @Override public void onRemove(BlockState s,Level l,BlockPos p,BlockState replacement,boolean moving){
         if(!s.is(replacement.getBlock())&&!l.isClientSide&&l.getBlockEntity(p) instanceof SkilletEntity pan){Block.popResource(l,p,pan.contents().copy());pan.setContents(ItemStack.EMPTY);}
         super.onRemove(s,l,p,replacement,moving);
