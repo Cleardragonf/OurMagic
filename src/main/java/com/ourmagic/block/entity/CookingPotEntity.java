@@ -1,0 +1,42 @@
+package com.ourmagic.block.entity;
+import com.ourmagic.cooking.CookingHeat;
+import com.ourmagic.recipe.*;
+import com.ourmagic.registry.ModBlockEntities;
+import net.minecraft.core.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.*;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+public final class CookingPotEntity extends BlockEntity {
+    private final NonNullList<ItemStack> inputs=NonNullList.withSize(3,ItemStack.EMPTY);
+    private ItemStack meal=ItemStack.EMPTY;
+    private int portions,progress,total;
+    private String recipeId="";
+    public CookingPotEntity(BlockPos pos,BlockState state){super(ModBlockEntities.COOKING_POT.get(),pos,state);}
+    public int count(){int n=0;for(ItemStack s:inputs)if(!s.isEmpty())n++;return n;}
+    public int portions(){return portions;}
+    public int percent(){return total>0?progress*100/total:0;}
+    public boolean insert(ItemStack stack){
+        if(portions>0||stack.isEmpty())return false;
+        for(int i=0;i<3;i++)if(inputs.get(i).isEmpty()){inputs.set(i,stack.copyWithCount(1));reset();setChanged();return true;}
+        return false;
+    }
+    public ItemStack removeInput(){for(int i=2;i>=0;i--)if(!inputs.get(i).isEmpty()){ItemStack s=inputs.set(i,ItemStack.EMPTY);reset();setChanged();return s;}return ItemStack.EMPTY;}
+    public ItemStack serve(){if(portions<=0)return ItemStack.EMPTY;ItemStack s=meal.copy();if(--portions==0)meal=ItemStack.EMPTY;setChanged();return s;}
+    private void reset(){progress=0;total=0;recipeId="";}
+    public static void tick(Level level,BlockPos pos,BlockState state,CookingPotEntity pot){
+        if(pot.portions>0||pot.count()!=3)return;
+        SimpleContainer c=new SimpleContainer(pot.inputs.toArray(new ItemStack[0]));
+        var match=level.getRecipeManager().getRecipeFor(ModRecipeSerializers.POT_TYPE.get(),c,level);
+        if(match.isEmpty()){if(pot.progress!=0||pot.total!=0){pot.reset();pot.setChanged();}return;}
+        PotRecipe recipe=match.get();
+        if(!pot.recipeId.equals(recipe.getId().toString())||pot.total!=recipe.ticks()){pot.reset();pot.recipeId=recipe.getId().toString();pot.total=recipe.ticks();pot.setChanged();}
+        if(!CookingHeat.isHeated(level,pos))return;
+        if(++pot.progress>=pot.total){pot.meal=recipe.assemble(c,level.registryAccess());pot.portions=recipe.portions();pot.inputs.clear();pot.reset();}
+        pot.setChanged();
+    }
+    @Override protected void saveAdditional(CompoundTag tag){super.saveAdditional(tag);ContainerHelper.saveAllItems(tag,inputs);tag.put("Meal",meal.save(new CompoundTag()));tag.putInt("Portions",portions);tag.putInt("Progress",progress);tag.putInt("Total",total);tag.putString("Recipe",recipeId);}
+    @Override public void load(CompoundTag tag){super.load(tag);inputs.clear();ContainerHelper.loadAllItems(tag,inputs);meal=ItemStack.of(tag.getCompound("Meal"));portions=meal.isEmpty()?0:Math.max(0,Math.min(16,tag.getInt("Portions")));progress=Math.max(0,tag.getInt("Progress"));total=Math.max(0,tag.getInt("Total"));recipeId=tag.getString("Recipe");}
+}

@@ -172,6 +172,8 @@ public final class ModBlocks {
 
     public static final RegistryObject<Block> STOVE = BLOCKS.register("stove", () -> new com.ourmagic.block.StoveBlock(BlockBehaviour.Properties.copy(Blocks.FURNACE).lightLevel(state -> state.getValue(com.ourmagic.block.StoveBlock.LIT) ? 13 : 0).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
+    public static final RegistryObject<Block> COOKING_POT = BLOCKS.register("cooking_pot", () -> new com.ourmagic.block.CookingPotBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2F).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
     private ModBlocks() {
     }
 

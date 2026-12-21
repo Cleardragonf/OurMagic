@@ -20,6 +20,9 @@ public final class ModRecipeSerializers {
     });
     public static final RegistryObject<RecipeSerializer<CuttingRecipe>> CUTTING = SERIALIZERS.register("cutting", CuttingRecipe.Serializer::new);
 
+    public static final RegistryObject<net.minecraft.world.item.crafting.RecipeType<PotRecipe>> POT_TYPE = TYPES.register("pot_cooking", () -> new net.minecraft.world.item.crafting.RecipeType<PotRecipe>() {});
+    public static final RegistryObject<RecipeSerializer<PotRecipe>> POT = SERIALIZERS.register("pot_cooking", PotRecipe.Serializer::new);
+
     private ModRecipeSerializers() {
     }
 

@@ -59,6 +59,8 @@ public final class ModBlockEntities {
 
     public static final RegistryObject<BlockEntityType<com.ourmagic.block.entity.StoveEntity>> STOVE = BLOCK_ENTITIES.register("stove", () -> BlockEntityType.Builder.of(com.ourmagic.block.entity.StoveEntity::new, ModBlocks.STOVE.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<com.ourmagic.block.entity.CookingPotEntity>> COOKING_POT = BLOCK_ENTITIES.register("cooking_pot", () -> BlockEntityType.Builder.of(com.ourmagic.block.entity.CookingPotEntity::new, ModBlocks.COOKING_POT.get()).build(null));
+
     private ModBlockEntities() {
     }
 

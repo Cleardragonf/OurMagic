@@ -93,5 +93,15 @@
   "item.ourmagic.beetroot_slices": "Beetroot Slices",
   "block.ourmagic.stove": "Stove",
   "message.ourmagic.stove.fuel": "Heat remaining: %s seconds. Right-click with fuel to add heat.",
-  "message.ourmagic.stove.full": "The stove cannot accept more fuel yet."
+  "message.ourmagic.stove.full": "The stove cannot accept more fuel yet.",
+  "block.ourmagic.cooking_pot": "Cooking Pot",
+  "message.ourmagic.pot.status": "Ingredients: %s/3 | Progress: %s%% | Portions: %s",
+  "message.ourmagic.pot.no_recipe": "No matching recipe. Sneak with empty hand to retrieve ingredients.",
+  "message.ourmagic.pot.bowl": "Use an empty bowl to serve the meal.",
+  "item.ourmagic.vegetable_soup": "Vegetable Soup",
+  "item.ourmagic.beef_stew": "Beef Stew",
+  "item.ourmagic.chicken_soup": "Chicken Soup",
+  "item.ourmagic.fish_stew": "Fish Stew",
+  "item.ourmagic.forest_mushroom_soup": "Forest Mushroom Soup",
+  "item.ourmagic.potato_soup": "Potato Soup"
 }
