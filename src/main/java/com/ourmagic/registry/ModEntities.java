@@ -34,6 +34,22 @@ public final class ModEntities {
             () -> EntityType.Builder.of(com.ourmagic.entity.RunicGolemEntity::new, MobCategory.CREATURE)
                     .sized(1.4F, 2.7F).clientTrackingRange(8).build(OurMagic.MOD_ID + ":runic_golem"));
 
+    public static final RegistryObject<EntityType<com.ourmagic.entity.CorruptedThrallEntity>> CORRUPTED_THRALL = ENTITIES.register("corrupted_thrall",
+            () -> EntityType.Builder.of(com.ourmagic.entity.CorruptedThrallEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F).clientTrackingRange(8).build(OurMagic.MOD_ID + ":corrupted_thrall"));
+
+    public static final RegistryObject<EntityType<com.ourmagic.entity.CorruptedRangerEntity>> CORRUPTED_RANGER = ENTITIES.register("corrupted_ranger",
+            () -> EntityType.Builder.of(com.ourmagic.entity.CorruptedRangerEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F).clientTrackingRange(8).build(OurMagic.MOD_ID + ":corrupted_ranger"));
+
+    public static final RegistryObject<EntityType<com.ourmagic.entity.CorruptedArcanistEntity>> CORRUPTED_ARCANIST = ENTITIES.register("corrupted_arcanist",
+            () -> EntityType.Builder.of(com.ourmagic.entity.CorruptedArcanistEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F).clientTrackingRange(8).build(OurMagic.MOD_ID + ":corrupted_arcanist"));
+
+    public static final RegistryObject<EntityType<com.ourmagic.entity.CorruptedGolemEntity>> CORRUPTED_GOLEM = ENTITIES.register("corrupted_golem",
+            () -> EntityType.Builder.of(com.ourmagic.entity.CorruptedGolemEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F).clientTrackingRange(8).build(OurMagic.MOD_ID + ":corrupted_golem"));
+
     private ModEntities() {
     }
 
