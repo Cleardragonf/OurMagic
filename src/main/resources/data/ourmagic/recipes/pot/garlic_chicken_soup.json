@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:pot_cooking",
+  "ingredients": [
+    {
+      "item": "ourmagic:garlic"
+    },
+    {
+      "item": "minecraft:chicken"
+    },
+    {
+      "item": "minecraft:carrot"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:chicken_soup"
+  },
+  "cookingtime": 240,
+  "portions": 2
+}
