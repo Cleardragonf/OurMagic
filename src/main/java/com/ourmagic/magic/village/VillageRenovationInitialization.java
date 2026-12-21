@@ -28,6 +28,7 @@ public final class VillageRenovationInitialization {
         if(data.stock(start,VillageDevelopmentData.Resource.WOOD)<cost.wood()
                 ||data.stock(start,VillageDevelopmentData.Resource.STONE)<cost.stone())return Result.NEEDS_MATERIALS;
         var site=VillageResidentRelocation.footprint(upgrade);
+        if(VillageRenovationRecovery.conflictingSite(data,start,site))return Result.CONFLICT;
         int width=Math.max(VillageConstructionTemplates.width(upgrade.existing()),VillageConstructionTemplates.width(upgrade.target()));
         int height=Math.max(VillageConstructionTemplates.height(upgrade.existing()),VillageConstructionTemplates.height(upgrade.target()));
         for(int x=0;x<width;x++)for(int z=0;z<width;z++)for(int y=0;y<=height;y++) {
@@ -53,11 +54,12 @@ public final class VillageRenovationInitialization {
         if(!occupied.equals(new HashSet<>(homes.values())))return Result.CONFLICT;
         var spare=VillageRenovationAccommodation.survey(level,start,upgrade).spareHomes().stream()
             .filter(p->!site.inflate(1).intersects(new net.minecraft.world.phys.AABB(p)))
+            .filter(p->!VillageRenovationRecovery.inActiveSite(data,p))
             .filter(p->level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.BedBlock
                 &&level.getBlockState(p).getValue(net.minecraft.world.level.block.BedBlock.PART)
                     ==net.minecraft.world.level.block.state.properties.BedPart.HEAD).toList();
         if(!reservations.reserve(level,start,origin,spare,homes.size()))return Result.NEEDS_ACCOMMODATION;
-        if(!data.reserveRenovation(start,upgrade)) {
+        if(!data.reserveRenovation(start,upgrade,homes)) {
             reservations.release(start,origin);
             return Result.CONFLICT;
         }
@@ -68,6 +70,7 @@ public final class VillageRenovationInitialization {
             if(!journal.assign(start,origin,entry.getKey(),entry.getValue(),selected.get(index++)))
                 return Result.CONFLICT; // Retain project and reservations for reconciliation.
         }
+        data.setEmergencyBedNeeded(start,false);
         return Result.PREPARED;
     }
 }
