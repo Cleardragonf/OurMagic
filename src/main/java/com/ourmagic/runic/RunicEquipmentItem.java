@@ -12,6 +12,19 @@ public class RunicEquipmentItem extends Item {
         int max=stack.getMaxDamage();
         int damage=stack.getDamageValue();
         lines.add(Component.literal("Durability: "+Math.max(0,max-damage)+"/"+max+" | Rune capacity: "+s.capacity()));
+        if(RunicInscriptions.hasInscriptions(stack)){
+            boolean awakened=RunicInscriptions.awakened(stack);
+            lines.add(Component.literal((awakened?"Empowered":"Dormant inscriptions")+" | "+RunicInscriptions.used(stack)+"/"+s.capacity()+" capacity used")
+                .withStyle(awakened?net.minecraft.ChatFormatting.LIGHT_PURPLE:net.minecraft.ChatFormatting.GRAY));
+            for(var rune:RunicInscriptions.runes(stack))
+                lines.add(Component.literal("  "+rune.id+" ("+rune.element.displayName()+")").withStyle(net.minecraft.ChatFormatting.AQUA));
+            int written=RunicInscriptions.expressions(stack).size()+RunicInscriptions.recipes(stack).size();
+            if(written>0)lines.add(Component.literal("  "+written+" written inscription(s)").withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+            for(var type:com.ourmagic.magic.energy.MagicEnergyType.values()){
+                int chargeMax=RunicInscriptions.maxCharge(stack,type);
+                if(chargeMax>0)lines.add(Component.literal("  "+type.displayName()+" charge: "+RunicInscriptions.charge(stack,type)+"/"+chargeMax).withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+        }
         boolean shift=net.minecraftforge.fml.loading.FMLEnvironment.dist==net.minecraftforge.api.distmarker.Dist.CLIENT
             && net.minecraftforge.fml.DistExecutor.unsafeCallWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,()->ClientKeys::shift)==Boolean.TRUE;
         if(!shift){lines.add(Component.literal("Hold Shift for repair materials").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));return;}
