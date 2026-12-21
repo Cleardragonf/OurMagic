@@ -110,6 +110,7 @@ public final class ModItems {
     public static final RegistryObject<Item> POTATO_SLICES = ITEMS.register("potato_slices", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BEETROOT_SLICES = ITEMS.register("beetroot_slices", () -> new Item(new Item.Properties()));
 
+    public static final RegistryObject<Item> BAKING_OVEN = ITEMS.register("baking_oven", () -> new BlockItem(ModBlocks.BAKING_OVEN.get(), new Item.Properties()));
     public static final RegistryObject<Item> STOVE = ITEMS.register("stove", () -> new BlockItem(ModBlocks.STOVE.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> COOKING_POT = ITEMS.register("cooking_pot", () -> new BlockItem(ModBlocks.COOKING_POT.get(), new Item.Properties()));
