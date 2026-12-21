@@ -111,6 +111,14 @@ public final class ModItems {
     public static final RegistryObject<Item> BEETROOT_SLICES = ITEMS.register("beetroot_slices", () -> new Item(new Item.Properties()));
 
     public static final RegistryObject<Item> BAKING_OVEN = ITEMS.register("baking_oven", () -> new BlockItem(ModBlocks.BAKING_OVEN.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BREAD_DOUGH = ITEMS.register("bread_dough", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> PASTRY_DOUGH = ITEMS.register("pastry_dough", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> APPLE_PASTRY = ITEMS.register("apple_pastry", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> CHERRY_PASTRY = ITEMS.register("cherry_pastry", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> RUSTIC_BREAD = ITEMS.register("rustic_bread", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(0.6F).build())));
+    public static final RegistryObject<Item> BUTTERLESS_BISCUIT = ITEMS.register("butterless_biscuit", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationMod(0.6F).build())));
+    public static final RegistryObject<Item> APPLE_PIE = ITEMS.register("apple_pie", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(0.6F).build())));
+    public static final RegistryObject<Item> CHERRY_PIE = ITEMS.register("cherry_pie", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(0.6F).build())));
     public static final RegistryObject<Item> STOVE = ITEMS.register("stove", () -> new BlockItem(ModBlocks.STOVE.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> COOKING_POT = ITEMS.register("cooking_pot", () -> new BlockItem(ModBlocks.COOKING_POT.get(), new Item.Properties()));
