@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:pot_cooking",
+  "ingredients": [
+    {
+      "item": "ourmagic:carrot_slices"
+    },
+    {
+      "item": "ourmagic:fried_mushroom"
+    },
+    {
+      "item": "minecraft:potato"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:hearty_mushroom_stew"
+  },
+  "cookingtime": 300,
+  "portions": 2
+}
