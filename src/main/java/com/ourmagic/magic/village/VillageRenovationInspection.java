@@ -30,8 +30,7 @@ public final class VillageRenovationInspection {
         if(r.step()<VillageRenovationPlan.changes(u).size())return new Report(Status.WAITING,List.of(),required);
         BlockPos origin=BlockPos.of(u.origin());
         var ownership=VillageConstructionOwnership.get(l);
-        var layout=new LinkedHashMap<BlockPos,net.minecraft.world.level.block.state.BlockState>();
-        for(var step:VillageConstructionTemplates.steps(u.target()))layout.put(step.offset(),step.state());
+        var layout=VillageRenovationPlan.layout(u.target());
         for(var entry:layout.entrySet()) {
             BlockPos p=origin.offset(entry.getKey());
             if(!loaded(l,p))return new Report(Status.WAITING,List.of(),required);
