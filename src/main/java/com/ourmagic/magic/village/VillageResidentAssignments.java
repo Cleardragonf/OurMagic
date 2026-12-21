@@ -110,6 +110,13 @@ public final class VillageResidentAssignments extends SavedData {
         return true;
     }
 
+    /** Retarget an uncompleted return. Caller verifies reachability and manages exact vanilla tickets. */
+    public boolean retargetDestination(UUID resident,BlockPos expected,BlockPos replacement) {
+        Assignment a=assignments.get(resident);
+        if(a==null||(a.stage()!=Stage.CLEARED&&a.stage()!=Stage.RETURNING)
+                ||!expected.equals(destinations.get(resident))||isBedAssigned(replacement))return false;
+        destinations.put(resident,replacement.immutable());removeBed(expected);addBed(replacement);setDirty();return true;
+    }
     public Optional<BlockPos> destination(UUID resident) {
         return Optional.ofNullable(destinations.get(resident));
     }
