@@ -314,5 +314,11 @@
   "item.ourmagic.unbaked_pear_pie": "Unbaked Pear Pie",
   "item.ourmagic.beef_pastry": "Beef Pastry",
   "item.ourmagic.unbaked_beef_pastry": "Unbaked Beef Pastry",
-  "block.ourmagic.smokehouse": "Smokehouse"
+  "block.ourmagic.smokehouse": "Smokehouse",
+  "item.ourmagic.smoked_beef": "Smoked Beef",
+  "item.ourmagic.smoked_pork": "Smoked Pork",
+  "item.ourmagic.smoked_salmon": "Smoked Salmon",
+  "item.ourmagic.smoked_cod": "Smoked Cod",
+  "item.ourmagic.smoked_chicken": "Smoked Chicken",
+  "item.ourmagic.beef_jerky": "Beef Jerky"
 }
