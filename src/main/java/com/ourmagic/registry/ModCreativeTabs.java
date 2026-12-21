@@ -140,6 +140,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.STOVE.get());
                 output.accept(ModItems.BAKING_OVEN.get());
                 output.accept(ModItems.SMOKEHOUSE.get());
+                output.accept(ModItems.SALT_DEPOSIT.get());
                 output.accept(ModItems.CULINARY_SALT.get());
                 output.accept(ModItems.CURED_BEEF.get());
                 output.accept(ModItems.SALTED_BEEF.get());
