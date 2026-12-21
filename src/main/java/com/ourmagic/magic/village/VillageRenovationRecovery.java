@@ -169,7 +169,10 @@ public final class VillageRenovationRecovery {
         // Never advance a saved counter over missing or player-modified completed blocks.
         for(int i=0;i<r.step();i++) {
             var change=changes.get(i);BlockPos p=origin.offset(change.offset());
-            if(!level.getBlockState(p).equals(change.replacement())
+            var state=level.getBlockState(p);
+            boolean furnished=r.step()==changes.size()&&change.replacement().isAir()
+                &&state.getBlock() instanceof BedBlock&&ownership.owns(start,p);
+            if((!state.equals(change.replacement())&&!furnished)
                     ||(!change.replacement().isAir()&&!ownership.owns(start,p)))return false;
         }
         var journal=VillageResidentAssignments.get(level);
@@ -216,7 +219,7 @@ public final class VillageRenovationRecovery {
             if(!(level.getEntity(a.resident()) instanceof Villager resident)||!resident.isAlive()) {
                 ready=false;continue; // no timeouts for unloaded or missing residents
             }
-            if(!repair(level,start,upgrade,a,resident,builder))ready=false;
+            if(!repair(level,start,upgrade,a,resident,builder))return false;
         }
         // Retire unused mod-only reservations after all known residents are reconciled.
         if(ready) {
