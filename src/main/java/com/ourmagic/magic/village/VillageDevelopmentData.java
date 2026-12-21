@@ -19,7 +19,7 @@ public final class VillageDevelopmentData extends SavedData {
     public static final int BED_WOOD_COST = 3;
     public enum ProjectType {
         BED(BED_WOOD_COST, 0), COTTAGE(48, 24), FARM(16, 0), LUMBER_WORKSHOP(32, 8),
-        MINER_WORKSHOP(24, 32), GUARD_POST(24, 32), WARD_PLATFORM(8, 48);
+        MINER_WORKSHOP(24, 32), GUARD_POST(24, 32), WARD_PLATFORM(8, 48), ROAD(0, 2), STREET_LAMP(3, 1), WALL_SECTION(0, 6), GATEHOUSE(12, 16);
         public final int wood, stone;
         ProjectType(int wood, int stone) { this.wood = wood; this.stone = stone; }
     }
@@ -82,7 +82,7 @@ public final class VillageDevelopmentData extends SavedData {
         s.queue.removeIf(p -> p.type() == ProjectType.BED);
         int demand = Math.min(64, housingShortage(start));
         if (demand > 0) {
-            if (s.cottages.isEmpty() && s.population >= 4 && s.buildType != ProjectType.COTTAGE
+            if (s.cottages.size() < Math.max(1, (s.population + 1) / 2) && s.population >= 4 && s.buildType != ProjectType.COTTAGE
                     && s.queue.stream().noneMatch(p -> p.type()==ProjectType.COTTAGE)
                     && s.queue.size()<15)
                 s.queue.add(0,new Project(ProjectType.COTTAGE,1));
@@ -110,6 +110,8 @@ public final class VillageDevelopmentData extends SavedData {
         setDirty();
         return true;
     }
+    /** Initial population eligibility; full settlement tiers will include infrastructure. */
+    public boolean wallEligible(ChunkPos start) { return population(start)>=9; }
     public List<Long> cottages(ChunkPos start) { return List.copyOf(require(start).cottages); }
     public record ActiveBuild(ProjectType type, long origin, int step) {}
     public ActiveBuild activeBuild(ChunkPos start) {
