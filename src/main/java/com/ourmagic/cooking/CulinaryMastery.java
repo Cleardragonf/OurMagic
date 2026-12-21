@@ -13,6 +13,10 @@ public final class CulinaryMastery {
     private static final String ROOT="OurMagicCulinaryMastery";
     public static final String QUALITY_KEY="OurMagicMealQuality";
     public enum Quality { RUINED, NORMAL, FINE, EXCELLENT, MASTERWORK }
+    public static int effectDuration(int ticks,Quality quality){
+        int percent=switch(quality){case RUINED->0;case NORMAL->100;case FINE->110;case EXCELLENT->125;case MASTERWORK->150;};
+        return (int)Math.min(Integer.MAX_VALUE,Math.max(0L,((long)ticks*percent+50)/100));
+    }
     public enum Rank {
         NOVICE(0,10,75,15,0,0),
         APPRENTICE(10,7,63,25,5,0),
