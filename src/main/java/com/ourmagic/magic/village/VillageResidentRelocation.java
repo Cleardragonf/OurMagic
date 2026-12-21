@@ -61,7 +61,7 @@ public final class VillageResidentRelocation {
             if(stage==VillageResidentAssignments.Stage.RELOCATING
                     && !journal.advance(resident.getUUID(),stage,VillageResidentAssignments.Stage.CLEARED))
                 return Result.CONFLICT;
-            VillageRenovationNavigation.clear(level,resident);
+            VillageRenovationNavigation.clear(level,resident,VillageRenovationNavigation.Mode.RELOCATE,target);
             return Result.CLEARED;
         }
         if(resident.isTrading())return Result.WAITING;
