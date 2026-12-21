@@ -42,6 +42,10 @@ public final class VillageResidentReturn {
                 ||destination.equals(assignment.temporaryHome()))return Result.CONFLICT;
         if(!valid(level,destination))return Result.WAITING;
         var stage=assignment.stage();
+        if(stage==VillageResidentAssignments.Stage.CLEARED
+                && !journal.reserveDestination(resident.getUUID(),destination))return Result.CONFLICT;
+        if(!journal.destination(resident.getUUID()).filter(destination::equals).isPresent())
+            return Result.CONFLICT;
         if(stage!=VillageResidentAssignments.Stage.CLEARED
                 &&stage!=VillageResidentAssignments.Stage.RETURNING
                 &&stage!=VillageResidentAssignments.Stage.RETURNED)return Result.CONFLICT;
