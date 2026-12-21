@@ -39,7 +39,7 @@ public final class VillageInfrastructurePlanner {
     static void plan(ServerLevel l,VillageDevelopmentData d,ChunkPos start,BlockPos center){
         var infra=VillageInfrastructureData.get(l);
         if(d.population(start)<4||infra.next(start)!=null||d.activeBuild(start)!=null||d.renovation(start)!=null)return;
-        int turn=infra.turn(start);infra.nextTurn(start);
+        int turn=infra.turn(start);
         if(turn%3==1&&VillageInfrastructureLighting.plan(l,d,infra,start))return;
         if(turn%3==2&&VillagePerimeter.plan(l,d,infra,start,center))return;
         var roads=new HashSet<Long>();
@@ -64,6 +64,18 @@ public final class VillageInfrastructurePlanner {
                 Kind kind=l.isEmptyBlock(p)?Kind.BRIDGE:roadKind(d.population(start));
                 tasks.add(task(l,p,kind));
             }
+            if(d.population(start)>=21){
+                var positions=new HashSet<BlockPos>();for(var t:tasks)positions.add(t.pos());
+                for(BlockPos p:route){
+                    if(tasks.size()>=128)break;
+                    for(Direction dir:List.of(Direction.EAST,Direction.SOUTH)){
+                        var q=surface(l,d,infra,start,p.getX()+dir.getStepX(),p.getZ()+dir.getStepZ());
+                        if(q!=null&&q.getY()==p.getY()&&natural(l.getBlockState(q))&&infra.cell(q)==null&&positions.add(q)){
+                            tasks.add(task(l,q,roadKind(d.population(start))));break;
+                        }
+                    }
+                }
+            }
             if(infra.enqueue(start,tasks))return;
         }
         // Seed an actual street if no structures are registered yet.
@@ -83,14 +95,6 @@ public final class VillageInfrastructurePlanner {
             if(k==Kind.BRIDGE)continue;
             if(k.matches(s)&&k!=roadKind(d.population(start))&&infra.enqueue(start,List.of(task(l,p,roadKind(d.population(start))))))return;
             if(!k.matches(s)&&natural(s)&&infra.enqueue(start,List.of(task(l,p,k))))return;
-            if(d.population(start)>=21&&k.matches(s)){
-                // Only widen to one of the immediately adjacent natural shoulders; bounded by original route cells.
-                for(Direction dir:List.of(Direction.EAST,Direction.SOUTH)){
-                    BlockPos q=surface(l,d,infra,start,p.getX()+dir.getStepX(),p.getZ()+dir.getStepZ());
-                    if(q!=null&&q.getY()==p.getY()&&natural(l.getBlockState(q))&&infra.cell(q)==null
-                        &&infra.enqueue(start,List.of(task(l,q,roadKind(d.population(start))))))return;
-                }
-            }
         }
     }
     private static Kind roadKind(int p){return p>=41?Kind.PAVING:p>=21?Kind.GRAVEL:Kind.PATH;}
