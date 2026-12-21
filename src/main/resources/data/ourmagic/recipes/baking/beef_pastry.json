@@ -1,0 +1,11 @@
+{
+  "type": "ourmagic:baking",
+  "ingredient": {
+    "item": "ourmagic:unbaked_beef_pastry"
+  },
+  "count": 1,
+  "ticks": 360,
+  "result": {
+    "item": "ourmagic:beef_pastry"
+  }
+}
