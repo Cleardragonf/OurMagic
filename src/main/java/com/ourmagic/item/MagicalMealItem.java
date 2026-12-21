@@ -17,13 +17,14 @@ public final class MagicalMealItem extends com.ourmagic.cooking.QualityFoodItem 
     }
     @Override public ItemStack finishUsingItem(ItemStack stack,Level level,LivingEntity entity){
         var quality=com.ourmagic.cooking.CulinaryMastery.quality(stack);
+        int effectiveDuration=com.ourmagic.cooking.CulinaryMastery.effectDuration(duration,quality);
         ItemStack result=super.finishUsingItem(stack,level,entity);
         if(!level.isClientSide && entity instanceof Player player && quality!=com.ourmagic.cooking.CulinaryMastery.Quality.RUINED){
-            long now=level.getGameTime();
+            long now=player.getServer().overworld().getGameTime();
             var data=player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
             if(now>=data.getLong(COOLDOWN)){
-                if(!player.hasEffect(effect))player.addEffect(new MobEffectInstance(effect,duration,0));
-                data.putLong(COOLDOWN,now+Math.max(1200,duration));
+                if(!player.hasEffect(effect))player.addEffect(new MobEffectInstance(effect,effectiveDuration,0));
+                data.putLong(COOLDOWN,now+Math.max(1200,effectiveDuration));
                 player.getPersistentData().put(Player.PERSISTED_NBT_TAG,data);
             }
         }
@@ -31,7 +32,9 @@ public final class MagicalMealItem extends com.ourmagic.cooking.QualityFoodItem 
     }
     @Override public void appendHoverText(ItemStack stack,Level level,List<Component> tooltip,TooltipFlag flag){
         super.appendHoverText(stack,level,tooltip,flag);
-        tooltip.add(Component.translatable("tooltip.ourmagic.magical_meal",effect.getDisplayName(),duration/20));
-        tooltip.add(Component.translatable("tooltip.ourmagic.magical_meal_cooldown",Math.max(60,duration/20)));
+        int effectiveDuration=com.ourmagic.cooking.CulinaryMastery.effectDuration(duration,com.ourmagic.cooking.CulinaryMastery.quality(stack));
+        if(effectiveDuration==0){tooltip.add(Component.translatable("tooltip.ourmagic.magical_meal_ruined").withStyle(net.minecraft.ChatFormatting.GRAY));return;}
+        tooltip.add(Component.translatable("tooltip.ourmagic.magical_meal",effect.getDisplayName(),(effectiveDuration+19)/20));
+        tooltip.add(Component.translatable("tooltip.ourmagic.magical_meal_cooldown",Math.max(60,(effectiveDuration+19)/20)));
     }
 }
