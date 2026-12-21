@@ -50,6 +50,11 @@ public final class VillageCensus {
         VillageWorkforce.assess(level, data, start, center, villagers);
         if (villagers.stream().anyMatch(v -> !v.isBaby() && (v.getVillagerData().getProfession() == com.ourmagic.registry.ModVillagers.BUILDER.get() || v.getVillagerData().getProfession() == com.ourmagic.registry.ModVillagers.LUMBERJACK.get())))
             VillageCoppice.maintain(level, start, center);
+        for(var entry:data.completedBuildings(start).entrySet())if(entry.getValue()==VillageDevelopmentData.ProjectType.BARRACKS){
+            BlockPos origin=BlockPos.of(entry.getKey()).above();
+            if(level.hasChunkAt(origin.offset(2,0,5))&&level.getBlockState(origin.offset(2,0,5)).is(net.minecraft.world.level.block.Blocks.GRINDSTONE))
+                VillageGuardRoster.registerManaged(level,start,origin);
+        }
         if(population>=9&&VillageGuardRoster.count(level,start)<data.desiredBarracks(start))
             data.enqueue(start,new VillageDevelopmentData.Project(VillageDevelopmentData.ProjectType.BARRACKS,1));
         var buildings=data.completedBuildings(start);
