@@ -139,6 +139,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.COOKBOOK.get());
                 output.accept(ModItems.STOVE.get());
                 output.accept(ModItems.BAKING_OVEN.get());
+                output.accept(ModItems.SMOKEHOUSE.get());
                 output.accept(ModItems.UNBAKED_GARLIC_BREAD.get());
                 output.accept(ModItems.UNBAKED_HERB_ROLLS.get());
                 output.accept(ModItems.PEACH_PIE.get());
