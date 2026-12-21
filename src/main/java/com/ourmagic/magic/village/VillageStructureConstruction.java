@@ -39,6 +39,7 @@ public final class VillageStructureConstruction {
             if(VillageConstructionTemplates.steps(type).isEmpty())return;
             for(int i=0;i<8;i++) {
                 int x=v.getBlockX()+level.random.nextInt(49)-24,z=v.getBlockZ()+level.random.nextInt(49)-24;
+                if(!level.hasChunk(x>>4,z>>4)||Math.abs((long)x-start.getMinBlockX()-8)>40||Math.abs((long)z-start.getMinBlockZ()-8)>40)continue;
                 BlockPos p=new BlockPos(x,level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z),z);
                 var district=VillagePhaseVPolicy.district(x-start.getMinBlockX()-8,z-start.getMinBlockZ()-8);
                 var preferred=switch(type){
