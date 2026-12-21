@@ -35,6 +35,7 @@ public final class VillageBedConstruction {
         }
         var start=new ChunkPos(tag.getLong(VillageWorkerOrders.SETTLEMENT));
         var data=VillageDevelopmentData.get(level);
+        if(VillageRenovationWorker.deferNewBuild(level,start)){tag.remove(SITE);return;}
         if (!data.contains(start) || data.activeBuild(start)!=null || data.renovation(start)!=null || data.projects(start).isEmpty()
                 || data.projects(start).get(0).type()!=VillageDevelopmentData.ProjectType.BED
                 || data.stock(start,VillageDevelopmentData.Resource.WOOD)<VillageDevelopmentData.BED_WOOD_COST) {
