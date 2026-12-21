@@ -36,10 +36,10 @@ public final class VillageGathering {
         if (!level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos)
                 || level.isOutsideBuildHeight(pos) || level.getBlockEntity(pos)!=null) return false;
         var state=level.getBlockState(pos);
-        // Initial forestry target is a single oak log with natural leaf cover and soil below.
+        // Only explicitly managed coppice stems, not arbitrary natural trees.
         if (kind==VillageDevelopmentData.Work.HARVEST_WOOD)
             return level.hasChunkAt(pos.above()) && state.is(Blocks.OAK_LOG)
-                    && level.getBlockState(pos.above()).is(Blocks.OAK_LEAVES)
+                    && level.getBlockState(pos.above()).isAir()
                     && level.getBlockState(pos.below()).is(net.minecraft.tags.BlockTags.DIRT);
         return kind==VillageDevelopmentData.Work.MINE_STONE && state.is(Blocks.STONE);
     }
