@@ -36,7 +36,7 @@ public final class VillageResidentHomeTransfer {
         if(!VillageAccommodationReservations.get(level)
                 .reserved(new net.minecraft.world.level.ChunkPos(assignment.settlement()),assignment.origin())
                 .contains(target))return Result.CONFLICT;
-        if(!validBed(level,old)||!validBed(level,target))return Result.WAITING;
+        if(!validBed(level,target))return Result.WAITING;
         var brain=resident.getBrain();
         var home=brain.getMemory(MemoryModuleType.HOME);
         if(home.isEmpty() || !home.get().dimension().equals(level.dimension()))return Result.CONFLICT;
@@ -46,6 +46,7 @@ public final class VillageResidentHomeTransfer {
                 .anyMatch(p->p.getPos().equals(target))?Result.ALREADY_ASSIGNED:Result.CONFLICT;
         }
         if(!home.get().pos().equals(old))return Result.CONFLICT;
+        if(!validBed(level,old))return Result.WAITING;
         if(!poi.getInRange(h->h.is(PoiTypes.HOME),old,1,PoiManager.Occupancy.IS_OCCUPIED)
                 .anyMatch(p->p.getPos().equals(old)))return Result.CONFLICT;
         // Acquire the exact destination ticket before relinquishing the original HOME.
