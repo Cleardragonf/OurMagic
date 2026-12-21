@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:pot_cooking",
+  "ingredients": [
+    {
+      "item": "minecraft:prismarine_crystals"
+    },
+    {
+      "item": "ourmagic:fried_fish"
+    },
+    {
+      "item": "ourmagic:potato_slices"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:tidal_chowder"
+  },
+  "cookingtime": 400,
+  "portions": 2
+}
