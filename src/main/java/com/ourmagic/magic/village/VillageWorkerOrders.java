@@ -50,6 +50,11 @@ public final class VillageWorkerOrders {
             if(active!=null||data.housingShortage(start)>0)woodNeeded=Math.max(woodNeeded,VillageDevelopmentData.BED_WOOD_COST);
             else data.setEmergencyBedNeeded(start,false);
         }
+        var infra=VillageInfrastructureData.get(level);
+        var task=infra.next(start);
+        boolean infrastructure=task!=null&&active==null&&data.activeBuild(start)==null
+            &&VillagePhaseVPolicy.infrastructureTurn((int)(level.getGameTime()/200),data.housingShortage(start)>0,next!=null);
+        if(infrastructure){woodNeeded=task.kind().wood;stoneNeeded=task.kind().stone;}
         for (Villager villager : villagers) {
             var profession = villager.getVillagerData().getProfession();
             var tag = villager.getPersistentData();
@@ -73,9 +78,9 @@ public final class VillageWorkerOrders {
             }
             if (nearest != start.toLong()) continue;
             var work = VillageDevelopmentData.Work.IDLE;
-            if (!danger && (next != null || active != null || woodNeeded>0 || stoneNeeded>0)) {
+            if (!danger && (infrastructure || next != null || active != null || data.activeBuild(start)!=null || woodNeeded>0 || stoneNeeded>0)) {
                 if (profession == ModVillagers.BUILDER.get())
-                    work = active!=null
+                    work = infrastructure?data.chooseWork(start,false,true,woodNeeded,stoneNeeded,lumberjack,miner):active!=null
                         ?(data.pendingRenovationStep(start)==active.step()?VillageDevelopmentData.Work.BUILD
                             :data.chooseWork(start,false,true,woodNeeded,stoneNeeded,lumberjack,miner))
                         :data.activeBuild(start)!=null?VillageDevelopmentData.Work.BUILD
@@ -88,6 +93,7 @@ public final class VillageWorkerOrders {
                         && data.stock(start, VillageDevelopmentData.Resource.STONE) < stoneNeeded)
                     work = VillageDevelopmentData.Work.MINE_STONE;
             }
+            if(infrastructure&&work==VillageDevelopmentData.Work.BUILD)work=VillageDevelopmentData.Work.INFRASTRUCTURE;
             tag.putString(ORDER, work.name());
             tag.putLong(SETTLEMENT, start.toLong());
             tag.putLong(ASSIGNED_AT, level.getGameTime());
