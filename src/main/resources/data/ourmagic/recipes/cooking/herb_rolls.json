@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "ourmagic:dried_basil"
+    },
+    {
+      "item": "ourmagic:dried_rosemary"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:herb_rolls",
+    "count": 1
+  }
+}
