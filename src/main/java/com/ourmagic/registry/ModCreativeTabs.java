@@ -151,6 +151,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CHICKEN_SOUP.get());
                 output.accept(ModItems.FISH_STEW.get());
                 output.accept(ModItems.FOREST_MUSHROOM_SOUP.get());
+                output.accept(ModItems.HEARTY_MUSHROOM_STEW.get());
                 output.accept(ModItems.POTATO_SOUP.get());
                 output.accept(ModItems.BASIL_GARDEN_SOUP.get());
                 output.accept(ModItems.ROSEMARY_BEEF_STEW.get());
