@@ -23,7 +23,7 @@ public final class VillageRenovationExecution {
         var data=VillageDevelopmentData.get(level);
         if(!data.contains(start))return Result.PAUSED;
         var renovation=data.renovation(start);
-        if(renovation==null)return Result.PAUSED;
+        if(renovation==null||!data.renovationPlanMatches(start)||!VillageRenovationPlan.loadedSite(level,renovation.upgrade()))return Result.PAUSED;
         // Recheck the entire worksite before every mutation, not only the next block.
         // Require cleared resident assignments and no occupied HOME tickets before mutation.
         BlockPos site=BlockPos.of(renovation.upgrade().origin());
@@ -61,24 +61,23 @@ public final class VillageRenovationExecution {
         var change=changes.get(renovation.step());
         BlockPos origin=BlockPos.of(renovation.upgrade().origin());
         BlockPos p=origin.offset(change.offset());
-        if(worker.distanceToSqr(p.getX()+.5,p.getY()+.5,p.getZ()+.5)>36
-                || !VillageRenovationPlan.authorized(level,start,origin,change))return Result.PAUSED;
+        if(worker.distanceToSqr(p.getX()+.5,p.getY()+.5,p.getZ()+.5)>36)return Result.PAUSED;
+        var ownership=VillageConstructionOwnership.get(level);
+        // A persisted pending operation can already be visible in a saved chunk. Only accept
+        // the exact replacement with corroborating ownership; ambiguous edits stay paused.
+        if(data.pendingRenovationStep(start)==renovation.step()&&level.getBlockState(p).equals(change.replacement())
+                &&(change.replacement().isAir()?!ownership.owns(start,p):ownership.owns(start,p))) {
+            if(!data.advanceRenovation(start,renovation.step()))return Result.PAUSED;
+            return Result.PROGRESSED;
+        }
+        if(!VillageRenovationPlan.authorized(level,start,origin,change))return Result.PAUSED;
         if(level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.BedBlock
                 ||change.replacement().getBlock() instanceof net.minecraft.world.level.block.BedBlock)
             return Result.PAUSED;
-        var cost=VillageRenovationMaterials.placement(change);
-        if(!data.consume(start,cost.wood(),cost.stone()))return Result.PAUSED;
-        if(!level.setBlockAndUpdate(p,change.replacement())) {
-            data.deposit(start,VillageDevelopmentData.Resource.WOOD,cost.wood());
-            data.deposit(start,VillageDevelopmentData.Resource.STONE,cost.stone());
-            return Result.PAUSED;
-        }
-        var ownership=VillageConstructionOwnership.get(level);
+        if(!data.beginRenovationStep(start,renovation.step()))return Result.PAUSED;
+        if(!level.setBlockAndUpdate(p,change.replacement()))return Result.PAUSED;
         if(change.replacement().isAir())ownership.revoke(p);else ownership.record(start,p);
-        var salvage=VillageRenovationMaterials.salvage(change);
-        data.deposit(start,VillageDevelopmentData.Resource.WOOD,salvage.wood());
-        data.deposit(start,VillageDevelopmentData.Resource.STONE,salvage.stone());
-        data.advanceRenovation(start,renovation.step());
+        if(!data.advanceRenovation(start,renovation.step()))return Result.PAUSED;
         worker.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         return renovation.step()+1>=changes.size()?Result.AWAITING_INSPECTION:Result.PROGRESSED;
     }
