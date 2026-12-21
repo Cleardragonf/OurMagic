@@ -168,6 +168,13 @@ public final class ModBlocks {
     public static final RegistryObject<Block> CRIMSON_ARCANE_BOOKSHELF = BLOCKS.register("crimson_arcane_bookshelf", () -> new com.ourmagic.block.ArcaneBookshelfBlock(BlockBehaviour.Properties.copy(Blocks.CRIMSON_PLANKS).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Block> WARPED_ARCANE_BOOKSHELF = BLOCKS.register("warped_arcane_bookshelf", () -> new com.ourmagic.block.ArcaneBookshelfBlock(BlockBehaviour.Properties.copy(Blocks.WARPED_PLANKS).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
+    public static final RegistryObject<Block> BUILDER_WORKBENCH = BLOCKS.register("builder_workbench",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.CRAFTING_TABLE)));
+    public static final RegistryObject<Block> LUMBERJACK_WORKBENCH = BLOCKS.register("lumberjack_workbench",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.CRAFTING_TABLE)));
+    public static final RegistryObject<Block> MINER_WORKBENCH = BLOCKS.register("miner_workbench",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.CRAFTING_TABLE)));
+
     private ModBlocks() {
     }
 
