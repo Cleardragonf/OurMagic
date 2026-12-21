@@ -1,7 +1,8 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "I I",
+    "W W",
+    "IPI",
     "WWW"
   ],
   "key": {
@@ -10,6 +11,9 @@
     },
     "I": {
       "item": "minecraft:iron_ingot"
+    },
+    "P": {
+      "item": "ourmagic:serving_platter"
     }
   },
   "result": {

@@ -808,5 +808,59 @@
       "................",
       "................"
     ]
+  },
+  "item/pancake_batter": {
+    "palette": {
+      "o": "583623",
+      "a": "ac653e",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaaabaao..",
+      "..oabaaaagaaao..",
+      "..ogaaaabaaaao..",
+      "..oaaaabaagabo..",
+      "..oagabaaaabao..",
+      "..oaabaaaabgao..",
+      "..oabgaaabaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/omelet_mix": {
+    "palette": {
+      "o": "583623",
+      "a": "db953c",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabagaabaao..",
+      "..oabaaaabaaao..",
+      "..obaaaagaaaao..",
+      "..oaaaabaaaabo..",
+      "..oaaabaagabao..",
+      "..ogabaaaabaao..",
+      "..oabaaaabgaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
   }
 }

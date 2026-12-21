@@ -42,7 +42,15 @@ public final class PantryStorageBlock extends Block implements EntityBlock {
         if(hand!=InteractionHand.MAIN_HAND || !(level.getBlockEntity(pos) instanceof PantryStorageEntity pantry))return InteractionResult.PASS;
         if(!level.isClientSide){
             ItemStack held=player.getItemInHand(hand);
-            if(held.isEmpty()){
+            if(state.is(ModBlocks.KITCHEN_BASIN.get())&&held.is(net.minecraft.world.item.Items.WATER_BUCKET)){
+                if(pantry.fillBasin()&&!player.getAbilities().instabuild)player.setItemInHand(hand,new ItemStack(net.minecraft.world.item.Items.BUCKET));
+            }else if(state.is(ModBlocks.KITCHEN_BASIN.get())&&held.is(net.minecraft.world.item.Items.BUCKET)){
+                if(pantry.drainBasin()){
+                    if(!player.getAbilities().instabuild)held.shrink(1);
+                    ItemStack water=new ItemStack(net.minecraft.world.item.Items.WATER_BUCKET);
+                    if(!player.getInventory().add(water))player.drop(water,false);
+                }
+            }else if(held.isEmpty()){
                 ItemStack taken=pantry.take();
                 if(!taken.isEmpty()&&!player.getInventory().add(taken))player.drop(taken,false);
             }else if(valid(held)||(state.getBlock()!=ModBlocks.PANTRY_CABINET.get()&&state.getBlock()!=ModBlocks.PANTRY_SHELF.get()&&(held.isEdible()||held.is(ModItems.KITCHEN_KNIFE.get())||held.is(ModItems.WOODEN_SPOON.get())||held.is(ModItems.FLOUR.get())||held.is(ModItems.CULINARY_SALT.get())||held.is(ModItems.GROUND_SPICE.get())||held.is(net.minecraft.world.item.Items.BOWL)||held.is(net.minecraft.world.item.Items.WATER_BUCKET)||held.is(net.minecraft.world.item.Items.BUCKET)))){

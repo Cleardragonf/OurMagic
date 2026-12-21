@@ -73,8 +73,8 @@
     {
       "from": [
         1,
-        0,
-        13
+        13,
+        1
       ],
       "to": [
         15,
@@ -106,39 +106,7 @@
       "from": [
         1,
         0,
-        1
-      ],
-      "to": [
-        3,
-        15,
-        15
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        13,
-        0,
-        1
+        13
       ],
       "to": [
         15,

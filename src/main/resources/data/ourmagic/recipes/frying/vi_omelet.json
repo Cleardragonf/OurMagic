@@ -1,0 +1,9 @@
+{
+  "type": "ourmagic:frying",
+  "ingredient": {
+    "item": "ourmagic:omelet_mix"
+  },
+  "result": {
+    "item": "ourmagic:omelet"
+  }
+}

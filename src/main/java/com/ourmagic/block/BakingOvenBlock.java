@@ -20,12 +20,13 @@ import net.minecraftforge.common.ForgeHooks;
 
 public final class BakingOvenBlock extends Block implements EntityBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public BakingOvenBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(LIT,false).setValue(FACING,Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(LIT,false).setValue(OPEN,false).setValue(FACING,Direction.NORTH));
     }
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { builder.add(LIT,FACING); }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { builder.add(LIT,FACING,OPEN); }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) { return defaultBlockState().setValue(FACING,context.getHorizontalDirection().getOpposite()); }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new BakingOvenEntity(pos,state); }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
@@ -39,8 +40,13 @@ public final class BakingOvenBlock extends Block implements EntityBlock {
         if (hand != InteractionHand.MAIN_HAND || !(level.getBlockEntity(pos) instanceof BakingOvenEntity oven)) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
         ItemStack held = player.getItemInHand(hand);
+        if(held.is(com.ourmagic.registry.ModItems.WOODEN_SPOON.get())){
+            level.setBlock(pos,state.cycle(OPEN),3);
+            level.playSound(null,pos,net.minecraft.sounds.SoundEvents.WOODEN_DOOR_OPEN,net.minecraft.sounds.SoundSource.BLOCKS,.5F,1F);
+            return InteractionResult.CONSUME;
+        }
         if(state.is(com.ourmagic.registry.ModBlocks.ENCHANTED_OVEN.get())&&held.is(com.ourmagic.registry.ModItems.CULINARY_FOCUS.get())&&player instanceof net.minecraft.server.level.ServerPlayer sp){
-            if(oven.batch.fuel()<=com.ourmagic.cooking.BakingBatch.MAX_FUEL-400&&com.ourmagic.cooking.CulinaryMagic.spend(sp,8)){oven.batch.addFuel(400);oven.setChanged();}
+            if(oven.batch.fuel()<=com.ourmagic.cooking.BakingBatch.MAX_FUEL-400&&com.ourmagic.cooking.CulinaryMagic.spend(sp,8)){oven.batch.addFuel(400);oven.sync();}
             else player.displayClientMessage(Component.literal("Enchanted oven: not enough mana or heat storage is full"),true);
             return InteractionResult.CONSUME;
         }
@@ -55,7 +61,7 @@ public final class BakingOvenBlock extends Block implements EntityBlock {
                 ItemStack reserved = held.copy();
                 reserved.setCount(baking.count());
                 if (oven.batch.begin(baking.getId(),player.getUUID(),reserved,baking.getResultItem(level.registryAccess()),baking.ticks())) held.shrink(baking.count());
-                oven.setChanged();
+                oven.sync();
                 return InteractionResult.CONSUME;
             }
             int burn = ForgeHooks.getBurnTime(held,RecipeType.SMELTING);
@@ -65,7 +71,7 @@ public final class BakingOvenBlock extends Block implements EntityBlock {
                 give(player,remainder);
             }
         }
-        oven.setChanged();
+        oven.sync();
         return InteractionResult.CONSUME;
     }
     @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {

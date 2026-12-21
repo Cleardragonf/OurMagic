@@ -33,6 +33,7 @@ public final class BakingBatch {
     }
     public int fuel() { return fuel; }
     public boolean available() { return !active() && ingredients.isEmpty() && output.isEmpty(); }
+    public ItemStack displayItem(){return (output.isEmpty()?ingredients:output).copyWithCount(1);}
     public ItemStack peekOutput() { return output.copy(); }
     public int elapsed() { return progress.elapsed(); }
     public int duration() { return progress.duration(); }

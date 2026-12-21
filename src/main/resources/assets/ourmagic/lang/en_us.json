@@ -433,5 +433,7 @@
   "block.ourmagic.froststone_pantry": "Froststone Pantry",
   "block.ourmagic.arcane_mixing_bowl": "Arcane Mixing Bowl",
   "block.ourmagic.everwarm_platter": "Everwarm Platter",
-  "item.ourmagic.culinary_focus": "Culinary Focus"
+  "item.ourmagic.culinary_focus": "Culinary Focus",
+  "item.ourmagic.pancake_batter": "Pancake Batter",
+  "item.ourmagic.omelet_mix": "Omelet Mix"
 }

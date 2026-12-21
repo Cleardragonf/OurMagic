@@ -12,6 +12,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class PantryStorageEntity extends BlockEntity {
+    private boolean basinWater;
+    public boolean fillBasin(){if(basinWater)return false;basinWater=true;sync();return true;}
+    public boolean drainBasin(){if(!basinWater)return false;basinWater=false;sync();return true;}
     private final NonNullList<ItemStack> stored = NonNullList.withSize(12, ItemStack.EMPTY);
     public PantryStorageEntity(BlockPos pos, BlockState state) { super(ModBlockEntities.PANTRY_STORAGE.get(), pos, state); }
     public int slots() { return ((com.ourmagic.block.PantryStorageBlock)getBlockState().getBlock()).shelf() ? 4 : 12; }
@@ -59,11 +62,11 @@ public final class PantryStorageEntity extends BlockEntity {
     }
     @Override protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        ContainerHelper.saveAllItems(tag,stored);
+        ContainerHelper.saveAllItems(tag,stored);tag.putBoolean("BasinWater",basinWater);
     }
     @Override public void load(CompoundTag tag) {
         super.load(tag);
-        stored.clear();ContainerHelper.loadAllItems(tag,stored);
+        stored.clear();ContainerHelper.loadAllItems(tag,stored);basinWater=tag.getBoolean("BasinWater");
     }
     @Override public CompoundTag getUpdateTag() { return saveWithoutMetadata(); }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }

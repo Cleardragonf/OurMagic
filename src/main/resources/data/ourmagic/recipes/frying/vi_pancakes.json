@@ -1,0 +1,9 @@
+{
+  "type": "ourmagic:frying",
+  "ingredient": {
+    "item": "ourmagic:pancake_batter"
+  },
+  "result": {
+    "item": "ourmagic:pancakes"
+  }
+}
