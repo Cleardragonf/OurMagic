@@ -111,6 +111,14 @@ public final class ModItems {
     public static final RegistryObject<Item> BEETROOT_SLICES = ITEMS.register("beetroot_slices", () -> new Item(new Item.Properties()));
 
     public static final RegistryObject<Item> BAKING_OVEN = ITEMS.register("baking_oven", () -> new BlockItem(ModBlocks.BAKING_OVEN.get(), new Item.Properties()));
+    public static final RegistryObject<Item> UNBAKED_BEEF_PASTRY = ITEMS.register("unbaked_beef_pastry", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> BEEF_PASTRY = ITEMS.register("beef_pastry", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(9).saturationMod(0.65F).build())));
+    public static final RegistryObject<Item> UNBAKED_PEAR_PIE = ITEMS.register("unbaked_pear_pie", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> PEAR_PIE = ITEMS.register("pear_pie", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(0.65F).build())));
+    public static final RegistryObject<Item> UNBAKED_PEACH_PIE = ITEMS.register("unbaked_peach_pie", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> PEACH_PIE = ITEMS.register("peach_pie", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(0.65F).build())));
+    public static final RegistryObject<Item> UNBAKED_HERB_ROLLS = ITEMS.register("unbaked_herb_rolls", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> UNBAKED_GARLIC_BREAD = ITEMS.register("unbaked_garlic_bread", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BREAD_DOUGH = ITEMS.register("bread_dough", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> PASTRY_DOUGH = ITEMS.register("pastry_dough", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> APPLE_PASTRY = ITEMS.register("apple_pastry", () -> new Item(new Item.Properties()));
@@ -140,8 +148,8 @@ public final class ModItems {
     public static final RegistryObject<Item> HARVEST_STEW = ITEMS.register("harvest_stew", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(9).saturationMod(0.75F).build())));
     public static final RegistryObject<Item> CREAMY_POTATO_SOUP = ITEMS.register("creamy_potato_soup", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(0.75F).build())));
     public static final RegistryObject<Item> ROASTED_CHICKEN_STEW = ITEMS.register("roasted_chicken_stew", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(10).saturationMod(0.8F).build())));
-    public static final RegistryObject<Item> GARLIC_BREAD = ITEMS.register("garlic_bread", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(0.65F).build())));
-    public static final RegistryObject<Item> HERB_ROLLS = ITEMS.register("herb_rolls", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(0.65F).build())));
+    public static final RegistryObject<Item> GARLIC_BREAD = ITEMS.register("garlic_bread", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(0.65F).build())));
+    public static final RegistryObject<Item> HERB_ROLLS = ITEMS.register("herb_rolls", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(0.65F).build())));
     public static final RegistryObject<Item> FRUIT_PASTRY = ITEMS.register("fruit_pastry", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationMod(0.55F).build())));
     public static final RegistryObject<Item> APPLE_CRUMBLE = ITEMS.register("apple_crumble", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationMod(0.6F).build())));
     public static final RegistryObject<Item> CHERRY_PIE = ITEMS.register("cherry_pie", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(0.6F).build())));
