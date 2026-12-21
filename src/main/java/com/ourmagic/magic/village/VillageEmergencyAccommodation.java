@@ -43,7 +43,7 @@ public final class VillageEmergencyAccommodation {
         var data=VillageDevelopmentData.get(level);
         int cost=VillageDevelopmentData.BED_WOOD_COST;
         if(data.contains(start))data.setEmergencyBedNeeded(start,true);
-        if(!builder.isAlive()||builder.isTrading()||builder.isSleeping()
+        if(builder==null||!builder.isAlive()||builder.isTrading()||builder.isSleeping()
                 ||!data.contains(start)||data.stock(start,VillageDevelopmentData.Resource.WOOD)<cost
                 ||!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))return false;
         var excluded=VillageResidentRelocation.footprint(upgrade).inflate(1);
@@ -72,7 +72,7 @@ public final class VillageEmergencyAccommodation {
         if(slots.isEmpty())return false;
         Slot slot=slots.get(0);BlockPos foot=slot.foot(),head=foot.relative(slot.facing());
         if(distance(builder,foot)>16) {
-            builder.getNavigation().moveTo(slot.approach().getX()+.5,slot.approach().getY(),slot.approach().getZ()+.5,.6);
+            VillageRenovationNavigation.move(level,builder,slot.approach(),VillageRenovationNavigation.Mode.WORK,p->!VillageRenovationRecovery.inActiveSite(data,p));
             return false;
         }
         for(var entity:level.getAllEntities())if(entity instanceof Villager v&&v.isAlive()
