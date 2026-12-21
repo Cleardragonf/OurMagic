@@ -53,7 +53,7 @@ public final class VillageBuildingGeneration {
             for (int dx = 0; dx < width && flat; dx++) {
                 for (int dz = 0; dz < 7; dz++) {
                     if (level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + dx, z + dz) != y
-                            || !level.getBlockState(new BlockPos(x + dx, y - 1, z + dz)).is(net.minecraft.tags.BlockTags.DIRT)) {
+                            || !isVillageGround(level, new BlockPos(x + dx, y - 1, z + dz))) {
                         flat = false;
                         break;
                     }
@@ -63,5 +63,11 @@ public final class VillageBuildingGeneration {
             if (OurMagicCommands.placeVillageBuilding(level.getServer().createCommandSourceStack()
                     .withLevel(level).withSuppressedOutput(), type, origin) > 0) return;
         }
+    }
+    private static boolean isVillageGround(ServerLevel level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        return state.is(net.minecraft.tags.BlockTags.DIRT)
+                || state.is(net.minecraft.tags.BlockTags.SAND)
+                || state.is(net.minecraft.world.level.block.Blocks.SNOW_BLOCK);
     }
 }
