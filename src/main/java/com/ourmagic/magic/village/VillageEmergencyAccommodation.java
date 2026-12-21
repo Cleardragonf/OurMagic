@@ -41,6 +41,7 @@ public final class VillageEmergencyAccommodation {
     public static boolean buildOne(ServerLevel level,ChunkPos start,VillageDevelopmentData.HousingUpgrade upgrade,Villager builder) {
         var data=VillageDevelopmentData.get(level);
         int cost=VillageDevelopmentData.BED_WOOD_COST;
+        if(data.contains(start))data.setEmergencyBedNeeded(start,true);
         if(!builder.isAlive()||builder.isTrading()||builder.isSleeping()
                 ||!data.contains(start)||data.stock(start,VillageDevelopmentData.Resource.WOOD)<cost
                 ||!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))return false;
@@ -86,6 +87,7 @@ public final class VillageEmergencyAccommodation {
         var ownership=VillageConstructionOwnership.get(level);ownership.record(start,foot);ownership.record(start,head);
         level.updateNeighborsAt(foot,Blocks.RED_BED);level.updateNeighborsAt(head,Blocks.RED_BED);
         builder.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        data.setEmergencyBedNeeded(start,false);
         // Permanent safe village capacity, not a disposable bed. The next recovery tick checks vanilla HOME registration.
         return true;
     }
