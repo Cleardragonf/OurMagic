@@ -35,7 +35,7 @@ public final class VillageGuardRoster extends SavedData {
         if (roster.barracks.putIfAbsent(origin.asLong(), new Barracks()) == null) roster.setDirty();
     }
     public static void registerManaged(ServerLevel l,net.minecraft.world.level.ChunkPos start,BlockPos origin){
-        var roster=get(l);var b=roster.barracks.computeIfAbsent(origin.asLong(),k->new Barracks());b.settlement=start.toLong();roster.setDirty();
+        var roster=get(l);var b=roster.barracks.computeIfAbsent(origin.asLong(),k->new Barracks());if(b.settlement==null||b.settlement!=start.toLong()){b.settlement=start.toLong();roster.setDirty();}
     }
     static int count(ServerLevel l,net.minecraft.world.level.ChunkPos start){
         return (int)get(l).barracks.entrySet().stream().filter(e->belongs(e.getKey(),e.getValue(),start)).count();
