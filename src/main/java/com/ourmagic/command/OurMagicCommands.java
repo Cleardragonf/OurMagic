@@ -517,12 +517,12 @@ public final class OurMagicCommands {
         for (var entry : plan.entrySet()) {
             level.setBlock(entry.getKey(), entry.getValue(), 3);
         }
-        var result = WorldWards.reserveVillageCore(level, origin, java.util.UUID.randomUUID());
+        var result = WorldWards.enableVillageShrine(level, origin, java.util.UUID.randomUUID());
         if (!result.success()) {
             source.sendFailure(Component.literal("Shrine placed, but reservation failed: " + result.message()));
             return 0;
         }
-        source.sendSuccess(() -> Component.literal("Village shrine placed. Core reserved; supply Magic Flow before activating defenses."), true);
+        source.sendSuccess(() -> Component.literal("Village shrine placed. Magic Flow will recharge and defenses will initialize automatically."), true);
         return 1;
     }
 }
