@@ -87,6 +87,17 @@ public final class VillageDevelopmentData extends SavedData {
         setDirty();
         return true;
     }
+    /** Commit one successfully placed bed; server thread only. */
+    public boolean completeBed(ChunkPos start) {
+        Settlement s = require(start);
+        if (s.queue.isEmpty() || s.queue.get(0).type() != ProjectType.BED
+                || !consume(start, BED_WOOD_COST, 0)) return false;
+        Project p = s.queue.remove(0);
+        if (p.quantity() > 1) s.queue.add(0, new Project(ProjectType.BED, p.quantity()-1));
+        s.beds++;
+        setDirty();
+        return true;
+    }
     public Work chooseNextWork(ChunkPos start, boolean danger, boolean lumberjack, boolean miner) {
         var queue = require(start).queue;
         if (queue.isEmpty()) return Work.IDLE;
