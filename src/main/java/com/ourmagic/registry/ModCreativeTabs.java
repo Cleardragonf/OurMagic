@@ -152,6 +152,12 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.FISH_STEW.get());
                 output.accept(ModItems.FOREST_MUSHROOM_SOUP.get());
                 output.accept(ModItems.HEARTY_MUSHROOM_STEW.get());
+                output.accept(ModItems.EMBER_BROTH.get());
+                output.accept(ModItems.VERDANT_STEW.get());
+                output.accept(ModItems.TIDAL_CHOWDER.get());
+                output.accept(ModItems.STORMFRUIT_TART.get());
+                output.accept(ModItems.EARTHEN_FEAST.get());
+                output.accept(ModItems.SHADOWBERRY_PASTRY.get());
                 output.accept(ModItems.SHEPHERDS_PIE.get());
                 output.accept(ModItems.ROASTED_VEGETABLE_MEDLEY.get());
                 output.accept(ModItems.FARMERS_BREAKFAST.get());
