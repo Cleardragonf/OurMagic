@@ -102,10 +102,21 @@ public class ArcaneRangerEntity extends PathfinderMob implements RangedAttackMob
                 e -> e != this && e != target && !(e instanceof Monster))) {
             if (ally.getBoundingBox().inflate(0.4).clip(from, to).isPresent()) return;
         }
+        boolean empowered = level() instanceof net.minecraft.server.level.ServerLevel server
+                && getPersistentData().contains("OurMagicBarracks")
+                && com.ourmagic.magic.ward.WorldWards.supplyVillageGuardian(server,
+                    BlockPos.of(getPersistentData().getLong("OurMagicBarracks")).offset(5,0,3), blockPosition(), 30);
         AbstractArrow arrow = ProjectileUtil.getMobArrow(this, new ItemStack(Items.ARROW), power);
         double x = target.getX() - getX(), z = target.getZ() - getZ();
         double y = target.getY(0.333) - arrow.getY() + Math.sqrt(x*x+z*z)*0.2;
         arrow.shoot(x, y, z, 1.6F, 4.0F);
+        if (empowered) {
+            arrow.setBaseDamage(arrow.getBaseDamage()+1.5);
+            arrow.setCritArrow(true);
+            if (level() instanceof net.minecraft.server.level.ServerLevel server)
+                server.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+                        getX(), getEyeY(), getZ(), 10, 0.2, 0.2, 0.2, 0.06);
+        }
         arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
         level().addFreshEntity(arrow);
         playSound(net.minecraft.sounds.SoundEvents.ARROW_SHOOT, 1, 1);
