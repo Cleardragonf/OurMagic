@@ -1,0 +1,17 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mixer",
+  "ingredients": [
+    {
+      "item": "minecraft:milk_bucket"
+    },
+    {
+      "item": "ourmagic:lemon"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:fresh_curds",
+    "count": 2
+  },
+  "time": 180
+}

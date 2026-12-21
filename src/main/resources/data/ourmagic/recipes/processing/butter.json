@@ -1,0 +1,14 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mixer",
+  "ingredients": [
+    {
+      "item": "minecraft:milk_bucket"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:butter",
+    "count": 2
+  },
+  "time": 140
+}

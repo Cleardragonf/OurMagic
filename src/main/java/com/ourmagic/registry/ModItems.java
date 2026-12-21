@@ -120,6 +120,16 @@ public final class ModItems {
     public static final RegistryObject<Item> MORTAR_AND_PESTLE = ITEMS.register("mortar_and_pestle", () -> new BlockItem(ModBlocks.MORTAR_AND_PESTLE.get(), new Item.Properties()));
     public static final RegistryObject<Item> MIXING_BOWL = ITEMS.register("mixing_bowl", () -> new BlockItem(ModBlocks.MIXING_BOWL.get(), new Item.Properties()));
     public static final RegistryObject<Item> AGING_CROCK = ITEMS.register("aging_crock", () -> new BlockItem(ModBlocks.AGING_CROCK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FLOUR = ITEMS.register("flour", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> GROUND_SPICE = ITEMS.register("ground_spice", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> BUTTER = ITEMS.register("butter", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> FRESH_CURDS = ITEMS.register("fresh_curds", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> VEGETABLE_OIL = ITEMS.register("vegetable_oil", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> TOMATO_SAUCE = ITEMS.register("tomato_sauce", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> STOCK_BASE = ITEMS.register("stock_base", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> MARINATED_BEEF = ITEMS.register("marinated_beef", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> TENDERIZED_BEEF = ITEMS.register("tenderized_beef", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> WOODEN_SPOON = ITEMS.register("wooden_spoon", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> PREPARATION_COUNTER = ITEMS.register("preparation_counter", () -> new BlockItem(ModBlocks.PREPARATION_COUNTER.get(), new Item.Properties()));
     public static final RegistryObject<Item> CURED_BEEF = ITEMS.register("cured_beef", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationMod(0.9F).build())));
     public static final RegistryObject<Item> SALTED_BEEF = ITEMS.register("salted_beef", () -> new Item(new Item.Properties()));

@@ -146,6 +146,16 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.MORTAR_AND_PESTLE.get());
                 output.accept(ModItems.MIXING_BOWL.get());
                 output.accept(ModItems.AGING_CROCK.get());
+                output.accept(ModItems.FLOUR.get());
+                output.accept(ModItems.GROUND_SPICE.get());
+                output.accept(ModItems.BUTTER.get());
+                output.accept(ModItems.FRESH_CURDS.get());
+                output.accept(ModItems.VEGETABLE_OIL.get());
+                output.accept(ModItems.TOMATO_SAUCE.get());
+                output.accept(ModItems.STOCK_BASE.get());
+                output.accept(ModItems.MARINATED_BEEF.get());
+                output.accept(ModItems.TENDERIZED_BEEF.get());
+                output.accept(ModItems.WOODEN_SPOON.get());
                 output.accept(ModItems.PREPARATION_COUNTER.get());
                 output.accept(ModItems.SALTWATER_BUCKET.get());
                 output.accept(ModItems.CULINARY_SALT.get());

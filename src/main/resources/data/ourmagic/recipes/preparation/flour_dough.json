@@ -1,0 +1,17 @@
+{
+  "type": "ourmagic:preparation",
+  "ingredients": [
+    {
+      "item": "ourmagic:flour"
+    },
+    {
+      "item": "ourmagic:flour"
+    },
+    {
+      "item": "ourmagic:butter"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:bread_dough"
+  }
+}

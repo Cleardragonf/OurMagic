@@ -1,0 +1,14 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mill",
+  "ingredients": [
+    {
+      "item": "minecraft:wheat"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:flour",
+    "count": 2
+  },
+  "time": 60
+}

@@ -1,0 +1,22 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mortar",
+  "ingredients": [
+    [
+      {
+        "item": "ourmagic:dried_ginger"
+      },
+      {
+        "item": "ourmagic:dried_chili_pepper"
+      },
+      {
+        "item": "ourmagic:dried_rosemary"
+      }
+    ]
+  ],
+  "result": {
+    "item": "ourmagic:ground_spice",
+    "count": 1
+  },
+  "time": 50
+}

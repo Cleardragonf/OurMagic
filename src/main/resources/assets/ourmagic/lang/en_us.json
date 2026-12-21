@@ -349,5 +349,15 @@
   "message.ourmagic.processor.started": "Processing started.",
   "message.ourmagic.processor.inputs": "Ingredients: %s / 3",
   "message.ourmagic.processor.progress": "Processing: %s%%",
-  "message.ourmagic.processor.hint": "Insert ingredients; empty hand starts or collects. Sneak-empty-hand removes inputs."
+  "message.ourmagic.processor.hint": "Insert ingredients; empty hand starts or collects. Sneak-empty-hand removes inputs.",
+  "item.ourmagic.flour": "Flour",
+  "item.ourmagic.ground_spice": "Ground Spice",
+  "item.ourmagic.butter": "Butter",
+  "item.ourmagic.fresh_curds": "Fresh Curds",
+  "item.ourmagic.vegetable_oil": "Vegetable Oil",
+  "item.ourmagic.tomato_sauce": "Tomato Sauce",
+  "item.ourmagic.stock_base": "Stock Base",
+  "item.ourmagic.marinated_beef": "Marinated Beef",
+  "item.ourmagic.tenderized_beef": "Tenderized Beef",
+  "item.ourmagic.wooden_spoon": "Wooden Spoon"
 }

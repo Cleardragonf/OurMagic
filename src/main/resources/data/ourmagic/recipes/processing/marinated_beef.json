@@ -1,0 +1,20 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mixer",
+  "ingredients": [
+    {
+      "item": "ourmagic:tenderized_beef"
+    },
+    {
+      "item": "ourmagic:vegetable_oil"
+    },
+    {
+      "item": "ourmagic:ground_spice"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:marinated_beef",
+    "count": 1
+  },
+  "time": 180
+}

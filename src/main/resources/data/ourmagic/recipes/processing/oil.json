@@ -1,0 +1,20 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mill",
+  "ingredients": [
+    {
+      "item": "minecraft:pumpkin_seeds"
+    },
+    {
+      "item": "minecraft:pumpkin_seeds"
+    },
+    {
+      "item": "minecraft:pumpkin_seeds"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:vegetable_oil",
+    "count": 1
+  },
+  "time": 100
+}
