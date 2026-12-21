@@ -1,0 +1,88 @@
+package com.ourmagic.cooking;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.Component;
+
+public final class CulinaryMastery {
+    private CulinaryMastery(){}
+    private static final String ROOT="OurMagicCulinaryMastery";
+    public static final String QUALITY_KEY="OurMagicMealQuality";
+    public enum Quality { RUINED, NORMAL, FINE, EXCELLENT, MASTERWORK }
+    public enum Rank {
+        NOVICE(0,10,75,15,0,0),
+        APPRENTICE(10,7,63,25,5,0),
+        JOURNEYMAN(30,4,46,35,15,0),
+        EXPERT(75,2,33,32,30,3),
+        MASTER(150,0,15,25,50,10),
+        GRANDMASTER(300,0,0,10,75,15);
+        public final int threshold,ruined,normal,fine,excellent,masterwork;
+        Rank(int threshold,int ruined,int normal,int fine,int excellent,int masterwork){
+            this.threshold=threshold;this.ruined=ruined;this.normal=normal;this.fine=fine;this.excellent=excellent;this.masterwork=masterwork;
+        }
+        public static Rank forSuccesses(int count){
+            Rank result=NOVICE;
+            for(Rank rank:values())if(count>=rank.threshold)result=rank;
+            return result;
+        }
+        public Quality roll(RandomSource random){
+            int value=random.nextInt(100);
+            if(value<ruined)return Quality.RUINED;
+            value-=ruined;
+            if(value<normal)return Quality.NORMAL;
+            value-=normal;
+            if(value<fine)return Quality.FINE;
+            value-=fine;
+            if(value<excellent)return Quality.EXCELLENT;
+            return Quality.MASTERWORK;
+        }
+    }
+    public record Stats(int successes,int failures,Quality best){
+        public Rank rank(){return Rank.forSuccesses(successes);}
+        public boolean discovered(){return successes>0;}
+    }
+    public static Stats stats(Player player,ResourceLocation recipe){
+        CompoundTag data=player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getCompound(ROOT).getCompound(recipe.toString());
+        return new Stats(Math.max(0,data.getInt("Successes")),Math.max(0,data.getInt("Failures")),parseQuality(data.getString("Best"),Quality.RUINED));
+    }
+    private static Quality parseQuality(String name,Quality fallback){
+        try{return Quality.valueOf(name);}catch(IllegalArgumentException e){return fallback;}
+    }
+    public static Quality quality(ItemStack stack){
+        return stack.hasTag()?parseQuality(stack.getTag().getString(QUALITY_KEY),Quality.NORMAL):Quality.NORMAL;
+    }
+    public static void mark(ItemStack stack,Quality quality){
+        if(stack.isEmpty())return;
+        if(quality==Quality.NORMAL){
+            if(stack.hasTag())stack.removeTagKey(QUALITY_KEY);
+        }else stack.getOrCreateTag().putString(QUALITY_KEY,quality.name());
+    }
+    private static int increment(int n){return n==Integer.MAX_VALUE?n:n+1;}
+    // Invoke exactly once for a completed batch, never for each served portion.
+    public static Quality completeBatch(ServerPlayer chef,ResourceLocation recipe,ItemStack result){
+        if(result.isEmpty())return Quality.NORMAL;
+        Stats before=stats(chef,recipe);
+        Quality quality=before.rank().roll(chef.getRandom());
+        int successes=quality==Quality.RUINED?before.successes():increment(before.successes());
+        int failures=quality==Quality.RUINED?increment(before.failures()):before.failures();
+        Quality best=quality.ordinal()>before.best().ordinal()?quality:before.best();
+        CompoundTag persisted=chef.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag root=persisted.getCompound(ROOT);
+        CompoundTag entry=root.getCompound(recipe.toString());
+        entry.putInt("Successes",successes);
+        entry.putInt("Failures",failures);
+        entry.putString("Best",best.name());
+        root.put(recipe.toString(),entry);
+        persisted.put(ROOT,root);
+        chef.getPersistentData().put(Player.PERSISTED_NBT_TAG,persisted);
+        mark(result,quality);
+        if(!before.discovered()&&successes>0)chef.displayClientMessage(Component.translatable("message.ourmagic.culinary.discovered",result.getHoverName()),false);
+        Rank after=Rank.forSuccesses(successes);
+        if(after!=before.rank())chef.displayClientMessage(Component.translatable("message.ourmagic.culinary.rank",result.getHoverName(),Component.translatable("rank.ourmagic.culinary."+after.name().toLowerCase(java.util.Locale.ROOT))),false);
+        return quality;
+    }
+}
