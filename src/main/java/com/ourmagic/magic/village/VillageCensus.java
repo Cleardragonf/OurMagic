@@ -50,6 +50,17 @@ public final class VillageCensus {
         VillageWorkforce.assess(level, data, start, center, villagers);
         if (villagers.stream().anyMatch(v -> !v.isBaby() && (v.getVillagerData().getProfession() == com.ourmagic.registry.ModVillagers.BUILDER.get() || v.getVillagerData().getProfession() == com.ourmagic.registry.ModVillagers.LUMBERJACK.get())))
             VillageCoppice.maintain(level, start, center);
+        if(population>=9&&VillageGuardRoster.count(level,start)<data.desiredBarracks(start))
+            data.enqueue(start,new VillageDevelopmentData.Project(VillageDevelopmentData.ProjectType.BARRACKS,1));
+        var buildings=data.completedBuildings(start);
+        if(population>=12&&buildings.values().stream().noneMatch(t->t==VillageDevelopmentData.ProjectType.FARM))
+            data.enqueue(start,new VillageDevelopmentData.Project(VillageDevelopmentData.ProjectType.FARM,1));
+        if(population>=21&&buildings.values().stream().noneMatch(t->t==VillageDevelopmentData.ProjectType.WARD_PLATFORM))
+            data.enqueue(start,new VillageDevelopmentData.Project(VillageDevelopmentData.ProjectType.WARD_PLATFORM,1));
+        if(population>=41&&buildings.values().stream().noneMatch(t->t==VillageDevelopmentData.ProjectType.GUARD_TOWER))
+            data.enqueue(start,new VillageDevelopmentData.Project(VillageDevelopmentData.ProjectType.GUARD_TOWER,1));
+        VillageInfrastructureData.get(level).nextTurn(start);
+        VillageInfrastructurePlanner.plan(level,data,start,center);
         VillageWorkerOrders.assign(level, data, start, center, villagers);
     }
 }
