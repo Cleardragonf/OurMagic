@@ -152,6 +152,18 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.FISH_STEW.get());
                 output.accept(ModItems.FOREST_MUSHROOM_SOUP.get());
                 output.accept(ModItems.HEARTY_MUSHROOM_STEW.get());
+                output.accept(ModItems.SHEPHERDS_PIE.get());
+                output.accept(ModItems.ROASTED_VEGETABLE_MEDLEY.get());
+                output.accept(ModItems.FARMERS_BREAKFAST.get());
+                output.accept(ModItems.HARVEST_STEW.get());
+                output.accept(ModItems.CREAMY_POTATO_SOUP.get());
+                output.accept(ModItems.ROASTED_CHICKEN_STEW.get());
+                output.accept(ModItems.GARLIC_BREAD.get());
+                output.accept(ModItems.HERB_ROLLS.get());
+                output.accept(ModItems.FRUIT_PASTRY.get());
+                output.accept(ModItems.APPLE_CRUMBLE.get());
+                output.accept(ModItems.CHERRY_PIE.get());
+                output.accept(ModItems.PEACH_COBBLER.get());
                 output.accept(ModItems.POTATO_SOUP.get());
                 output.accept(ModItems.BASIL_GARDEN_SOUP.get());
                 output.accept(ModItems.ROSEMARY_BEEF_STEW.get());
