@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "C C",
+    "C C",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:terracotta"
+    }
+  },
+  "result": {
+    "item": "ourmagic:aging_crock"
+  }
+}

@@ -36,6 +36,8 @@ public final class ModRecipeSerializers {
     public static final RegistryObject<RecipeSerializer<PreparationRecipe>> PREPARATION =
             SERIALIZERS.register("preparation", PreparationRecipe.Serializer::new);
 
+    public static final RegistryObject<net.minecraft.world.item.crafting.RecipeType<CulinaryProcessingRecipe>> CULINARY_PROCESSING_TYPE = TYPES.register("culinary_processing", () -> new net.minecraft.world.item.crafting.RecipeType<CulinaryProcessingRecipe>() {});
+    public static final RegistryObject<RecipeSerializer<CulinaryProcessingRecipe>> CULINARY_PROCESSING = SERIALIZERS.register("culinary_processing", CulinaryProcessingRecipe.Serializer::new);
     private ModRecipeSerializers() {
     }
 

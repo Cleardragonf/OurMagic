@@ -142,6 +142,10 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.SMOKEHOUSE.get());
                 output.accept(ModItems.SALT_DEPOSIT.get());
                 output.accept(ModItems.SALT_BASIN.get());
+                output.accept(ModItems.GRAIN_MILL.get());
+                output.accept(ModItems.MORTAR_AND_PESTLE.get());
+                output.accept(ModItems.MIXING_BOWL.get());
+                output.accept(ModItems.AGING_CROCK.get());
                 output.accept(ModItems.PREPARATION_COUNTER.get());
                 output.accept(ModItems.SALTWATER_BUCKET.get());
                 output.accept(ModItems.CULINARY_SALT.get());

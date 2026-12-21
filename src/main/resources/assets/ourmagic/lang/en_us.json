@@ -341,5 +341,13 @@
   "block.ourmagic.salt_basin": "Salt Evaporation Basin",
   "block.ourmagic.preparation_counter": "Preparation Counter",
   "container.ourmagic.preparation_counter": "Preparation Counter",
-  "entity.minecraft.villager.ourmagic.chef": "Chef"
+  "entity.minecraft.villager.ourmagic.chef": "Chef",
+  "block.ourmagic.grain_mill": "Grain Mill",
+  "block.ourmagic.mortar_and_pestle": "Mortar and Pestle",
+  "block.ourmagic.mixing_bowl": "Mixing Bowl",
+  "block.ourmagic.aging_crock": "Aging Crock",
+  "message.ourmagic.processor.started": "Processing started.",
+  "message.ourmagic.processor.inputs": "Ingredients: %s / 3",
+  "message.ourmagic.processor.progress": "Processing: %s%%",
+  "message.ourmagic.processor.hint": "Insert ingredients; empty hand starts or collects. Sneak-empty-hand removes inputs."
 }
