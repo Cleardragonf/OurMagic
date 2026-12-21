@@ -39,9 +39,13 @@ public final class VillageConstructionExclusion {
                 // Do not remove someone from their still-assigned original HOME before
                 // the relocation transaction acquires safe alternative accommodation.
                 if(a.stage()==VillageResidentAssignments.Stage.RESERVED&&!data.renovationStarted(settlement))continue;
-                if(a.stage()==VillageResidentAssignments.Stage.RELOCATING||a.stage()==VillageResidentAssignments.Stage.CLEARED) {
+                if(a.stage()==VillageResidentAssignments.Stage.RELOCATING||(a.stage()==VillageResidentAssignments.Stage.CLEARED&&inside)) {
+                    if(!inside&&entering) {
+                        resident.getNavigation().stop();resident.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+                    }
                     VillageResidentRelocation.step(level,resident,a,renovation.upgrade());continue;
                 }
+                // A cleared villager outside the site still needs inbound-route interception.
             }
             var brain=resident.getBrain();
             if(!data.renovationStarted(settlement)&&brain.getMemory(MemoryModuleType.HOME)
