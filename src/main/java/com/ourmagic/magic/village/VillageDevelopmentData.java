@@ -40,6 +40,9 @@ public final class VillageDevelopmentData extends SavedData {
         final Map<Long,ProjectType> residences = new LinkedHashMap<>();
         HousingUpgrade renovation;
         int renovationStep;
+        int renovationSignature;
+        boolean renovationStarted;
+        int pendingRenovationStep=-1;
         long buildOrigin;
         int buildStep;
         ProjectType buildType;
@@ -162,21 +165,56 @@ public final class VillageDevelopmentData extends SavedData {
         boolean owned=upgrade.existing()==ProjectType.COTTAGE?s.cottages.contains(upgrade.origin()):
                 s.residences.get(upgrade.origin())==upgrade.existing();
         if(!owned)return false;
-        s.renovation=upgrade;s.renovationStep=0;setDirty();return true;
+        s.renovation=upgrade;s.renovationStep=0;s.renovationSignature=VillageRenovationPlan.signature(upgrade);
+        s.renovationStarted=false;s.pendingRenovationStep=-1;setDirty();return true;
     }
+    public boolean renovationPlanMatches(ChunkPos start) {
+        Settlement s=require(start);
+        return s.renovation!=null&&s.renovationSignature==VillageRenovationPlan.signature(s.renovation)
+            &&s.renovationStep>=0&&s.renovationStep<=VillageRenovationPlan.changes(s.renovation).size()
+            &&(s.pendingRenovationStep==-1||s.pendingRenovationStep==s.renovationStep);
+    }
+    public int pendingRenovationStep(ChunkPos start) { return require(start).pendingRenovationStep; }
+    public boolean renovationStarted(ChunkPos start) { return require(start).renovationStarted; }
+    public void markRenovationStarted(ChunkPos start) {
+        Settlement s=require(start);
+        if(s.renovation!=null&&!s.renovationStarted){s.renovationStarted=true;setDirty();}
+    }
+    /** Debit and checkpoint in the same SavedData record. Retrying does not debit twice. */
+    public boolean beginRenovationStep(ChunkPos start,int expectedStep) {
+        Settlement s=require(start);
+        if(!renovationPlanMatches(start)||s.renovationStep!=expectedStep
+                ||expectedStep>=VillageRenovationPlan.changes(s.renovation).size())return false;
+        if(s.pendingRenovationStep==expectedStep)return true;
+        if(s.pendingRenovationStep!=-1)return false;
+        var cost=VillageRenovationMaterials.placement(VillageRenovationPlan.changes(s.renovation).get(expectedStep));
+        if(!consume(start,cost.wood(),cost.stone()))return false;
+        s.pendingRenovationStep=expectedStep;s.renovationStarted=true;setDirty();return true;
+    }
+    /** World mutation and ownership must be verified by the executor before committing. */
     public boolean advanceRenovation(ChunkPos start,int expectedStep) {
         Settlement s=require(start);
-        if(s.renovation==null || s.renovationStep!=expectedStep || expectedStep==Integer.MAX_VALUE)return false;
-        s.renovationStep++;setDirty();return true;
+        if(!renovationPlanMatches(start)||s.renovationStep!=expectedStep
+                ||s.pendingRenovationStep!=expectedStep
+                ||expectedStep>=VillageRenovationPlan.changes(s.renovation).size())return false;
+        var salvage=VillageRenovationMaterials.salvage(VillageRenovationPlan.changes(s.renovation).get(expectedStep));
+        deposit(start,Resource.WOOD,salvage.wood());deposit(start,Resource.STONE,salvage.stone());
+        s.renovationStep++;s.pendingRenovationStep=-1;setDirty();return true;
+    }
+    public boolean cancelUntouchedRenovation(ChunkPos start) {
+        Settlement s=require(start);
+        if(s.renovation==null||s.renovationStarted||s.renovationStep!=0||s.pendingRenovationStep!=-1)return false;
+        s.renovation=null;setDirty();return true;
     }
     /** Called only after the executor verifies the finished replacement and usable beds. */
     public boolean finishRenovation(ChunkPos start) {
         Settlement s=require(start);
-        if(s.renovation==null || s.renovationStep==0)return false;
+        if(!renovationPlanMatches(start)||s.pendingRenovationStep!=-1
+                ||s.renovationStep!=VillageRenovationPlan.changes(s.renovation).size())return false;
         HousingUpgrade u=s.renovation;
         s.cottages.remove(Long.valueOf(u.origin()));
         s.residences.put(u.origin(),u.target());
-        s.renovation=null;s.renovationStep=0;setDirty();return true;
+        s.renovation=null;s.renovationStep=0;s.renovationStarted=false;s.pendingRenovationStep=-1;setDirty();return true;
     }
     public static int plannedHousingCapacity(ProjectType type) {
         return switch(type) {
@@ -298,7 +336,10 @@ public final class VillageDevelopmentData extends SavedData {
                     long origin=ren.getLong("Origin");
                     if(nextHousingUpgrade(old)==target && (old==ProjectType.COTTAGE?s.cottages.contains(origin):s.residences.get(origin)==old)) {
                         s.renovation=new HousingUpgrade(origin,old,target);
-                        s.renovationStep=Math.max(0,ren.getInt("Step"));
+                        s.renovationStep=ren.getInt("Step");
+                        s.renovationSignature=ren.contains("Signature")?ren.getInt("Signature"):VillageRenovationPlan.signature(s.renovation);
+                        s.pendingRenovationStep=ren.contains("PendingStep")?ren.getInt("PendingStep"):-1;
+                        s.renovationStarted=ren.getBoolean("Started")||s.renovationStep>0||s.pendingRenovationStep!=-1;
                     }
                 } catch(IllegalArgumentException ignored) {}
             }
@@ -340,6 +381,8 @@ public final class VillageDevelopmentData extends SavedData {
                 ren.putString("Existing",s.renovation.existing().name());
                 ren.putString("Target",s.renovation.target().name());
                 ren.putInt("Step",s.renovationStep);
+                ren.putInt("Signature",s.renovationSignature);ren.putInt("PendingStep",s.pendingRenovationStep);
+                ren.putBoolean("Started",s.renovationStarted);
                 entry.put("Renovation",ren);
             }
             entry.putInt("Population", s.population);
