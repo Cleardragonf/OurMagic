@@ -37,6 +37,12 @@ public final class RunicSentinelModel extends HumanoidModel<RunicSentinelEntity>
     public void setupAnim(RunicSentinelEntity entity, float limbSwing, float limbSwingAmount,
                           float ageInTicks, float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        if (entity.isUsingItem() && entity.getUsedItemHand() == net.minecraft.world.InteractionHand.OFF_HAND) {
+            ModelPart shieldArm = entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? leftArm : rightArm;
+            float blend = Math.min(1F, entity.getTicksUsingItem() / 5F);
+            shieldArm.xRot = net.minecraft.util.Mth.lerp(blend, shieldArm.xRot, -1.15F);
+            shieldArm.yRot = net.minecraft.util.Mth.lerp(blend, shieldArm.yRot, shieldArm == leftArm ? 0.45F : -0.45F);
+        }
         // Preserve vanilla attack and walk animation; only add subtle idle motion.
         if (attackTime <= 0 && limbSwingAmount < 0.05F && !entity.isUsingItem()) {
             rightArm.zRot += (float) Math.sin(ageInTicks * 0.08F) * 0.025F;
