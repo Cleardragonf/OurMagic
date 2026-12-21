@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:pot_cooking",
+  "ingredients": [
+    {
+      "item": "ourmagic:carrot_slices"
+    },
+    {
+      "item": "ourmagic:cabbage"
+    },
+    {
+      "item": "ourmagic:corn"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:harvest_stew"
+  },
+  "cookingtime": 300,
+  "portions": 2
+}
