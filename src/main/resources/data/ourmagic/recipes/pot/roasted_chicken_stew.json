@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:pot_cooking",
+  "ingredients": [
+    {
+      "item": "minecraft:cooked_chicken"
+    },
+    {
+      "item": "ourmagic:carrot_slices"
+    },
+    {
+      "item": "ourmagic:dried_rosemary"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:roasted_chicken_stew"
+  },
+  "cookingtime": 300,
+  "portions": 2
+}
