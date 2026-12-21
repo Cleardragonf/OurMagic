@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "vine=0": {
+      "model": "ourmagic:block/trellis_0"
+    },
+    "vine=1": {
+      "model": "ourmagic:block/trellis_1"
+    },
+    "vine=2": {
+      "model": "ourmagic:block/trellis_2"
+    },
+    "vine=3": {
+      "model": "ourmagic:block/trellis_3"
+    },
+    "vine=4": {
+      "model": "ourmagic:block/trellis_4"
+    }
+  }
+}

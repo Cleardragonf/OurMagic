@@ -188,6 +188,7 @@ public final class ModBlocks {
     public static final RegistryObject<Block> WILD_CORN = BLOCKS.register("wild_corn", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
     public static final RegistryObject<Block> WILD_CUCUMBER = BLOCKS.register("wild_cucumber", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
     public static final RegistryObject<Block> CORN_TOP = BLOCKS.register("corn_top", () -> new com.ourmagic.block.CornTopBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT).noLootTable()));
+    public static final RegistryObject<Block> TRELLIS = BLOCKS.register("trellis", () -> new com.ourmagic.block.TrellisBlock(BlockBehaviour.Properties.copy(Blocks.OAK_FENCE).noOcclusion()));
     private ModBlocks() {
     }
 

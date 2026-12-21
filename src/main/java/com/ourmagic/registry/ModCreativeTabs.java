@@ -101,6 +101,7 @@ public final class ModCreativeTabs {
     output.accept(ModItems.CORN.get());
     output.accept(ModItems.CUCUMBER_SEEDS.get());
     output.accept(ModItems.CUCUMBER.get());
+    output.accept(ModItems.TRELLIS.get());
     output.accept(ModItems.COOKBOOK.get());
                 output.accept(ModItems.STOVE.get());
                 output.accept(ModItems.SKILLET.get());

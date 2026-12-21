@@ -1,0 +1,2 @@
+# Wooden trellis
+Seven sticks craft four trellises. Place directly above tomato or cucumber crop. At root age 4 or higher and light 9+, random ticks establish a vine and ripen it. Empty-hand right click ripe trellis yields 1–2 produce and resets vine to growing. Root harvest remains independent. Root removal clears vine. Trellis drops only itself. One support per root; stacked climbing and custom textures deferred. Compile and gameplay unverified.
