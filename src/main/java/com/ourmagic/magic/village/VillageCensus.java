@@ -48,5 +48,6 @@ public final class VillageCensus {
                 .count();
         data.observe(start, population, beds, level.getGameTime());
         VillageWorkforce.assess(level, data, start, center, villagers);
+        VillageWorkerOrders.assign(level, data, start, center, villagers);
     }
 }
