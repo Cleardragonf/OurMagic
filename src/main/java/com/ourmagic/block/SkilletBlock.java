@@ -23,7 +23,7 @@ public final class SkilletBlock extends Block implements EntityBlock {
         if(!l.isClientSide){
             ItemStack held=player.getItemInHand(hand);
             if(pan.contents().isEmpty()&&!held.isEmpty()&&l.getRecipeManager().getRecipeFor(ModRecipeSerializers.FRYING_TYPE.get(),new SimpleContainer(held.copyWithCount(1)),l).isPresent()){
-                pan.setContents(held.copyWithCount(1));if(!player.getAbilities().instabuild)held.shrink(1);
+                pan.setContents(held.copyWithCount(1));pan.setChef(player.getUUID());if(!player.getAbilities().instabuild)held.shrink(1);
             }else if(held.isEmpty()&&!pan.contents().isEmpty()&&(pan.finished()||player.isShiftKeyDown())){
                 ItemStack result=pan.contents().copy();pan.setContents(ItemStack.EMPTY);if(!player.getInventory().add(result))player.drop(result,false);
             }else player.displayClientMessage(Component.translatable("message.ourmagic.skillet.status",pan.progress()*100/160),true);
