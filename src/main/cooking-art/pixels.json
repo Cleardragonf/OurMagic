@@ -5979,5 +5979,30 @@
       "b": "a47636",
       "l": "d8b36a"
     }
+  },
+  "block/herb_drying_rack": {
+    "rows": [
+      "wwooowwwooowwwoo",
+      "woooowwwoooowwwo",
+      "wwwwwwwwwwwwwwww",
+      "wbwbwbwbwbwbwbwb",
+      "wbwbwbwbwbwbwbwb",
+      "wwwwwwwwwwwwwwww",
+      "woooowwwoooowwwo",
+      "wwooowwwooowwwoo",
+      "wwooowwwooowwwoo",
+      "woooowwwoooowwwo",
+      "wwwwwwwwwwwwwwww",
+      "wbwbwbwbwbwbwbwb",
+      "wbwbwbwbwbwbwbwb",
+      "wwwwwwwwwwwwwwww",
+      "woooowwwoooowwwo",
+      "wwooowwwooowwwoo"
+    ],
+    "palette": {
+      "w": "513522",
+      "o": "a77947",
+      "b": "765033"
+    }
   }
 }

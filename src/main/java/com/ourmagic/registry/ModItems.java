@@ -188,6 +188,7 @@ public final class ModItems {
     public static final RegistryObject<Item> DRIED_GARLIC = ITEMS.register("dried_garlic", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> CHOPPED_GINGER = ITEMS.register("chopped_ginger", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> DRIED_GINGER = ITEMS.register("dried_ginger", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> HERB_DRYING_RACK = ITEMS.register("herb_drying_rack", () -> new BlockItem(ModBlocks.HERB_DRYING_RACK.get(), new Item.Properties()));
     private ModItems() {
     }
 

@@ -62,6 +62,7 @@ public final class ModBlockEntities {
     public static final RegistryObject<BlockEntityType<com.ourmagic.block.entity.CookingPotEntity>> COOKING_POT = BLOCK_ENTITIES.register("cooking_pot", () -> BlockEntityType.Builder.of(com.ourmagic.block.entity.CookingPotEntity::new, ModBlocks.COOKING_POT.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<com.ourmagic.block.entity.SkilletEntity>> SKILLET = BLOCK_ENTITIES.register("skillet", () -> BlockEntityType.Builder.of(com.ourmagic.block.entity.SkilletEntity::new, ModBlocks.SKILLET.get()).build(null));
+    public static final RegistryObject<BlockEntityType<com.ourmagic.block.entity.HerbDryingRackEntity>> HERB_DRYING_RACK = BLOCK_ENTITIES.register("herb_drying_rack", () -> BlockEntityType.Builder.of(com.ourmagic.block.entity.HerbDryingRackEntity::new, ModBlocks.HERB_DRYING_RACK.get()).build(null));
     private ModBlockEntities() {
     }
 

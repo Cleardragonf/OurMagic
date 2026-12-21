@@ -131,7 +131,8 @@ public final class ModCreativeTabs {
     output.accept(ModItems.GINGER_SEEDS.get());
     output.accept(ModItems.CHILI_PEPPER.get());
     output.accept(ModItems.CHILI_PEPPER_SEEDS.get());
-    output.accept(ModItems.COOKBOOK.get());
+    output.accept(ModItems.HERB_DRYING_RACK.get());
+                output.accept(ModItems.COOKBOOK.get());
                 output.accept(ModItems.STOVE.get());
                 output.accept(ModItems.SKILLET.get());
                 output.accept(ModItems.FRIED_EGG.get());

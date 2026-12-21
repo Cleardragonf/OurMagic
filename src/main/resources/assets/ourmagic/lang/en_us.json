@@ -216,5 +216,9 @@
   "item.ourmagic.chopped_garlic": "Chopped Garlic",
   "item.ourmagic.dried_garlic": "Dried Garlic",
   "item.ourmagic.chopped_ginger": "Chopped Ginger",
-  "item.ourmagic.dried_ginger": "Dried Ginger"
+  "item.ourmagic.dried_ginger": "Dried Ginger",
+  "block.ourmagic.herb_drying_rack": "Herb Drying Rack",
+  "item.ourmagic.herb_drying_rack": "Herb Drying Rack",
+  "message.ourmagic.herb_drying_rack.status": "Drying: %s%%",
+  "message.ourmagic.herb_drying_rack.hint": "Insert chopped herbs, or use an empty hand to collect."
 }

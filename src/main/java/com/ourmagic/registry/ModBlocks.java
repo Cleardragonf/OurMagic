@@ -219,6 +219,7 @@ public final class ModBlocks {
     public static final RegistryObject<Block> WILD_MINT = BLOCKS.register("wild_mint", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
     public static final RegistryObject<Block> WILD_GINGER = BLOCKS.register("wild_ginger", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
     public static final RegistryObject<Block> WILD_CHILI_PEPPER = BLOCKS.register("wild_chili_pepper", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
+    public static final RegistryObject<Block> HERB_DRYING_RACK = BLOCKS.register("herb_drying_rack", () -> new com.ourmagic.block.HerbDryingRackBlock(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS).noOcclusion()));
     private ModBlocks() {
     }
 
