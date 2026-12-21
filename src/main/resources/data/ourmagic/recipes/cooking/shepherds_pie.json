@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ourmagic:potato_slices"
+    },
+    {
+      "item": "ourmagic:seared_steak"
+    },
+    {
+      "item": "ourmagic:onion"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:shepherds_pie",
+    "count": 1
+  }
+}
