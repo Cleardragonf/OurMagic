@@ -3,7 +3,6 @@ package com.ourmagic.magic.village;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.phys.AABB;
 
@@ -62,12 +61,13 @@ public final class VillageResidentRelocation {
             if(stage==VillageResidentAssignments.Stage.RELOCATING
                     && !journal.advance(resident.getUUID(),stage,VillageResidentAssignments.Stage.CLEARED))
                 return Result.CONFLICT;
+            VillageRenovationNavigation.clear(level,resident);
             return Result.CLEARED;
         }
         if(resident.isTrading())return Result.WAITING;
         if(resident.isSleeping())resident.stopSleeping();
-        // Use the vanilla brain movement target; never teleport or force-load chunks.
-        brain.setMemory(MemoryModuleType.WALK_TARGET,new WalkTarget(target,0.6F,2));
-        return Result.MOVING;
+        var movement=VillageRenovationNavigation.move(level,resident,target,VillageRenovationNavigation.Mode.RELOCATE,
+            p->!site.intersects(new AABB(p)));
+        return movement==VillageRenovationNavigation.Result.MOVING?Result.MOVING:Result.WAITING;
     }
 }
