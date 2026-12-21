@@ -1,0 +1,11 @@
+{
+  "type": "ourmagic:baking",
+  "ingredient": {
+    "item": "minecraft:potato"
+  },
+  "count": 1,
+  "ticks": 160,
+  "result": {
+    "item": "minecraft:baked_potato"
+  }
+}
