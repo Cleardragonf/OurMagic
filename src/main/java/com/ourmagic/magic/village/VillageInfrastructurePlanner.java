@@ -93,7 +93,7 @@ public final class VillageInfrastructurePlanner {
             if(!k.road()||!safe(l,d,infra,start,p))continue;
             var s=l.getBlockState(p);
             if(k==Kind.BRIDGE)continue;
-            if(k.matches(s)&&k!=roadKind(d.population(start))&&infra.enqueue(start,List.of(task(l,p,roadKind(d.population(start))))))return;
+            if(k.matches(s)&&k.ordinal()<roadKind(d.population(start)).ordinal()&&infra.enqueue(start,List.of(task(l,p,roadKind(d.population(start))))))return;
             if(!k.matches(s)&&natural(s)&&infra.enqueue(start,List.of(task(l,p,k))))return;
         }
     }
