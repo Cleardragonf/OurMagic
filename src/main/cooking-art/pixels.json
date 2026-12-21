@@ -2332,5 +2332,598 @@
       ".......gg.......",
       ".......gg......."
     ]
+  },
+  "block/apple_fruit_leaves_1": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "f2d9d5"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glgglgd.ggldglgg",
+      "lgglf.lgglgglgdl",
+      "gglfffgdlggldg.g",
+      "d.ggfdglgglg.lgd",
+      "lgglgglgdl.gldgl",
+      "gdlggldg.ggfgglg",
+      "glgglg.lgdfffldg",
+      "lgdl.gldglgflgg.",
+      "dg.gglgglgdlg.ld",
+      ".lgdlgfldgl.glgg",
+      "ldglgfffg.gdlggl",
+      "gglgdlf.ldglgglg",
+      "gldgl.glgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "block/apple_fruit_leaves_2": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "91a84c"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glgglgd.ggldglgg",
+      "lgglf.lgglgglgdl",
+      "gglfffgdlggldg.g",
+      "d.ggfdglgglg.lgd",
+      "lgglgglgdl.gldgl",
+      "gdlggldg.ggfgglg",
+      "glgglg.lgdfffldg",
+      "lgdl.gldglgflgg.",
+      "dg.gglgglgdlg.ld",
+      ".lgdlgfldgl.glgg",
+      "ldglgfffg.gdlggl",
+      "gglgdlf.ldglgglg",
+      "gldgl.glgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "block/apple_fruit_leaves_3": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "c43d32"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glggfgd.ggldglgg",
+      "lggffflgglgglgdl",
+      "ggfffffdlggldg.g",
+      "d.gfffglgglg.lgd",
+      "lgglfglgdl.fldgl",
+      "gdlggldg.gfffglg",
+      "glgglg.lgfffffdg",
+      "lgdl.gldglfffgg.",
+      "dg.gglfglgdfg.ld",
+      ".lgdlfffdgl.glgg",
+      "ldglfffff.gdlggl",
+      "gglgdfffldglgglg",
+      "gldgl.flgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "item/pear": {
+    "palette": {
+      "c": "b7bc54",
+      "g": "537c36",
+      "h": "f4d8a0"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".......ggg......",
+      ".....hccccc.....",
+      "....hhcccccc....",
+      "...hhhccccccc...",
+      "...hhhccccccc...",
+      "...cccccccccc...",
+      "...cccccccccc...",
+      "...cccccccccc...",
+      "....cccccccc....",
+      ".....cccccc.....",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "block/pear_fruit_leaves_1": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "f2d9d5"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glgglgd.ggldglgg",
+      "lgglf.lgglgglgdl",
+      "gglfffgdlggldg.g",
+      "d.ggfdglgglg.lgd",
+      "lgglgglgdl.gldgl",
+      "gdlggldg.ggfgglg",
+      "glgglg.lgdfffldg",
+      "lgdl.gldglgflgg.",
+      "dg.gglgglgdlg.ld",
+      ".lgdlgfldgl.glgg",
+      "ldglgfffg.gdlggl",
+      "gglgdlf.ldglgglg",
+      "gldgl.glgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "block/pear_fruit_leaves_2": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "91a84c"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glgglgd.ggldglgg",
+      "lgglf.lgglgglgdl",
+      "gglfffgdlggldg.g",
+      "d.ggfdglgglg.lgd",
+      "lgglgglgdl.gldgl",
+      "gdlggldg.ggfgglg",
+      "glgglg.lgdfffldg",
+      "lgdl.gldglgflgg.",
+      "dg.gglgglgdlg.ld",
+      ".lgdlgfldgl.glgg",
+      "ldglgfffg.gdlggl",
+      "gglgdlf.ldglgglg",
+      "gldgl.glgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "block/pear_fruit_leaves_3": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "b7bc54"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glggfgd.ggldglgg",
+      "lggffflgglgglgdl",
+      "ggfffffdlggldg.g",
+      "d.gfffglgglg.lgd",
+      "lgglfglgdl.fldgl",
+      "gdlggldg.gfffglg",
+      "glgglg.lgfffffdg",
+      "lgdl.gldglfffgg.",
+      "dg.gglfglgdfg.ld",
+      ".lgdlfffdgl.glgg",
+      "ldglfffff.gdlggl",
+      "gglgdfffldglgglg",
+      "gldgl.flgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "item/cherry": {
+    "palette": {
+      "c": "a72c49",
+      "g": "537c36",
+      "h": "f4d8a0"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".......ggg......",
+      ".....hccccc.....",
+      "....hhcccccc....",
+      "...hhhccccccc...",
+      "...hhhccccccc...",
+      "...cccccccccc...",
+      "...cccccccccc...",
+      "...cccccccccc...",
+      "....cccccccc....",
+      ".....cccccc.....",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "block/cherry_fruit_leaves_1": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "f2d9d5"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glgglgd.ggldglgg",
+      "lgglf.lgglgglgdl",
+      "gglfffgdlggldg.g",
+      "d.ggfdglgglg.lgd",
+      "lgglgglgdl.gldgl",
+      "gdlggldg.ggfgglg",
+      "glgglg.lgdfffldg",
+      "lgdl.gldglgflgg.",
+      "dg.gglgglgdlg.ld",
+      ".lgdlgfldgl.glgg",
+      "ldglgfffg.gdlggl",
+      "gglgdlf.ldglgglg",
+      "gldgl.glgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "block/cherry_fruit_leaves_2": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "91a84c"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glgglgd.ggldglgg",
+      "lgglf.lgglgglgdl",
+      "gglfffgdlggldg.g",
+      "d.ggfdglgglg.lgd",
+      "lgglgglgdl.gldgl",
+      "gdlggldg.ggfgglg",
+      "glgglg.lgdfffldg",
+      "lgdl.gldglgflgg.",
+      "dg.gglgglgdlg.ld",
+      ".lgdlgfldgl.glgg",
+      "ldglgfffg.gdlggl",
+      "gglgdlf.ldglgglg",
+      "gldgl.glgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "block/cherry_fruit_leaves_3": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "a72c49"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glggfgd.ggldglgg",
+      "lggffflgglgglgdl",
+      "ggfffffdlggldg.g",
+      "d.gfffglgglg.lgd",
+      "lgglfglgdl.fldgl",
+      "gdlggldg.gfffglg",
+      "glgglg.lgfffffdg",
+      "lgdl.gldglfffgg.",
+      "dg.gglfglgdfg.ld",
+      ".lgdlfffdgl.glgg",
+      "ldglfffff.gdlggl",
+      "gglgdfffldglgglg",
+      "gldgl.flgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "item/peach": {
+    "palette": {
+      "c": "e99a69",
+      "g": "537c36",
+      "h": "f4d8a0"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".......ggg......",
+      ".....hccccc.....",
+      "....hhcccccc....",
+      "...hhhccccccc...",
+      "...hhhccccccc...",
+      "...cccccccccc...",
+      "...cccccccccc...",
+      "...cccccccccc...",
+      "....cccccccc....",
+      ".....cccccc.....",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "block/peach_fruit_leaves_1": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "f2d9d5"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glgglgd.ggldglgg",
+      "lgglf.lgglgglgdl",
+      "gglfffgdlggldg.g",
+      "d.ggfdglgglg.lgd",
+      "lgglgglgdl.gldgl",
+      "gdlggldg.ggfgglg",
+      "glgglg.lgdfffldg",
+      "lgdl.gldglgflgg.",
+      "dg.gglgglgdlg.ld",
+      ".lgdlgfldgl.glgg",
+      "ldglgfffg.gdlggl",
+      "gglgdlf.ldglgglg",
+      "gldgl.glgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "block/peach_fruit_leaves_2": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "91a84c"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glgglgd.ggldglgg",
+      "lgglf.lgglgglgdl",
+      "gglfffgdlggldg.g",
+      "d.ggfdglgglg.lgd",
+      "lgglgglgdl.gldgl",
+      "gdlggldg.ggfgglg",
+      "glgglg.lgdfffldg",
+      "lgdl.gldglgflgg.",
+      "dg.gglgglgdlg.ld",
+      ".lgdlgfldgl.glgg",
+      "ldglgfffg.gdlggl",
+      "gglgdlf.ldglgglg",
+      "gldgl.glgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "block/peach_fruit_leaves_3": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "e99a69"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glggfgd.ggldglgg",
+      "lggffflgglgglgdl",
+      "ggfffffdlggldg.g",
+      "d.gfffglgglg.lgd",
+      "lgglfglgdl.fldgl",
+      "gdlggldg.gfffglg",
+      "glgglg.lgfffffdg",
+      "lgdl.gldglfffgg.",
+      "dg.gglfglgdfg.ld",
+      ".lgdlfffdgl.glgg",
+      "ldglfffff.gdlggl",
+      "gglgdfffldglgglg",
+      "gldgl.flgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "item/orange": {
+    "palette": {
+      "c": "e98c28",
+      "g": "537c36",
+      "h": "f4d8a0"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".......ggg......",
+      ".....hccccc.....",
+      "....hhcccccc....",
+      "...hhhccccccc...",
+      "...hhhccccccc...",
+      "...cccccccccc...",
+      "...cccccccccc...",
+      "...cccccccccc...",
+      "....cccccccc....",
+      ".....cccccc.....",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "block/orange_fruit_leaves_1": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "f2d9d5"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glgglgd.ggldglgg",
+      "lgglf.lgglgglgdl",
+      "gglfffgdlggldg.g",
+      "d.ggfdglgglg.lgd",
+      "lgglgglgdl.gldgl",
+      "gdlggldg.ggfgglg",
+      "glgglg.lgdfffldg",
+      "lgdl.gldglgflgg.",
+      "dg.gglgglgdlg.ld",
+      ".lgdlgfldgl.glgg",
+      "ldglgfffg.gdlggl",
+      "gglgdlf.ldglgglg",
+      "gldgl.glgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "block/orange_fruit_leaves_2": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "91a84c"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glgglgd.ggldglgg",
+      "lgglf.lgglgglgdl",
+      "gglfffgdlggldg.g",
+      "d.ggfdglgglg.lgd",
+      "lgglgglgdl.gldgl",
+      "gdlggldg.ggfgglg",
+      "glgglg.lgdfffldg",
+      "lgdl.gldglgflgg.",
+      "dg.gglgglgdlg.ld",
+      ".lgdlgfldgl.glgg",
+      "ldglgfffg.gdlggl",
+      "gglgdlf.ldglgglg",
+      "gldgl.glgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "block/orange_fruit_leaves_3": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "e98c28"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glggfgd.ggldglgg",
+      "lggffflgglgglgdl",
+      "ggfffffdlggldg.g",
+      "d.gfffglgglg.lgd",
+      "lgglfglgdl.fldgl",
+      "gdlggldg.gfffglg",
+      "glgglg.lgfffffdg",
+      "lgdl.gldglfffgg.",
+      "dg.gglfglgdfg.ld",
+      ".lgdlfffdgl.glgg",
+      "ldglfffff.gdlggl",
+      "gglgdfffldglgglg",
+      "gldgl.flgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "item/lemon": {
+    "palette": {
+      "c": "e5d44c",
+      "g": "537c36",
+      "h": "f4d8a0"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".......ggg......",
+      ".....hccccc.....",
+      "....hhcccccc....",
+      "...hhhccccccc...",
+      "...hhhccccccc...",
+      "...cccccccccc...",
+      "...cccccccccc...",
+      "...cccccccccc...",
+      "....cccccccc....",
+      ".....cccccc.....",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "block/lemon_fruit_leaves_1": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "f2d9d5"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glgglgd.ggldglgg",
+      "lgglf.lgglgglgdl",
+      "gglfffgdlggldg.g",
+      "d.ggfdglgglg.lgd",
+      "lgglgglgdl.gldgl",
+      "gdlggldg.ggfgglg",
+      "glgglg.lgdfffldg",
+      "lgdl.gldglgflgg.",
+      "dg.gglgglgdlg.ld",
+      ".lgdlgfldgl.glgg",
+      "ldglgfffg.gdlggl",
+      "gglgdlf.ldglgglg",
+      "gldgl.glgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "block/lemon_fruit_leaves_2": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "91a84c"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glgglgd.ggldglgg",
+      "lgglf.lgglgglgdl",
+      "gglfffgdlggldg.g",
+      "d.ggfdglgglg.lgd",
+      "lgglgglgdl.gldgl",
+      "gdlggldg.ggfgglg",
+      "glgglg.lgdfffldg",
+      "lgdl.gldglgflgg.",
+      "dg.gglgglgdlg.ld",
+      ".lgdlgfldgl.glgg",
+      "ldglgfffg.gdlggl",
+      "gglgdlf.ldglgglg",
+      "gldgl.glgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
+  },
+  "block/lemon_fruit_leaves_3": {
+    "palette": {
+      "g": "476b32",
+      "l": "638b43",
+      "d": "344e28",
+      "f": "e5d44c"
+    },
+    "rows": [
+      ".gglgdlggld.lggl",
+      "ggldglggl.glgdlg",
+      "glggfgd.ggldglgg",
+      "lggffflgglgglgdl",
+      "ggfffffdlggldg.g",
+      "d.gfffglgglg.lgd",
+      "lgglfglgdl.fldgl",
+      "gdlggldg.gfffglg",
+      "glgglg.lgfffffdg",
+      "lgdl.gldglfffgg.",
+      "dg.gglfglgdfg.ld",
+      ".lgdlfffdgl.glgg",
+      "ldglfffff.gdlggl",
+      "gglgdfffldglgglg",
+      "gldgl.flgglgdlgg",
+      "lgg.gdlggldglg.l"
+    ]
   }
 }

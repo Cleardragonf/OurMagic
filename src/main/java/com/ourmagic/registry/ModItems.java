@@ -141,6 +141,17 @@ public final class ModItems {
     public static final RegistryObject<Item> CUCUMBER = ITEMS.register("cucumber", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationMod(0.3F).build())));
     public static final RegistryObject<Item> CUCUMBER_SEEDS = ITEMS.register("cucumber_seeds", () -> new net.minecraft.world.item.ItemNameBlockItem(ModBlocks.CUCUMBER_CROP.get(), new Item.Properties()));
     public static final RegistryObject<Item> TRELLIS = ITEMS.register("trellis", () -> new BlockItem(ModBlocks.TRELLIS.get(), new Item.Properties()));
+    public static final RegistryObject<Item> APPLE_FRUIT_LEAVES = ITEMS.register("apple_fruit_leaves", () -> new BlockItem(ModBlocks.APPLE_FRUIT_LEAVES.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PEAR = ITEMS.register("pear", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(3).saturationMod(0.3F).build())));
+    public static final RegistryObject<Item> PEAR_FRUIT_LEAVES = ITEMS.register("pear_fruit_leaves", () -> new BlockItem(ModBlocks.PEAR_FRUIT_LEAVES.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CHERRY = ITEMS.register("cherry", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(3).saturationMod(0.3F).build())));
+    public static final RegistryObject<Item> CHERRY_FRUIT_LEAVES = ITEMS.register("cherry_fruit_leaves", () -> new BlockItem(ModBlocks.CHERRY_FRUIT_LEAVES.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PEACH = ITEMS.register("peach", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(3).saturationMod(0.3F).build())));
+    public static final RegistryObject<Item> PEACH_FRUIT_LEAVES = ITEMS.register("peach_fruit_leaves", () -> new BlockItem(ModBlocks.PEACH_FRUIT_LEAVES.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ORANGE = ITEMS.register("orange", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(3).saturationMod(0.3F).build())));
+    public static final RegistryObject<Item> ORANGE_FRUIT_LEAVES = ITEMS.register("orange_fruit_leaves", () -> new BlockItem(ModBlocks.ORANGE_FRUIT_LEAVES.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LEMON = ITEMS.register("lemon", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(3).saturationMod(0.3F).build())));
+    public static final RegistryObject<Item> LEMON_FRUIT_LEAVES = ITEMS.register("lemon_fruit_leaves", () -> new BlockItem(ModBlocks.LEMON_FRUIT_LEAVES.get(), new Item.Properties()));
     private ModItems() {
     }
 

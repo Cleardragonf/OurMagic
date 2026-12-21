@@ -102,6 +102,17 @@ public final class ModCreativeTabs {
     output.accept(ModItems.CUCUMBER_SEEDS.get());
     output.accept(ModItems.CUCUMBER.get());
     output.accept(ModItems.TRELLIS.get());
+    output.accept(ModItems.APPLE_FRUIT_LEAVES.get());
+    output.accept(ModItems.PEAR.get());
+    output.accept(ModItems.PEAR_FRUIT_LEAVES.get());
+    output.accept(ModItems.CHERRY.get());
+    output.accept(ModItems.CHERRY_FRUIT_LEAVES.get());
+    output.accept(ModItems.PEACH.get());
+    output.accept(ModItems.PEACH_FRUIT_LEAVES.get());
+    output.accept(ModItems.ORANGE.get());
+    output.accept(ModItems.ORANGE_FRUIT_LEAVES.get());
+    output.accept(ModItems.LEMON.get());
+    output.accept(ModItems.LEMON_FRUIT_LEAVES.get());
     output.accept(ModItems.COOKBOOK.get());
                 output.accept(ModItems.STOVE.get());
                 output.accept(ModItems.SKILLET.get());

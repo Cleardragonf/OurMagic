@@ -189,6 +189,12 @@ public final class ModBlocks {
     public static final RegistryObject<Block> WILD_CUCUMBER = BLOCKS.register("wild_cucumber", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
     public static final RegistryObject<Block> CORN_TOP = BLOCKS.register("corn_top", () -> new com.ourmagic.block.CornTopBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT).noLootTable()));
     public static final RegistryObject<Block> TRELLIS = BLOCKS.register("trellis", () -> new com.ourmagic.block.TrellisBlock(BlockBehaviour.Properties.copy(Blocks.OAK_FENCE).noOcclusion()));
+    public static final RegistryObject<Block> APPLE_FRUIT_LEAVES = BLOCKS.register("apple_fruit_leaves", () -> new com.ourmagic.block.FruitLeavesBlock(BlockBehaviour.Properties.copy(Blocks.OAK_LEAVES), () -> net.minecraft.world.item.Items.APPLE));
+    public static final RegistryObject<Block> PEAR_FRUIT_LEAVES = BLOCKS.register("pear_fruit_leaves", () -> new com.ourmagic.block.FruitLeavesBlock(BlockBehaviour.Properties.copy(Blocks.BIRCH_LEAVES), () -> ModItems.PEAR.get()));
+    public static final RegistryObject<Block> CHERRY_FRUIT_LEAVES = BLOCKS.register("cherry_fruit_leaves", () -> new com.ourmagic.block.FruitLeavesBlock(BlockBehaviour.Properties.copy(Blocks.CHERRY_LEAVES), () -> ModItems.CHERRY.get()));
+    public static final RegistryObject<Block> PEACH_FRUIT_LEAVES = BLOCKS.register("peach_fruit_leaves", () -> new com.ourmagic.block.FruitLeavesBlock(BlockBehaviour.Properties.copy(Blocks.OAK_LEAVES), () -> ModItems.PEACH.get()));
+    public static final RegistryObject<Block> ORANGE_FRUIT_LEAVES = BLOCKS.register("orange_fruit_leaves", () -> new com.ourmagic.block.FruitLeavesBlock(BlockBehaviour.Properties.copy(Blocks.JUNGLE_LEAVES), () -> ModItems.ORANGE.get()));
+    public static final RegistryObject<Block> LEMON_FRUIT_LEAVES = BLOCKS.register("lemon_fruit_leaves", () -> new com.ourmagic.block.FruitLeavesBlock(BlockBehaviour.Properties.copy(Blocks.JUNGLE_LEAVES), () -> ModItems.LEMON.get()));
     private ModBlocks() {
     }
 

@@ -151,5 +151,16 @@
   "block.ourmagic.wild_lettuce": "Wild Lettuce",
   "block.ourmagic.wild_corn": "Wild Corn",
   "block.ourmagic.wild_cucumber": "Wild Cucumber",
-  "block.ourmagic.trellis": "Wooden Trellis"
+  "block.ourmagic.trellis": "Wooden Trellis",
+  "block.ourmagic.apple_fruit_leaves": "Apple Leaves",
+  "block.ourmagic.pear_fruit_leaves": "Pear Leaves",
+  "item.ourmagic.pear": "Pear",
+  "block.ourmagic.cherry_fruit_leaves": "Cherry Leaves",
+  "item.ourmagic.cherry": "Cherry",
+  "block.ourmagic.peach_fruit_leaves": "Peach Leaves",
+  "item.ourmagic.peach": "Peach",
+  "block.ourmagic.orange_fruit_leaves": "Orange Leaves",
+  "item.ourmagic.orange": "Orange",
+  "block.ourmagic.lemon_fruit_leaves": "Lemon Leaves",
+  "item.ourmagic.lemon": "Lemon"
 }

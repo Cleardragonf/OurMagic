@@ -1,0 +1,36 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "fruit": "0"
+      },
+      "apply": {
+        "model": "ourmagic:block/cherry_fruit_leaves_0"
+      }
+    },
+    {
+      "when": {
+        "fruit": "1"
+      },
+      "apply": {
+        "model": "ourmagic:block/cherry_fruit_leaves_1"
+      }
+    },
+    {
+      "when": {
+        "fruit": "2"
+      },
+      "apply": {
+        "model": "ourmagic:block/cherry_fruit_leaves_2"
+      }
+    },
+    {
+      "when": {
+        "fruit": "3"
+      },
+      "apply": {
+        "model": "ourmagic:block/cherry_fruit_leaves_3"
+      }
+    }
+  ]
+}

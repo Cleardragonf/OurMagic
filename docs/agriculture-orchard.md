@@ -1,0 +1,2 @@
+# Orchard foundation
+Six fruit-bearing leaf blocks and five new edible fruits; apple uses vanilla apple. Four stages: foliage, blossom, unripe, ripe. Growth requires light 9 and leaf distance below 7 (near logs). Empty-hand right-click ripe leaves yields 1–2 fruit and resets to foliage. Leaves retain vanilla decay and waterlogging. Initial leaf blocks are creative-only; saplings, tree generation, survival acquisition, leaf tags and improved art follow. Build and gameplay unverified.
