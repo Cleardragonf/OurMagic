@@ -48,6 +48,8 @@ public final class VillageCensus {
                 .count();
         data.observe(start, population, beds, level.getGameTime());
         VillageWorkforce.assess(level, data, start, center, villagers);
+        if (villagers.stream().anyMatch(v -> !v.isBaby() && (v.getVillagerData().getProfession() == com.ourmagic.registry.ModVillagers.BUILDER.get() || v.getVillagerData().getProfession() == com.ourmagic.registry.ModVillagers.LUMBERJACK.get())))
+            VillageCoppice.maintain(level, start, center);
         VillageWorkerOrders.assign(level, data, start, center, villagers);
     }
 }
