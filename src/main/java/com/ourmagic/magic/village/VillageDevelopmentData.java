@@ -76,6 +76,48 @@ public final class VillageDevelopmentData extends SavedData {
         setDirty();
     }
     public List<Long> settlementKeys() { return List.copyOf(settlements.keySet()); }
+    /** Transient chunk index rebuilt from authoritative project records on start/finish/cancel or load. */
+    private record Site(long settlement,net.minecraft.world.phys.AABB bounds) {}
+    private List<Long> activeRenovationKeys;
+    private List<Site> activeSites;
+    private final Map<Long,List<Site>> sitesByChunk=new java.util.HashMap<>();
+    private void invalidateSites() {activeSites=null;activeRenovationKeys=null;sitesByChunk.clear();}
+    private static net.minecraft.world.phys.AABB buildBounds(ProjectType type,long origin) {
+        var p=net.minecraft.core.BlockPos.of(origin);
+        int w=VillageConstructionTemplates.width(type),h=VillageConstructionTemplates.height(type);
+        return new net.minecraft.world.phys.AABB(p,p.offset(w,h+1,w));
+    }
+    private void ensureSites() {
+        if(activeSites!=null)return;
+        var sites=new java.util.ArrayList<Site>();var renovations=new java.util.ArrayList<Long>();
+        settlements.forEach((key,s)->{
+            if(s.renovation!=null) {
+                sites.add(new Site(key,VillageResidentRelocation.footprint(s.renovation)));renovations.add(key);
+            }
+            if(s.buildType!=null)sites.add(new Site(key,buildBounds(s.buildType,s.buildOrigin)));
+        });
+        for(var site:sites) {
+            var box=site.bounds().inflate(1);
+            int minX=((int)Math.floor(box.minX))>>4,maxX=((int)Math.floor(box.maxX))>>4;
+            int minZ=((int)Math.floor(box.minZ))>>4,maxZ=((int)Math.floor(box.maxZ))>>4;
+            for(int x=minX;x<=maxX;x++)for(int z=minZ;z<=maxZ;z++)
+                sitesByChunk.computeIfAbsent(new ChunkPos(x,z).toLong(),k->new java.util.ArrayList<>()).add(site);
+        }
+        renovations.sort(Long::compare);activeRenovationKeys=List.copyOf(renovations);activeSites=List.copyOf(sites);
+    }
+    public List<Long> activeRenovationKeys() {ensureSites();return activeRenovationKeys;}
+    public boolean inActiveConstruction(net.minecraft.core.BlockPos p) {
+        ensureSites();
+        var cell=new net.minecraft.world.phys.AABB(p);
+        for(var site:sitesByChunk.getOrDefault(new ChunkPos(p).toLong(),List.of()))
+            if(site.bounds().inflate(1).intersects(cell))return true;
+        return false;
+    }
+    public boolean constructionConflict(ChunkPos start,net.minecraft.world.phys.AABB bounds) {
+        ensureSites();
+        for(var site:activeSites)if(site.settlement()!=start.toLong()&&site.bounds().intersects(bounds))return true;
+        return false;
+    }
     public int population(ChunkPos start) { return require(start).population; }
     public long observedAt(ChunkPos start) { return require(start).observedAt; }
     public int bedWoodDemand(ChunkPos start) {
@@ -170,11 +212,11 @@ public final class VillageDevelopmentData extends SavedData {
                 || nextHousingUpgrade(upgrade.existing())!=upgrade.target())return false;
         boolean owned=upgrade.existing()==ProjectType.COTTAGE?s.cottages.contains(upgrade.origin()):
                 s.residences.get(upgrade.origin())==upgrade.existing();
-        if(!owned)return false;
+        if(!owned||constructionConflict(start,VillageResidentRelocation.footprint(upgrade)))return false;
         s.renovation=upgrade;s.renovationStep=0;s.renovationSignature=VillageRenovationPlan.signature(upgrade);
         s.renovationStarted=false;s.pendingRenovationStep=-1;s.renovationRosterKnown=true;
         s.renovationResidents.clear();residents.forEach((id,home)->s.renovationResidents.put(id,home.asLong()));
-        setDirty();return true;
+        invalidateSites();setDirty();return true;
     }
     public boolean renovationRosterKnown(ChunkPos start) { return require(start).renovationRosterKnown; }
     public Map<java.util.UUID,Long> renovationResidents(ChunkPos start) { return Map.copyOf(require(start).renovationResidents); }
@@ -232,7 +274,7 @@ public final class VillageDevelopmentData extends SavedData {
     public boolean cancelUntouchedRenovation(ChunkPos start) {
         Settlement s=require(start);
         if(s.renovation==null||s.renovationStarted||s.renovationStep!=0||s.pendingRenovationStep!=-1)return false;
-        s.renovation=null;s.emergencyBedNeeded=false;s.renovationResidents.clear();s.renovationRosterKnown=false;setDirty();return true;
+        s.renovation=null;s.emergencyBedNeeded=false;s.renovationResidents.clear();s.renovationRosterKnown=false;invalidateSites();setDirty();return true;
     }
     /** Called only after the executor verifies the finished replacement and usable beds. */
     public boolean finishRenovation(ChunkPos start) {
@@ -243,7 +285,7 @@ public final class VillageDevelopmentData extends SavedData {
         s.cottages.remove(Long.valueOf(u.origin()));
         s.residences.put(u.origin(),u.target());
         s.renovation=null;s.renovationStep=0;s.renovationStarted=false;s.emergencyBedNeeded=false;s.pendingRenovationStep=-1;
-        s.renovationResidents.clear();s.renovationRosterKnown=false;setDirty();return true;
+        s.renovationResidents.clear();s.renovationRosterKnown=false;invalidateSites();setDirty();return true;
     }
     public static int plannedHousingCapacity(ProjectType type) {
         return switch(type) {
@@ -265,8 +307,9 @@ public final class VillageDevelopmentData extends SavedData {
         Settlement s=require(start);
         if(s.renovation!=null || s.buildType!=null || s.queue.isEmpty() || s.queue.get(0).type()!=type
                 || VillageConstructionTemplates.steps(type).isEmpty()
+                || constructionConflict(start,buildBounds(type,origin))
                 || !consume(start,type.wood,type.stone)) return false;
-        s.buildType=type;s.buildOrigin=origin;s.buildStep=0;setDirty();return true;
+        s.buildType=type;s.buildOrigin=origin;s.buildStep=0;invalidateSites();setDirty();return true;
     }
     public void advanceBuild(ChunkPos start) {
         Settlement s=require(start);
@@ -283,7 +326,7 @@ public final class VillageDevelopmentData extends SavedData {
                 if(p.quantity()>1)s.queue.add(i,new Project(type,p.quantity()-1));
                 break;
             }
-            s.buildType=null;s.buildStep=0;
+            s.buildType=null;s.buildStep=0;invalidateSites();
         }
         setDirty();
     }
