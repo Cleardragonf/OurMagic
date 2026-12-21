@@ -176,6 +176,33 @@ public class WorldWards extends SavedData {
         return level.getDataStorage().computeIfAbsent(WorldWards::load, WorldWards::new, DATA_NAME);
     }
 
+    /**
+     * Reserves an unclaimed core for a settlement. The settlement UUID is
+     * independent of individual villagers and persists in the existing owner tag.
+     * Does not install modules, supply energy, or overwrite player ownership.
+     */
+    public static ApplyResult reserveVillageCore(ServerLevel level, BlockPos anchor, UUID settlementId) {
+        if (settlementId == null || !level.hasChunkAt(anchor)) {
+            return new ApplyResult(false, "Invalid or unloaded village core.");
+        }
+        var core = WardStoneBlockEntity.findMultiblock(level, anchor);
+        if (core.isEmpty()) {
+            return new ApplyResult(false, "There is no Ward Stone at that position.");
+        }
+        WorldWards data = get(level);
+        BlockPos master = core.get().master();
+        WardTerritory existing = data.territories.get(master.asLong());
+        if (existing != null && existing.owner != null && !settlementId.equals(existing.owner)) {
+            return new ApplyResult(false, "Ward Core already has an owner.");
+        }
+        if (data.wards.stream().anyMatch(ward -> core.get().contains(ward.anchor)
+                && !settlementId.equals(ward.owner))) {
+            return new ApplyResult(false, "Ward Core already has owned modules.");
+        }
+        data.ensureTerritory(level, master, settlementId);
+        return new ApplyResult(true, "Village Ward Core reserved.");
+    }
+
     public static ApplyResult apply(ServerLevel level, BlockPos anchor, ServerPlayer owner, SpellInstance spell) {
         Spell registered = SpellRegistry.get(spell.key());
         if (registered == null || !SpellRegistry.payloadParts(spell.key()).contains("ward")) {
