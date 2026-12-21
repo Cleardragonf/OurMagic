@@ -84,6 +84,12 @@ public final class VillageRenovationBeds {
         l.updateNeighborsAt(f,Blocks.AIR);l.updateNeighborsAt(h,Blocks.AIR);
         return Result.REMOVED;
     }
+    static boolean canPlace(ServerLevel l,BlockPos f,Direction d) {
+        BlockPos h=f.relative(d);
+        return clear(l,f)&&clear(l,h)&&!claimed(l,h)&&!l.getPoiManager().exists(h,t->t.is(PoiTypes.HOME))
+            &&(clear(l,f.relative(d.getClockWise()))||clear(l,f.relative(d.getCounterClockWise()))
+                ||clear(l,f.relative(d.getOpposite())));
+    }
     public static Result place(ServerLevel l,ChunkPos s,BlockPos f,Direction d,Villager builder) {
         if(!d.getAxis().isHorizontal())return Result.CONFLICT;
         BlockPos h=f.relative(d);
@@ -92,9 +98,7 @@ public final class VillageRenovationBeds {
         var r=data.renovation(s);
         if(r.step()<VillageRenovationPlan.changes(r.upgrade()).size())return Result.WAITING;
         if(pair(l,f,h,d))return verifyHome(l,s,f,d);
-        if(!clear(l,f)||!clear(l,h)||claimed(l,h)||l.getPoiManager().exists(h,t->t.is(PoiTypes.HOME)))return Result.WAITING;
-        if(!clear(l,f.relative(d.getClockWise()))&&!clear(l,f.relative(d.getCounterClockWise()))
-                &&!clear(l,f.relative(d.getOpposite())))return Result.WAITING;
+        if(!canPlace(l,f,d))return Result.WAITING;
         int wood=VillageDevelopmentData.BED_WOOD_COST;
         if(!data.consume(s,wood,0))return Result.WAITING;
         var a=Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING,d).setValue(BedBlock.PART,BedPart.FOOT);
