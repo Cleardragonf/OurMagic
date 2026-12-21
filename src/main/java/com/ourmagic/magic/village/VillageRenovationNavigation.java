@@ -111,6 +111,46 @@ final class VillageRenovationNavigation {
         }
         return outside;
     }
+    private static boolean reachablePath(ServerLevel level,Villager v,BlockPos goal,Mode mode,Predicate<BlockPos> allowed) {
+        if(v.blockPosition().equals(goal))return true;
+        var path=v.getNavigation().createPath(goal,0);
+        return path!=null&&path.canReach()&&loadedPath(level,path)
+            &&(mode!=Mode.RELOCATE&&mode!=Mode.EXCLUDE||respectsExclusion(v,path,allowed));
+    }
+    /** Read-only, bounded route probe before a HOME ticket is moved. */
+    static boolean verifyHomeRoute(ServerLevel level,Villager v,BlockPos target,Mode mode,Predicate<BlockPos> allowed) {
+        if(v.level()!=level||!safe(level,v)||!level.hasChunkAt(target))return false;
+        var s=state(level);long now=level.getGameTime();
+        var a=s.attempts.get(v.getUUID());
+        if(a==null||a.mode!=mode||!a.target.equals(target)) {
+            clear(level,v);a=new Attempt(mode,target,v,now);s.attempts.put(v.getUUID(),a);
+        }
+        a.lastSeen=now;
+        if(now<a.nextAttempt||s.spent>=PATHS_PER_LEVEL_TICK)return false;
+        var options=candidates(level,v,target,mode,allowed);int tested=0;
+        while(!options.isEmpty()&&tested<Math.min(PATHS_PER_REQUEST,options.size())&&s.spent<PATHS_PER_LEVEL_TICK) {
+            BlockPos goal=options.get(Math.floorMod(a.cursor++,options.size()));tested++;s.spent++;
+            if(reachablePath(level,v,goal,mode,allowed)) {
+                a.failures=0;a.firstFailure=-1;a.lastMotion=now;a.nextAttempt=now;return true;
+            }
+        }
+        if(tested==0&&!options.isEmpty())return false;
+        a.failures++;if(a.firstFailure<0)a.firstFailure=now;
+        a.nextAttempt=now+Math.min(200,20L*(1+a.failures));return false;
+    }
+    /** Test an alternative without replacing the previous target or its failure history. */
+    static boolean reachableAlternative(ServerLevel level,Villager v,BlockPos target,Mode mode,Predicate<BlockPos> allowed) {
+        if(v.level()!=level||!safe(level,v)||!level.hasChunkAt(target))return false;
+        var s=state(level);if(s.spent>=PATHS_PER_LEVEL_TICK)return false;
+        var options=candidates(level,v,target,mode,allowed);
+        if(options.isEmpty())return false;
+        int cursor=Math.floorMod((int)(level.getGameTime()/200)+v.getUUID().hashCode(),options.size());
+        for(int i=0;i<Math.min(PATHS_PER_REQUEST,options.size())&&s.spent<PATHS_PER_LEVEL_TICK;i++) {
+            s.spent++;BlockPos p=options.get((cursor+i)%options.size());
+            if(reachablePath(level,v,p,mode,allowed))return true;
+        }
+        return false;
+    }
     static Result move(ServerLevel level,Villager v,BlockPos target,Mode mode,Predicate<BlockPos> allowed) {
         if(v.level()!=level||!safe(level,v)||!level.hasChunkAt(target))return Result.WAITING;
         var s=state(level);long now=level.getGameTime();
@@ -126,7 +166,10 @@ final class VillageRenovationNavigation {
         }
         if(matching&&now-a.lastMotion<100)return Result.MOVING;
         if(now<a.nextAttempt||s.spent>=PATHS_PER_LEVEL_TICK)return Result.WAITING;
-        if(matching&&now-a.lastMotion>=100) {a.failures++;if(a.firstFailure<0)a.firstFailure=now;}
+        if(a.goal!=null&&v.position().distanceToSqr(a.lastPosition)>.25) {
+            a.lastPosition=v.position();a.lastMotion=now;
+        }
+        if(a.goal!=null&&now-a.lastMotion>=100) {a.failures++;if(a.firstFailure<0)a.firstFailure=now;}
         if(matching||ownsWalk(v,a.goal)) {
             if(ownsWalk(v,a.goal)) {
                 v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
