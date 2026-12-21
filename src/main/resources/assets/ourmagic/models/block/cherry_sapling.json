@@ -2,6 +2,6 @@
   "parent": "minecraft:block/cross",
   "render_type": "minecraft:cutout",
   "textures": {
-    "cross": "minecraft:block/cherry_sapling"
+    "cross": "ourmagic:block/cherry_sapling"
   }
 }

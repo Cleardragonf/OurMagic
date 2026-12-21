@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:block/oak_sapling"
+    "layer0": "ourmagic:block/peach_sapling"
   }
 }
