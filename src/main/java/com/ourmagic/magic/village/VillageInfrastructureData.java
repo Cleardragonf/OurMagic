@@ -73,17 +73,20 @@ public final class VillageInfrastructureData extends SavedData {
         cells.put(task.pos().asLong(),new Cell(start.toLong(),task.kind()));
         var q=pending.get(start.toLong());q.remove();if(q.isEmpty())pending.remove(start.toLong());setDirty();
     }
+    private static boolean nearSettlement(ServerLevel l,BlockPos p){
+        for(long key:VillageDevelopmentData.get(l).settlementKeys()){var start=new ChunkPos(key);if(Math.abs((long)p.getX()-start.getMinBlockX()-8)<=48&&Math.abs((long)p.getZ()-start.getMinBlockZ()-8)<=48)return true;}return false;
+    }
     private void veto(BlockPos p){
         playerEdits.add(p.asLong());cells.remove(p.asLong());
         pending.entrySet().removeIf(e->e.getValue().stream().anyMatch(t->t.pos().equals(p)));setDirty();
     }
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void breakBlock(BlockEvent.BreakEvent e){
-        if(e.getLevel() instanceof ServerLevel l)get(l).veto(e.getPos());
+        if(e.getLevel() instanceof ServerLevel l&&nearSettlement(l,e.getPos()))get(l).veto(e.getPos());
     }
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void placeBlock(BlockEvent.EntityPlaceEvent e){
         if(e.getLevel() instanceof ServerLevel l&&e.getEntity() instanceof net.minecraft.world.entity.player.Player){
-            get(l).veto(e.getPos());
-            if(e instanceof BlockEvent.EntityMultiPlaceEvent multi)for(var snap:multi.getReplacedBlockSnapshots())get(l).veto(snap.getPos());
+            if(nearSettlement(l,e.getPos()))get(l).veto(e.getPos());
+            if(e instanceof BlockEvent.EntityMultiPlaceEvent multi)for(var snap:multi.getReplacedBlockSnapshots())if(nearSettlement(l,snap.getPos()))get(l).veto(snap.getPos());
         }
     }
     static VillageInfrastructureData load(CompoundTag tag){
