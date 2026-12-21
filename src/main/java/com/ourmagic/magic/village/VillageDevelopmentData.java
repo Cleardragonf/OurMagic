@@ -390,8 +390,8 @@ public final class VillageDevelopmentData extends SavedData {
                 s.stock[resource.ordinal()] = Math.max(0, Math.min(MAX_STOCK, entry.getInt(resource.name())));
             s.bootstrapUsed = entry.getBoolean("BootstrapUsed");
             s.emergencyBedNeeded=entry.getBoolean("EmergencyBedNeeded");
-            for(Tag raw:entry.getList("Buildings",Tag.TAG_COMPOUND)) {
-                CompoundTag b=(CompoundTag)raw;try{s.buildings.put(b.getLong("Origin"),ProjectType.valueOf(b.getString("Type")));}catch(IllegalArgumentException ignored){}
+            for(Tag rawBuilding:entry.getList("Buildings",Tag.TAG_COMPOUND)) {
+                CompoundTag b=(CompoundTag)rawBuilding;try{s.buildings.put(b.getLong("Origin"),ProjectType.valueOf(b.getString("Type")));}catch(IllegalArgumentException ignored){}
             }
             for(Tag rawHome:entry.getList("Residences",Tag.TAG_COMPOUND)) {
                 CompoundTag home=(CompoundTag)rawHome;
