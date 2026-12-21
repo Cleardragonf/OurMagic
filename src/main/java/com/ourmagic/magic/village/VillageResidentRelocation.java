@@ -58,7 +58,7 @@ public final class VillageResidentRelocation {
                 ||!home.get().pos().equals(target))return Result.CONFLICT;
         boolean outside=!site.intersects(resident.getBoundingBox());
         boolean arrived=resident.distanceToSqr(target.getX()+.5,target.getY()+.5,target.getZ()+.5)<=9;
-        if(outside && arrived) {
+        if(outside && (arrived||stage==VillageResidentAssignments.Stage.CLEARED)) {
             if(stage==VillageResidentAssignments.Stage.RELOCATING
                     && !journal.advance(resident.getUUID(),stage,VillageResidentAssignments.Stage.CLEARED))
                 return Result.CONFLICT;
