@@ -22,6 +22,11 @@ public final class ModEntityEvents {
         event.put(ModEntities.SPELLWARDEN.get(), com.ourmagic.entity.SpellwardenEntity.createAttributes().build());
         event.put(ModEntities.ARCANE_RANGER.get(), com.ourmagic.entity.ArcaneRangerEntity.createAttributes().build());
         event.put(ModEntities.RUNIC_GOLEM.get(), com.ourmagic.entity.RunicGolemEntity.createAttributes().build());
+        event.put(ModEntities.CORRUPTED_THRALL.get(), com.ourmagic.entity.CorruptedThrallEntity.createAttributes().build());
+        event.put(ModEntities.CORRUPTED_RANGER.get(), com.ourmagic.entity.CorruptedRangerEntity.createAttributes().build());
+        event.put(ModEntities.CORRUPTED_ARCANIST.get(), com.ourmagic.entity.CorruptedArcanistEntity.createAttributes().build());
+        event.put(ModEntities.CORRUPTED_GOLEM.get(), com.ourmagic.entity.CorruptedGolemEntity.createAttributes().build());
+
         event.put(ModEntities.WARLOCK.get(), WarlockEntity.createAttributes().build());
     }
 
