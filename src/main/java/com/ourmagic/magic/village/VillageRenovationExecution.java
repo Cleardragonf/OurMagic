@@ -38,7 +38,7 @@ public final class VillageRenovationExecution {
         for(var a:journal.forProject(start,site)) {
             if(a.stage()!=VillageResidentAssignments.Stage.CLEARED
                     || !(level.getEntity(a.resident()) instanceof Villager resident)
-                    || !resident.isAlive() || bounds.intersects(resident.getBoundingBox()))return Result.PAUSED;
+                    || !resident.isAlive() || (resident!=worker&&bounds.intersects(resident.getBoundingBox())))return Result.PAUSED;
             var home=resident.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME);
             if(home.isEmpty()||!home.get().dimension().equals(level.dimension())
                     ||!home.get().pos().equals(a.temporaryHome()))return Result.PAUSED;
