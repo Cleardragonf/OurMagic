@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import org.jetbrains.annotations.Nullable;
 
 public class RunicSentinelEntity extends PathfinderMob {
+    private int shieldCooldown;
     public RunicSentinelEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         setPersistenceRequired();
@@ -30,6 +31,34 @@ public class RunicSentinelEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new Goal() {
+            private int ticks;
+            { setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+            @Override public boolean canUse() {
+                LivingEntity enemy = getTarget();
+                return shieldCooldown == 0 && enemy != null && canAttack(enemy)
+                        && distanceToSqr(enemy) <= 16 && hasLineOfSight(enemy)
+                        && getOffhandItem().is(Items.SHIELD);
+            }
+            @Override public boolean canContinueToUse() {
+                return ticks < 24 && getTarget() != null && getTarget().isAlive()
+                        && distanceToSqr(getTarget()) <= 25 && getOffhandItem().is(Items.SHIELD);
+            }
+            @Override public boolean requiresUpdateEveryTick() { return true; }
+            @Override public void start() {
+                ticks = 0;
+                getNavigation().stop();
+                startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
+            }
+            @Override public void tick() {
+                ticks++;
+                if (getTarget() != null) getLookControl().setLookAt(getTarget(), 30, 30);
+            }
+            @Override public void stop() {
+                stopUsingItem();
+                shieldCooldown = 80;
+            }
+        });
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, true));
         goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 1.0));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
@@ -37,6 +66,11 @@ public class RunicSentinelEntity extends PathfinderMob {
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false,
                 target -> !(target instanceof Creeper) && isWithinRestriction(target.blockPosition())));
+    }
+
+    @Override public void aiStep() {
+        super.aiStep();
+        if (!level().isClientSide && shieldCooldown > 0) shieldCooldown--;
     }
 
     @Override
