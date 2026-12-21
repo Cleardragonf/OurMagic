@@ -138,6 +138,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.PANTRY_SHELF.get());
                 output.accept(ModItems.COOKBOOK.get());
                 output.accept(ModItems.STOVE.get());
+                output.accept(ModItems.BAKING_OVEN.get());
                 output.accept(ModItems.SKILLET.get());
                 output.accept(ModItems.FRIED_EGG.get());
                 output.accept(ModItems.CRISPY_POTATOES.get());
