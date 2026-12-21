@@ -252,4 +252,13 @@
   "item.ourmagic.pantry_shelf": "Pantry Shelf",
   "message.ourmagic.pantry_storage.hint": "Store food or ingredients; use an empty hand to retrieve a stack.",
   "message.ourmagic.pantry_storage.full": "Pantry full or item not eligible."
+,
+  "message.ourmagic.pot.seasoned": "Meal seasoned!",
+  "message.ourmagic.pot.season_rejected": "Cannot season this batch (requires %s herbs and an unseasoned compatible meal).",
+  "tooltip.ourmagic.seasoning.basil": "Basil: +2 saturation",
+  "tooltip.ourmagic.seasoning.rosemary": "Rosemary: brief saturation",
+  "tooltip.ourmagic.seasoning.mint": "Mint: Speed I (30 s)",
+  "tooltip.ourmagic.seasoning.garlic": "Garlic: Resistance I (15 s)",
+  "tooltip.ourmagic.seasoning.ginger": "Ginger: Regeneration I (5 s)",
+  "tooltip.ourmagic.seasoning.chili": "Chili: Strength I (15 s)"
 }
