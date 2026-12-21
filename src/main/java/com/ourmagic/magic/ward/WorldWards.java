@@ -209,6 +209,49 @@ public class WorldWards extends SavedData {
      * Repeated calls preserve installed modules and never grant free energy.
      * Call on the server thread after the physical core has been placed.
      */
+    /** Configure a village boundary without stealing another core's perimeter stones. */
+    public static ApplyResult configureVillageBoundary(ServerLevel level, BlockPos anchor, UUID settlementId, List<BlockPos> points) {
+        WorldWards data = get(level);
+        BlockPos master = data.normalizeAnchorOrSelf(level, anchor);
+        WardTerritory territory = data.territories.get(master.asLong());
+        if (settlementId == null || territory == null || !settlementId.equals(territory.owner)
+                || !settlementId.equals(data.villageShrines.get(master.asLong()))) {
+            return new ApplyResult(false, "Not a registered village shrine.");
+        }
+        if (points.size() < 3 || points.size() > 16 || new HashSet<>(points).size() != points.size()) {
+            return new ApplyResult(false, "Provide 3 to 16 distinct perimeter stones.");
+        }
+        for (BlockPos point : points) {
+            if (!level.hasChunkAt(point) || !level.getBlockState(point).is(ModBlocks.WARD_PERIMETER_STONE.get())
+                    || Math.abs((long) point.getX() - master.getX()) > 16
+                    || Math.abs((long) point.getZ() - master.getZ()) > 16
+                    || data.perimeterLinks.getOrDefault(point.asLong(), master.asLong()) != master.asLong()) {
+                return new ApplyResult(false, "Invalid or already linked perimeter stone.");
+            }
+        }
+        Map<Long, Long> previous = new HashMap<>(data.perimeterLinks);
+        TerritoryShape previousShape = territory.shape;
+        boolean previousLegacy = territory.legacyGeometry;
+        data.perimeterLinks.entrySet().removeIf(e -> e.getValue() == master.asLong());
+        for (BlockPos point : points) data.perimeterLinks.put(point.asLong(), master.asLong());
+        territory.shape = TerritoryShape.CUSTOM;
+        territory.legacyGeometry = false;
+        territory.needsRefresh = true;
+        if (!data.refreshTerritory(level, territory)) {
+            data.perimeterLinks.clear();
+            data.perimeterLinks.putAll(previous);
+            territory.shape = previousShape;
+            territory.legacyGeometry = previousLegacy;
+            territory.needsRefresh = true;
+            data.refreshTerritory(level, territory);
+            data.rebindModulesToTerritory(master, territory);
+            return new ApplyResult(false, "Boundary must surround the core and fit the ward volume limit.");
+        }
+        data.rebindModulesToTerritory(master, territory);
+        data.setDirty();
+        return new ApplyResult(true, "Village perimeter linked: " + territory.spaces.size() + " protected blocks.");
+    }
+
     public static ApplyResult enableVillageShrine(ServerLevel level, BlockPos anchor, UUID settlementId) {
         ApplyResult result = reserveVillageCore(level, anchor, settlementId);
         if (!result.success()) return result;
