@@ -69,8 +69,8 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.CORRUPTED_THRALL.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
-        event.registerEntityRenderer(ModEntities.CORRUPTED_RANGER.get(), net.minecraft.client.renderer.entity.SkeletonRenderer::new);
+        event.registerEntityRenderer(ModEntities.CORRUPTED_THRALL.get(), net.minecraft.client.renderer.entity.VindicatorRenderer::new);
+        event.registerEntityRenderer(ModEntities.CORRUPTED_RANGER.get(), net.minecraft.client.renderer.entity.PillagerRenderer::new);
         event.registerEntityRenderer(ModEntities.CORRUPTED_ARCANIST.get(), net.minecraft.client.renderer.entity.EvokerRenderer::new);
         event.registerEntityRenderer(ModEntities.CORRUPTED_GOLEM.get(), context ->
                 new net.minecraft.client.renderer.entity.MobRenderer<com.ourmagic.entity.CorruptedGolemEntity, CorruptedGolemModel>(
