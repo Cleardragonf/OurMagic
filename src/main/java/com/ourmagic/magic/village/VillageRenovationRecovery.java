@@ -172,7 +172,7 @@ public final class VillageRenovationRecovery {
             var state=level.getBlockState(p);
             boolean furnished=r.step()==changes.size()&&change.replacement().isAir()
                 &&state.getBlock() instanceof BedBlock&&ownership.owns(start,p);
-            if((!state.equals(change.replacement())&&!furnished)
+            if((!VillageRenovationPlan.sameState(state,change.replacement())&&!furnished)
                     ||(!change.replacement().isAir()&&!ownership.owns(start,p)))return false;
         }
         var journal=VillageResidentAssignments.get(level);
