@@ -42,6 +42,13 @@ public final class VillageAccommodationReservations extends SavedData {
                     PoiManager.Occupancy.HAS_SPACE).anyMatch(p->p.getPos().equals(bed)))return false;
         beds.put(bed.asLong(),owner);setDirty();return true;
     }
+    /** Reconcile a bed already claimed by the exact resident, verified by the caller. */
+    public boolean adopt(ChunkPos start,BlockPos origin,BlockPos bed) {
+        Owner owner=new Owner(start.toLong(),origin.asLong());
+        Owner previous=beds.putIfAbsent(bed.asLong(),owner);
+        if(previous==null)setDirty();
+        return previous==null||previous.equals(owner);
+    }
     public boolean available(BlockPos bed) { return !beds.containsKey(bed.asLong()); }
     public void releaseBed(ChunkPos start,BlockPos origin,BlockPos bed) {
         if(beds.remove(bed.asLong(),new Owner(start.toLong(),origin.asLong())))setDirty();
