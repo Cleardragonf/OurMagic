@@ -335,5 +335,6 @@
   "item.ourmagic.cured_pork": "Cured Pork",
   "item.ourmagic.salted_porkchop": "Salted Pork",
   "item.ourmagic.cured_cod": "Cured Cod",
-  "item.ourmagic.salted_cod": "Salted Cod"
+  "item.ourmagic.salted_cod": "Salted Cod",
+  "block.ourmagic.salt_deposit": "Salt Deposit"
 }
