@@ -2925,5 +2925,653 @@
       "gldgl.flgglgdlgg",
       "lgg.gdlggldglg.l"
     ]
+  },
+  "block/hanging_apple_0": {
+    "palette": {
+      "c": "efd5db",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_apple_1": {
+    "palette": {
+      "c": "709a42",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_apple_2": {
+    "palette": {
+      "c": "a8ad4b",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_apple_3": {
+    "palette": {
+      "c": "b9362c",
+      "h": "ef6851",
+      "s": "85251e",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_pear_0": {
+    "palette": {
+      "c": "efd5db",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_pear_1": {
+    "palette": {
+      "c": "709a42",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_pear_2": {
+    "palette": {
+      "c": "a8ad4b",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_pear_3": {
+    "palette": {
+      "c": "a5ad43",
+      "h": "d0d575",
+      "s": "748133",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_cherry_0": {
+    "palette": {
+      "c": "efd5db",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_cherry_1": {
+    "palette": {
+      "c": "709a42",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_cherry_2": {
+    "palette": {
+      "c": "a8ad4b",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_cherry_3": {
+    "palette": {
+      "c": "ad2445",
+      "h": "e55470",
+      "s": "74172e",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_peach_0": {
+    "palette": {
+      "c": "efd5db",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_peach_1": {
+    "palette": {
+      "c": "709a42",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_peach_2": {
+    "palette": {
+      "c": "a8ad4b",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_peach_3": {
+    "palette": {
+      "c": "e49a69",
+      "h": "ffd19b",
+      "s": "c66b53",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_orange_0": {
+    "palette": {
+      "c": "efd5db",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_orange_1": {
+    "palette": {
+      "c": "709a42",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_orange_2": {
+    "palette": {
+      "c": "a8ad4b",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_orange_3": {
+    "palette": {
+      "c": "e38c24",
+      "h": "ffb94e",
+      "s": "b9671b",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_lemon_0": {
+    "palette": {
+      "c": "efd5db",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_lemon_1": {
+    "palette": {
+      "c": "709a42",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_lemon_2": {
+    "palette": {
+      "c": "a8ad4b",
+      "h": "d4df9a",
+      "s": "527635",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
+  },
+  "block/hanging_lemon_3": {
+    "palette": {
+      "c": "e5cf3b",
+      "h": "fff18a",
+      "s": "b7a02b",
+      "w": "795434",
+      "g": "64883d"
+    },
+    "rows": [
+      "wwggsshhhcchcccc",
+      "wwggsshhhchccccc",
+      "wwggsshhhhcccccc",
+      "wwggsshhhccccccc",
+      "wwggsshhhccccccc",
+      "wwggsshccccccccc",
+      "wwggsscccccccccc",
+      "wwggssccccccccch",
+      "wwggsscccccccchc",
+      "wwggssccccccchcc",
+      "wwggsscccccchccc",
+      "wwggssccccchcccc",
+      "wwggsscccchccccc",
+      "wwggssccchcccccc",
+      "wwggssssssssssss",
+      "wwggssssssssssss"
+    ]
   }
 }

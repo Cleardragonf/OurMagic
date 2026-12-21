@@ -195,6 +195,12 @@ public final class ModBlocks {
     public static final RegistryObject<Block> PEACH_FRUIT_LEAVES = BLOCKS.register("peach_fruit_leaves", () -> new com.ourmagic.block.FruitLeavesBlock(BlockBehaviour.Properties.copy(Blocks.OAK_LEAVES), () -> ModItems.PEACH.get()));
     public static final RegistryObject<Block> ORANGE_FRUIT_LEAVES = BLOCKS.register("orange_fruit_leaves", () -> new com.ourmagic.block.FruitLeavesBlock(BlockBehaviour.Properties.copy(Blocks.JUNGLE_LEAVES), () -> ModItems.ORANGE.get()));
     public static final RegistryObject<Block> LEMON_FRUIT_LEAVES = BLOCKS.register("lemon_fruit_leaves", () -> new com.ourmagic.block.FruitLeavesBlock(BlockBehaviour.Properties.copy(Blocks.JUNGLE_LEAVES), () -> ModItems.LEMON.get()));
+    public static final RegistryObject<Block> HANGING_APPLE = BLOCKS.register("hanging_apple", () -> new com.ourmagic.block.HangingFruitBlock(BlockBehaviour.Properties.copy(Blocks.COCOA).noCollission().noOcclusion().randomTicks(), () -> net.minecraft.world.item.Items.APPLE));
+    public static final RegistryObject<Block> HANGING_PEAR = BLOCKS.register("hanging_pear", () -> new com.ourmagic.block.HangingFruitBlock(BlockBehaviour.Properties.copy(Blocks.COCOA).noCollission().noOcclusion().randomTicks(), () -> ModItems.PEAR.get()));
+    public static final RegistryObject<Block> HANGING_CHERRY = BLOCKS.register("hanging_cherry", () -> new com.ourmagic.block.HangingFruitBlock(BlockBehaviour.Properties.copy(Blocks.COCOA).noCollission().noOcclusion().randomTicks(), () -> ModItems.CHERRY.get()));
+    public static final RegistryObject<Block> HANGING_PEACH = BLOCKS.register("hanging_peach", () -> new com.ourmagic.block.HangingFruitBlock(BlockBehaviour.Properties.copy(Blocks.COCOA).noCollission().noOcclusion().randomTicks(), () -> ModItems.PEACH.get()));
+    public static final RegistryObject<Block> HANGING_ORANGE = BLOCKS.register("hanging_orange", () -> new com.ourmagic.block.HangingFruitBlock(BlockBehaviour.Properties.copy(Blocks.COCOA).noCollission().noOcclusion().randomTicks(), () -> ModItems.ORANGE.get()));
+    public static final RegistryObject<Block> HANGING_LEMON = BLOCKS.register("hanging_lemon", () -> new com.ourmagic.block.HangingFruitBlock(BlockBehaviour.Properties.copy(Blocks.COCOA).noCollission().noOcclusion().randomTicks(), () -> ModItems.LEMON.get()));
     private ModBlocks() {
     }
 

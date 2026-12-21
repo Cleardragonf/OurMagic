@@ -162,5 +162,11 @@
   "block.ourmagic.orange_fruit_leaves": "Orange Leaves",
   "item.ourmagic.orange": "Orange",
   "block.ourmagic.lemon_fruit_leaves": "Lemon Leaves",
-  "item.ourmagic.lemon": "Lemon"
+  "item.ourmagic.lemon": "Lemon",
+  "block.ourmagic.hanging_apple": "Hanging Apple",
+  "block.ourmagic.hanging_pear": "Hanging Pear",
+  "block.ourmagic.hanging_cherry": "Hanging Cherry",
+  "block.ourmagic.hanging_peach": "Hanging Peach",
+  "block.ourmagic.hanging_orange": "Hanging Orange",
+  "block.ourmagic.hanging_lemon": "Hanging Lemon"
 }

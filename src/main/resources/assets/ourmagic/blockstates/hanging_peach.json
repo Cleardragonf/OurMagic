@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "ourmagic:block/hanging_peach_0"
+    },
+    "age=1": {
+      "model": "ourmagic:block/hanging_peach_1"
+    },
+    "age=2": {
+      "model": "ourmagic:block/hanging_peach_2"
+    },
+    "age=3": {
+      "model": "ourmagic:block/hanging_peach_3"
+    }
+  }
+}

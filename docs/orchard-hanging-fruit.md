@@ -1,0 +1,2 @@
+# Hanging fruit visual prototype
+Six hanging fruit blocks, four stages each, original generated textures and cuboid geometry. Place under leaves with /setblock ourmagic:hanging_apple[age=3] (or other fruit). No block items yet. Empty-hand harvest resets age and yields one fruit. Existing fruit leaves remain registered for compatibility; new tree generation should use ordinary leaves and hanging fruit. Saplings and natural placement are pending. Build and in-game rendering unverified.
