@@ -90,5 +90,8 @@
   "item.ourmagic.carrot_slices": "Carrot Slices",
   "item.ourmagic.bread_slices": "Bread Slices",
   "item.ourmagic.potato_slices": "Potato Slices",
-  "item.ourmagic.beetroot_slices": "Beetroot Slices"
+  "item.ourmagic.beetroot_slices": "Beetroot Slices",
+  "block.ourmagic.stove": "Stove",
+  "message.ourmagic.stove.fuel": "Heat remaining: %s seconds. Right-click with fuel to add heat.",
+  "message.ourmagic.stove.full": "The stove cannot accept more fuel yet."
 }

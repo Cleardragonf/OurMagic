@@ -57,6 +57,8 @@ public final class ModBlockEntities {
 
     public static final RegistryObject<BlockEntityType<com.ourmagic.block.entity.CuttingBoardEntity>> CUTTING_BOARD = BLOCK_ENTITIES.register("cutting_board", () -> BlockEntityType.Builder.of(com.ourmagic.block.entity.CuttingBoardEntity::new, ModBlocks.CUTTING_BOARD.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<com.ourmagic.block.entity.StoveEntity>> STOVE = BLOCK_ENTITIES.register("stove", () -> BlockEntityType.Builder.of(com.ourmagic.block.entity.StoveEntity::new, ModBlocks.STOVE.get()).build(null));
+
     private ModBlockEntities() {
     }
 

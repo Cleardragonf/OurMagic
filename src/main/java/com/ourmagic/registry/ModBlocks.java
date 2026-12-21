@@ -170,6 +170,8 @@ public final class ModBlocks {
 
     public static final RegistryObject<Block> CUTTING_BOARD = BLOCKS.register("cutting_board", () -> new com.ourmagic.block.CuttingBoardBlock(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS).strength(0.8F).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
+    public static final RegistryObject<Block> STOVE = BLOCKS.register("stove", () -> new com.ourmagic.block.StoveBlock(BlockBehaviour.Properties.copy(Blocks.FURNACE).lightLevel(state -> state.getValue(com.ourmagic.block.StoveBlock.LIT) ? 13 : 0).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
     private ModBlocks() {
     }
 
