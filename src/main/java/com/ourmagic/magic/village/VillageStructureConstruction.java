@@ -50,6 +50,8 @@ public final class VillageStructureConstruction {
                     default -> district;
                 };
                 if(i<6&&district!=preferred)continue;
+                if(i<6&&(type==VillageDevelopmentData.ProjectType.BARRACKS||type==VillageDevelopmentData.ProjectType.GUARD_TOWER)
+                    &&Math.max(Math.abs(x-start.getMinBlockX()-8),Math.abs(z-start.getMinBlockZ()-8))<VillagePhaseVPolicy.defenseRadius(data.population(start))/2)continue;
                 if(Math.abs((long)p.getX()-start.getMinBlockX()-8)>40
                         || Math.abs((long)p.getZ()-start.getMinBlockZ()-8)>40 || !clearSite(level,p,type,start,data))continue;
                 if(data.beginBuild(start,type,p.asLong()))break;
@@ -65,7 +67,7 @@ public final class VillageStructureConstruction {
             // Approach the exterior at floor level, not an inaccessible roof block.
             VillageRenovationCoordinator.approach(level,v,p);return;
         }
-        if(VillageInfrastructureData.get(level).protectedAt(p)||!level.isEmptyBlock(p) || !level.getEntities(null,new AABB(p)).isEmpty())return;
+        if(VillageInfrastructureData.get(level).protectedAt(p)||!level.isEmptyBlock(p) || !level.getEntities(null,new AABB(p)).isEmpty()||!step.state().canSurvive(level,p))return;
         if(level.setBlockAndUpdate(p,step.state())) {
             VillageConstructionOwnership.get(level).record(start,p);
             data.advanceBuild(start);
@@ -78,7 +80,7 @@ public final class VillageStructureConstruction {
         if(data.constructionConflict(start,new AABB(origin).expandTowards(VillageConstructionTemplates.width(type),VillageConstructionTemplates.height(type)+1,VillageConstructionTemplates.width(type))))return false;
         for(int x=0;x<VillageConstructionTemplates.width(type);x++)for(int z=0;z<VillageConstructionTemplates.width(type);z++) {
             BlockPos p=origin.offset(x,0,z);
-            if(!level.hasChunkAt(p) || !level.getWorldBorder().isWithinBounds(p)
+            if(!level.hasChunkAt(p) || Math.abs((long)p.getX()-start.getMinBlockX()-8)>44||Math.abs((long)p.getZ()-start.getMinBlockZ()-8)>44|| !level.getWorldBorder().isWithinBounds(p)
                     || infra.protectedAt(p.below())||infra.cell(p.below())!=null|| !level.getBlockState(p.below()).is(Blocks.GRASS_BLOCK)
                     || !level.getBlockState(p.below()).isFaceSturdy(level,p.below(),Direction.UP))return false;
             for(int y=0;y<=VillageConstructionTemplates.height(type);y++) {
