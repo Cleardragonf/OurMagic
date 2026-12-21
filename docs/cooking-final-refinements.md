@@ -1,0 +1,2 @@
+# Phase I-G.3
+Pot renderer draws a tinted liquid quad inside the inner walls, with drifting ingredient flecks while heated and lower fill height as servings are removed. Raw ingredient sprites remain visible. Finished bowl sprites are no longer rendered inside the pot. Liquid is visual only; no water mechanic is introduced. Six soup item models still reference vanilla filled bowls; unique interior masks require inspection of actual vanilla sprite pixels and are not implemented here. Build and in-game validation remain required.

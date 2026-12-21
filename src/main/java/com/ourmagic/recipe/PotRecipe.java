@@ -33,6 +33,7 @@ public final class PotRecipe implements Recipe<Container> {
     @Override public RecipeSerializer<?> getSerializer(){return ModRecipeSerializers.POT.get();}
     @Override public RecipeType<?> getType(){return ModRecipeSerializers.POT_TYPE.get();}
     @Override public NonNullList<Ingredient> getIngredients(){return ingredients;}
+    @Override public ItemStack getToastSymbol(){return new ItemStack(com.ourmagic.registry.ModItems.COOKING_POT.get());}
     @Override public boolean isSpecial(){return true;}
     public static final class Serializer implements RecipeSerializer<PotRecipe>{
         @Override public PotRecipe fromJson(ResourceLocation id,JsonObject json){

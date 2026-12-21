@@ -756,5 +756,29 @@
       "accccccccccccccc",
       "accccccccccccccc"
     ]
+  },
+  "block/broth": {
+    "rows": [
+      "swwwwwwwwwwwwsww",
+      "wwwwwwwswwwwwwww",
+      "wswwwwwwwwwwwwsw",
+      "wwwwwwwwswwwwwww",
+      "wwswwwwwwwwwwwws",
+      "wwwwwwwwwswwwwww",
+      "wwwswwwwwwwwwwww",
+      "wwwwwwwwwwswwwww",
+      "wwwwswwwwwwwwwww",
+      "wwwwwwwwwwwswwww",
+      "wwwwwswwwwwwwwww",
+      "wwwwwwwwwwwwswww",
+      "wwwwwwswwwwwwwww",
+      "swwwwwwwwwwwwsww",
+      "wwwwwwwswwwwwwww",
+      "wswwwwwwwwwwwwsw"
+    ],
+    "palette": {
+      "w": "ffffff",
+      "s": "dedede"
+    }
   }
 }
