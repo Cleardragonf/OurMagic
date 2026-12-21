@@ -22,6 +22,10 @@ public final class ModEntities {
             () -> EntityType.Builder.of(com.ourmagic.entity.RunicSentinelEntity::new, MobCategory.CREATURE)
                     .sized(0.6F, 1.95F).clientTrackingRange(8).build(OurMagic.MOD_ID + ":runic_sentinel"));
 
+    public static final RegistryObject<EntityType<com.ourmagic.entity.SpellwardenEntity>> SPELLWARDEN = ENTITIES.register("spellwarden",
+            () -> EntityType.Builder.of(com.ourmagic.entity.SpellwardenEntity::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.95F).clientTrackingRange(8).build(OurMagic.MOD_ID + ":spellwarden"));
+
     private ModEntities() {
     }
 
