@@ -289,4 +289,6 @@
   "quality.ourmagic.culinary.fine": "Fine",
   "quality.ourmagic.culinary.excellent": "Excellent",
   "quality.ourmagic.culinary.masterwork": "Masterwork"
+,
+  "tooltip.ourmagic.culinary.nutrition": "Hunger: %s | Saturation: %s"
 }
