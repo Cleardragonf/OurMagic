@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#ourmagic:salt_coastal",
+  "features": "ourmagic:salt_coastal",
+  "step": "underground_ores"
+}
