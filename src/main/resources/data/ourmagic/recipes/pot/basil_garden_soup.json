@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:pot_cooking",
+  "ingredients": [
+    {
+      "item": "ourmagic:basil"
+    },
+    {
+      "item": "minecraft:carrot"
+    },
+    {
+      "item": "minecraft:potato"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:vegetable_soup"
+  },
+  "cookingtime": 220,
+  "portions": 2
+}
