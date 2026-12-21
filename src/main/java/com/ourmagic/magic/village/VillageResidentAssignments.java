@@ -17,6 +17,24 @@ public final class VillageResidentAssignments extends SavedData {
     private final Map<UUID,Assignment> assignments = new HashMap<>();
     private final Map<UUID,BlockPos> destinations = new HashMap<>();
     private final Set<UUID> confirmedDead=new HashSet<>();
+    private record Project(long settlement,BlockPos origin) {}
+    private final Map<Project,Set<UUID>> byProject=new HashMap<>();
+    private final Map<BlockPos,Integer> bedUse=new HashMap<>();
+    private void addBed(BlockPos bed) {bedUse.merge(bed,1,Integer::sum);}
+    private void removeBed(BlockPos bed) {if(bed!=null)bedUse.computeIfPresent(bed,(p,n)->n<=1?null:n-1);}
+    public boolean isBedAssigned(BlockPos bed) {return bedUse.containsKey(bed);}
+    private void index(Assignment a) {
+        byProject.computeIfAbsent(new Project(a.settlement(),a.origin()),k->new HashSet<>()).add(a.resident());addBed(a.temporaryHome());
+    }
+    private void removeAssignment(UUID resident) {
+        var a=assignments.remove(resident);
+        if(a!=null) {
+            var key=new Project(a.settlement(),a.origin());
+            byProject.computeIfPresent(key,(k,ids)->{ids.remove(resident);return ids.isEmpty()?null:ids;});
+            removeBed(a.temporaryHome());
+        }
+        removeBed(destinations.remove(resident));confirmedDead.remove(resident);
+    }
 
     public static VillageResidentAssignments get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(VillageResidentAssignments::load,
@@ -30,17 +48,17 @@ public final class VillageResidentAssignments extends SavedData {
         if(existing!=null) return existing.settlement()==settlement.toLong()
             && existing.origin().equals(origin) && existing.originalHome().equals(originalHome)
             && existing.temporaryHome().equals(temporaryHome);
-        if(assignments.values().stream().anyMatch(a->a.temporaryHome().equals(temporaryHome)))return false;
-        assignments.put(resident,new Assignment(settlement.toLong(),origin.immutable(),resident,
-            originalHome.immutable(),temporaryHome.immutable(),Stage.RESERVED));
+        if(isBedAssigned(temporaryHome))return false;
+        var assignment=new Assignment(settlement.toLong(),origin.immutable(),resident,
+            originalHome.immutable(),temporaryHome.immutable(),Stage.RESERVED);
+        assignments.put(resident,assignment);index(assignment);
         setDirty();
         return true;
     }
 
     public List<Assignment> forProject(ChunkPos settlement,BlockPos origin) {
-        return assignments.values().stream()
-            .filter(a->a.settlement()==settlement.toLong() && a.origin().equals(origin))
-            .sorted(Comparator.comparing(Assignment::resident)).toList();
+        return byProject.getOrDefault(new Project(settlement.toLong(),origin),Set.of()).stream()
+            .sorted().map(assignments::get).filter(Objects::nonNull).toList();
     }
 
     public Optional<Assignment> forResident(UUID resident) {
@@ -56,28 +74,28 @@ public final class VillageResidentAssignments extends SavedData {
     /** Death is confirmed by a server death event, never by an absent/unloaded entity. */
     public boolean removeDead(UUID resident) {
         if(!confirmedDead.remove(resident))return false;
-        assignments.remove(resident); destinations.remove(resident);setDirty();return true;
+        removeAssignment(resident);setDirty();return true;
     }
     public boolean replaceTemporary(UUID resident,BlockPos replacement,Stage next) {
         Assignment a=assignments.get(resident);
         if(a==null||replacement.equals(a.originalHome())||replacement.equals(a.temporaryHome())
                 ||(next!=Stage.RESERVED&&next!=Stage.RELOCATING)
-                ||assignments.values().stream().anyMatch(b->b.temporaryHome().equals(replacement))
-                ||destinations.containsValue(replacement))return false;
+                ||isBedAssigned(replacement))return false;
         assignments.put(resident,new Assignment(a.settlement(),a.origin(),resident,a.originalHome(),
             replacement.immutable(),next));
-        destinations.remove(resident);setDirty();return true;
+        removeBed(a.temporaryHome());addBed(replacement);removeBed(destinations.remove(resident));setDirty();return true;
     }
     public boolean clearUnclaimedDestination(UUID resident) {
         Assignment a=assignments.get(resident);
         if(a==null||a.stage()!=Stage.CLEARED)return false;
-        if(destinations.remove(resident)!=null)setDirty();
+        BlockPos removed=destinations.remove(resident);
+        if(removed!=null){removeBed(removed);setDirty();}
         return true;
     }
     public boolean discardReserved(UUID resident) {
         Assignment a=assignments.get(resident);
         if(a==null||a.stage()!=Stage.RESERVED)return false;
-        assignments.remove(resident);destinations.remove(resident);confirmedDead.remove(resident);setDirty();return true;
+        removeAssignment(resident);setDirty();return true;
     }
 
     /** Persist a stable return destination before attempting a vanilla HOME transfer. */
@@ -86,8 +104,8 @@ public final class VillageResidentAssignments extends SavedData {
         if(a==null || a.stage()!=Stage.CLEARED || destination.equals(a.temporaryHome()))return false;
         BlockPos existing=destinations.get(resident);
         if(existing!=null)return existing.equals(destination);
-        if(destinations.containsValue(destination))return false;
-        destinations.put(resident,destination.immutable());
+        if(isBedAssigned(destination))return false;
+        destinations.put(resident,destination.immutable());addBed(destination);
         setDirty();
         return true;
     }
@@ -109,9 +127,7 @@ public final class VillageResidentAssignments extends SavedData {
     public boolean releaseReturned(UUID resident) {
         Assignment a=assignments.get(resident);
         if(a==null || a.stage()!=Stage.RETURNED)return false;
-        assignments.remove(resident);
-        destinations.remove(resident);
-        confirmedDead.remove(resident);
+        removeAssignment(resident);
         setDirty();
         return true;
     }
@@ -129,17 +145,17 @@ public final class VillageResidentAssignments extends SavedData {
             catch(IllegalArgumentException ex) { stage=Stage.RESERVED; }
             UUID resident=e.getUUID("Resident");
             if(e.getBoolean("ConfirmedDead"))data.confirmedDead.add(resident);
-            data.assignments.putIfAbsent(resident,new Assignment(e.getLong("Settlement"),
-                BlockPos.of(e.getLong("Origin")),resident,BlockPos.of(e.getLong("Original")),
-                BlockPos.of(e.getLong("Temporary")),stage));
+            var a=new Assignment(e.getLong("Settlement"),BlockPos.of(e.getLong("Origin")),resident,
+                BlockPos.of(e.getLong("Original")),BlockPos.of(e.getLong("Temporary")),stage);
+            if(data.assignments.putIfAbsent(resident,a)==null)data.index(a);
         }
         for(int i=0;i<entries.size();i++) {
             CompoundTag e=entries.getCompound(i);
             if(!e.hasUUID("Resident")||!e.contains("Destination",Tag.TAG_LONG))continue;
             UUID id=e.getUUID("Resident");
             BlockPos destination=BlockPos.of(e.getLong("Destination"));
-            if(data.assignments.containsKey(id)&&!data.destinations.containsValue(destination))
-                data.destinations.putIfAbsent(id,destination);
+            if(data.assignments.containsKey(id)&&!data.isBedAssigned(destination)
+                    &&data.destinations.putIfAbsent(id,destination)==null)data.addBed(destination);
         }
         return data;
     }
