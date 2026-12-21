@@ -42,6 +42,11 @@ public final class OurMagicCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("ourmagic")
+                .then(Commands.literal("village").requires(source -> source.hasPermission(2))
+                        .then(Commands.literal("shrine")
+                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                        .executes(c -> placeVillageShrine(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "pos")))))));
+        dispatcher.register(Commands.literal("ourmagic")
                 .then(Commands.literal("mana")
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.literal("setmax")
@@ -478,5 +483,46 @@ public final class OurMagicCommands {
         int count = WorldWards.count(source.getLevel());
         source.sendSuccess(() -> Component.literal("Active world wards: " + count), false);
         return count;
+    }
+
+    // Development prototype: origin is the central Ward Stone position.
+    // Preflight the entire footprint before changing any blocks.
+    private static int placeVillageShrine(CommandSourceStack source, BlockPos origin) {
+        ServerLevel level = source.getLevel();
+        java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> plan = new java.util.LinkedHashMap<>();
+        var bricks = net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState();
+        var chiseled = net.minecraft.world.level.block.Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
+        var lantern = net.minecraft.world.level.block.Blocks.LANTERN.defaultBlockState();
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -3; z <= 3; z++) {
+                plan.put(origin.offset(x, -1, z), bricks);
+            }
+        }
+        for (int x : new int[]{-2, 2}) {
+            for (int z : new int[]{-2, 2}) {
+                plan.put(origin.offset(x, 0, z), bricks);
+                plan.put(origin.offset(x, 1, z), chiseled);
+                plan.put(origin.offset(x, 2, z), lantern);
+            }
+        }
+        plan.put(origin, com.ourmagic.registry.ModBlocks.WARD_STONE.get().defaultBlockState());
+        for (BlockPos pos : plan.keySet()) {
+            if (!level.hasChunkAt(pos) || level.isOutsideBuildHeight(pos)
+                    || !level.getWorldBorder().isWithinBounds(pos)
+                    || !level.getBlockState(pos).isAir()) {
+                source.sendFailure(Component.literal("Shrine needs a clear, loaded footprint: " + pos.toShortString()));
+                return 0;
+            }
+        }
+        for (var entry : plan.entrySet()) {
+            level.setBlock(entry.getKey(), entry.getValue(), 3);
+        }
+        var result = WorldWards.reserveVillageCore(level, origin, java.util.UUID.randomUUID());
+        if (!result.success()) {
+            source.sendFailure(Component.literal("Shrine placed, but reservation failed: " + result.message()));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal("Village shrine placed. Core reserved; supply Magic Flow before activating defenses."), true);
+        return 1;
     }
 }
