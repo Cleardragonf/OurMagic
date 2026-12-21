@@ -25,4 +25,10 @@ Run `bash gradlew --no-daemon build` (Windows: `gradlew.bat build`), then `gradl
 | G14 | With a registered barracks and four guards, run /data get entity on a guard to record UUID, then remove it with a command that discards rather than kills; remain near barracks 24000 ticks | Only discarded slot repopulates after cooldown; no duplicate roster guard |
 | G15 | Reload the world or unload and reload its barracks chunk without killing guardians | Existing slots stay registered; no replacement guardians appear from ordinary chunk unload |
 
-Record actual result, pass/fail, screenshots and latest.log excerpts for each case. Natural shrine generation remains outstanding. Golem upward knockback and discard-based roster removal recovery are implemented but require in-game verification.
+| G16 | Explore newly generated villages on flat terrain; load a five-by-five chunk area around the village start and wait at least 100 ticks | At most one shrine placement attempt per start; suitable sites gain a shrine and four linked perimeter stones |
+| G17 | Explore villages on steep terrain, near water or existing buildings | Unsafe footprints are skipped; no buildings or paths are overwritten |
+| G18 | Save/reload before surrounding chunks are loaded, then explore the area | Pending candidate survives reload; completed candidates do not generate again |
+| G19 | Inspect a naturally placed shrine after several minutes | Energy recharges and sanctuary/weakening modules initialize when mana requirements are met |
+| G20 | Use the original manual shrine command on a clear supported site | Original command behavior remains unchanged |
+
+Record actual result, pass/fail, screenshots and latest.log excerpts for each case. Natural shrine generation is implemented as a conservative post-generation pass and requires in-game verification. Golem upward knockback and discard-based roster removal recovery are implemented but require in-game verification.
