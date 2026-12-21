@@ -34,6 +34,22 @@ public final class VillageAccommodationReservations extends SavedData {
         for(BlockPos p:selected)beds.put(p.asLong(),owner);
         setDirty();return true;
     }
+    public boolean reserveAdditional(ServerLevel level,ChunkPos start,BlockPos origin,BlockPos bed) {
+        Owner owner=new Owner(start.toLong(),origin.asLong());
+        if(beds.containsKey(bed.asLong()))return owner.equals(beds.get(bed.asLong()));
+        if(!level.hasChunkAt(bed)||!level.getWorldBorder().isWithinBounds(bed)
+                ||!level.getPoiManager().getInRange(h->h.is(PoiTypes.HOME),bed,1,
+                    PoiManager.Occupancy.HAS_SPACE).anyMatch(p->p.getPos().equals(bed)))return false;
+        beds.put(bed.asLong(),owner);setDirty();return true;
+    }
+    public boolean available(BlockPos bed) { return !beds.containsKey(bed.asLong()); }
+    public void releaseBed(ChunkPos start,BlockPos origin,BlockPos bed) {
+        if(beds.remove(bed.asLong(),new Owner(start.toLong(),origin.asLong())))setDirty();
+    }
+    public record Project(long settlement,long origin) {}
+    public List<Project> projects() {
+        return beds.values().stream().map(o->new Project(o.settlement(),o.origin())).distinct().toList();
+    }
     public List<BlockPos> reserved(ChunkPos start,BlockPos origin) {
         Owner owner=new Owner(start.toLong(),origin.asLong());
         return beds.entrySet().stream().filter(e->e.getValue().equals(owner))
