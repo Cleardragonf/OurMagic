@@ -1,0 +1,10 @@
+{
+  "type": "ourmagic:cutting",
+  "ingredient": {
+    "item": "ourmagic:ginger"
+  },
+  "result": {
+    "item": "ourmagic:chopped_ginger",
+    "count": 2
+  }
+}

@@ -176,6 +176,18 @@ public final class ModItems {
     public static final RegistryObject<Item> CHILI_FISH_STEW = ITEMS.register("chili_fish_stew", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(9).saturationMod(0.75F).build())));
     public static final RegistryObject<Item> GARLIC_CHICKEN_SOUP = ITEMS.register("garlic_chicken_soup", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(9).saturationMod(0.8F).build())));
     public static final RegistryObject<Item> GINGER_VEGETABLE_BROTH = ITEMS.register("ginger_vegetable_broth", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationMod(0.8F).build())));
+    public static final RegistryObject<Item> CHOPPED_BASIL = ITEMS.register("chopped_basil", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DRIED_BASIL = ITEMS.register("dried_basil", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> CHOPPED_ROSEMARY = ITEMS.register("chopped_rosemary", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DRIED_ROSEMARY = ITEMS.register("dried_rosemary", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> CHOPPED_MINT = ITEMS.register("chopped_mint", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DRIED_MINT = ITEMS.register("dried_mint", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> CHOPPED_CHILI_PEPPER = ITEMS.register("chopped_chili_pepper", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DRIED_CHILI_PEPPER = ITEMS.register("dried_chili_pepper", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> CHOPPED_GARLIC = ITEMS.register("chopped_garlic", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DRIED_GARLIC = ITEMS.register("dried_garlic", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> CHOPPED_GINGER = ITEMS.register("chopped_ginger", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DRIED_GINGER = ITEMS.register("dried_ginger", () -> new Item(new Item.Properties()));
     private ModItems() {
     }
 

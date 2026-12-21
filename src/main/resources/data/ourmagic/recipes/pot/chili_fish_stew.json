@@ -1,9 +1,17 @@
 {
   "type": "ourmagic:pot_cooking",
   "ingredients": [
-    {
-      "item": "ourmagic:chili_pepper"
-    },
+    [
+      {
+        "item": "ourmagic:chili_pepper"
+      },
+      {
+        "item": "ourmagic:chopped_chili_pepper"
+      },
+      {
+        "item": "ourmagic:dried_chili_pepper"
+      }
+    ],
     {
       "item": "minecraft:cod"
     },

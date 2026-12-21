@@ -1,0 +1,10 @@
+{
+  "type": "ourmagic:cutting",
+  "ingredient": {
+    "item": "ourmagic:basil"
+  },
+  "result": {
+    "item": "ourmagic:chopped_basil",
+    "count": 2
+  }
+}

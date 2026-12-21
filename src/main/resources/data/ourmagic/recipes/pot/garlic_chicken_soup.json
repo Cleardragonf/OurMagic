@@ -1,9 +1,17 @@
 {
   "type": "ourmagic:pot_cooking",
   "ingredients": [
-    {
-      "item": "ourmagic:garlic"
-    },
+    [
+      {
+        "item": "ourmagic:garlic"
+      },
+      {
+        "item": "ourmagic:chopped_garlic"
+      },
+      {
+        "item": "ourmagic:dried_garlic"
+      }
+    ],
     {
       "item": "minecraft:chicken"
     },

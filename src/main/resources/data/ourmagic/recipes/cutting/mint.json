@@ -1,0 +1,10 @@
+{
+  "type": "ourmagic:cutting",
+  "ingredient": {
+    "item": "ourmagic:mint"
+  },
+  "result": {
+    "item": "ourmagic:chopped_mint",
+    "count": 2
+  }
+}

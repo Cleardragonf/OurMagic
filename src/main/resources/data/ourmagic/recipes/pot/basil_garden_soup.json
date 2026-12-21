@@ -1,9 +1,17 @@
 {
   "type": "ourmagic:pot_cooking",
   "ingredients": [
-    {
-      "item": "ourmagic:basil"
-    },
+    [
+      {
+        "item": "ourmagic:basil"
+      },
+      {
+        "item": "ourmagic:chopped_basil"
+      },
+      {
+        "item": "ourmagic:dried_basil"
+      }
+    ],
     {
       "item": "minecraft:carrot"
     },

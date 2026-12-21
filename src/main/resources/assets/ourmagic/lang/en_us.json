@@ -204,5 +204,17 @@
   "item.ourmagic.mint_forest_soup": "Mint Forest Soup",
   "item.ourmagic.chili_fish_stew": "Spicy Fish Stew",
   "item.ourmagic.garlic_chicken_soup": "Garlic Chicken Soup",
-  "item.ourmagic.ginger_vegetable_broth": "Ginger Vegetable Broth"
+  "item.ourmagic.ginger_vegetable_broth": "Ginger Vegetable Broth",
+  "item.ourmagic.chopped_basil": "Chopped Basil",
+  "item.ourmagic.dried_basil": "Dried Basil",
+  "item.ourmagic.chopped_rosemary": "Chopped Rosemary",
+  "item.ourmagic.dried_rosemary": "Dried Rosemary",
+  "item.ourmagic.chopped_mint": "Chopped Mint",
+  "item.ourmagic.dried_mint": "Dried Mint",
+  "item.ourmagic.chopped_chili_pepper": "Chopped Chili Pepper",
+  "item.ourmagic.dried_chili_pepper": "Dried Chili Pepper",
+  "item.ourmagic.chopped_garlic": "Chopped Garlic",
+  "item.ourmagic.dried_garlic": "Dried Garlic",
+  "item.ourmagic.chopped_ginger": "Chopped Ginger",
+  "item.ourmagic.dried_ginger": "Dried Ginger"
 }

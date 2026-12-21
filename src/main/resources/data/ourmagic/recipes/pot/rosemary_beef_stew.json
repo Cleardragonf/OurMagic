@@ -1,9 +1,17 @@
 {
   "type": "ourmagic:pot_cooking",
   "ingredients": [
-    {
-      "item": "ourmagic:rosemary"
-    },
+    [
+      {
+        "item": "ourmagic:rosemary"
+      },
+      {
+        "item": "ourmagic:chopped_rosemary"
+      },
+      {
+        "item": "ourmagic:dried_rosemary"
+      }
+    ],
     {
       "item": "minecraft:beef"
     },

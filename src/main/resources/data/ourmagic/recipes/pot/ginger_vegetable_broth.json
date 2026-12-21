@@ -1,9 +1,17 @@
 {
   "type": "ourmagic:pot_cooking",
   "ingredients": [
-    {
-      "item": "ourmagic:ginger"
-    },
+    [
+      {
+        "item": "ourmagic:ginger"
+      },
+      {
+        "item": "ourmagic:chopped_ginger"
+      },
+      {
+        "item": "ourmagic:dried_ginger"
+      }
+    ],
     {
       "item": "minecraft:beetroot"
     },

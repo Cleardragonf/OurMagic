@@ -1,0 +1,10 @@
+{
+  "type": "ourmagic:cutting",
+  "ingredient": {
+    "item": "ourmagic:garlic"
+  },
+  "result": {
+    "item": "ourmagic:chopped_garlic",
+    "count": 2
+  }
+}

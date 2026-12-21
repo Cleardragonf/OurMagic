@@ -1,9 +1,17 @@
 {
   "type": "ourmagic:pot_cooking",
   "ingredients": [
-    {
-      "item": "ourmagic:mint"
-    },
+    [
+      {
+        "item": "ourmagic:mint"
+      },
+      {
+        "item": "ourmagic:chopped_mint"
+      },
+      {
+        "item": "ourmagic:dried_mint"
+      }
+    ],
     {
       "item": "minecraft:brown_mushroom"
     },
