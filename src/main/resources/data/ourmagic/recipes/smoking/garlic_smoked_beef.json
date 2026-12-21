@@ -1,0 +1,11 @@
+{
+  "type": "ourmagic:smokehouse",
+  "ingredient": {
+    "item": "ourmagic:prepared_garlic_smoked_beef"
+  },
+  "count": 1,
+  "ticks": 700,
+  "result": {
+    "item": "ourmagic:garlic_smoked_beef"
+  }
+}
