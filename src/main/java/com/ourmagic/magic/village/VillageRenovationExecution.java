@@ -1,0 +1,51 @@
+package com.ourmagic.magic.village;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameRules;
+import com.ourmagic.registry.ModVillagers;
+
+/** Explicit single-step executor. Scheduling requires resident relocation and site reservations. */
+public final class VillageRenovationExecution {
+    private VillageRenovationExecution() {}
+    public enum Result { PAUSED, PROGRESSED, AWAITING_INSPECTION }
+    public static Result step(ServerLevel level,Villager worker,ChunkPos start) {
+        if(worker.level()!=level || !worker.isAlive() || worker.isBaby() || worker.isSleeping()
+                || worker.isTrading() || worker.getVillagerData().getProfession()!=ModVillagers.BUILDER.get()
+                || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                || level.getRaidAt(worker.blockPosition())!=null
+                || !level.getEntitiesOfClass(Monster.class,worker.getBoundingBox().inflate(12),Monster::isAlive).isEmpty()
+                || !worker.getPersistentData().contains(VillageWorkerOrders.SETTLEMENT)
+                || worker.getPersistentData().getLong(VillageWorkerOrders.SETTLEMENT)!=start.toLong())return Result.PAUSED;
+        var data=VillageDevelopmentData.get(level);
+        if(!data.contains(start))return Result.PAUSED;
+        var renovation=data.renovation(start);
+        if(renovation==null)return Result.PAUSED;
+        var changes=VillageRenovationPlan.changes(renovation.upgrade());
+        if(changes.isEmpty())return Result.PAUSED;
+        if(renovation.step()>=changes.size())return Result.AWAITING_INSPECTION;
+        var change=changes.get(renovation.step());
+        BlockPos origin=BlockPos.of(renovation.upgrade().origin());
+        BlockPos p=origin.offset(change.offset());
+        if(worker.distanceToSqr(p.getX()+.5,p.getY()+.5,p.getZ()+.5)>36
+                || !VillageRenovationPlan.authorized(level,start,origin,change))return Result.PAUSED;
+        var cost=VillageRenovationMaterials.placement(change);
+        if(!data.consume(start,cost.wood(),cost.stone()))return Result.PAUSED;
+        if(!level.setBlockAndUpdate(p,change.replacement())) {
+            data.deposit(start,VillageDevelopmentData.Resource.WOOD,cost.wood());
+            data.deposit(start,VillageDevelopmentData.Resource.STONE,cost.stone());
+            return Result.PAUSED;
+        }
+        var ownership=VillageConstructionOwnership.get(level);
+        if(change.replacement().isAir())ownership.revoke(p);else ownership.record(start,p);
+        var salvage=VillageRenovationMaterials.salvage(change);
+        data.deposit(start,VillageDevelopmentData.Resource.WOOD,salvage.wood());
+        data.deposit(start,VillageDevelopmentData.Resource.STONE,salvage.stone());
+        data.advanceRenovation(start,renovation.step());
+        worker.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        return renovation.step()+1>=changes.size()?Result.AWAITING_INSPECTION:Result.PROGRESSED;
+    }
+}
