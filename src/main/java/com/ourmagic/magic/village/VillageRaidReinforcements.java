@@ -15,17 +15,24 @@ public final class VillageRaidReinforcements {
     private VillageRaidReinforcements() {}
     @SubscribeEvent
     public static void wave(RaidEvent.RaidSpawnWaveEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        ServerLevel level = event.getRaiders().isEmpty() ? null : (ServerLevel) event.getRaiders().iterator().next().level();
+        if (level == null) return;
         var raid = event.getRaid();
         int wave = raid.getGroupsSpawned();
         if (event.getRaiders().isEmpty()) return;
         Raider anchor = event.getRaiders().iterator().next();
         BlockPos pos = anchor.blockPosition();
         if (!level.hasChunkAt(pos)) return;
+        String marker = "OurMagicReinforcedWave" + wave;
+        if (anchor.getPersistentData().getBoolean(marker)) return;
+        anchor.getPersistentData().putBoolean(marker, true);
         for (var unit : VillageRaidPolicy.reinforcements(wave, level.getDifficulty().getId())) {
-            // Only native Raider subclasses can safely join the vanilla boss bar.
-            if (unit != VillageRaidPolicy.Unit.ARCANIST) continue;
-            var mob = ModEntities.CORRUPTED_ARCANIST.get().create(level);
+            Raider mob = switch (unit) {
+                case THRALL -> ModEntities.CORRUPTED_THRALL.get().create(level);
+                case RANGER -> ModEntities.CORRUPTED_RANGER.get().create(level);
+                case ARCANIST -> ModEntities.CORRUPTED_ARCANIST.get().create(level);
+                case GOLEM -> ModEntities.CORRUPTED_GOLEM.get().create(level);
+            };
             if (mob == null) continue;
             raid.joinRaid(wave, mob, pos, false);
         }
