@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 public final class VillageRenovationReservationLifecycle {
     private VillageRenovationReservationLifecycle() {}
 
-    public static boolean releaseCompleted(ServerLevel level,ChunkPos settlement,BlockPos origin) {
+    public static boolean verifiedCompleted(ServerLevel level,ChunkPos settlement,BlockPos origin) {
         var data=VillageDevelopmentData.get(level);
         if(!data.contains(settlement))return false;
         var renovation=data.renovation(settlement);
@@ -41,9 +41,19 @@ public final class VillageRenovationReservationLifecycle {
             if(!level.getPoiManager().getInRange(h->h.is(PoiTypes.HOME),bed,1,PoiManager.Occupancy.IS_OCCUPIED)
                     .anyMatch(p->p.getPos().equals(bed)))return false;
         }
-        // Mod reservation cleanup must not release vanilla tickets a different villager may now own.
-        reservations.release(settlement,origin);
-        for(var assignment:assignments)journal.releaseReturned(assignment.resident());
         return true;
+    }
+
+    /** Called after the property registry is committed; independent level reconciliation retries leftovers. */
+    public static void cleanupFinished(ServerLevel level,ChunkPos settlement,BlockPos origin) {
+        var data=VillageDevelopmentData.get(level);
+        if(!data.contains(settlement)||!data.residences(settlement).containsKey(origin.asLong()))return;
+        var active=data.renovation(settlement);
+        if(active!=null&&active.upgrade().origin()==origin.asLong())return;
+        var journal=VillageResidentAssignments.get(level);
+        var assignments=journal.forProject(settlement,origin);
+        if(assignments.stream().anyMatch(a->a.stage()!=VillageResidentAssignments.Stage.RETURNED))return;
+        for(var assignment:assignments)journal.releaseReturned(assignment.resident());
+        VillageAccommodationReservations.get(level).release(settlement,origin);
     }
 }
