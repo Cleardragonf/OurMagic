@@ -498,6 +498,10 @@ public final class OurMagicCommands {
     // Development prototype: origin is the central Ward Stone position.
     // Preflight the entire footprint before changing any blocks.
     private static int placeVillageShrine(CommandSourceStack source, BlockPos origin) {
+        return placeVillageShrine(source, origin, false);
+    }
+
+    public static int placeVillageShrine(CommandSourceStack source, BlockPos origin, boolean natural) {
         ServerLevel level = source.getLevel();
         java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> plan = new java.util.LinkedHashMap<>();
         var bricks = net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState();
@@ -528,7 +532,8 @@ public final class OurMagicCommands {
         for (BlockPos pos : plan.keySet()) {
             if (!level.hasChunkAt(pos) || level.isOutsideBuildHeight(pos)
                     || !level.getWorldBorder().isWithinBounds(pos)
-                    || !level.getBlockState(pos).isAir()) {
+                    || (!level.getBlockState(pos).isAir() && !(natural && pos.getY() == origin.getY() - 1
+                        && com.ourmagic.magic.village.VillageBuildingGeneration.isVillageGround(level, pos)))) {
                 source.sendFailure(Component.literal("Shrine needs a clear, loaded footprint: " + pos.toShortString()));
                 return 0;
             }
