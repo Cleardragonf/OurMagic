@@ -61,12 +61,20 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void registerGuardianLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(RunicSentinelModel.LAYER, RunicSentinelModel::createLayer);
+        event.registerLayerDefinition(SpellwardenModel.LAYER, SpellwardenModel::createLayer);
     }
 
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.WARLOCK.get(), WarlockRenderer::new);
         event.registerEntityRenderer(ModEntities.RUNIC_SENTINEL.get(), RunicSentinelRenderer::new);
+        event.registerEntityRenderer(ModEntities.SPELLWARDEN.get(), context ->
+                new net.minecraft.client.renderer.entity.HumanoidMobRenderer<com.ourmagic.entity.SpellwardenEntity, SpellwardenModel>(
+                        context, new SpellwardenModel(context.bakeLayer(SpellwardenModel.LAYER)), 0.5F) {
+                    @Override public net.minecraft.resources.ResourceLocation getTextureLocation(com.ourmagic.entity.SpellwardenEntity entity) {
+                        return new net.minecraft.resources.ResourceLocation("minecraft", "textures/entity/player/wide/steve.png");
+                    }
+                });
     }
     @SubscribeEvent
     public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
