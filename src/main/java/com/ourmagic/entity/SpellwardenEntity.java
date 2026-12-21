@@ -32,6 +32,40 @@ public class SpellwardenEntity extends PathfinderMob {
     public int castingTicks() { return entityData.get(CAST); }
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new Goal() {
+            private LivingEntity patient;
+            private int ticks;
+            { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+            @Override public boolean canUse() {
+                if (cooldown > 0 || mana < 12) return false;
+                patient = level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8),
+                        e -> e.isAlive() && (e instanceof net.minecraft.world.entity.npc.Villager
+                                || e instanceof RunicSentinelEntity || e instanceof SpellwardenEntity)
+                                && e.getHealth() <= e.getMaxHealth() - 6 && hasLineOfSight(e))
+                        .stream().min(java.util.Comparator.comparingDouble(e -> e.getHealth() / e.getMaxHealth())).orElse(null);
+                return patient != null;
+            }
+            @Override public boolean canContinueToUse() {
+                return patient != null && patient.isAlive() && distanceToSqr(patient) <= 64
+                        && hasLineOfSight(patient) && mana >= 12 && cooldown == 0 && ticks < 20;
+            }
+            @Override public void start() { ticks = 0; getNavigation().stop(); }
+            @Override public void tick() {
+                if (patient == null) return;
+                getLookControl().setLookAt(patient, 30, 30);
+                entityData.set(CAST, -(++ticks));
+                if (ticks >= 20 && level() instanceof ServerLevel server && patient.isAlive()
+                        && hasLineOfSight(patient) && distanceToSqr(patient) <= 64 && mana >= 12) {
+                    mana -= 12;
+                    patient.heal(6);
+                    server.sendParticles(ParticleTypes.HEART, patient.getX(), patient.getY() + 1,
+                            patient.getZ(), 6, 0.3, 0.4, 0.3, 0);
+                    cooldown = 60;
+                }
+            }
+            @Override public void stop() { patient = null; entityData.set(CAST, 0); }
+            @Override public boolean requiresUpdateEveryTick() { return true; }
+        });
         goalSelector.addGoal(2, new Goal() {
             { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
             @Override public boolean canUse() { return getTarget() instanceof Monster && getTarget().isAlive(); }
@@ -65,28 +99,47 @@ public class SpellwardenEntity extends PathfinderMob {
             @Override public void stop() { entityData.set(CAST, 0); }
             @Override public boolean requiresUpdateEveryTick() { return true; }
         });
+        goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 1.0));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Monster.class, true));
     }
     @Override public boolean canAttack(LivingEntity target) {
-        return target instanceof Monster && super.canAttack(target);
+        return target instanceof Monster && isWithinRestriction(target.blockPosition()) && super.canAttack(target);
     }
     @Override public void aiStep() {
         super.aiStep();
         if (!level().isClientSide) {
             if (cooldown > 0) cooldown--;
+            if (cooldown == 0 && mana >= 15 && getHealth() <= getMaxHealth() * 0.4F) {
+                mana -= 15;
+                addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 100, 0));
+                cooldown = 100;
+                entityData.set(CAST, 0);
+                if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.ENCHANT, getX(), getY() + 1, getZ(), 24, 0.5, 0.8, 0.5, 0.1);
+            }
             if (tickCount % 20 == 0 && mana < 60) mana++;
         }
+    }
+    @Override public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level,
+            net.minecraft.world.DifficultyInstance difficulty, MobSpawnType reason,
+            @org.jetbrains.annotations.Nullable SpawnGroupData data, @org.jetbrains.annotations.Nullable CompoundTag tag) {
+        var result = super.finalizeSpawn(level, difficulty, reason, data, tag);
+        restrictTo(blockPosition(), 24);
+        setItemSlot(EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(com.ourmagic.registry.ModItems.WAND.get()));
+        setDropChance(EquipmentSlot.MAINHAND, 0);
+        return result;
     }
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("VillageMana", mana);
+        if (hasRestriction()) tag.putLong("VillageHome", getRestrictCenter().asLong());
         tag.putInt("CastCooldown", cooldown);
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains("VillageMana")) mana = Math.max(0, Math.min(60, tag.getInt("VillageMana")));
         cooldown = Math.max(0, tag.getInt("CastCooldown"));
+        if (tag.contains("VillageHome")) restrictTo(net.minecraft.core.BlockPos.of(tag.getLong("VillageHome")), 24);
     }
 }
