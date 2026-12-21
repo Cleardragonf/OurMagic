@@ -38,9 +38,19 @@ public final class VillageStructureConstruction {
             var type=queue.get(0).type();
             if(VillageConstructionTemplates.steps(type).isEmpty())return;
             for(int i=0;i<8;i++) {
-                BlockPos p=v.blockPosition().offset(level.random.nextInt(25)-12,0,level.random.nextInt(25)-12);
+                int x=v.getBlockX()+level.random.nextInt(49)-24,z=v.getBlockZ()+level.random.nextInt(49)-24;
+                BlockPos p=new BlockPos(x,level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z),z);
+                var district=VillagePhaseVPolicy.district(x-start.getMinBlockX()-8,z-start.getMinBlockZ()-8);
+                var preferred=switch(type){
+                    case COTTAGE,TOWNHOUSE,LARGE_TOWNHOUSE,RESIDENTIAL_HALL -> VillagePhaseVPolicy.District.RESIDENTIAL;
+                    case LUMBER_WORKSHOP,MINER_WORKSHOP -> VillagePhaseVPolicy.District.COMMERCE;
+                    case FARM -> VillagePhaseVPolicy.District.AGRICULTURE;
+                    case WARD_PLATFORM -> VillagePhaseVPolicy.District.MAGIC;
+                    default -> district;
+                };
+                if(i<6&&district!=preferred)continue;
                 if(Math.abs((long)p.getX()-start.getMinBlockX()-8)>40
-                        || Math.abs((long)p.getZ()-start.getMinBlockZ()-8)>40 || !clearSite(level,p,type))continue;
+                        || Math.abs((long)p.getZ()-start.getMinBlockZ()-8)>40 || !clearSite(level,p,type,start,data))continue;
                 if(data.beginBuild(start,type,p.asLong()))break;
             }
             return;
@@ -48,28 +58,31 @@ public final class VillageStructureConstruction {
         BlockPos origin=BlockPos.of(active.origin());
         var step=VillageConstructionTemplates.steps(active.type()).get(active.step());
         BlockPos p=origin.offset(step.offset());
-        if(VillageRenovationRecovery.inActiveSite(VillageDevelopmentData.get(level),p)
+        if(data.constructionConflict(start,new AABB(p))
                     || !level.hasChunkAt(p) || !level.getWorldBorder().isWithinBounds(p) || level.isOutsideBuildHeight(p))return;
         if(v.distanceToSqr(p.getX()+.5,p.getY()+.5,p.getZ()+.5)>36) {
             // Approach the exterior at floor level, not an inaccessible roof block.
-            v.getNavigation().moveTo(origin.getX()+2.5,origin.getY()+1,origin.getZ()-1.5,.6);return;
+            VillageRenovationCoordinator.approach(level,v,p);return;
         }
-        if(!level.isEmptyBlock(p) || !level.getEntities(null,new AABB(p)).isEmpty())return;
+        if(VillageInfrastructureData.get(level).protectedAt(p)||!level.isEmptyBlock(p) || !level.getEntities(null,new AABB(p)).isEmpty())return;
         if(level.setBlockAndUpdate(p,step.state())) {
             VillageConstructionOwnership.get(level).record(start,p);
             data.advanceBuild(start);
+            if(data.activeBuild(start)==null&&active.type()==VillageDevelopmentData.ProjectType.BARRACKS)VillageGuardRoster.registerManaged(level,start,origin.above());
             v.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         }
     }
-    private static boolean clearSite(ServerLevel level,BlockPos origin,VillageDevelopmentData.ProjectType type) {
+    private static boolean clearSite(ServerLevel level,BlockPos origin,VillageDevelopmentData.ProjectType type,ChunkPos start,VillageDevelopmentData data) {
+        var infra=VillageInfrastructureData.get(level);
+        if(data.constructionConflict(start,new AABB(origin).expandTowards(VillageConstructionTemplates.width(type),VillageConstructionTemplates.height(type)+1,VillageConstructionTemplates.width(type))))return false;
         for(int x=0;x<VillageConstructionTemplates.width(type);x++)for(int z=0;z<VillageConstructionTemplates.width(type);z++) {
             BlockPos p=origin.offset(x,0,z);
             if(!level.hasChunkAt(p) || !level.getWorldBorder().isWithinBounds(p)
-                    || !level.getBlockState(p.below()).is(Blocks.GRASS_BLOCK)
+                    || infra.protectedAt(p.below())||infra.cell(p.below())!=null|| !level.getBlockState(p.below()).is(Blocks.GRASS_BLOCK)
                     || !level.getBlockState(p.below()).isFaceSturdy(level,p.below(),Direction.UP))return false;
             for(int y=0;y<=VillageConstructionTemplates.height(type);y++) {
                 BlockPos q=p.above(y);
-                if(level.isOutsideBuildHeight(q) || !level.isEmptyBlock(q)
+                if(level.isOutsideBuildHeight(q) || infra.protectedAt(q)||infra.cell(q)!=null|| !level.isEmptyBlock(q)
                         || !level.getEntities(null,new AABB(q)).isEmpty())return false;
             }
         }
