@@ -65,7 +65,7 @@ public final class VillageRenovationExecution {
         var ownership=VillageConstructionOwnership.get(level);
         // A persisted pending operation can already be visible in a saved chunk. Only accept
         // the exact replacement with corroborating ownership; ambiguous edits stay paused.
-        if(data.pendingRenovationStep(start)==renovation.step()&&level.getBlockState(p).equals(change.replacement())
+        if(data.pendingRenovationStep(start)==renovation.step()&&VillageRenovationPlan.sameState(level.getBlockState(p),change.replacement())
                 &&(change.replacement().isAir()?!ownership.owns(start,p):ownership.owns(start,p))) {
             if(!data.advanceRenovation(start,renovation.step()))return Result.PAUSED;
             return Result.PROGRESSED;
