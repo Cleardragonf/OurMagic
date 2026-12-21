@@ -167,6 +167,7 @@ public class WorldWards extends SavedData {
             "weakening", "weather"
     );
     private static final String PROJECTILE_REFLECT_TAG = "OurMagicReflectedWard";
+    private final Map<Long, UUID> villageShrines = new HashMap<>();
     private final List<ActiveWard> wards = new ArrayList<>();
     private final Map<Long, WardTerritory> territories = new HashMap<>();
     private final Map<Long, Long> perimeterLinks = new HashMap<>();
@@ -208,6 +209,44 @@ public class WorldWards extends SavedData {
      * Repeated calls preserve installed modules and never grant free energy.
      * Call on the server thread after the physical core has been placed.
      */
+    public static ApplyResult enableVillageShrine(ServerLevel level, BlockPos anchor, UUID settlementId) {
+        ApplyResult result = reserveVillageCore(level, anchor, settlementId);
+        if (!result.success()) return result;
+        WorldWards data = get(level);
+        BlockPos master = data.normalizeAnchorOrSelf(level, anchor);
+        data.villageShrines.put(master.asLong(), settlementId);
+        data.setDirty();
+        return new ApplyResult(true, "Village shrine recharge enabled.");
+    }
+
+    private void tickVillageShrines(ServerLevel level) {
+        if (level.getGameTime() % 20 != 0) return;
+        for (var entry : List.copyOf(villageShrines.entrySet())) {
+            BlockPos anchor = BlockPos.of(entry.getKey());
+            if (!level.hasChunkAt(anchor)) continue;
+            WardTerritory territory = territories.get(entry.getKey());
+            if (!level.getBlockState(anchor).is(ModBlocks.WARD_STONE.get())
+                    || territory == null || !entry.getValue().equals(territory.owner)) {
+                villageShrines.remove(entry.getKey());
+                setDirty();
+                continue;
+            }
+            var stone = WardStoneBlockEntity.getOrCreate(level, anchor);
+            if (stone.isEmpty() || !normalizeAnchorOrSelf(level, anchor).equals(anchor)) continue;
+            // Prototype natural recharge: limited to 20 units per type per second,
+            // and never raises a core above the shrine's 2,000-unit reserve.
+            for (MagicEnergyType type : MagicEnergyType.values()) {
+                int amount = Math.min(20, 2000 - stone.get().magicFlow(type));
+                if (amount > 0) stone.get().receiveMagicFlow(type, amount, false);
+            }
+            boolean hasSanctuary = wards.stream().anyMatch(w -> w.anchor.equals(anchor)
+                    && w.spellKey.equals("ward+sanctuary@ward_any"));
+            boolean hasWeakening = wards.stream().anyMatch(w -> w.anchor.equals(anchor)
+                    && w.spellKey.equals("ward+weakening@ward_hostile"));
+            if (!hasSanctuary || !hasWeakening) initializeVillageDefense(level, anchor, entry.getValue());
+        }
+    }
+
     public static ApplyResult initializeVillageDefense(ServerLevel level, BlockPos anchor, UUID settlementId) {
         ApplyResult reservation = reserveVillageCore(level, anchor, settlementId);
         if (!reservation.success()) {
@@ -356,6 +395,7 @@ public class WorldWards extends SavedData {
         }
         data.wards.removeIf(ward -> ward.anchor.equals(anchor));
         data.territories.remove(anchorKey);
+        data.villageShrines.remove(anchorKey);
         data.perimeterLinks.entrySet().removeIf(entry -> entry.getValue() == anchorKey);
         data.setDirty();
         data.syncCamouflageState(level, true);
@@ -1622,6 +1662,7 @@ public class WorldWards extends SavedData {
     }
 
     private void tick(ServerLevel level) {
+        tickVillageShrines(level);
         if (wards.isEmpty()) {
             syncCamouflageState(level);
             return;
@@ -2958,6 +2999,14 @@ public class WorldWards extends SavedData {
             linkTags.add(linkTag);
         });
         tag.put("PerimeterLinks", linkTags);
+        ListTag shrineTags = new ListTag();
+        villageShrines.forEach((anchor, owner) -> {
+            CompoundTag shrine = new CompoundTag();
+            shrine.putLong("Anchor", anchor);
+            shrine.putUUID("Owner", owner);
+            shrineTags.add(shrine);
+        });
+        tag.put("VillageShrines", shrineTags);
         return tag;
     }
 
@@ -3019,6 +3068,11 @@ public class WorldWards extends SavedData {
             data.wards.add(loadedWard);
         }
 
+        ListTag shrineTags = tag.getList("VillageShrines", 10);
+        for (int i = 0; i < shrineTags.size(); i++) {
+            CompoundTag shrine = shrineTags.getCompound(i);
+            if (shrine.hasUUID("Owner")) data.villageShrines.put(shrine.getLong("Anchor"), shrine.getUUID("Owner"));
+        }
         ListTag linkTags = tag.getList("PerimeterLinks", 10);
         for (int i = 0; i < linkTags.size(); i++) {
             CompoundTag linkTag = linkTags.getCompound(i);
