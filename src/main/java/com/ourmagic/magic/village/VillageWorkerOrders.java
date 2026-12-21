@@ -53,8 +53,9 @@ public final class VillageWorkerOrders {
         var infra=VillageInfrastructureData.get(level);
         var task=infra.next(start);
         boolean infrastructure=task!=null&&active==null&&data.activeBuild(start)==null
-            &&VillagePhaseVPolicy.infrastructureTurn((int)(level.getGameTime()/200),data.housingShortage(start)>0,next!=null);
+            &&VillagePhaseVPolicy.infrastructureTurn(infra.turn(start),data.housingShortage(start)>0,next!=null);
         if(infrastructure){woodNeeded=task.kind().wood;stoneNeeded=task.kind().stone;}
+        else if(active==null&&data.activeBuild(start)==null&&next==null&&VillageGuardRoster.recruitmentDemand(level,start)){woodNeeded=Math.max(woodNeeded,4);stoneNeeded=Math.max(stoneNeeded,8);}
         for (Villager villager : villagers) {
             var profession = villager.getVillagerData().getProfession();
             var tag = villager.getPersistentData();
