@@ -15,6 +15,7 @@ public final class VillageResidentAssignments extends SavedData {
     public record Assignment(long settlement, BlockPos origin, UUID resident,
                              BlockPos originalHome, BlockPos temporaryHome, Stage stage) {}
     private final Map<UUID,Assignment> assignments = new HashMap<>();
+    private final Map<UUID,BlockPos> destinations = new HashMap<>();
 
     public static VillageResidentAssignments get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(VillageResidentAssignments::load,
@@ -45,6 +46,22 @@ public final class VillageResidentAssignments extends SavedData {
         return Optional.ofNullable(assignments.get(resident));
     }
 
+    /** Persist a stable return destination before attempting a vanilla HOME transfer. */
+    public boolean reserveDestination(UUID resident,BlockPos destination) {
+        Assignment a=assignments.get(resident);
+        if(a==null || a.stage()!=Stage.CLEARED || destination.equals(a.temporaryHome()))return false;
+        BlockPos existing=destinations.get(resident);
+        if(existing!=null)return existing.equals(destination);
+        if(destinations.containsValue(destination))return false;
+        destinations.put(resident,destination.immutable());
+        setDirty();
+        return true;
+    }
+
+    public Optional<BlockPos> destination(UUID resident) {
+        return Optional.ofNullable(destinations.get(resident));
+    }
+
     public boolean advance(UUID resident,Stage expected,Stage next) {
         Assignment a=assignments.get(resident);
         if(a==null || a.stage()!=expected || next.ordinal()!=expected.ordinal()+1)return false;
@@ -59,6 +76,7 @@ public final class VillageResidentAssignments extends SavedData {
         Assignment a=assignments.get(resident);
         if(a==null || a.stage()!=Stage.RETURNED)return false;
         assignments.remove(resident);
+        destinations.remove(resident);
         setDirty();
         return true;
     }
@@ -79,6 +97,14 @@ public final class VillageResidentAssignments extends SavedData {
                 BlockPos.of(e.getLong("Origin")),resident,BlockPos.of(e.getLong("Original")),
                 BlockPos.of(e.getLong("Temporary")),stage));
         }
+        for(int i=0;i<entries.size();i++) {
+            CompoundTag e=entries.getCompound(i);
+            if(!e.hasUUID("Resident")||!e.contains("Destination",Tag.TAG_LONG))continue;
+            UUID id=e.getUUID("Resident");
+            BlockPos destination=BlockPos.of(e.getLong("Destination"));
+            if(data.assignments.containsKey(id)&&!data.destinations.containsValue(destination))
+                data.destinations.putIfAbsent(id,destination);
+        }
         return data;
     }
 
@@ -92,6 +118,7 @@ public final class VillageResidentAssignments extends SavedData {
             e.putLong("Original",a.originalHome().asLong());
             e.putLong("Temporary",a.temporaryHome().asLong());
             e.putString("Stage",a.stage().name());
+            if(destinations.containsKey(a.resident()))e.putLong("Destination",destinations.get(a.resident()).asLong());
             entries.add(e);
         });
         tag.put("Residents",entries);
