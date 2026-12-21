@@ -44,13 +44,15 @@ public final class VillageConstructionExclusion {
                 }
             }
             var brain=resident.getBrain();
+            if(!data.renovationStarted(settlement)&&brain.getMemory(MemoryModuleType.HOME)
+                    .filter(h->h.dimension().equals(level.dimension())&&site.intersects(new AABB(h.pos()))).isPresent())continue;
             var path=resident.getNavigation().getPath();
             boolean endsInside=path!=null&&!path.isDone()&&site.intersects(new AABB(path.getTarget()));
             boolean memoryInside=brain.getMemory(MemoryModuleType.WALK_TARGET)
                 .map(t->site.intersects(new AABB(t.getTarget().currentBlockPosition()))).orElse(false);
             // Keep an already-outbound route intact; interrupt inbound paths even when
             // their ultimate destination is on the other side of the construction area.
-            if(!inside&&entering||endsInside||memoryInside) {
+            if((!inside&&entering)||endsInside||memoryInside) {
                 resident.getNavigation().stop();
                 brain.eraseMemory(MemoryModuleType.WALK_TARGET);
             }
@@ -61,14 +63,20 @@ public final class VillageConstructionExclusion {
                 BlockPos p=home.get().pos();
                 if(level.hasChunkAt(p)&&!site.inflate(1).intersects(new AABB(p)))target=p;
             }
+            if(target!=null&&VillageRenovationNavigation.stalled(level,resident,VillageRenovationNavigation.Mode.EXCLUDE,target))target=null;
             if(target==null) {
-                double best=Double.MAX_VALUE;BlockPos base=resident.blockPosition();
-                for(int dx=-8;dx<=8;dx++)for(int dz=-8;dz<=8;dz++)for(int dy=-2;dy<=2;dy++) {
-                    BlockPos p=base.offset(dx,dy,dz);
-                    if(site.inflate(1).intersects(new AABB(p))||!VillageRenovationNavigation.standing(level,p)
-                            ||VillageRenovationRecovery.inActiveSite(data,p))continue;
-                    double distance=p.distSqr(base);
-                    if(distance<best){best=distance;target=p;}
+                BlockPos base=resident.blockPosition();
+                // Stop at the first viable ring rather than sweeping the entire volume.
+                for(int radius=0;radius<=8&&target==null;radius++) {
+                    double best=Double.MAX_VALUE;
+                    for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++)for(int dy=-2;dy<=2;dy++) {
+                        if(Math.max(Math.abs(dx),Math.abs(dz))!=radius)continue;
+                        BlockPos p=base.offset(dx,dy,dz);
+                        if(site.inflate(1).intersects(new AABB(p))||!VillageRenovationNavigation.standing(level,p)
+                                ||VillageRenovationRecovery.inActiveSite(data,p))continue;
+                        double distance=p.distSqr(base);
+                        if(distance<best){best=distance;target=p;}
+                    }
                 }
             }
             if(target!=null)VillageRenovationNavigation.move(level,resident,target,VillageRenovationNavigation.Mode.EXCLUDE,
