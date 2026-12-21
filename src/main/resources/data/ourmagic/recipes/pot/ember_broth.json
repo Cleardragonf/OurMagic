@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:pot_cooking",
+  "ingredients": [
+    {
+      "item": "minecraft:magma_cream"
+    },
+    {
+      "item": "ourmagic:carrot_slices"
+    },
+    {
+      "item": "ourmagic:dried_chili_pepper"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:ember_broth"
+  },
+  "cookingtime": 400,
+  "portions": 2
+}
