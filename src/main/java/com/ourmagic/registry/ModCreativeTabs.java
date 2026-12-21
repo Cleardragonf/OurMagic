@@ -132,6 +132,16 @@ public final class ModCreativeTabs {
     output.accept(ModItems.CHILI_PEPPER.get());
     output.accept(ModItems.CHILI_PEPPER_SEEDS.get());
     output.accept(ModItems.HERB_DRYING_RACK.get());
+                output.accept(ModItems.KNIFE_RACK.get());
+                output.accept(ModItems.SPICE_RACK.get());
+                output.accept(ModItems.UTENSIL_HOLDER.get());
+                output.accept(ModItems.HANGING_PANS.get());
+                output.accept(ModItems.FLOUR_SACK.get());
+                output.accept(ModItems.INGREDIENT_BARREL.get());
+                output.accept(ModItems.OAK_KITCHEN_COUNTER.get());
+                output.accept(ModItems.SPRUCE_KITCHEN_COUNTER.get());
+                output.accept(ModItems.KITCHEN_BASIN.get());
+                output.accept(ModItems.FEAST_PLATTER.get());
                 output.accept(ModItems.SERVING_PLATTER.get());
                 output.accept(ModItems.INGREDIENT_BASKET.get());
                 output.accept(ModItems.PANTRY_CABINET.get());

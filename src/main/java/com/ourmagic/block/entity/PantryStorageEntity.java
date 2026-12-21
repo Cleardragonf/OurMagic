@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class PantryStorageEntity extends BlockEntity {
     private final NonNullList<ItemStack> stored = NonNullList.withSize(12, ItemStack.EMPTY);
     public PantryStorageEntity(BlockPos pos, BlockState state) { super(ModBlockEntities.PANTRY_STORAGE.get(), pos, state); }
-    public int slots() { return getBlockState().is(ModBlocks.PANTRY_SHELF.get()) ? 4 : 12; }
+    public int slots() { return ((com.ourmagic.block.PantryStorageBlock)getBlockState().getBlock()).shelf() ? 4 : 12; }
     public ItemStack slot(int index) { return stored.get(index); }
     private void sync() {
         setChanged();
@@ -68,3 +68,4 @@ public final class PantryStorageEntity extends BlockEntity {
     @Override public CompoundTag getUpdateTag() { return saveWithoutMetadata(); }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 }
+

@@ -276,6 +276,16 @@ public final class ModItems {
     public static final RegistryObject<Item> CHOPPED_GINGER = ITEMS.register("chopped_ginger", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> DRIED_GINGER = ITEMS.register("dried_ginger", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> HERB_DRYING_RACK = ITEMS.register("herb_drying_rack", () -> new BlockItem(ModBlocks.HERB_DRYING_RACK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> KNIFE_RACK = ITEMS.register("knife_rack", () -> new BlockItem(ModBlocks.KNIFE_RACK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SPICE_RACK = ITEMS.register("spice_rack", () -> new BlockItem(ModBlocks.SPICE_RACK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> UTENSIL_HOLDER = ITEMS.register("utensil_holder", () -> new BlockItem(ModBlocks.UTENSIL_HOLDER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> HANGING_PANS = ITEMS.register("hanging_pans", () -> new BlockItem(ModBlocks.HANGING_PANS.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FLOUR_SACK = ITEMS.register("flour_sack", () -> new BlockItem(ModBlocks.FLOUR_SACK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> INGREDIENT_BARREL = ITEMS.register("ingredient_barrel", () -> new BlockItem(ModBlocks.INGREDIENT_BARREL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> OAK_KITCHEN_COUNTER = ITEMS.register("oak_kitchen_counter", () -> new BlockItem(ModBlocks.OAK_KITCHEN_COUNTER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SPRUCE_KITCHEN_COUNTER = ITEMS.register("spruce_kitchen_counter", () -> new BlockItem(ModBlocks.SPRUCE_KITCHEN_COUNTER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> KITCHEN_BASIN = ITEMS.register("kitchen_basin", () -> new BlockItem(ModBlocks.KITCHEN_BASIN.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FEAST_PLATTER = ITEMS.register("feast_platter", () -> new BlockItem(ModBlocks.FEAST_PLATTER.get(), new Item.Properties()));
     public static final RegistryObject<Item> SERVING_PLATTER = ITEMS.register("serving_platter", () -> new BlockItem(ModBlocks.SERVING_PLATTER.get(), new Item.Properties()));
     public static final RegistryObject<Item> INGREDIENT_BASKET = ITEMS.register("ingredient_basket", () -> new BlockItem(ModBlocks.INGREDIENT_BASKET.get(), new Item.Properties()));
     public static final RegistryObject<Item> PANTRY_CABINET = ITEMS.register("pantry_cabinet", () -> new BlockItem(ModBlocks.PANTRY_CABINET.get(), new Item.Properties()));

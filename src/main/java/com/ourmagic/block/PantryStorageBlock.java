@@ -2,6 +2,7 @@ package com.ourmagic.block;
 
 import com.ourmagic.block.entity.PantryStorageEntity;
 import com.ourmagic.registry.ModBlocks;
+import com.ourmagic.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -26,6 +27,7 @@ public final class PantryStorageBlock extends Block implements EntityBlock {
     }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new PantryStorageEntity(pos,state); }
 
+    public boolean shelf(){return shelf;}
     private boolean valid(ItemStack stack) {
         if(stack.isEmpty())return false;
         var id=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
@@ -43,7 +45,7 @@ public final class PantryStorageBlock extends Block implements EntityBlock {
             if(held.isEmpty()){
                 ItemStack taken=pantry.take();
                 if(!taken.isEmpty()&&!player.getInventory().add(taken))player.drop(taken,false);
-            }else if(valid(held)){
+            }else if(valid(held)||(state.getBlock()!=ModBlocks.PANTRY_CABINET.get()&&state.getBlock()!=ModBlocks.PANTRY_SHELF.get()&&(held.isEdible()||held.is(ModItems.KITCHEN_KNIFE.get())||held.is(ModItems.WOODEN_SPOON.get())||held.is(ModItems.FLOUR.get())||held.is(ModItems.CULINARY_SALT.get())||held.is(ModItems.GROUND_SPICE.get())||held.is(net.minecraft.world.item.Items.BOWL)||held.is(net.minecraft.world.item.Items.WATER_BUCKET)||held.is(net.minecraft.world.item.Items.BUCKET)))){
                 int inserted=pantry.insert(held,player.isShiftKeyDown());
                 if(inserted>0 && !player.getAbilities().instabuild)held.shrink(inserted);
                 else if(inserted==0)player.displayClientMessage(Component.translatable("message.ourmagic.pantry_storage.full"),true);
@@ -59,3 +61,4 @@ public final class PantryStorageBlock extends Block implements EntityBlock {
         super.onRemove(state,level,pos,next,moving);
     }
 }
+

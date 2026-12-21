@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 public final class PantryStorageRenderer implements BlockEntityRenderer<PantryStorageEntity> {
     public PantryStorageRenderer(BlockEntityRendererProvider.Context context) {}
     @Override public void render(PantryStorageEntity pantry,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
-        if(pantry.getLevel()==null || !pantry.getBlockState().is(ModBlocks.PANTRY_SHELF.get()))return;
+        if(pantry.getLevel()==null || !((com.ourmagic.block.PantryStorageBlock)pantry.getBlockState().getBlock()).shelf())return;
         for(int i=0;i<pantry.slots();i++){
             if(pantry.slot(i).isEmpty())continue;
             pose.pushPose();
@@ -23,3 +23,4 @@ public final class PantryStorageRenderer implements BlockEntityRenderer<PantrySt
         }
     }
 }
+
