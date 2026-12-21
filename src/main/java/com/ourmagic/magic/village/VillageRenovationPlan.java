@@ -33,6 +33,13 @@ public final class VillageRenovationPlan {
         removal.addAll(placement);
         return List.copyOf(removal);
     }
+    // Vanilla recalculates the corner shape of stairs after neighbor updates. Other properties remain exact.
+    public static boolean sameState(BlockState actual,BlockState expected) {
+        if(actual.equals(expected))return true;
+        var shape=net.minecraft.world.level.block.StairBlock.SHAPE;
+        return actual.getBlock()==expected.getBlock()&&actual.hasProperty(shape)&&expected.hasProperty(shape)
+            &&actual.setValue(shape,expected.getValue(shape)).equals(expected);
+    }
     /** Stable across restarts for the same ordered template, independently of block registry IDs. */
     public static int signature(VillageDevelopmentData.HousingUpgrade upgrade) {
         int hash=1;
@@ -59,7 +66,7 @@ public final class VillageRenovationPlan {
                                      BlockPos origin,Change change) {
         BlockPos p=origin.offset(change.offset());
         if(!level.hasChunkAt(p)||level.isOutsideBuildHeight(p)||!level.getWorldBorder().isWithinBounds(p)
-                ||level.getBlockEntity(p)!=null||!level.getBlockState(p).equals(change.expected())
+                ||level.getBlockEntity(p)!=null||!sameState(level.getBlockState(p),change.expected())
                 ||!level.getEntities(null,new AABB(p)).isEmpty())return false;
         return change.expected().isAir() || VillageConstructionOwnership.get(level).owns(start,p);
     }
@@ -69,7 +76,15 @@ public final class VillageRenovationPlan {
         BlockPos origin=BlockPos.of(upgrade.origin());
         for(Change change:changes(upgrade)) {
             BlockPos p=origin.offset(change.offset());
-            if(!change.expected().isAir()&&!VillageConstructionOwnership.get(level).owns(start,p))return false;
+            var ownership=VillageConstructionOwnership.get(level);
+            if(!change.expected().isAir()&&!ownership.owns(start,p))return false;
+            if(level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.BedBlock) {
+                var state=level.getBlockState(p);
+                var facing=state.getValue(net.minecraft.world.level.block.BedBlock.FACING);
+                BlockPos other=p.relative(state.getValue(net.minecraft.world.level.block.BedBlock.PART)
+                    ==net.minecraft.world.level.block.state.properties.BedPart.HEAD?facing.getOpposite():facing);
+                if(!level.hasChunkAt(other)||!ownership.owns(start,p)||!ownership.owns(start,other))return false;
+            }
         }
         return true;
     }
@@ -84,7 +99,7 @@ public final class VillageRenovationPlan {
                     ||level.getBlockEntity(p)!=null)return false;
             var actual=level.getBlockState(p);
             // Occupants are relocated after preparation; furniture is separately verified and removed.
-            if(!actual.equals(change.expected())&&!(change.expected().isAir()
+            if(!sameState(actual,change.expected())&&!(change.expected().isAir()
                     &&actual.getBlock() instanceof net.minecraft.world.level.block.BedBlock))return false;
             if(change.offset().getY()==0 && change.expected().isAir()
                     && !level.getBlockState(p.below()).isFaceSturdy(level,p.below(),net.minecraft.core.Direction.UP))return false;
