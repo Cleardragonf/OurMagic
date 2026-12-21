@@ -20,6 +20,11 @@ public final class VillagePerimeter {
     static boolean plan(ServerLevel l,VillageDevelopmentData d,VillageInfrastructureData infra,ChunkPos start,BlockPos center){
         if(!d.wallEligible(start))return false;
         int r=VillagePhaseVPolicy.defenseRadius(d.population(start));
+        var buildings=new java.util.HashMap<Long,VillageDevelopmentData.ProjectType>(d.completedBuildings(start));
+        buildings.putAll(d.residences(start));for(long p:d.cottages(start))buildings.put(p,VillageDevelopmentData.ProjectType.COTTAGE);
+        for(var e:buildings.entrySet()){BlockPos p=BlockPos.of(e.getKey());int w=VillageConstructionTemplates.width(e.getValue());
+            r=Math.max(r,Math.min(46,Math.max(Math.max(Math.abs(p.getX()-center.getX()),Math.abs(p.getZ()-center.getZ())),Math.max(Math.abs(p.getX()+w-center.getX()),Math.abs(p.getZ()+w-center.getZ())))+2));}
+        r=Math.min(46,r);
         var occupied=new HashSet<Long>();
         for(var e:infra.cells(start)){
             if(e.getValue().kind()==Kind.WALL||e.getValue().kind().gate()){
@@ -52,7 +57,7 @@ public final class VillagePerimeter {
         return infra.enqueue(start,tasks);
     }
     @SubscribeEvent public static void gates(TickEvent.LevelTickEvent e){
-        if(e.phase!=TickEvent.Phase.END||!(e.level instanceof ServerLevel l)||l.getGameTime()%40!=0)return;
+        if(e.phase!=TickEvent.Phase.END||!(e.level instanceof ServerLevel l)||l.getGameTime()%40!=0||!l.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING))return;
         var d=VillageDevelopmentData.get(l);var infra=VillageInfrastructureData.get(l);
         for(long key:d.settlementKeys())for(var entry:infra.cells(new ChunkPos(key))){
             if(!entry.getValue().kind().gate())continue;
