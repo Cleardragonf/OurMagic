@@ -41,7 +41,7 @@ public final class CookingPotBlock extends Block implements EntityBlock {
                 }else player.displayClientMessage(Component.translatable("message.ourmagic.pot.season_rejected",cost),true);
             }
             else if(held.isEmpty()&&player.isShiftKeyDown())give(player,pot.removeInput());
-            else if(!held.isEmpty()&&!held.is(Items.BOWL)&&pot.insert(held)){if(!player.getAbilities().instabuild)held.shrink(1);}
+            else if(!held.isEmpty()&&!held.is(Items.BOWL)&&pot.insert(held)){pot.claimChef(player.getUUID());if(!player.getAbilities().instabuild)held.shrink(1);}
             else player.displayClientMessage(Component.translatable("message.ourmagic.pot.status",pot.count(),pot.percent(),pot.portions()),true);
         }
         return InteractionResult.sidedSuccess(l.isClientSide);
