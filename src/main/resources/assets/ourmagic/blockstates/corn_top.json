@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "mature=false": {
+      "model": "ourmagic:block/corn_top_young"
+    },
+    "mature=true": {
+      "model": "ourmagic:block/corn_top_mature"
+    }
+  }
+}

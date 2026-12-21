@@ -1,0 +1,2 @@
+# Tall corn
+Lower crop owns age and loot. Upper appears at age 4, changes model at maturity, has no loot, and player breaking it destroys the lower crop. Obstructions block growth at age 3 or later and block bonemeal. Lower removal cleans upper. Test obstruction, bonemeal, both halves, creative, explosions, reload and multiplayer. Compilation and gameplay not verified; upper destruction by non-player mechanisms may allow regrowth on a later tick.
