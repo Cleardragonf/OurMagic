@@ -35,7 +35,7 @@ public final class VillageBedConstruction {
         }
         var start=new ChunkPos(tag.getLong(VillageWorkerOrders.SETTLEMENT));
         var data=VillageDevelopmentData.get(level);
-        if (!data.contains(start) || data.projects(start).isEmpty()
+        if (!data.contains(start) || data.activeBuild(start)!=null || data.projects(start).isEmpty()
                 || data.projects(start).get(0).type()!=VillageDevelopmentData.ProjectType.BED
                 || data.stock(start,VillageDevelopmentData.Resource.WOOD)<VillageDevelopmentData.BED_WOOD_COST) {
             tag.remove(SITE); return;
@@ -43,8 +43,19 @@ public final class VillageBedConstruction {
         BlockPos site=tag.contains(SITE)?BlockPos.of(tag.getLong(SITE)):null;
         if (site==null || !safe(level,start,site) || v.distanceToSqr(site.getX()+.5,site.getY(),site.getZ()+.5)>1024) {
             tag.remove(SITE);
+            // Prefer completed cottage interiors, leaving the central doorway aisle clear.
+            for(long raw:data.cottages(start)) {
+                BlockPos origin=BlockPos.of(raw);
+                for(int z:new int[]{2,3}) {
+                    BlockPos p=origin.offset(1,1,z);
+                    if(v.distanceToSqr(p.getX()+.5,p.getY(),p.getZ()+.5)<=1024 && safe(level,start,p)) {
+                        site=p;tag.putLong(SITE,p.asLong());break;
+                    }
+                }
+                if(tag.contains(SITE))break;
+            }
             // Bounded local search; no clearing or terraforming.
-            for(int i=0;i<16;i++) {
+            for(int i=0;i<16 && !tag.contains(SITE);i++) {
                 BlockPos p=v.blockPosition().offset(level.random.nextInt(17)-8,level.random.nextInt(3)-1,level.random.nextInt(17)-8);
                 if(safe(level,start,p)) {site=p;tag.putLong(SITE,p.asLong());break;}
             }
