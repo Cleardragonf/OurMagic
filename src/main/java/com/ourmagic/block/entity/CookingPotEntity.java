@@ -29,6 +29,18 @@ public final class CookingPotEntity extends BlockEntity {
         return false;
     }
     public ItemStack removeInput(){for(int i=2;i>=0;i--)if(!inputs.get(i).isEmpty()){ItemStack s=inputs.set(i,ItemStack.EMPTY);reset();sync();return s;}return ItemStack.EMPTY;}
+    public boolean canSeason(){
+        return portions>0 && meal.getItem() instanceof com.ourmagic.item.SoupItem
+            && com.ourmagic.cooking.MealSeasoning.read(meal)==null
+            && (meal.is(com.ourmagic.registry.ModItems.HEARTY_MUSHROOM_STEW.get())
+                ||meal.is(com.ourmagic.registry.ModItems.HARVEST_STEW.get())
+                ||meal.is(com.ourmagic.registry.ModItems.CREAMY_POTATO_SOUP.get())
+                ||meal.is(com.ourmagic.registry.ModItems.ROASTED_CHICKEN_STEW.get()));
+    }
+    public boolean season(com.ourmagic.cooking.MealSeasoning seasoning){
+        if(seasoning==null||!canSeason())return false;
+        seasoning.write(meal);sync();return true;
+    }
     public ItemStack serve(){if(portions<=0)return ItemStack.EMPTY;ItemStack s=meal.copy();if(--portions==0)meal=ItemStack.EMPTY;sync();return s;}
     private void reset(){progress=0;total=0;recipeId="";}
     public static void tick(Level level,BlockPos pos,BlockState state,CookingPotEntity pot){
