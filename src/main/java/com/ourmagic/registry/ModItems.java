@@ -102,6 +102,9 @@ public final class ModItems {
     public static final RegistryObject<Item> PUMPKIN_BREAD = ITEMS.register("pumpkin_bread", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(0.6F).build())));
     public static final RegistryObject<Item> TRAIL_MIX = ITEMS.register("trail_mix", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(5).saturationMod(0.6F).build())));
 
+    public static final RegistryObject<Item> CUTTING_BOARD = ITEMS.register("cutting_board", () -> new BlockItem(ModBlocks.CUTTING_BOARD.get(), new Item.Properties()));
+    public static final RegistryObject<Item> KITCHEN_KNIFE = ITEMS.register("kitchen_knife", () -> new Item(new Item.Properties().durability(128)));
+
     private ModItems() {
     }
 

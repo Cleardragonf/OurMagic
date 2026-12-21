@@ -83,5 +83,8 @@
   "item.ourmagic.roasted_vegetables": "Roasted Vegetables",
   "item.ourmagic.berry_pastry": "Berry Pastry",
   "item.ourmagic.pumpkin_bread": "Pumpkin Bread",
-  "item.ourmagic.trail_mix": "Trail Mix"
+  "item.ourmagic.trail_mix": "Trail Mix",
+  "block.ourmagic.cutting_board": "Cutting Board",
+  "item.ourmagic.kitchen_knife": "Kitchen Knife",
+  "message.ourmagic.cutting_board.hint": "Hold a kitchen knife in one hand and an apple in the other."
 }
