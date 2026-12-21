@@ -28,6 +28,24 @@ public final class VillageWorkerOrders {
                 v.getVillagerData().getProfession() == ModVillagers.MINER.get());
         var projects = data.projects(start);
         var next = projects.isEmpty() ? null : projects.get(0).type();
+        var active=data.renovation(start);
+        var costs=active==null?null:VillageRenovationMaterials.remaining(active.upgrade(),active.step()).required();
+        int woodNeeded=next==null?0:next.wood, stoneNeeded=next==null?0:next.stone;
+        if(active!=null) {
+            woodNeeded=costs.wood(); stoneNeeded=costs.stone();
+            var report=VillageRenovationInspection.inspect(level,start);
+            int furnish=active.step()<VillageRenovationPlan.changes(active.upgrade()).size()
+                ?VillageDevelopmentData.plannedHousingCapacity(active.upgrade().target())
+                :Math.max(0,report.required()-report.homes().size());
+            woodNeeded=Math.max(woodNeeded,furnish*VillageDevelopmentData.BED_WOOD_COST);
+        } else if(data.activeBuild(start)==null && data.housingShortage(start)>0) {
+            var candidate=data.preferredHousingUpgrade(start);
+            if(candidate.isPresent()) {
+                var supply=VillageRenovationMaterials.budget(candidate.get()).required();
+                woodNeeded=Math.max(woodNeeded,supply.wood());
+                stoneNeeded=Math.max(stoneNeeded,supply.stone());
+            }
+        }
         for (Villager villager : villagers) {
             var profession = villager.getVillagerData().getProfession();
             var tag = villager.getPersistentData();
@@ -51,14 +69,17 @@ public final class VillageWorkerOrders {
             }
             if (nearest != start.toLong()) continue;
             var work = VillageDevelopmentData.Work.IDLE;
-            if (!danger && next != null) {
+            if (!danger && (next != null || active != null || woodNeeded>0 || stoneNeeded>0)) {
                 if (profession == ModVillagers.BUILDER.get())
-                    work = data.chooseNextWork(start, false, lumberjack, miner);
+                    work = active!=null
+                        ?data.chooseWork(start,false,true,woodNeeded,stoneNeeded,lumberjack,miner)
+                        :data.activeBuild(start)!=null?VillageDevelopmentData.Work.BUILD
+                        :data.chooseWork(start,false,next!=null,woodNeeded,stoneNeeded,lumberjack,miner);
                 else if (profession == ModVillagers.LUMBERJACK.get()
-                        && data.stock(start, VillageDevelopmentData.Resource.WOOD) < next.wood)
+                        && data.stock(start, VillageDevelopmentData.Resource.WOOD) < woodNeeded)
                     work = VillageDevelopmentData.Work.HARVEST_WOOD;
                 else if (profession == ModVillagers.MINER.get()
-                        && data.stock(start, VillageDevelopmentData.Resource.STONE) < next.stone)
+                        && data.stock(start, VillageDevelopmentData.Resource.STONE) < stoneNeeded)
                     work = VillageDevelopmentData.Work.MINE_STONE;
             }
             tag.putString(ORDER, work.name());
