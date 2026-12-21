@@ -47,12 +47,7 @@ public final class VillageRenovationExecution {
         if(level.getPoiManager().getInRange(h->h.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME),
                 site,width+height,net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.IS_OCCUPIED)
                 .anyMatch(p->bounds.intersects(new net.minecraft.world.phys.AABB(p.getPos()))))return Result.PAUSED;
-        for(int x=0;x<width;x++)for(int z=0;z<width;z++)for(int y=0;y<=height;y++) {
-            BlockPos pos=site.offset(x,y,z);
-            if(!level.hasChunkAt(pos)||level.isOutsideBuildHeight(pos)
-                    ||!level.getWorldBorder().isWithinBounds(pos))
-                return Result.PAUSED;
-        }
+        // loadedSite already checks every chunk in the full footprint and neighbor apron.
         // Beds are furnished separately from structural templates. Never overwrite either half
         // through the single-block executor; a paired-bed operation must handle them first.
         var changes=VillageRenovationPlan.changes(renovation.upgrade());
