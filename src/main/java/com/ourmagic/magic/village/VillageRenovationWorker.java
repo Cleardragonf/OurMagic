@@ -93,7 +93,7 @@ public final class VillageRenovationWorker {
         if(event.phase!=TickEvent.Phase.END||!(event.level instanceof ServerLevel level)||level.getGameTime()%10!=0)return;
         var data=VillageDevelopmentData.get(level);var runtime=state(level);long now=level.getGameTime();
         var keys=data.settlementKeys();
-        var active=keys.stream().filter(k->data.renovation(new ChunkPos(k))!=null).sorted().toList();
+        var active=data.activeRenovationKeys();
         var activeSet=new HashSet<Long>(active);
         runtime.leases.keySet().removeIf(k->!activeSet.contains(k));
         runtime.attempts.keySet().removeIf(k->!activeSet.contains(k));
