@@ -66,7 +66,7 @@ public final class CookbookScreen extends Screen {
     }
     private void requestMastery(){if(minecraft!=null&&minecraft.getConnection()!=null)com.ourmagic.network.ModNetwork.CHANNEL.sendToServer(new com.ourmagic.network.CulinaryQueryPacket());}
     private int recipeCategory(Recipe<?> recipe){
-        if(output(recipe).getItem() instanceof com.ourmagic.item.MagicalMealItem)return 4;
+        if(output(recipe).getItem() instanceof com.ourmagic.item.MagicalMealItem||output(recipe).getItem() instanceof com.ourmagic.item.ManaMealItem)return 4;
         if(recipe instanceof CuttingRecipe||recipe instanceof PreparationRecipe||recipe instanceof CulinaryProcessingRecipe)return 0;
         if(recipe instanceof PotRecipe)return 1;
         if(recipe instanceof FryingRecipe)return 2;

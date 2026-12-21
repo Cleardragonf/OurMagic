@@ -1,0 +1,16 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mixer",
+  "ingredients": [
+    {
+      "item": "minecraft:sweet_berries"
+    },
+    {
+      "item": "ourmagic:moonspice"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:mana_infused_berries"
+  },
+  "time": 120
+}

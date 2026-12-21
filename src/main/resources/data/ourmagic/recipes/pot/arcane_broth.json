@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:pot_cooking",
+  "ingredients": [
+    {
+      "item": "ourmagic:mana_infused_berries"
+    },
+    {
+      "item": "ourmagic:stock_base"
+    },
+    {
+      "item": "ourmagic:dried_mint"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:arcane_broth"
+  },
+  "cookingtime": 260,
+  "portions": 1
+}

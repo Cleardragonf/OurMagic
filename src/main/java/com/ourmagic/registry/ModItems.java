@@ -131,6 +131,10 @@ public final class ModItems {
     public static final RegistryObject<Item> TENDERIZED_BEEF = ITEMS.register("tenderized_beef", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> WOODEN_SPOON = ITEMS.register("wooden_spoon", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> EXPERIMENTAL_STEW = ITEMS.register("experimental_stew", () -> new com.ourmagic.item.ExperimentalStewItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(.55F).build())));
+    public static final RegistryObject<Item> MOONSPICE = ITEMS.register("moonspice", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> MANA_INFUSED_BERRIES = ITEMS.register("mana_infused_berries", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> ARCANE_BROTH = ITEMS.register("arcane_broth", () -> new com.ourmagic.item.ManaMealItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationMod(.65F).build()),16,null,0));
+    public static final RegistryObject<Item> ASTRAL_STEW = ITEMS.register("astral_stew", () -> new com.ourmagic.item.ManaMealItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(9).saturationMod(.7F).build()),24,net.minecraft.world.effect.MobEffects.NIGHT_VISION,600));
     public static final RegistryObject<Item> PREPARATION_COUNTER = ITEMS.register("preparation_counter", () -> new BlockItem(ModBlocks.PREPARATION_COUNTER.get(), new Item.Properties()));
     public static final RegistryObject<Item> CURED_BEEF = ITEMS.register("cured_beef", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationMod(0.9F).build())));
     public static final RegistryObject<Item> SALTED_BEEF = ITEMS.register("salted_beef", () -> new Item(new Item.Properties()));

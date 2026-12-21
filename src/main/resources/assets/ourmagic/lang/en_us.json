@@ -372,5 +372,10 @@
   "message.ourmagic.experiment.ideal": "Ready! Serve with a bowl before it burns.",
   "message.ourmagic.experiment.burnt": "Burnt! Serve with a bowl to clear the batch.",
   "screen.ourmagic.cookbook.experiments": "Experiments",
-  "screen.ourmagic.cookbook.experiment_empty": "No experiments recorded."
+  "screen.ourmagic.cookbook.experiment_empty": "No experiments recorded.",
+  "item.ourmagic.moonspice": "Moonspice",
+  "item.ourmagic.mana_infused_berries": "Mana-Infused Berries",
+  "item.ourmagic.arcane_broth": "Arcane Broth",
+  "item.ourmagic.astral_stew": "Astral Stew",
+  "tooltip.ourmagic.mana_meal": "Restores up to %s mana (shared magical meal cooldown)."
 }

@@ -6897,5 +6897,111 @@
       "a": "e4aa5c",
       "d": "64854a"
     }
+  },
+  "item/moonspice": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "......mhdm......",
+      "....mmhdmmmm....",
+      "..mmmhdmmmmdhm..",
+      "..mmhdmmmmdhmm..",
+      "..mhdmmmmdhmmm..",
+      "...dmmmmdhmmm...",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "m": "9d83cc",
+      "d": "513f89",
+      "h": "d4b9fa"
+    }
+  },
+  "item/mana_infused_berries": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "......mhdm......",
+      "....mmhdmmmm....",
+      "..mmmhdmmmmdhm..",
+      "..mmhdmmmmdhmm..",
+      "..mhdmmmmdhmmm..",
+      "...dmmmmdhmmm...",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "m": "b065d6",
+      "d": "5c377a",
+      "h": "e2b0ff"
+    }
+  },
+  "item/arcane_broth": {
+    "rows": [
+      "................",
+      "................",
+      ".....wwwwww.....",
+      "...wwwwwwwwww...",
+      "..wwwwwwwwwwww..",
+      "..wdppppappppw..",
+      ".wwaappdppapdww.",
+      ".wppaadppaadapw.",
+      ".wppappadpdpppw.",
+      ".wwppadppaapww..",
+      "..wbbbbbbbbbbw..",
+      "...wbbbbbbbbw...",
+      "....wbbllbbw....",
+      ".....wbbbbw.....",
+      "......wwww......",
+      "................"
+    ],
+    "palette": {
+      "w": "4b3125",
+      "b": "a87b4c",
+      "l": "d4ad75",
+      "p": "6856a8",
+      "a": "be9aeb",
+      "d": "82c9dd"
+    }
+  },
+  "item/astral_stew": {
+    "rows": [
+      "................",
+      "................",
+      ".....wwwwww.....",
+      "...wwwwwwwwww...",
+      "..wwwwwwwwwwww..",
+      "..wdppppappppw..",
+      ".wwaappdppapdww.",
+      ".wppaadppaadapw.",
+      ".wppappadpdpppw.",
+      ".wwppadppaapww..",
+      "..wbbbbbbbbbbw..",
+      "...wbbbbbbbbw...",
+      "....wbbllbbw....",
+      ".....wbbbbw.....",
+      "......wwww......",
+      "................"
+    ],
+    "palette": {
+      "w": "4b3125",
+      "b": "a87b4c",
+      "l": "d4ad75",
+      "p": "3a597d",
+      "a": "b9c4ff",
+      "d": "cfa7ee"
+    }
   }
 }

@@ -1,0 +1,16 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mortar",
+  "ingredients": [
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "ourmagic:ground_spice"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:moonspice"
+  },
+  "time": 80
+}
