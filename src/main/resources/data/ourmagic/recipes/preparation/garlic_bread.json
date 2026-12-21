@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "ourmagic:bread_dough"
+    },
+    {
+      "item": "ourmagic:chopped_garlic"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:unbaked_garlic_bread"
+  }
+}
