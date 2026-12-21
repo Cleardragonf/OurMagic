@@ -328,5 +328,12 @@
   "item.ourmagic.herb_smoked_chicken": "Herb-Smoked Chicken",
   "item.ourmagic.prepared_herb_smoked_chicken": "Prepared Herb-Smoked Chicken",
   "item.ourmagic.ginger_smoked_salmon": "Ginger-Smoked Salmon",
-  "item.ourmagic.prepared_ginger_smoked_salmon": "Prepared Ginger-Smoked Salmon"
+  "item.ourmagic.prepared_ginger_smoked_salmon": "Prepared Ginger-Smoked Salmon",
+  "item.ourmagic.culinary_salt": "Culinary Salt",
+  "item.ourmagic.cured_beef": "Cured Beef",
+  "item.ourmagic.salted_beef": "Salted Beef",
+  "item.ourmagic.cured_pork": "Cured Pork",
+  "item.ourmagic.salted_porkchop": "Salted Pork",
+  "item.ourmagic.cured_cod": "Cured Cod",
+  "item.ourmagic.salted_cod": "Salted Cod"
 }
