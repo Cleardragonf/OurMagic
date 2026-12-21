@@ -5,7 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.*;
 public enum RunicAssembly {
     BLADE("body:BLADE_BODY","left_edge:CUTTING_EDGE","right_edge:CUTTING_EDGE","channel:RUNIC_CHANNEL"),
-    HILT("guard:CROSSGUARD","core:HANDLE_CORE","pommel:POMMEL","grip:SOFT"),
+    HILT("guard:CROSSGUARD","core:HANDLE_CORE","pommel:POMMEL","grip:OPTIONAL_SOFT"),
     SWORD("blade:@BLADE","hilt:@HILT","focus:RUNIC_FOCUS"),
     SHIELD("body:SHIELD_BODY","face:SHIELD_FACEPLATE","rim:SHIELD_RIM","boss:SHIELD_BOSS","channel:RUNIC_CHANNEL","focus:RUNIC_FOCUS","grip:SOFT","binding:SOFT"),
     PICKAXE("head:PICKAXE_HEAD_BODY","left_tip:MINING_TIP","right_tip:MINING_TIP","binding:TOOL_BINDING","shaft:TOOL_SHAFT","focus:RUNIC_FOCUS","channel:RUNIC_CHANNEL","grip:SOFT"),
