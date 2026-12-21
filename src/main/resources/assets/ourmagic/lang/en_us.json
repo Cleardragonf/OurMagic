@@ -259,8 +259,7 @@
   "block.ourmagic.pantry_shelf": "Pantry Shelf",
   "item.ourmagic.pantry_shelf": "Pantry Shelf",
   "message.ourmagic.pantry_storage.hint": "Store food or ingredients; use an empty hand to retrieve a stack.",
-  "message.ourmagic.pantry_storage.full": "Pantry full or item not eligible."
-,
+  "message.ourmagic.pantry_storage.full": "Pantry full or item not eligible.",
   "message.ourmagic.pot.seasoned": "Meal seasoned!",
   "message.ourmagic.pot.season_rejected": "Cannot season this batch (requires %s herbs and an unseasoned compatible meal).",
   "tooltip.ourmagic.seasoning.basil": "Basil: +2 saturation",
@@ -268,14 +267,12 @@
   "tooltip.ourmagic.seasoning.mint": "Mint: Speed I (30 s)",
   "tooltip.ourmagic.seasoning.garlic": "Garlic: Resistance I (15 s)",
   "tooltip.ourmagic.seasoning.ginger": "Ginger: Regeneration I (5 s)",
-  "tooltip.ourmagic.seasoning.chili": "Chili: Strength I (15 s)"
-,
+  "tooltip.ourmagic.seasoning.chili": "Chili: Strength I (15 s)",
   "screen.ourmagic.cookbook.magical": "Magic",
   "screen.ourmagic.cookbook.seasoning_guide": "Seasonings",
   "screen.ourmagic.cookbook.seasoning_cost": "1 dried herb per portion",
   "screen.ourmagic.cookbook.seasoning_once": "Season finished pot once",
-  "screen.ourmagic.cookbook.seasonable": "Optional seasoning"
-,
+  "screen.ourmagic.cookbook.seasonable": "Optional seasoning",
   "message.ourmagic.culinary.discovered": "Recipe discovered: %s",
   "message.ourmagic.culinary.rank": "Culinary mastery: %s — %s",
   "rank.ourmagic.culinary.novice": "Novice",
@@ -288,10 +285,8 @@
   "quality.ourmagic.culinary.normal": "Normal",
   "quality.ourmagic.culinary.fine": "Fine",
   "quality.ourmagic.culinary.excellent": "Excellent",
-  "quality.ourmagic.culinary.masterwork": "Masterwork"
-,
-  "tooltip.ourmagic.culinary.nutrition": "Hunger: %s | Saturation: %s"
-,
+  "quality.ourmagic.culinary.masterwork": "Masterwork",
+  "tooltip.ourmagic.culinary.nutrition": "Hunger: %s | Saturation: %s",
   "screen.ourmagic.cookbook.journal": "Journal",
   "screen.ourmagic.cookbook.discovered": "Discovered",
   "screen.ourmagic.cookbook.undiscovered": "Undiscovered",
@@ -301,7 +296,7 @@
   "screen.ourmagic.cookbook.journal_success": "Successful batches: %s",
   "screen.ourmagic.cookbook.journal_failure": "Ruined batches: %s",
   "screen.ourmagic.cookbook.journal_best": "Best: %s",
-  "screen.ourmagic.cookbook.journal_next": "Next rank: %s batches"
-,
-  "tooltip.ourmagic.magical_meal_ruined": "Magical effect lost during cooking"
+  "screen.ourmagic.cookbook.journal_next": "Next rank: %s batches",
+  "tooltip.ourmagic.magical_meal_ruined": "Magical effect lost during cooking",
+  "block.ourmagic.baking_oven": "Baking Oven"
 }
