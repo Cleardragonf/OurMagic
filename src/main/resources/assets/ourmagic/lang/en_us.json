@@ -272,5 +272,6 @@
   "item.ourmagic.runic_arrowhead_mold": "Runic Arrowhead Mold",
   "item.ourmagic.runic_bow": "Runic Bow",
   "item.ourmagic.runic_arrow": "Runic Arrow",
-  "entity.ourmagic.runic_arrow": "Runic Arrow"
+  "entity.ourmagic.runic_arrow": "Runic Arrow",
+  "item.ourmagic.runic_component_catalog": "Runic Component Catalog (Creative)"
 }
