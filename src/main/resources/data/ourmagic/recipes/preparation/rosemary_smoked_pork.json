@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "ourmagic:dried_rosemary"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:prepared_rosemary_smoked_pork"
+  }
+}
