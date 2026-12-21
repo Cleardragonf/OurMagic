@@ -26,7 +26,7 @@ public enum MealSeasoning {
     public void apply(Player p){
         switch(this){
             case BASIL -> {} 
-            case ROSEMARY -> p.addEffect(new MobEffectInstance(MobEffects.SATURATION,40,0));
+            case ROSEMARY -> p.addEffect(new MobEffectInstance(MobEffects.SATURATION,2,0));
             case MINT -> p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,600,0));
             case GARLIC -> p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,300,0));
             case GINGER -> p.addEffect(new MobEffectInstance(MobEffects.REGENERATION,100,0));
