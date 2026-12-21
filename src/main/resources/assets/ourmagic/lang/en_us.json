@@ -338,5 +338,7 @@
   "item.ourmagic.salted_cod": "Salted Cod",
   "block.ourmagic.salt_deposit": "Salt Deposit",
   "item.ourmagic.saltwater_bucket": "Saltwater Bucket",
-  "block.ourmagic.salt_basin": "Salt Evaporation Basin"
+  "block.ourmagic.salt_basin": "Salt Evaporation Basin",
+  "block.ourmagic.preparation_counter": "Preparation Counter",
+  "container.ourmagic.preparation_counter": "Preparation Counter"
 }
