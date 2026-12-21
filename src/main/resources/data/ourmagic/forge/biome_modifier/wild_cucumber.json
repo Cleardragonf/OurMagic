@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:jungle",
+    "minecraft:river"
+  ],
+  "features": "ourmagic:wild_cucumber",
+  "step": "vegetal_decoration"
+}

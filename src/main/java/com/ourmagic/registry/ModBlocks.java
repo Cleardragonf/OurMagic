@@ -181,6 +181,12 @@ public final class ModBlocks {
     public static final RegistryObject<Block> LETTUCE_CROP = BLOCKS.register("lettuce_crop", () -> new com.ourmagic.block.VegetableCropBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT), () -> ModItems.LETTUCE_SEEDS.get()));
     public static final RegistryObject<Block> CORN_CROP = BLOCKS.register("corn_crop", () -> new com.ourmagic.block.VegetableCropBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT), () -> ModItems.CORN_SEEDS.get()));
     public static final RegistryObject<Block> CUCUMBER_CROP = BLOCKS.register("cucumber_crop", () -> new com.ourmagic.block.VegetableCropBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT), () -> ModItems.CUCUMBER_SEEDS.get()));
+    public static final RegistryObject<Block> WILD_TOMATO = BLOCKS.register("wild_tomato", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
+    public static final RegistryObject<Block> WILD_ONION = BLOCKS.register("wild_onion", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
+    public static final RegistryObject<Block> WILD_CABBAGE = BLOCKS.register("wild_cabbage", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
+    public static final RegistryObject<Block> WILD_LETTUCE = BLOCKS.register("wild_lettuce", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
+    public static final RegistryObject<Block> WILD_CORN = BLOCKS.register("wild_corn", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
+    public static final RegistryObject<Block> WILD_CUCUMBER = BLOCKS.register("wild_cucumber", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
     private ModBlocks() {
     }
 

@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:forest",
+    "minecraft:meadow"
+  ],
+  "features": "ourmagic:wild_lettuce",
+  "step": "vegetal_decoration"
+}

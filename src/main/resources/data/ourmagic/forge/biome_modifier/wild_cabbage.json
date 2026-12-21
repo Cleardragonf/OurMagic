@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:taiga",
+    "minecraft:snowy_plains"
+  ],
+  "features": "ourmagic:wild_cabbage",
+  "step": "vegetal_decoration"
+}

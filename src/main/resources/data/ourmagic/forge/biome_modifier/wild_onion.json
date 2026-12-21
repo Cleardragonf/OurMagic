@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:meadow"
+  ],
+  "features": "ourmagic:wild_onion",
+  "step": "vegetal_decoration"
+}
