@@ -25,7 +25,7 @@ public final class VillageRenovationExecution {
         var renovation=data.renovation(start);
         if(renovation==null)return Result.PAUSED;
         // Recheck the entire worksite before every mutation, not only the next block.
-        // Until resident relocation is integrated, furnished sites must remain untouched.
+        // Require cleared resident assignments and no occupied HOME tickets before mutation.
         BlockPos site=BlockPos.of(renovation.upgrade().origin());
         int width=Math.max(VillageConstructionTemplates.width(renovation.upgrade().existing()),
                 VillageConstructionTemplates.width(renovation.upgrade().target()));
@@ -34,12 +34,27 @@ public final class VillageRenovationExecution {
         var bounds=new net.minecraft.world.phys.AABB(site,site.offset(width,height+1,width));
         if(!level.getEntitiesOfClass(Villager.class,bounds,v->v.isAlive() && v!=worker).isEmpty())
             return Result.PAUSED;
+        var journal=VillageResidentAssignments.get(level);
+        for(var a:journal.forProject(start,site)) {
+            if(a.stage()!=VillageResidentAssignments.Stage.CLEARED
+                    || !(level.getEntity(a.resident()) instanceof Villager resident)
+                    || !resident.isAlive() || bounds.intersects(resident.getBoundingBox()))return Result.PAUSED;
+            var home=resident.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME);
+            if(home.isEmpty()||!home.get().dimension().equals(level.dimension())
+                    ||!home.get().pos().equals(a.temporaryHome()))return Result.PAUSED;
+        }
+        if(!VillageRenovationAccommodation.residents(level,renovation.upgrade()).isEmpty())return Result.PAUSED;
+        if(level.getPoiManager().getInRange(h->h.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME),
+                site,width+height,net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.IS_OCCUPIED)
+                .anyMatch(p->bounds.intersects(new net.minecraft.world.phys.AABB(p.getPos()))))return Result.PAUSED;
         for(int x=0;x<width;x++)for(int z=0;z<width;z++)for(int y=0;y<=height;y++) {
             BlockPos pos=site.offset(x,y,z);
             if(!level.hasChunkAt(pos)||level.isOutsideBuildHeight(pos)
-                    ||level.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.BedBlock)
+                    ||!level.getWorldBorder().isWithinBounds(pos))
                 return Result.PAUSED;
         }
+        // Beds are furnished separately from structural templates. Never overwrite either half
+        // through the single-block executor; a paired-bed operation must handle them first.
         var changes=VillageRenovationPlan.changes(renovation.upgrade());
         if(changes.isEmpty())return Result.PAUSED;
         if(renovation.step()>=changes.size())return Result.AWAITING_INSPECTION;
@@ -48,6 +63,9 @@ public final class VillageRenovationExecution {
         BlockPos p=origin.offset(change.offset());
         if(worker.distanceToSqr(p.getX()+.5,p.getY()+.5,p.getZ()+.5)>36
                 || !VillageRenovationPlan.authorized(level,start,origin,change))return Result.PAUSED;
+        if(level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.BedBlock
+                ||change.replacement().getBlock() instanceof net.minecraft.world.level.block.BedBlock)
+            return Result.PAUSED;
         var cost=VillageRenovationMaterials.placement(change);
         if(!data.consume(start,cost.wood(),cost.stone()))return Result.PAUSED;
         if(!level.setBlockAndUpdate(p,change.replacement())) {
