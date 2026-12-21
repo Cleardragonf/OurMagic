@@ -24,12 +24,13 @@ public final class CookingPotEntity extends BlockEntity {
         if(!experimental||experimentalHeat>0||!com.ourmagic.cooking.ExperimentalCuisine.allows(stack))return false;
         for(int i=0;i<3;i++)if(inputs.get(i).isEmpty()){inputs.set(i,stack.copyWithCount(1));claimChef(owner);sync();return true;}return false;
     }
-    public boolean stir(){if(!experimental||!experimentValid()||stirred||experimentalHeat<40||experimentalHeat>=com.ourmagic.cooking.ExperimentalCuisine.IDEAL)return false;stirred=true;sync();return true;}
-    public boolean canServeExperiment(){return experimental&&experimentValid()&&experimentalHeat>=com.ourmagic.cooking.ExperimentalCuisine.EARLY;}
+    public boolean stir(){if(!experimental||!experimentValid()||!com.ourmagic.cooking.ExperimentalTiming.canStir(experimentalHeat,stirred))return false;stirred=true;sync();return true;}
+    public boolean canServeExperiment(){return experimental&&experimentValid()&&com.ourmagic.cooking.ExperimentalTiming.canServe(experimentalHeat);}
     public ItemStack serveExperiment(net.minecraft.server.level.ServerLevel server){
         if(!canServeExperiment())return ItemStack.EMPTY;
         var recipe=com.ourmagic.cooking.ExperimentalCuisine.recipeId(inputs);ItemStack result=com.ourmagic.cooking.ExperimentalCuisine.meal(inputs);
-        com.ourmagic.cooking.CulinaryMastery.finishExperiment(server,chef,recipe,result,experimentalHeat<com.ourmagic.cooking.ExperimentalCuisine.IDEAL||experimentalHeat>=com.ourmagic.cooking.ExperimentalCuisine.BURNT,stirred);
+        result.getOrCreateTag().putString("ExperimentalOutcome",com.ourmagic.cooking.ExperimentalTiming.stage(experimentalHeat).name());
+        com.ourmagic.cooking.CulinaryMastery.finishExperiment(server,chef,recipe,result,com.ourmagic.cooking.ExperimentalTiming.ruined(experimentalHeat),stirred);
         inputs.clear();chef=null;experimentalHeat=0;stirred=false;sync();return result;
     }
     public void discardHeatedExperiment(){if(experimental&&experimentalHeat>0){inputs.clear();chef=null;experimentalHeat=0;stirred=false;sync();}}
@@ -77,9 +78,17 @@ public final class CookingPotEntity extends BlockEntity {
     public static void tick(Level level,BlockPos pos,BlockState state,CookingPotEntity pot){
         if(pot.experimental){
             if(pot.experimentValid()&&pot.experimentalHeat<com.ourmagic.cooking.ExperimentalCuisine.BURNT&&CookingHeat.isHeated(level,pos)){
-                int speed=level.getBlockState(pos.below()).is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE)?2:1;
-                pot.experimentalHeat=Math.min(com.ourmagic.cooking.ExperimentalCuisine.BURNT,pot.experimentalHeat+speed);
-                if(pot.experimentalHeat%20==0||pot.experimentalHeat==com.ourmagic.cooking.ExperimentalCuisine.BURNT)pot.sync();else pot.setChanged();
+                var previous=com.ourmagic.cooking.ExperimentalTiming.stage(pot.experimentalHeat);
+                pot.experimentalHeat=com.ourmagic.cooking.ExperimentalTiming.advance(pot.experimentalHeat,true,level.getBlockState(pos.below()).is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE));
+                var stage=com.ourmagic.cooking.ExperimentalTiming.stage(pot.experimentalHeat);
+                if(previous!=stage&&level instanceof net.minecraft.server.level.ServerLevel server){
+                    var cook=pot.chef==null?null:server.getServer().getPlayerList().getPlayer(pot.chef);
+                    if(cook!=null&&cook.level()==level&&cook.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)<256)
+                        cook.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.ourmagic.experiment."+stage.name().toLowerCase(java.util.Locale.ROOT)),true);
+                    if(stage==com.ourmagic.cooking.ExperimentalTiming.Stage.IDEAL)server.playSound(null,pos,net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP,net.minecraft.sounds.SoundSource.BLOCKS,.5F,1.2F);
+                    if(stage==com.ourmagic.cooking.ExperimentalTiming.Stage.BURNT)server.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE,pos.getX()+.5,pos.getY()+.65,pos.getZ()+.5,8,.2,.1,.2,.02);
+                }
+                if(pot.experimentalHeat%20==0||previous!=stage)pot.sync();else pot.setChanged();
             }
             return;
         }

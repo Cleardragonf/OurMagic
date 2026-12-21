@@ -16,7 +16,11 @@ public final class ExperimentalStewItem extends QualityFoodItem {
         return adjusted(stack,new FoodProperties.Builder().nutrition(hunger).saturationMod(saturation).build());
     }
     @Override public void appendHoverText(ItemStack s,Level l,List<Component> tooltip,TooltipFlag flag){
-        if(s.hasTag())tooltip.add(ExperimentalCuisine.ingredientNames(s.getTag().getList(ExperimentalCuisine.INGREDIENTS,8)));
+        if(s.hasTag()){
+            tooltip.add(ExperimentalCuisine.ingredientNames(s.getTag().getList(ExperimentalCuisine.INGREDIENTS,8)));
+            String outcome=s.getTag().getString("ExperimentalOutcome");
+            if(outcome.equals("UNDERCOOKED")||outcome.equals("BURNT"))tooltip.add(Component.translatable("tooltip.ourmagic.experiment."+outcome.toLowerCase(java.util.Locale.ROOT)));
+        }
         MealSeasoning seasoning=MealSeasoning.read(s);if(seasoning!=null&&CulinaryMastery.quality(s)!=CulinaryMastery.Quality.RUINED)tooltip.add(Component.translatable("tooltip.ourmagic.seasoning."+seasoning.name().toLowerCase(java.util.Locale.ROOT)));
     }
     @Override public ItemStack finishUsingItem(ItemStack s,Level l,LivingEntity entity){

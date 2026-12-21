@@ -14,7 +14,7 @@ import java.util.*;
 /** Experimental recipes are identified by the unordered exact ingredient IDs, never by a client-supplied name. */
 public final class ExperimentalCuisine {
     private ExperimentalCuisine(){}
-    public static final int EARLY=120, IDEAL=240, BURNT=340;
+    public static final int EARLY=ExperimentalTiming.EARLY, IDEAL=ExperimentalTiming.IDEAL, BURNT=ExperimentalTiming.BURNT;
     public static final String INGREDIENTS="ExperimentalIngredients";
     private static TagKey<Item> tag(String path){return TagKey.create(Registries.ITEM,new ResourceLocation("ourmagic","experimental/"+path));}
     private static final TagKey<Item> PROTEIN=tag("protein"),VEGETABLE=tag("vegetable"),BASE=tag("base");

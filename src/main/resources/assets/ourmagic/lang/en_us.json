@@ -384,5 +384,7 @@
   "item.ourmagic.berry_preserve_base": "Berry Preserve Base",
   "item.ourmagic.berry_jam": "Berry Jam",
   "item.ourmagic.dried_apple": "Dried Apple",
-  "item.ourmagic.dried_berries": "Dried Berries"
+  "item.ourmagic.dried_berries": "Dried Berries",
+  "tooltip.ourmagic.experiment.undercooked": "Undercooked",
+  "tooltip.ourmagic.experiment.burnt": "Burnt"
 }
