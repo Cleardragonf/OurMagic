@@ -6104,5 +6104,520 @@
       "b": "936336",
       "o": "b47c43"
     }
+  },
+  "item/hearty_mushroom_stew": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "....hhhhhhhh....",
+      "..hhffffffffhh..",
+      ".hffaffgffafffh.",
+      ".hfgffaffgffffh.",
+      ".hffffffffafffh.",
+      "..hrrrrrrrrrrh..",
+      "..hbbbbbbbbbbh..",
+      "...hbbbbbbbbh...",
+      "....hddddddh....",
+      ".....hhhhhh.....",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "51331e",
+      "r": "c28b50",
+      "b": "956034",
+      "d": "694326",
+      "f": "a87942",
+      "a": "d7bd88",
+      "g": "78502e"
+    }
+  },
+  "item/harvest_stew": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "....hhhhhhhh....",
+      "..hhffffffffhh..",
+      ".hffaffgffafffh.",
+      ".hfgffaffgffffh.",
+      ".hffffffffafffh.",
+      "..hrrrrrrrrrrh..",
+      "..hbbbbbbbbbbh..",
+      "...hbbbbbbbbh...",
+      "....hddddddh....",
+      ".....hhhhhh.....",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "51331e",
+      "r": "c28b50",
+      "b": "956034",
+      "d": "694326",
+      "f": "b87836",
+      "a": "e6ad43",
+      "g": "709447"
+    }
+  },
+  "item/creamy_potato_soup": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "....hhhhhhhh....",
+      "..hhffffffffhh..",
+      ".hffaffgffafffh.",
+      ".hfgffaffgffffh.",
+      ".hffffffffafffh.",
+      "..hrrrrrrrrrrh..",
+      "..hbbbbbbbbbbh..",
+      "...hbbbbbbbbh...",
+      "....hddddddh....",
+      ".....hhhhhh.....",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "51331e",
+      "r": "c28b50",
+      "b": "956034",
+      "d": "694326",
+      "f": "e4cc94",
+      "a": "fff0c2",
+      "g": "a79b52"
+    }
+  },
+  "item/roasted_chicken_stew": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "....hhhhhhhh....",
+      "..hhffffffffhh..",
+      ".hffaffgffafffh.",
+      ".hfgffaffgffffh.",
+      ".hffffffffafffh.",
+      "..hrrrrrrrrrrh..",
+      "..hbbbbbbbbbbh..",
+      "...hbbbbbbbbh...",
+      "....hddddddh....",
+      ".....hhhhhh.....",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "51331e",
+      "r": "c28b50",
+      "b": "956034",
+      "d": "694326",
+      "f": "c28a42",
+      "a": "e8c38b",
+      "g": "75934b"
+    }
+  },
+  "item/ember_broth": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "....hhhhhhhh....",
+      "..hhffffffffhh..",
+      ".hffaffgffafffh.",
+      ".hfgffaffgffffh.",
+      ".hffffffffafffh.",
+      "..hrrrrrrrrrrh..",
+      "..hbbbbbbbbbbh..",
+      "...hbbbbbbbbh...",
+      "....hddddddh....",
+      ".....hhhhhh.....",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "51331e",
+      "r": "c28b50",
+      "b": "956034",
+      "d": "694326",
+      "f": "b93619",
+      "a": "ffb52e",
+      "g": "f56c24"
+    }
+  },
+  "item/verdant_stew": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "....hhhhhhhh....",
+      "..hhffffffffhh..",
+      ".hffaffgffafffh.",
+      ".hfgffaffgffffh.",
+      ".hffffffffafffh.",
+      "..hrrrrrrrrrrh..",
+      "..hbbbbbbbbbbh..",
+      "...hbbbbbbbbh...",
+      "....hddddddh....",
+      ".....hhhhhh.....",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "51331e",
+      "r": "c28b50",
+      "b": "956034",
+      "d": "694326",
+      "f": "51833b",
+      "a": "b9e16a",
+      "g": "e4d18a"
+    }
+  },
+  "item/tidal_chowder": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "....hhhhhhhh....",
+      "..hhffffffffhh..",
+      ".hffaffgffafffh.",
+      ".hfgffaffgffffh.",
+      ".hffffffffafffh.",
+      "..hrrrrrrrrrrh..",
+      "..hbbbbbbbbbbh..",
+      "...hbbbbbbbbh...",
+      "....hddddddh....",
+      ".....hhhhhh.....",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "51331e",
+      "r": "c28b50",
+      "b": "956034",
+      "d": "694326",
+      "f": "398d9d",
+      "a": "9de4dc",
+      "g": "e6c999"
+    }
+  },
+  "item/shepherds_pie": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".....hhhhhh.....",
+      "...hhllllllhh...",
+      "..hlalblallblh..",
+      ".hlbllalblallbh.",
+      ".hbbbbbbbbbbbbh.",
+      ".hblbbbbbbblbbh.",
+      "..hbbbbbbbbbbh..",
+      "...hhhhhhhhhh...",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543722",
+      "b": "ad713d",
+      "l": "e9c47a",
+      "a": "79502e"
+    }
+  },
+  "item/roasted_vegetable_medley": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".....hhhhhh.....",
+      "...hhllllllhh...",
+      "..hlalblallblh..",
+      ".hlbllalblallbh.",
+      ".hbbbbbbbbbbbbh.",
+      ".hblbbbbbbblbbh.",
+      "..hbbbbbbbbbbh..",
+      "...hhhhhhhhhh...",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543722",
+      "b": "709342",
+      "l": "e7a344",
+      "a": "b64a36"
+    }
+  },
+  "item/farmers_breakfast": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".....hhhhhh.....",
+      "...hhllllllhh...",
+      "..hlalblallblh..",
+      ".hlbllalblallbh.",
+      ".hbbbbbbbbbbbbh.",
+      ".hblbbbbbbblbbh.",
+      "..hbbbbbbbbbbh..",
+      "...hhhhhhhhhh...",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543722",
+      "b": "b88043",
+      "l": "f8e9b8",
+      "a": "e8ad32"
+    }
+  },
+  "item/garlic_bread": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".....hhhhhh.....",
+      "...hhllllllhh...",
+      "..hlalblallblh..",
+      ".hlbllalblallbh.",
+      ".hbbbbbbbbbbbbh.",
+      ".hblbbbbbbblbbh.",
+      "..hbbbbbbbbbbh..",
+      "...hhhhhhhhhh...",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543722",
+      "b": "bc843c",
+      "l": "f0d58d",
+      "a": "76954b"
+    }
+  },
+  "item/herb_rolls": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".....hhhhhh.....",
+      "...hhllllllhh...",
+      "..hlalblallblh..",
+      ".hlbllalblallbh.",
+      ".hbbbbbbbbbbbbh.",
+      ".hblbbbbbbblbbh.",
+      "..hbbbbbbbbbbh..",
+      "...hhhhhhhhhh...",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543722",
+      "b": "b17a3e",
+      "l": "e6c381",
+      "a": "6b9341"
+    }
+  },
+  "item/fruit_pastry": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".....hhhhhh.....",
+      "...hhllllllhh...",
+      "..hlalblallblh..",
+      ".hlbllalblallbh.",
+      ".hbbbbbbbbbbbbh.",
+      ".hblbbbbbbblbbh.",
+      "..hbbbbbbbbbbh..",
+      "...hhhhhhhhhh...",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543722",
+      "b": "ba783c",
+      "l": "edc68c",
+      "a": "a85a66"
+    }
+  },
+  "item/apple_crumble": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".....hhhhhh.....",
+      "...hhllllllhh...",
+      "..hlalblallblh..",
+      ".hlbllalblallbh.",
+      ".hbbbbbbbbbbbbh.",
+      ".hblbbbbbbblbbh.",
+      "..hbbbbbbbbbbh..",
+      "...hhhhhhhhhh...",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543722",
+      "b": "b77a3e",
+      "l": "e9c17d",
+      "a": "b83f32"
+    }
+  },
+  "item/cherry_pie": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".....hhhhhh.....",
+      "...hhllllllhh...",
+      "..hlalblallblh..",
+      ".hlbllalblallbh.",
+      ".hbbbbbbbbbbbbh.",
+      ".hblbbbbbbblbbh.",
+      "..hbbbbbbbbbbh..",
+      "...hhhhhhhhhh...",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543722",
+      "b": "b57a42",
+      "l": "eac58a",
+      "a": "a62e48"
+    }
+  },
+  "item/peach_cobbler": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".....hhhhhh.....",
+      "...hhllllllhh...",
+      "..hlalblallblh..",
+      ".hlbllalblallbh.",
+      ".hbbbbbbbbbbbbh.",
+      ".hblbbbbbbblbbh.",
+      "..hbbbbbbbbbbh..",
+      "...hhhhhhhhhh...",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543722",
+      "b": "bd8246",
+      "l": "f0c37b",
+      "a": "ef9255"
+    }
+  },
+  "item/stormfruit_tart": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".....hhhhhh.....",
+      "...hhllllllhh...",
+      "..hlalblallblh..",
+      ".hlbllalblallbh.",
+      ".hbbbbbbbbbbbbh.",
+      ".hblbbbbbbblbbh.",
+      "..hbbbbbbbbbbh..",
+      "...hhhhhhhhhh...",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543722",
+      "b": "a47a45",
+      "l": "ead3a0",
+      "a": "b6e85d"
+    }
+  },
+  "item/earthen_feast": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".....hhhhhh.....",
+      "...hhllllllhh...",
+      "..hlalblallblh..",
+      ".hlbllalblallbh.",
+      ".hbbbbbbbbbbbbh.",
+      ".hblbbbbbbblbbh.",
+      "..hbbbbbbbbbbh..",
+      "...hhhhhhhhhh...",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543722",
+      "b": "80502e",
+      "l": "d4a768",
+      "a": "759447"
+    }
+  },
+  "item/shadowberry_pastry": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".....hhhhhh.....",
+      "...hhllllllhh...",
+      "..hlalblallblh..",
+      ".hlbllalblallbh.",
+      ".hbbbbbbbbbbbbh.",
+      ".hblbbbbbbblbbh.",
+      "..hbbbbbbbbbbh..",
+      "...hhhhhhhhhh...",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "543722",
+      "b": "79503c",
+      "l": "c4a47e",
+      "a": "78449c"
+    }
   }
 }
