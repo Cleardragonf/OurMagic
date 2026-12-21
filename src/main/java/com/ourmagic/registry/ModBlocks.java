@@ -172,6 +172,7 @@ public final class ModBlocks {
 
     public static final RegistryObject<Block> BAKING_OVEN = BLOCKS.register("baking_oven", () -> new com.ourmagic.block.BakingOvenBlock(BlockBehaviour.Properties.copy(Blocks.BRICKS).lightLevel(s -> s.getValue(com.ourmagic.block.BakingOvenBlock.LIT) ? 13 : 0).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Block> SMOKEHOUSE = BLOCKS.register("smokehouse", () -> new com.ourmagic.block.SmokehouseBlock(BlockBehaviour.Properties.copy(Blocks.SMOKER).lightLevel(s -> s.getValue(com.ourmagic.block.SmokehouseBlock.LIT) ? 10 : 0).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final RegistryObject<Block> SALT_DEPOSIT = BLOCKS.register("salt_deposit", () -> new net.minecraft.world.level.block.FallingBlock(BlockBehaviour.Properties.copy(Blocks.SAND)));
     public static final RegistryObject<Block> STOVE = BLOCKS.register("stove", () -> new com.ourmagic.block.StoveBlock(BlockBehaviour.Properties.copy(Blocks.FURNACE).lightLevel(state -> state.getValue(com.ourmagic.block.StoveBlock.LIT) ? 13 : 0).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     public static final RegistryObject<Block> COOKING_POT = BLOCKS.register("cooking_pot", () -> new com.ourmagic.block.CookingPotBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2F).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
