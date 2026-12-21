@@ -24,6 +24,9 @@ public final class VillageGathering {
                                     VillageDevelopmentData.Work kind) {
         if (worker.level() != level || !level.hasChunkAt(pos) || !valid(level,pos,kind)
                 || worker.distanceToSqr(pos.getX()+0.5,pos.getY()+0.5,pos.getZ()+0.5)>1024) return false;
+        var tag=worker.getPersistentData();
+        if (!tag.contains(VillageWorkerOrders.SETTLEMENT)
+                || !VillageResourceAreas.get(level).permits(new ChunkPos(tag.getLong(VillageWorkerOrders.SETTLEMENT)),pos,kind)) return false;
         worker.getPersistentData().putLong(TARGET,pos.asLong());
         worker.getPersistentData().putString(KIND,kind.name());
         return true;
@@ -59,7 +62,7 @@ public final class VillageGathering {
                 || !valid(level,pos,kind) || worker.isSleeping() || worker.isTrading()) { clear(worker); return; }
         var start=new ChunkPos(tag.getLong(VillageWorkerOrders.SETTLEMENT));
         var data=VillageDevelopmentData.get(level);
-        if (!data.contains(start)) { clear(worker); return; }
+        if (!data.contains(start) || !VillageResourceAreas.get(level).permits(start,pos,kind)) { clear(worker); return; }
         double distance=worker.distanceToSqr(pos.getX()+0.5,pos.getY()+0.5,pos.getZ()+0.5);
         if (distance>1024) { clear(worker); return; }
         if (distance>9) {
@@ -74,7 +77,10 @@ public final class VillageGathering {
         // Replace the managed single-log tree with a sapling in the same operation.
         var replacement=kind==VillageDevelopmentData.Work.HARVEST_WOOD
                 ? Blocks.OAK_SAPLING.defaultBlockState() : Blocks.AIR.defaultBlockState();
-        if (level.setBlockAndUpdate(pos,replacement)) data.deposit(start,resource,1);
+        if (level.setBlockAndUpdate(pos,replacement)) {
+            data.deposit(start,resource,1);
+            if (kind==VillageDevelopmentData.Work.MINE_STONE) VillageResourceAreas.get(level).revoke(pos);
+        }
         clear(worker);
     }
     private static void clear(Villager worker) {
