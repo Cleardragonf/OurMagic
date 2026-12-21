@@ -42,6 +42,7 @@ public final class VillageDevelopmentData extends SavedData {
         int renovationStep;
         int renovationSignature;
         boolean renovationStarted;
+        boolean emergencyBedNeeded;
         int pendingRenovationStep=-1;
         long buildOrigin;
         int buildStep;
@@ -175,6 +176,11 @@ public final class VillageDevelopmentData extends SavedData {
             &&(s.pendingRenovationStep==-1||s.pendingRenovationStep==s.renovationStep);
     }
     public int pendingRenovationStep(ChunkPos start) { return require(start).pendingRenovationStep; }
+    public boolean emergencyBedNeeded(ChunkPos start) { return require(start).emergencyBedNeeded; }
+    public void setEmergencyBedNeeded(ChunkPos start,boolean needed) {
+        Settlement s=require(start);
+        if(s.emergencyBedNeeded!=needed){s.emergencyBedNeeded=needed;setDirty();}
+    }
     public boolean renovationStarted(ChunkPos start) { return require(start).renovationStarted; }
     public void markRenovationStarted(ChunkPos start) {
         Settlement s=require(start);
@@ -204,7 +210,7 @@ public final class VillageDevelopmentData extends SavedData {
     public boolean cancelUntouchedRenovation(ChunkPos start) {
         Settlement s=require(start);
         if(s.renovation==null||s.renovationStarted||s.renovationStep!=0||s.pendingRenovationStep!=-1)return false;
-        s.renovation=null;setDirty();return true;
+        s.renovation=null;s.emergencyBedNeeded=false;setDirty();return true;
     }
     /** Called only after the executor verifies the finished replacement and usable beds. */
     public boolean finishRenovation(ChunkPos start) {
@@ -214,7 +220,7 @@ public final class VillageDevelopmentData extends SavedData {
         HousingUpgrade u=s.renovation;
         s.cottages.remove(Long.valueOf(u.origin()));
         s.residences.put(u.origin(),u.target());
-        s.renovation=null;s.renovationStep=0;s.renovationStarted=false;s.pendingRenovationStep=-1;setDirty();return true;
+        s.renovation=null;s.renovationStep=0;s.renovationStarted=false;s.emergencyBedNeeded=false;s.pendingRenovationStep=-1;setDirty();return true;
     }
     public static int plannedHousingCapacity(ProjectType type) {
         return switch(type) {
@@ -314,6 +320,7 @@ public final class VillageDevelopmentData extends SavedData {
             for (Resource resource : Resource.values())
                 s.stock[resource.ordinal()] = Math.max(0, Math.min(MAX_STOCK, entry.getInt(resource.name())));
             s.bootstrapUsed = entry.getBoolean("BootstrapUsed");
+            s.emergencyBedNeeded=entry.getBoolean("EmergencyBedNeeded");
             for(Tag rawHome:entry.getList("Residences",Tag.TAG_COMPOUND)) {
                 CompoundTag home=(CompoundTag)rawHome;
                 try {
@@ -363,6 +370,7 @@ public final class VillageDevelopmentData extends SavedData {
             CompoundTag entry = new CompoundTag();
             entry.putLong("Start", key);
             entry.putBoolean("BootstrapUsed", s.bootstrapUsed);
+            entry.putBoolean("EmergencyBedNeeded",s.emergencyBedNeeded);
             ListTag homes=new ListTag();
             s.residences.forEach((origin,type)->{
                 CompoundTag home=new CompoundTag();
