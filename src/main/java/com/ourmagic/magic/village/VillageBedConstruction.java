@@ -88,7 +88,8 @@ public final class VillageBedConstruction {
         if(Math.abs((long)site.getX()-start.getMinBlockX()-8)>46
                 || Math.abs((long)site.getZ()-start.getMinBlockZ()-8)>46) return false;
         for(BlockPos p:java.util.List.of(site,site.east())) {
-            if(!level.hasChunkAt(p) || level.isOutsideBuildHeight(p.above())
+            if(VillageRenovationRecovery.inActiveSite(VillageDevelopmentData.get(level),p)
+                    || !level.hasChunkAt(p) || level.isOutsideBuildHeight(p.above())
                     || !level.getWorldBorder().isWithinBounds(p)
                     || !level.isEmptyBlock(p) || !level.isEmptyBlock(p.above())
                     || !level.getBlockState(p.below()).isFaceSturdy(level,p.below(),Direction.UP)
