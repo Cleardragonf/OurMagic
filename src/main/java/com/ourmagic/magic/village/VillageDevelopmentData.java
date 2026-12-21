@@ -35,6 +35,7 @@ public final class VillageDevelopmentData extends SavedData {
     private static final class Settlement {
         final int[] stock = new int[Resource.values().length];
         final java.util.ArrayList<Project> queue = new java.util.ArrayList<>();
+        boolean bootstrapUsed;
         int population;
         int beds;
         long observedAt = -1;
@@ -54,6 +55,11 @@ public final class VillageDevelopmentData extends SavedData {
         s.beds = Math.max(0, beds);
         s.observedAt = gameTime;
         planHousing(start);
+        setDirty();
+    }
+    public boolean bootstrapUsed(ChunkPos start) { return require(start).bootstrapUsed; }
+    public void markBootstrapUsed(ChunkPos start) {
+        require(start).bootstrapUsed = true;
         setDirty();
     }
     public List<Long> settlementKeys() { return List.copyOf(settlements.keySet()); }
@@ -135,6 +141,7 @@ public final class VillageDevelopmentData extends SavedData {
             Settlement s = new Settlement();
             for (Resource resource : Resource.values())
                 s.stock[resource.ordinal()] = Math.max(0, Math.min(MAX_STOCK, entry.getInt(resource.name())));
+            s.bootstrapUsed = entry.getBoolean("BootstrapUsed");
             s.population = Math.max(0, entry.getInt("Population"));
             s.beds = Math.max(0, entry.getInt("Beds"));
             s.observedAt = entry.contains("ObservedAt") ? entry.getLong("ObservedAt") : -1;
@@ -154,6 +161,7 @@ public final class VillageDevelopmentData extends SavedData {
         settlements.forEach((key, s) -> {
             CompoundTag entry = new CompoundTag();
             entry.putLong("Start", key);
+            entry.putBoolean("BootstrapUsed", s.bootstrapUsed);
             entry.putInt("Population", s.population);
             entry.putInt("Beds", s.beds);
             entry.putLong("ObservedAt", s.observedAt);
