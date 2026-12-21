@@ -1,0 +1,11 @@
+{
+  "type": "ourmagic:baking",
+  "ingredient": {
+    "item": "ourmagic:unbaked_herb_rolls"
+  },
+  "count": 1,
+  "ticks": 240,
+  "result": {
+    "item": "ourmagic:herb_rolls"
+  }
+}
