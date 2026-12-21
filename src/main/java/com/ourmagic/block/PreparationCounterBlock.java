@@ -27,14 +27,16 @@ public final class PreparationCounterBlock extends Block implements EntityBlock 
                 com.ourmagic.cooking.PreparationTechnique technique=
                     com.ourmagic.cooking.PreparationIngredients.technique(stack);
                 if(!tag.getBoolean("OurMagicPrepared")){
-                    int progress=technique.advance(tag.getInt("OurMagicPreparationProgress"));
+                    int required=com.ourmagic.cooking.PreparationMastery.requiredActions(player,technique);
+                    int progress=Math.min(required,technique.advance(tag.getInt("OurMagicPreparationProgress")));
                     tag.putInt("OurMagicPreparationProgress",progress);
-                    if(technique.complete(progress)){
+                    if(progress>=required){
+                        com.ourmagic.cooking.PreparationMastery.complete(player,technique);
                         tag.putBoolean("OurMagicPrepared",true);
                         tag.putString("OurMagicPreparationTechnique",technique.name());
                         tag.remove("OurMagicPreparationProgress");
                     }
-                    player.displayClientMessage(Component.literal(technique.label()+": "+progress+"/"+technique.requiredActions()),true);
+                    player.displayClientMessage(Component.literal(technique.label()+": "+progress+"/"+required),true);
                 }else player.displayClientMessage(Component.literal("Ingredient already prepared."),true);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
