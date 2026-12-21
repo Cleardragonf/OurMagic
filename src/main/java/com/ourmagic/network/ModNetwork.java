@@ -12,7 +12,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "17";
+    private static final String PROTOCOL_VERSION = "18";
     private static int packetId;
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
@@ -26,6 +26,8 @@ public final class ModNetwork {
     }
 
     public static void register() {
+        CHANNEL.messageBuilder(CulinaryQueryPacket.class,packetId++,NetworkDirection.PLAY_TO_SERVER).encoder(CulinaryQueryPacket::encode).decoder(CulinaryQueryPacket::decode).consumerMainThread(CulinaryQueryPacket::handle).add();
+        CHANNEL.messageBuilder(CulinaryDataPacket.class,packetId++,NetworkDirection.PLAY_TO_CLIENT).encoder(CulinaryDataPacket::encode).decoder(CulinaryDataPacket::decode).consumerMainThread(CulinaryDataPacket::handle).add();
         CHANNEL.messageBuilder(GrimoireTravelSelectPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(GrimoireTravelSelectPacket::encode).decoder(GrimoireTravelSelectPacket::decode)
                 .consumerMainThread(GrimoireTravelSelectPacket::handle).add();
