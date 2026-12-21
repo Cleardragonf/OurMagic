@@ -35,7 +35,7 @@ public final class VillageRenovationInspection {
         for(var entry:layout.entrySet()) {
             BlockPos p=origin.offset(entry.getKey());
             if(!loaded(l,p))return new Report(Status.WAITING,List.of(),required);
-            if(!ownership.owns(s,p)||!l.getBlockState(p).equals(entry.getValue()))
+            if(!ownership.owns(s,p)||!VillageRenovationPlan.sameState(l.getBlockState(p),entry.getValue()))
                 return new Report(Status.STRUCTURE_MISMATCH,List.of(),required);
         }
         int width=VillageConstructionTemplates.width(u.target()),height=VillageConstructionTemplates.height(u.target());
