@@ -48,6 +48,20 @@ public final class VillageGuardRoster extends SavedData {
         barracks.forEach((pos,b)->{
             CompoundTag entry=new CompoundTag();
             entry.putLong("Origin",pos);
+            for (UUID id : b.guards) {
+                if (id == null || !(level.getEntity(id) instanceof PathfinderMob guard) || !guard.isAlive()) continue;
+                if (!guard.getPersistentData().contains(HOME) || guard.getPersistentData().getLong(HOME) != packed) continue;
+                int cost = 0;
+                if (guard instanceof com.ourmagic.entity.SpellwardenEntity w && w.needsVillageMana()) cost = 25;
+                else if (guard instanceof com.ourmagic.entity.RunicGolemEntity && guard.getHealth() <= guard.getMaxHealth()-2) cost = 40;
+                else if ((guard instanceof com.ourmagic.entity.RunicSentinelEntity || guard instanceof com.ourmagic.entity.ArcaneRangerEntity)
+                        && guard.getTarget() != null && !guard.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST)) cost = 30;
+                if (cost == 0 || !com.ourmagic.magic.ward.WorldWards.supplyVillageGuardian(level, center, guard.blockPosition(), cost)) continue;
+                if (guard instanceof com.ourmagic.entity.SpellwardenEntity w) w.restoreVillageMana();
+                else if (guard instanceof com.ourmagic.entity.RunicGolemEntity) guard.heal(2);
+                else guard.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 100, 0));
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.ENCHANT, guard.getX(), guard.getY()+1, guard.getZ(), 8, 0.4, 0.5, 0.4, 0.05);
+            }
             for(int i=0;i<4;i++){
                 if(b.guards[i]!=null) entry.putUUID("Guard"+i,b.guards[i]);
                 entry.putLong("Ready"+i,b.ready[i]);
