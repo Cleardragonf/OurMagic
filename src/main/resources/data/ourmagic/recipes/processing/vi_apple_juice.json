@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mixer",
+  "ingredients": [
+    {
+      "item": "minecraft:apple"
+    },
+    {
+      "item": "minecraft:apple"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:apple_juice"
+  },
+  "time": 60
+}

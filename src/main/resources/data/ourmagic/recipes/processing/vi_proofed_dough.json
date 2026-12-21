@@ -1,0 +1,13 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "crock",
+  "ingredients": [
+    {
+      "item": "ourmagic:bread_dough"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:proofed_dough"
+  },
+  "time": 600
+}

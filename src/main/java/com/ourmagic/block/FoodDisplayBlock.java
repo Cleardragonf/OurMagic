@@ -26,7 +26,9 @@ public final class FoodDisplayBlock extends Block implements EntityBlock {
  @Override public InteractionResult use(BlockState s,Level l,BlockPos p,Player player,InteractionHand hand,BlockHitResult hit){
   if(hand!=InteractionHand.MAIN_HAND||!(l.getBlockEntity(p) instanceof FoodDisplayEntity display))return InteractionResult.PASS;
   if(!l.isClientSide){ItemStack held=player.getItemInHand(hand);
-   if(held.isEmpty()||(platter&&held.is(com.ourmagic.registry.ModItems.KITCHEN_KNIFE.get()))){ItemStack out=display.take();if(!out.isEmpty()&&!player.getInventory().add(out))player.drop(out,false);}
+   if(platter&&held.is(com.ourmagic.registry.ModItems.KITCHEN_KNIFE.get())&&display.carve()){
+    if(!player.getAbilities().instabuild)held.hurtAndBreak(1,player,p1->p1.broadcastBreakEvent(hand));
+   }else if(held.isEmpty()){ItemStack out=display.take();if(!out.isEmpty()&&!player.getInventory().add(out))player.drop(out,false);}
    else if(accepts(held)&&display.insert(held)){if(!player.getAbilities().instabuild)held.shrink(1);}
    else player.displayClientMessage(Component.translatable("message.ourmagic.food_display.hint"),true);
   }

@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mixer",
+  "ingredients": [
+    {
+      "item": "minecraft:cooked_chicken"
+    },
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "ourmagic:dried_rosemary"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:stuffed_chicken"
+  },
+  "time": 80
+}

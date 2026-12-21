@@ -100,10 +100,11 @@ tasks.named('processResources').configure {
 // Cooking pixel-art assets generated from checked-in palette grids.
 def cookingArt = layout.buildDirectory.dir('generated/cookingArt')
 tasks.register('generateCookingArt') {
-    inputs.file('src/main/cooking-art/pixels.json')
+    inputs.files('src/main/cooking-art/pixels.json','src/main/cooking-art/phase_vi.json')
     outputs.dir(cookingArt)
     doLast {
         def data = new groovy.json.JsonSlurper().parse(file('src/main/cooking-art/pixels.json'))
+        data.putAll(new groovy.json.JsonSlurper().parse(file('src/main/cooking-art/phase_vi.json')))
         data.each { name, spec ->
             def image = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB)
             spec.rows.eachWithIndex { row, y ->

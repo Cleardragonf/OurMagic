@@ -14,9 +14,20 @@ public final class FoodDisplayEntity extends BlockEntity {
  public ItemStack item(int i){return items.get(i);}
  private void sync(){setChanged();if(level!=null&&!level.isClientSide)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
  public boolean insert(ItemStack s){if(s.isEmpty())return false;for(int i=0;i<capacity();i++)if(items.get(i).isEmpty()){items.set(i,s.copyWithCount(1));sync();return true;}return false;}
+ public boolean carve(){
+  if(capacity()!=4)return false;
+  int found=-1;for(int i=0;i<4;i++)if(!items.get(i).isEmpty()){if(found>=0)return false;found=i;}
+  if(found<0)return false;
+  ItemStack whole=items.get(found);
+  var portion=whole.is(ModItems.WHOLE_ROAST.get())?ModItems.ROAST_PORTION.get():whole.is(ModItems.FEAST_LOAF.get())?ModItems.LOAF_SLICE.get():null;
+  if(portion==null)return false;
+  for(int i=0;i<4;i++){ItemStack slice=new ItemStack(portion);if(whole.hasTag())slice.setTag(whole.getTag().copy());items.set(i,slice);}
+  sync();return true;
+ }
  public ItemStack take(){for(int i=capacity()-1;i>=0;i--)if(!items.get(i).isEmpty()){ItemStack s=items.get(i);items.set(i,ItemStack.EMPTY);sync();return s;}return ItemStack.EMPTY;}
  @Override protected void saveAdditional(CompoundTag tag){super.saveAdditional(tag);ContainerHelper.saveAllItems(tag,items);}
  @Override public void load(CompoundTag tag){super.load(tag);items.clear();ContainerHelper.loadAllItems(tag,items);}
  @Override public CompoundTag getUpdateTag(){return saveWithoutMetadata();}
  @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){return ClientboundBlockEntityDataPacket.create(this);}
 }
+

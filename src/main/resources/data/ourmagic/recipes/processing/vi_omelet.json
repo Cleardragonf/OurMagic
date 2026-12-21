@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mixer",
+  "ingredients": [
+    {
+      "item": "minecraft:egg"
+    },
+    {
+      "item": "ourmagic:aged_cheese"
+    },
+    {
+      "item": "ourmagic:butter"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:omelet"
+  },
+  "time": 100
+}

@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mixer",
+  "ingredients": [
+    {
+      "item": "ourmagic:bread_dough"
+    },
+    {
+      "item": "ourmagic:bread_dough"
+    },
+    {
+      "item": "ourmagic:bread_dough"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:feast_dough"
+  },
+  "time": 140
+}

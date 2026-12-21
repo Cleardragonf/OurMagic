@@ -1,0 +1,16 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mixer",
+  "ingredients": [
+    {
+      "item": "ourmagic:pastry_dough"
+    },
+    {
+      "item": "ourmagic:butter"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:laminated_dough"
+  },
+  "time": 100
+}

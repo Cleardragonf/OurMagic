@@ -1,0 +1,11 @@
+{
+  "type": "ourmagic:baking",
+  "ingredient": {
+    "item": "minecraft:chicken"
+  },
+  "count": 3,
+  "ticks": 360,
+  "result": {
+    "item": "ourmagic:whole_roast"
+  }
+}

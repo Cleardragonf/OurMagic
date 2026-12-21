@@ -1,0 +1,16 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mixer",
+  "ingredients": [
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "ourmagic:butter"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:buttered_toast"
+  },
+  "time": 40
+}

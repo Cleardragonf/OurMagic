@@ -1,0 +1,11 @@
+{
+  "type": "ourmagic:baking",
+  "ingredient": {
+    "item": "ourmagic:feast_dough"
+  },
+  "count": 1,
+  "ticks": 300,
+  "result": {
+    "item": "ourmagic:feast_loaf"
+  }
+}

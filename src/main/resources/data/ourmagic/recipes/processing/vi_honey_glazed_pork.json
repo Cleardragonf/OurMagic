@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mixer",
+  "ingredients": [
+    {
+      "item": "minecraft:cooked_porkchop"
+    },
+    {
+      "item": "minecraft:honey_bottle"
+    },
+    {
+      "item": "ourmagic:culinary_salt"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:honey_glazed_pork"
+  },
+  "time": 80
+}

@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:pot_cooking",
+  "ingredients": [
+    {
+      "item": "minecraft:cocoa_beans"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "ourmagic:butter"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:hot_chocolate"
+  },
+  "cookingtime": 160,
+  "portions": 1
+}

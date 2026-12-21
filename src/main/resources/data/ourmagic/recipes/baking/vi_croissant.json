@@ -1,0 +1,11 @@
+{
+  "type": "ourmagic:baking",
+  "ingredient": {
+    "item": "ourmagic:laminated_dough"
+  },
+  "count": 1,
+  "ticks": 220,
+  "result": {
+    "item": "ourmagic:croissant"
+  }
+}

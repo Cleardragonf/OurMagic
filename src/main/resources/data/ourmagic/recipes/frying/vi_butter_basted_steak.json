@@ -1,0 +1,9 @@
+{
+  "type": "ourmagic:frying",
+  "ingredient": {
+    "item": "ourmagic:marinated_beef"
+  },
+  "result": {
+    "item": "ourmagic:butter_basted_steak"
+  }
+}

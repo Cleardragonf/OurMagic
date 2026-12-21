@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mixer",
+  "ingredients": [
+    {
+      "item": "ourmagic:bread_dough"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "ourmagic:ground_spice"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:spiced_dough"
+  },
+  "time": 100
+}

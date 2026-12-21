@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:pot_cooking",
+  "ingredients": [
+    {
+      "item": "ourmagic:moonspice"
+    },
+    {
+      "item": "ourmagic:mana_infused_berries"
+    },
+    {
+      "item": "ourmagic:dried_mint"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:moonspice_infusion"
+  },
+  "cookingtime": 180,
+  "portions": 1
+}

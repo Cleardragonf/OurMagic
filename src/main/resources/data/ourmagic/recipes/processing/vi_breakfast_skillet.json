@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mixer",
+  "ingredients": [
+    {
+      "item": "ourmagic:fried_egg"
+    },
+    {
+      "item": "ourmagic:crispy_potatoes"
+    },
+    {
+      "item": "ourmagic:butter"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:breakfast_skillet"
+  },
+  "time": 80
+}

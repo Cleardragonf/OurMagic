@@ -1,0 +1,16 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mixer",
+  "ingredients": [
+    {
+      "item": "ourmagic:bread_dough"
+    },
+    {
+      "item": "ourmagic:aged_cheese"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:cheese_dough"
+  },
+  "time": 100
+}

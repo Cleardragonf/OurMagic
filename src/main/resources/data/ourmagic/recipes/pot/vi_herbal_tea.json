@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:pot_cooking",
+  "ingredients": [
+    {
+      "item": "ourmagic:dried_mint"
+    },
+    {
+      "item": "ourmagic:dried_ginger"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:herbal_tea"
+  },
+  "cookingtime": 120,
+  "portions": 1
+}

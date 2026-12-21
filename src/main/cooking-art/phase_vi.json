@@ -1,0 +1,812 @@
+{
+  "item/proofed_dough": {
+    "palette": {
+      "o": "583623",
+      "a": "d6b879",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaagbaao..",
+      "..ogbaaaabaaao..",
+      "..obaaaabagaao..",
+      "..oagaabaaaabo..",
+      "..oaaabaaaagao..",
+      "..oaagaaaabaao..",
+      "..oabaaaabaago..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/laminated_dough": {
+    "palette": {
+      "o": "583623",
+      "a": "d6b879",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oagbaaaabaao..",
+      "..oabaaaabagao..",
+      "..obagaabaaaao..",
+      "..oaaaabaaaago..",
+      "..oaaagaaaabao..",
+      "..oaabaaaabaao..",
+      "..oabaagabaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/spiced_dough": {
+    "palette": {
+      "o": "583623",
+      "a": "d6b879",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaagaaaabaao..",
+      "..oabaaaabaago..",
+      "..obaagabaaaao..",
+      "..oaaaabaaaabo..",
+      "..oaaabgaaabao..",
+      "..oaabaaaabaao..",
+      "..oabaaagbaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/tart_dough": {
+    "palette": {
+      "o": "583623",
+      "a": "d6b879",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaaagaao..",
+      "..oagaaaabaaao..",
+      "..obaaaabaagao..",
+      "..oaagabaaaabo..",
+      "..oaaabaaaabgo..",
+      "..oaabgaaabaao..",
+      "..oabaaaabaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/cheese_dough": {
+    "palette": {
+      "o": "583623",
+      "a": "d6b879",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaagaaaabaao..",
+      "..oabaaaabaago..",
+      "..obaagabaaaao..",
+      "..oaaaabaaaabo..",
+      "..oaaabgaaabao..",
+      "..oaabaaaabaao..",
+      "..oabaaagbaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/feast_dough": {
+    "palette": {
+      "o": "583623",
+      "a": "d6b879",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaaabaao..",
+      "..oabaaagbaaao..",
+      "..obaaaabaaaao..",
+      "..oaaaabagaabo..",
+      "..ogaabaaaabao..",
+      "..oaabaaaagaao..",
+      "..oagaaaabaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/pancakes": {
+    "palette": {
+      "o": "583623",
+      "a": "ac653e",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaaabaao..",
+      "..oabaaaagaaao..",
+      "..ogaaaabaaaao..",
+      "..oaaaabaagabo..",
+      "..oagabaaaabao..",
+      "..oaabaaaabgao..",
+      "..oabgaaabaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/omelet": {
+    "palette": {
+      "o": "583623",
+      "a": "db953c",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabagaabaao..",
+      "..oabaaaabaaao..",
+      "..obaaaagaaaao..",
+      "..oaaaabaaaabo..",
+      "..oaaabaagabao..",
+      "..ogabaaaabaao..",
+      "..oabaaaabgaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/buttered_toast": {
+    "palette": {
+      "o": "583623",
+      "a": "d2ac59",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaaabaao..",
+      "..oabaagabaaao..",
+      "..obaaaabaaaao..",
+      "..oaaaabgaaabo..",
+      "..oaaabaaaabao..",
+      "..oaabaaagbaao..",
+      "..ogbaaaabaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/breakfast_skillet": {
+    "palette": {
+      "o": "583623",
+      "a": "8b4f30",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaaabago..",
+      "..oabagaabaaao..",
+      "..obaaaabaaaao..",
+      "..oaaaagaaaabo..",
+      "..oaaabaaaabao..",
+      "..oaabaagabaao..",
+      "..oabaaaabaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/fruit_porridge": {
+    "palette": {
+      "o": "583623",
+      "a": "b58e48",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaaabaao..",
+      "..oabaagabaaao..",
+      "..obaaaabaaaao..",
+      "..oaaaabgaaabo..",
+      "..owwwwwwwwwwo..",
+      "..owwwwwwwwwwo..",
+      "..owwwwwwwwwwo..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/butter_basted_steak": {
+    "palette": {
+      "o": "583623",
+      "a": "c97d45",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabagaabaao..",
+      "..oabaaaabaaao..",
+      "..obaaaagaaaao..",
+      "..oaaaabaaaabo..",
+      "..oaaabaagabao..",
+      "..ogabaaaabaao..",
+      "..oabaaaabgaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/honey_glazed_pork": {
+    "palette": {
+      "o": "583623",
+      "a": "ac653e",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaaabago..",
+      "..oabagaabaaao..",
+      "..obaaaabaaaao..",
+      "..oaaaagaaaabo..",
+      "..oaaabaaaabao..",
+      "..oaabaagabaao..",
+      "..oabaaaabaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/stuffed_chicken": {
+    "palette": {
+      "o": "583623",
+      "a": "db953c",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oagbaaaabaao..",
+      "..oabaaaabagao..",
+      "..obagaabaaaao..",
+      "..oaaaabaaaago..",
+      "..oaaagaaaabao..",
+      "..oaabaaaabaao..",
+      "..oabaagabaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/herb_crusted_fish": {
+    "palette": {
+      "o": "583623",
+      "a": "d2ac59",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaaabago..",
+      "..oabagaabaaao..",
+      "..obaaaabaaaao..",
+      "..oaaaagaaaabo..",
+      "..oaaabaaaabao..",
+      "..oaabaagabaao..",
+      "..oabaaaabaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/roasted_ribs": {
+    "palette": {
+      "o": "583623",
+      "a": "8b4f30",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaagaaaabaao..",
+      "..oabaaaabaago..",
+      "..obaagabaaaao..",
+      "..oaaaabaaaabo..",
+      "..oaaabgaaabao..",
+      "..oaabaaaabaao..",
+      "..oabaaagbaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/sourdough": {
+    "palette": {
+      "o": "583623",
+      "a": "b58e48",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabgaaabaao..",
+      "..oabaaaabaaao..",
+      "..obaaagbaaaao..",
+      "..oaaaabaaaabo..",
+      "..oaaabagaabao..",
+      "..oaabaaaabaao..",
+      "..oabaaaagaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/croissant": {
+    "palette": {
+      "o": "583623",
+      "a": "c97d45",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabgaaabaao..",
+      "..oabaaaabaaao..",
+      "..obaaagbaaaao..",
+      "..oaaaabaaaabo..",
+      "..oaaabagaabao..",
+      "..oaabaaaabaao..",
+      "..oabaaaagaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/cinnamon_roll": {
+    "palette": {
+      "o": "583623",
+      "a": "ac653e",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaagbaao..",
+      "..ogbaaaabaaao..",
+      "..obaaaabagaao..",
+      "..oagaabaaaabo..",
+      "..oaaabaaaagao..",
+      "..oaagaaaabaao..",
+      "..oabaaaabaago..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/fruit_tart": {
+    "palette": {
+      "o": "583623",
+      "a": "db953c",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaaagaao..",
+      "..oagaaaabaaao..",
+      "..obaaaabaagao..",
+      "..oaagabaaaabo..",
+      "..oaaabaaaabgo..",
+      "..oaabgaaabaao..",
+      "..oabaaaabaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/cheese_bread": {
+    "palette": {
+      "o": "583623",
+      "a": "d2ac59",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaagaaaabaao..",
+      "..oabaaaabaago..",
+      "..obaagabaaaao..",
+      "..oaaaabaaaabo..",
+      "..oaaabgaaabao..",
+      "..oaabaaaabaao..",
+      "..oabaaagbaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/herbal_tea": {
+    "palette": {
+      "o": "583623",
+      "a": "8b4f30",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaaagaao..",
+      "..oagaaaabaaao..",
+      "..obaaaabaagao..",
+      "..oaagabaaaabo..",
+      "..owwwwwwwwwwo..",
+      "..owwwwwwwwwwo..",
+      "..owwwwwwwwwwo..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/apple_juice": {
+    "palette": {
+      "o": "583623",
+      "a": "b58e48",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaaabaao..",
+      "..oabaaagbaaao..",
+      "..obaaaabaaaao..",
+      "..oaaaabagaabo..",
+      "..owwwwwwwwwwo..",
+      "..owwwwwwwwwwo..",
+      "..owwwwwwwwwwo..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/lemonade": {
+    "palette": {
+      "o": "583623",
+      "a": "c97d45",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaaabaao..",
+      "..oabaaaagaaao..",
+      "..ogaaaabaaaao..",
+      "..oaaaabaagabo..",
+      "..owwwwwwwwwwo..",
+      "..owwwwwwwwwwo..",
+      "..owwwwwwwwwwo..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/hot_chocolate": {
+    "palette": {
+      "o": "583623",
+      "a": "ac653e",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaagbaao..",
+      "..ogbaaaabaaao..",
+      "..obaaaabagaao..",
+      "..oagaabaaaabo..",
+      "..owwwwwwwwwwo..",
+      "..owwwwwwwwwwo..",
+      "..owwwwwwwwwwo..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/moonspice_infusion": {
+    "palette": {
+      "o": "583623",
+      "a": "db953c",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..ogabaaaabaao..",
+      "..oabaaaabgaao..",
+      "..obgaaabaaaao..",
+      "..oaaaabaaagbo..",
+      "..owwwwwwwwwwo..",
+      "..owwwwwwwwwwo..",
+      "..owwwwwwwwwwo..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/whole_roast": {
+    "palette": {
+      "o": "583623",
+      "a": "d2ac59",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaaabaao..",
+      "..oabaaagbaaao..",
+      "..obaaaabaaaao..",
+      "..oaaaabagaabo..",
+      "..ogaabaaaabao..",
+      "..oaabaaaagaao..",
+      "..oagaaaabaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/roast_portion": {
+    "palette": {
+      "o": "583623",
+      "a": "8b4f30",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaagbaao..",
+      "..ogbaaaabaaao..",
+      "..obaaaabagaao..",
+      "..oagaabaaaabo..",
+      "..oaaabaaaagao..",
+      "..oaagaaaabaao..",
+      "..oabaaaabaago..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/feast_loaf": {
+    "palette": {
+      "o": "583623",
+      "a": "b58e48",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaaagaao..",
+      "..oagaaaabaaao..",
+      "..obaaaabaagao..",
+      "..oaagabaaaabo..",
+      "..oaaabaaaabgo..",
+      "..oaabgaaabaao..",
+      "..oabaaaabaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "item/loaf_slice": {
+    "palette": {
+      "o": "583623",
+      "a": "c97d45",
+      "b": "f1c77c",
+      "g": "72934d",
+      "w": "eaddbe"
+    },
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...oooooooooo...",
+      "..oaabaaaagaao..",
+      "..oagaaaabaaao..",
+      "..obaaaabaagao..",
+      "..oaagabaaaabo..",
+      "..oaaabaaaabgo..",
+      "..oaabgaaabaao..",
+      "..oabaaaabaaao..",
+      "...oooooooooo...",
+      "................",
+      "................",
+      "................"
+    ]
+  }
+}
