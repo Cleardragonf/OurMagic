@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "ourmagic:lettuce"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:lettuce_seeds",
+    "count": 2
+  }
+}

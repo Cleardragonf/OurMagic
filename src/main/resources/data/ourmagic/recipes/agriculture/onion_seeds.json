@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "ourmagic:onion"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:onion_seeds",
+    "count": 2
+  }
+}
