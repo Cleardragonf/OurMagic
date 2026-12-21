@@ -18,6 +18,10 @@ public final class ModEntities {
                     .clientTrackingRange(8)
                     .build(OurMagic.MOD_ID + ":warlock"));
 
+    public static final RegistryObject<EntityType<com.ourmagic.entity.RunicSentinelEntity>> RUNIC_SENTINEL = ENTITIES.register("runic_sentinel",
+            () -> EntityType.Builder.of(com.ourmagic.entity.RunicSentinelEntity::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.95F).clientTrackingRange(8).build(OurMagic.MOD_ID + ":runic_sentinel"));
+
     private ModEntities() {
     }
 
