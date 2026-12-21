@@ -47,6 +47,18 @@ public final class VillageRenovationCompletion {
                 if(destination.isEmpty()){needsReturnBed=true;returned=false;continue;}
                 if(!journal.reserveDestination(a.resident(),destination.get())){returned=false;continue;}
             }
+            if(VillageRenovationNavigation.stalled(level,resident,VillageRenovationNavigation.Mode.RETURN,destination.get())) {
+                BlockPos previous=destination.get();
+                var alternatives=report.homes().stream().filter(p->!p.equals(previous)&&!journal.isBedAssigned(p)
+                        &&reservations.available(p)).toList();
+                int cursor=alternatives.isEmpty()?0:Math.floorMod((int)(level.getGameTime()/200)+resident.getUUID().hashCode(),alternatives.size());
+                for(int i=0;i<Math.min(4,alternatives.size());i++) {
+                    BlockPos alternative=alternatives.get((cursor+i)%alternatives.size());
+                    if(VillageResidentReturn.retarget(level,resident,a,u,previous,alternative)) {
+                        destination=java.util.Optional.of(alternative);break;
+                    }
+                }
+            }
             if(!report.homes().contains(destination.get())){returned=false;continue;}
             if(VillageResidentReturn.step(level,resident,a,u,destination.get())!=VillageResidentReturn.Result.RETURNED)returned=false;
         }
