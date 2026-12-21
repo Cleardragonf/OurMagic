@@ -77,7 +77,7 @@ public final class VillageRenovationRecovery {
             &&homeIs(level,resident,p)&&!otherMemory(level,resident.getUUID(),p);
     }
 
-    private static Optional<BlockPos> spare(ServerLevel level,ChunkPos start,
+    private static java.util.stream.Stream<BlockPos> spareCandidates(ServerLevel level,ChunkPos start,
             VillageDevelopmentData.HousingUpgrade upgrade,UUID resident) {
         BlockPos origin=BlockPos.of(upgrade.origin());
         AABB site=VillageResidentRelocation.footprint(upgrade).inflate(1);
@@ -89,9 +89,26 @@ public final class VillageRenovationRecovery {
                 &&!inActiveSite(VillageDevelopmentData.get(level),p))
             .filter(p->reservations.available(p)||reservations.reservedBy(start,origin,p))
             .filter(p->validHome(level,p)&&ticket(level,p,PoiManager.Occupancy.HAS_SPACE)
-                    &&!otherHomes.contains(p)).findFirst();
+                    &&!otherHomes.contains(p));
     }
 
+    private static Optional<BlockPos> spare(ServerLevel level,ChunkPos start,
+            VillageDevelopmentData.HousingUpgrade upgrade,UUID resident) {
+        return spareCandidates(level,start,upgrade,resident).findFirst();
+    }
+    private static Optional<BlockPos> reachableSpare(ServerLevel level,ChunkPos start,
+            VillageDevelopmentData.HousingUpgrade upgrade,Villager resident) {
+        var options=spareCandidates(level,start,upgrade,resident.getUUID()).limit(16).toList();
+        if(options.isEmpty())return Optional.empty();
+        var site=VillageResidentRelocation.footprint(upgrade);
+        int cursor=Math.floorMod((int)(level.getGameTime()/200)+resident.getUUID().hashCode(),options.size());
+        for(int i=0;i<Math.min(4,options.size());i++) {
+            BlockPos p=options.get((cursor+i)%options.size());
+            if(VillageRenovationNavigation.reachableAlternative(level,resident,p,VillageRenovationNavigation.Mode.RELOCATE,
+                    q->!site.intersects(new AABB(q))))return Optional.of(p);
+        }
+        return Optional.empty();
+    }
     /** Repair a lost or contested temporary bed without stealing an occupied ticket. */
     private static boolean repair(ServerLevel level,ChunkPos start,VillageDevelopmentData.HousingUpgrade upgrade,
             VillageResidentAssignments.Assignment a,Villager resident,Villager builder) {
@@ -114,10 +131,23 @@ public final class VillageRenovationRecovery {
                         ||otherMemory(level,a.resident(),dest)))journal.clearUnclaimedDestination(a.resident());
         }
         if(!level.hasChunkAt(old))return false;
-        if(!returning&&usable(level,resident,old)&&reservations.adopt(start,a.origin(),old))return true;
+        if(!returning&&usable(level,resident,old)&&reservations.adopt(start,a.origin(),old)) {
+            if(stage==VillageResidentAssignments.Stage.RELOCATING&&VillageRenovationNavigation.stalled(level,resident,
+                    VillageRenovationNavigation.Mode.RELOCATE,old)) {
+                var alternative=reachableSpare(level,start,upgrade,resident);
+                if(alternative.isPresent())return transferTemporary(level,start,a,resident,old,alternative.get(),false);
+            }
+            return true;
+        }
         if(stage==VillageResidentAssignments.Stage.RESERVED&&usable(level,resident,a.originalHome())
                 &&validHome(level,old)&&ticket(level,old,PoiManager.Occupancy.HAS_SPACE)
-                &&!otherMemory(level,a.resident(),old)&&reservations.adopt(start,a.origin(),old))return true;
+                &&!otherMemory(level,a.resident(),old)&&reservations.adopt(start,a.origin(),old)) {
+            if(VillageRenovationNavigation.stalled(level,resident,VillageRenovationNavigation.Mode.RELOCATE,old)) {
+                var alternative=reachableSpare(level,start,upgrade,resident);
+                if(alternative.isPresent())return transferTemporary(level,start,a,resident,a.originalHome(),alternative.get(),true);
+            }
+            return true;
+        }
 
         // If vanilla already found housing outside the project, preserve it rather than take another ticket.
         AABB site=VillageResidentRelocation.footprint(upgrade).inflate(1);
@@ -133,13 +163,24 @@ public final class VillageRenovationRecovery {
         // Do not move a resident from a different live HOME or an unknown claim in the site.
         if(!original&&current!=null&&!current.equals(old)&&!destination.filter(current::equals).isPresent()
                 &&!current.equals(a.originalHome()))return false;
-        if(resident.isTrading())return false;
+        if(!VillageRenovationNavigation.safe(level,resident))return false;
         var replacement=spare(level,start,upgrade,a.resident());
         if(replacement.isEmpty()) {
             VillageEmergencyAccommodation.buildOne(level,start,upgrade,builder);
             return false;
         }
-        BlockPos target=replacement.get();
+        // When the old HOME is already missing, prefer a demonstrably reachable replacement.
+        var reachable=reachableSpare(level,start,upgrade,resident);
+        return reachable.isPresent()&&transferTemporary(level,start,a,resident,current,reachable.get(),original);
+    }
+    private static boolean transferTemporary(ServerLevel level,ChunkPos start,VillageResidentAssignments.Assignment a,
+            Villager resident,BlockPos current,BlockPos target,boolean original) {
+        var journal=VillageResidentAssignments.get(level);
+        var reservations=VillageAccommodationReservations.get(level);
+        BlockPos old=a.temporaryHome();
+        if(!VillageRenovationNavigation.safe(level,resident)||!validHome(level,target)
+                ||!ticket(level,target,PoiManager.Occupancy.HAS_SPACE)||otherMemory(level,a.resident(),target)
+                ||journal.isBedAssigned(target))return false;
         if(!reservations.reserveAdditional(level,start,a.origin(),target))return false;
         if(original) {
             if(!journal.replaceTemporary(a.resident(),target,VillageResidentAssignments.Stage.RESERVED))return false;
@@ -167,7 +208,7 @@ public final class VillageRenovationRecovery {
     public static boolean reconcile(ServerLevel level,ChunkPos start,Villager builder) {
         var data=VillageDevelopmentData.get(level);
         var r=data.renovation(start);
-        if(r==null||!data.renovationPlanMatches(start)||!VillageRenovationPlan.loadedSite(level,r.upgrade()))return false;
+        if(r==null||data.activeBuild(start)!=null||!data.renovationPlanMatches(start)||!VillageRenovationPlan.loadedSite(level,r.upgrade()))return false;
         var upgrade=r.upgrade();BlockPos origin=BlockPos.of(upgrade.origin());
         var site=VillageResidentRelocation.footprint(upgrade);
         if(conflictingSite(data,start,site))return false;
@@ -287,7 +328,7 @@ public final class VillageRenovationRecovery {
         if(r==null)return;
         var upgrade=r.upgrade();BlockPos origin=BlockPos.of(upgrade.origin());
         if(data.renovationRosterKnown(start))reconcileDeaths(level,start,origin);
-        if(!data.renovationPlanMatches(start)||!VillageRenovationPlan.loadedSite(level,upgrade))return;
+        if(data.activeBuild(start)!=null||!data.renovationPlanMatches(start)||!VillageRenovationPlan.loadedSite(level,upgrade))return;
         var site=VillageResidentRelocation.footprint(upgrade);
         if(conflictingSite(data,start,site)||!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
                 ||level.getRaidAt(origin)!=null||!level.getEntitiesOfClass(Monster.class,site.inflate(8),Monster::isAlive).isEmpty())return;
