@@ -14,7 +14,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.HashMap;
 import java.util.Map;
 
-@Mod.EventBusSubscriber
+@Mod.EventBusSubscriber(modid="ourmagic")
 public final class VillageConstructionOwnership extends SavedData {
     private static final String ID="ourmagic_construction_ownership";
     private final Map<Long,Long> owners=new HashMap<>();
