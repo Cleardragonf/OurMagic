@@ -39,12 +39,14 @@ public final class VillageCensus {
         int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         BlockPos center = new BlockPos(x, y, z);
         AABB bounds = new AABB(center).inflate(RADIUS, 24, RADIUS);
-        int population = level.getEntitiesOfClass(Villager.class, bounds, Villager::isAlive).size();
+        var villagers = level.getEntitiesOfClass(Villager.class, bounds, Villager::isAlive);
+        int population = villagers.size();
         int beds = (int)level.getPoiManager().getInRange(
                 holder -> holder.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME),
                 center, RADIUS, PoiManager.Occupancy.ANY)
                 .filter(poi -> bounds.contains(net.minecraft.world.phys.Vec3.atCenterOf(poi.getPos())))
                 .count();
         data.observe(start, population, beds, level.getGameTime());
+        VillageWorkforce.assess(level, data, start, center, villagers);
     }
 }
