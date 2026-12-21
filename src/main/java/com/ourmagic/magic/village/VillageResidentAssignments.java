@@ -16,6 +16,7 @@ public final class VillageResidentAssignments extends SavedData {
                              BlockPos originalHome, BlockPos temporaryHome, Stage stage) {}
     private final Map<UUID,Assignment> assignments = new HashMap<>();
     private final Map<UUID,BlockPos> destinations = new HashMap<>();
+    private final Set<UUID> confirmedDead=new HashSet<>();
 
     public static VillageResidentAssignments get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(VillageResidentAssignments::load,
@@ -44,6 +45,39 @@ public final class VillageResidentAssignments extends SavedData {
 
     public Optional<Assignment> forResident(UUID resident) {
         return Optional.ofNullable(assignments.get(resident));
+    }
+
+    public List<Assignment> all() { return List.copyOf(assignments.values()); }
+    public void markDead(UUID resident) {
+        if(assignments.containsKey(resident)&&confirmedDead.add(resident))setDirty();
+    }
+    public boolean isConfirmedDead(UUID resident) { return confirmedDead.contains(resident); }
+    public void clearDeath(UUID resident) { if(confirmedDead.remove(resident))setDirty(); }
+    /** Death is confirmed by a server death event, never by an absent/unloaded entity. */
+    public boolean removeDead(UUID resident) {
+        if(!confirmedDead.remove(resident))return false;
+        assignments.remove(resident); destinations.remove(resident);setDirty();return true;
+    }
+    public boolean replaceTemporary(UUID resident,BlockPos replacement,Stage next) {
+        Assignment a=assignments.get(resident);
+        if(a==null||replacement.equals(a.originalHome())||replacement.equals(a.temporaryHome())
+                ||(next!=Stage.RESERVED&&next!=Stage.RELOCATING)
+                ||assignments.values().stream().anyMatch(b->b.temporaryHome().equals(replacement))
+                ||destinations.containsValue(replacement))return false;
+        assignments.put(resident,new Assignment(a.settlement(),a.origin(),resident,a.originalHome(),
+            replacement.immutable(),next));
+        destinations.remove(resident);setDirty();return true;
+    }
+    public boolean clearUnclaimedDestination(UUID resident) {
+        Assignment a=assignments.get(resident);
+        if(a==null||a.stage()!=Stage.CLEARED)return false;
+        if(destinations.remove(resident)!=null)setDirty();
+        return true;
+    }
+    public boolean discardReserved(UUID resident) {
+        Assignment a=assignments.get(resident);
+        if(a==null||a.stage()!=Stage.RESERVED)return false;
+        assignments.remove(resident);destinations.remove(resident);confirmedDead.remove(resident);setDirty();return true;
     }
 
     /** Persist a stable return destination before attempting a vanilla HOME transfer. */
@@ -77,6 +111,7 @@ public final class VillageResidentAssignments extends SavedData {
         if(a==null || a.stage()!=Stage.RETURNED)return false;
         assignments.remove(resident);
         destinations.remove(resident);
+        confirmedDead.remove(resident);
         setDirty();
         return true;
     }
@@ -93,6 +128,7 @@ public final class VillageResidentAssignments extends SavedData {
             try { stage=Stage.valueOf(e.getString("Stage")); }
             catch(IllegalArgumentException ex) { stage=Stage.RESERVED; }
             UUID resident=e.getUUID("Resident");
+            if(e.getBoolean("ConfirmedDead"))data.confirmedDead.add(resident);
             data.assignments.putIfAbsent(resident,new Assignment(e.getLong("Settlement"),
                 BlockPos.of(e.getLong("Origin")),resident,BlockPos.of(e.getLong("Original")),
                 BlockPos.of(e.getLong("Temporary")),stage));
@@ -118,6 +154,7 @@ public final class VillageResidentAssignments extends SavedData {
             e.putLong("Original",a.originalHome().asLong());
             e.putLong("Temporary",a.temporaryHome().asLong());
             e.putString("Stage",a.stage().name());
+            if(confirmedDead.contains(a.resident()))e.putBoolean("ConfirmedDead",true);
             if(destinations.containsKey(a.resident()))e.putLong("Destination",destinations.get(a.resident()).asLong());
             entries.add(e);
         });
