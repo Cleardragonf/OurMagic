@@ -46,7 +46,8 @@ public final class ChefPreparation {
         for(int slot:slots)if(snapshot.get(slot).getCount()==1){destination=slot;break;}
         if(destination<0){work.remove(chef);return true;}
         for(int slot:slots)handler.extractItem(slot,1,false);
-        handler.setStackInSlot(destination,output.copy());
+        ChefCargo.save(chef,List.of(output.copy()));
+        chef.getPersistentData().putBoolean("OurMagicPreparedCargo",true);
         work.remove(chef);
         return true;
     }

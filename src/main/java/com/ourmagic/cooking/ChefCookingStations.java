@@ -40,6 +40,13 @@ public final class ChefCookingStations {
         BlockEntity entity=level.getBlockEntity(p);
         return station.smoking()?(entity instanceof SmokehouseEntity?entity:null):(entity instanceof BakingOvenEntity?entity:null);
     }
+    public static boolean accepts(ServerLevel level,Station station,ItemStack stack){
+        if(!level.hasChunkAt(station.pos()))return false;
+        BakingBatch b=batch(level.getBlockEntity(station.pos()));
+        if(b==null||!b.available())return false;
+        SimpleContainer input=new SimpleContainer(stack.copy());
+        return station.smoking()?level.getRecipeManager().getRecipeFor(ModRecipeSerializers.SMOKING_TYPE.get(),input,level).isPresent():level.getRecipeManager().getRecipeFor(ModRecipeSerializers.BAKING_TYPE.get(),input,level).isPresent();
+    }
     public static boolean start(Villager chef,ServerLevel level,Station station,ItemStack carried){
         BlockEntity entity=reachable(chef,level,station);
         BakingBatch batch=batch(entity);

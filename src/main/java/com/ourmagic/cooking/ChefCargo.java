@@ -18,13 +18,13 @@ import java.util.*;
 public final class ChefCargo {
     private static final String KEY="OurMagicChefCargo";
     private ChefCargo(){}
-    private static List<ItemStack> read(Villager v){
+    static List<ItemStack> read(Villager v){
         List<ItemStack> result=new ArrayList<>();
         ListTag tags=v.getPersistentData().getList(KEY,10);
         for(int i=0;i<tags.size();i++){ItemStack s=ItemStack.of(tags.getCompound(i));if(!s.isEmpty())result.add(s);}
         return result;
     }
-    private static void save(Villager v,List<ItemStack> cargo){
+    static void save(Villager v,List<ItemStack> cargo){
         ListTag tags=new ListTag();
         for(ItemStack s:cargo)if(!s.isEmpty())tags.add(s.save(new CompoundTag()));
         if(tags.isEmpty())v.getPersistentData().remove(KEY);else v.getPersistentData().put(KEY,tags);

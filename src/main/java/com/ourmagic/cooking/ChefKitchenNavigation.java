@@ -43,6 +43,7 @@ public final class ChefKitchenNavigation {
             trips.remove(chef);return;
         }
         Trip trip=trips.get(chef);
+        if(trip==null && ChefCookingLogistics.tick(chef,level,kitchen)) return;
         if (trip==null && !ChefCargo.has(chef) && near(chef,kitchen)) {
             if (ChefPreparation.work(chef,level,(PreparationCounterEntity)level.getBlockEntity(kitchen))) return;
         }
