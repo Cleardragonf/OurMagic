@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:savanna",
+    "minecraft:jungle"
+  ],
+  "features": "ourmagic:wild_chili_pepper",
+  "step": "vegetal_decoration"
+}

@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:savanna",
+    "minecraft:windswept_hills"
+  ],
+  "features": "ourmagic:wild_rosemary",
+  "step": "vegetal_decoration"
+}

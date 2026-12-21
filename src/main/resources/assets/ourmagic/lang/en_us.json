@@ -192,5 +192,11 @@
   "block.ourmagic.ginger_crop": "Ginger Crop",
   "item.ourmagic.chili_pepper": "Chili Pepper",
   "item.ourmagic.chili_pepper_seeds": "Chili Pepper Seeds",
-  "block.ourmagic.chili_pepper_crop": "Chili Pepper Crop"
+  "block.ourmagic.chili_pepper_crop": "Chili Pepper Crop",
+  "block.ourmagic.wild_garlic": "Wild Garlic",
+  "block.ourmagic.wild_basil": "Wild Basil",
+  "block.ourmagic.wild_rosemary": "Wild Rosemary",
+  "block.ourmagic.wild_mint": "Wild Mint",
+  "block.ourmagic.wild_ginger": "Wild Ginger",
+  "block.ourmagic.wild_chili_pepper": "Wild Chili Pepper"
 }

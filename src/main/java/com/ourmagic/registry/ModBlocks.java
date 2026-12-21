@@ -213,6 +213,12 @@ public final class ModBlocks {
     public static final RegistryObject<Block> MINT_CROP = BLOCKS.register("mint_crop", () -> new com.ourmagic.block.RegrowingVegetableCropBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT), () -> ModItems.MINT_SEEDS.get(), () -> ModItems.MINT.get()));
     public static final RegistryObject<Block> GINGER_CROP = BLOCKS.register("ginger_crop", () -> new com.ourmagic.block.VegetableCropBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT), () -> ModItems.GINGER_SEEDS.get()));
     public static final RegistryObject<Block> CHILI_PEPPER_CROP = BLOCKS.register("chili_pepper_crop", () -> new com.ourmagic.block.RegrowingVegetableCropBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT), () -> ModItems.CHILI_PEPPER_SEEDS.get(), () -> ModItems.CHILI_PEPPER.get()));
+    public static final RegistryObject<Block> WILD_GARLIC = BLOCKS.register("wild_garlic", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
+    public static final RegistryObject<Block> WILD_BASIL = BLOCKS.register("wild_basil", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
+    public static final RegistryObject<Block> WILD_ROSEMARY = BLOCKS.register("wild_rosemary", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
+    public static final RegistryObject<Block> WILD_MINT = BLOCKS.register("wild_mint", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
+    public static final RegistryObject<Block> WILD_GINGER = BLOCKS.register("wild_ginger", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
+    public static final RegistryObject<Block> WILD_CHILI_PEPPER = BLOCKS.register("wild_chili_pepper", () -> new com.ourmagic.block.WildVegetableBlock(BlockBehaviour.Properties.copy(Blocks.GRASS).noCollission().noOcclusion().instabreak()));
     private ModBlocks() {
     }
 
