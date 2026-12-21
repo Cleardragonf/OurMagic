@@ -435,5 +435,7 @@
   "block.ourmagic.everwarm_platter": "Everwarm Platter",
   "item.ourmagic.culinary_focus": "Culinary Focus",
   "item.ourmagic.pancake_batter": "Pancake Batter",
-  "item.ourmagic.omelet_mix": "Omelet Mix"
+  "item.ourmagic.omelet_mix": "Omelet Mix",
+  "item.ourmagic.pie_slice": "Pie Slice",
+  "item.ourmagic.cheese_wedge": "Cheese Wedge"
 }

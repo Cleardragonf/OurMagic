@@ -41,6 +41,10 @@ public final class StoveBlock extends Block implements EntityBlock, CookingHeat.
         if (hand != InteractionHand.MAIN_HAND || !(level.getBlockEntity(pos) instanceof StoveEntity stove)) return InteractionResult.PASS;
         if (!level.isClientSide) {
             ItemStack held = player.getItemInHand(hand);
+            if(held.is(com.ourmagic.registry.ModItems.WOODEN_SPOON.get())){
+                player.displayClientMessage(Component.literal("Stove heat: "+stove.cycleHeat()),true);
+                return InteractionResult.CONSUME;
+            }
             if(state.is(com.ourmagic.registry.ModBlocks.RUNIC_STOVE.get())&&held.is(com.ourmagic.registry.ModItems.CULINARY_FOCUS.get())&&player instanceof net.minecraft.server.level.ServerPlayer sp){
                 if(stove.burnTicks()<=StoveEntity.MAX_BURN-400&&com.ourmagic.cooking.CulinaryMagic.spend(sp,8))stove.addFuel(400);
                 else player.displayClientMessage(Component.literal("Runic stove: not enough mana or heat storage is full"),true);

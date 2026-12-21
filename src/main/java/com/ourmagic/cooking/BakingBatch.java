@@ -13,7 +13,8 @@ public final class BakingBatch {
     private ItemStack ingredients = ItemStack.EMPTY;
     private ItemStack planned = ItemStack.EMPTY;
     private ItemStack output = ItemStack.EMPTY;
-    private int fuel;
+    private int fuel,heatMode;
+    public String cycleHeat(){heatMode=(heatMode+1)%3;return KitchenHeatControl.label(heatMode);}
     private UUID outputOwner;
     public UUID owner(){return active()?progress.chef():outputOwner;}
     public static final int MAX_FUEL = 24000;
@@ -42,9 +43,8 @@ public final class BakingBatch {
         if (level.isClientSide || !progress.active() || !output.isEmpty()) return false;
         boolean changed = false;
         if (!progress.ready() && fuel > 0) {
-            fuel--;
-            progress.tick(true);
-            changed = true;
+            int units=Math.min(fuel,KitchenHeatControl.units(heatMode,level.getGameTime()));
+            for(int i=0;i<units&&!progress.ready();i++){fuel--;progress.tick(true);changed=true;}
         }
         if (progress.ready()) {
             outputOwner=progress.chef();
@@ -76,7 +76,7 @@ public final class BakingBatch {
         tag.put("Ingredients", ingredients.save(new CompoundTag()));
         tag.put("Planned", planned.save(new CompoundTag()));
         tag.put("Output", output.save(new CompoundTag()));
-        tag.putInt("Fuel", fuel);
+        tag.putInt("Fuel", fuel);tag.putInt("HeatMode",heatMode);
         if(outputOwner!=null)tag.putUUID("OutputOwner",outputOwner);
         return tag;
     }
@@ -86,7 +86,7 @@ public final class BakingBatch {
         planned = ItemStack.of(tag.getCompound("Planned"));
         output = ItemStack.of(tag.getCompound("Output"));
         outputOwner=tag.hasUUID("OutputOwner")?tag.getUUID("OutputOwner"):null;
-        fuel = Math.max(0, Math.min(MAX_FUEL, tag.getInt("Fuel")));
+        fuel = Math.max(0, Math.min(MAX_FUEL, tag.getInt("Fuel")));heatMode=KitchenHeatControl.normalize(tag.getInt("HeatMode"));
         if (!progress.active() || ingredients.isEmpty() || planned.isEmpty() || !output.isEmpty()) {
             progress.clear();
             planned = ItemStack.EMPTY;

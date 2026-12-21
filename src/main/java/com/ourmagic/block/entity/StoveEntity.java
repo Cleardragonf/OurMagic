@@ -10,7 +10,9 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class StoveEntity extends BlockEntity {
     public static final int MAX_BURN = 24000;
-    private int burnTicks;
+    private int burnTicks,heatMode;
+    public int heatMode(){return heatMode;}
+    public String cycleHeat(){heatMode=(heatMode+1)%3;setChanged();return com.ourmagic.cooking.KitchenHeatControl.label(heatMode);}
     public StoveEntity(BlockPos pos, BlockState state) { super(ModBlockEntities.STOVE.get(), pos, state); }
     public int burnTicks() { return burnTicks; }
     public boolean addFuel(int ticks) {
@@ -22,10 +24,10 @@ public final class StoveEntity extends BlockEntity {
         return true;
     }
     public static void tick(Level level, BlockPos pos, BlockState state, StoveEntity stove) {
-        if (stove.burnTicks > 0) { stove.burnTicks--; stove.setChanged(); }
+        if (stove.burnTicks > 0) { stove.burnTicks=Math.max(0,stove.burnTicks-com.ourmagic.cooking.KitchenHeatControl.units(stove.heatMode,level.getGameTime())); stove.setChanged(); }
         boolean lit = stove.burnTicks > 0;
         if (state.getValue(StoveBlock.LIT) != lit) level.setBlock(pos, state.setValue(StoveBlock.LIT, lit), 3);
     }
-    @Override protected void saveAdditional(CompoundTag tag) { super.saveAdditional(tag); tag.putInt("BurnTicks", burnTicks); }
-    @Override public void load(CompoundTag tag) { super.load(tag); burnTicks = Math.max(0, Math.min(MAX_BURN, tag.getInt("BurnTicks"))); }
+    @Override protected void saveAdditional(CompoundTag tag) { super.saveAdditional(tag); tag.putInt("BurnTicks", burnTicks);tag.putInt("HeatMode",heatMode); }
+    @Override public void load(CompoundTag tag) { super.load(tag); burnTicks = Math.max(0, Math.min(MAX_BURN, tag.getInt("BurnTicks")));heatMode=com.ourmagic.cooking.KitchenHeatControl.normalize(tag.getInt("HeatMode")); }
 }

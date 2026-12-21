@@ -203,6 +203,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CULINARY_FOCUS.get());
                 output.accept(ModItems.PANCAKE_BATTER.get());
                 output.accept(ModItems.OMELET_MIX.get());
+                output.accept(ModItems.PIE_SLICE.get());
+                output.accept(ModItems.CHEESE_WEDGE.get());
                 output.accept(ModItems.WOODEN_SPOON.get());
                 output.accept(ModItems.EXPERIMENTAL_STEW.get());
                 output.accept(ModItems.MOONSPICE.get());

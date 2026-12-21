@@ -33,8 +33,8 @@ public final class SkilletEntity extends BlockEntity {
         if(match.isEmpty()){if(pan.progress!=0){pan.progress=0;pan.recipeId="";pan.setChanged();}return;}
         var recipe=match.get();
         if(!pan.recipeId.equals(recipe.getId().toString())){pan.progress=0;pan.flip=0;pan.basted=false;pan.recipeId=recipe.getId().toString();pan.setChanged();}
-        if(!CookingHeat.isHeated(level,pos))return;
-        if(++pan.progress>=160){pan.contents=recipe.assemble(c,level.registryAccess());com.ourmagic.cooking.CulinaryMastery.finishAt(level,pos,pan.chef,recipe.getId(),pan.contents,com.ourmagic.cooking.CookingTechnique.modifier(pan.flip,pan.basted));pan.chef=null;pan.finished=true;pan.sync();}else if(pan.progress%10==0)pan.sync();else pan.setChanged();
+        int heat=CookingHeat.units(level,pos);if(heat==0)return;
+        if((pan.progress+=heat)>=160){pan.contents=recipe.assemble(c,level.registryAccess());com.ourmagic.cooking.CulinaryMastery.finishAt(level,pos,pan.chef,recipe.getId(),pan.contents,com.ourmagic.cooking.CookingTechnique.modifier(pan.flip,pan.basted));pan.chef=null;pan.finished=true;pan.sync();}else if(pan.progress%10==0)pan.sync();else pan.setChanged();
     }
     @Override protected void saveAdditional(CompoundTag tag){super.saveAdditional(tag);if(chef!=null)tag.putUUID("Chef",chef);tag.put("Contents",contents.save(new CompoundTag()));tag.putInt("Progress",progress);tag.putInt("Flip",flip);tag.putBoolean("Basted",basted);tag.putBoolean("Finished",finished);tag.putString("Recipe",recipeId);}
     @Override public void load(CompoundTag tag){super.load(tag);chef=tag.hasUUID("Chef")?tag.getUUID("Chef"):null;contents=ItemStack.of(tag.getCompound("Contents"));progress=Math.max(0,Math.min(160,tag.getInt("Progress")));flip=Math.max(-1,Math.min(1,tag.getInt("Flip")));basted=tag.getBoolean("Basted");finished=tag.getBoolean("Finished");recipeId=tag.getString("Recipe");}

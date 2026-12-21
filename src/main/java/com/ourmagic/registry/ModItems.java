@@ -164,6 +164,8 @@ public final class ModItems {
     public static final RegistryObject<Item> CULINARY_FOCUS = ITEMS.register("culinary_focus", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> PANCAKE_BATTER = ITEMS.register("pancake_batter", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> OMELET_MIX = ITEMS.register("omelet_mix", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> PIE_SLICE = ITEMS.register("pie_slice", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationMod(0.65F).build())));
+    public static final RegistryObject<Item> CHEESE_WEDGE = ITEMS.register("cheese_wedge", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationMod(0.65F).build())));
     public static final RegistryObject<Item> WOODEN_SPOON = ITEMS.register("wooden_spoon", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> EXPERIMENTAL_STEW = ITEMS.register("experimental_stew", () -> new com.ourmagic.item.ExperimentalStewItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(.55F).build())));
     public static final RegistryObject<Item> MOONSPICE = ITEMS.register("moonspice", () -> new Item(new Item.Properties()));

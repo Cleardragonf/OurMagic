@@ -10,7 +10,15 @@ import java.util.Locale;
 public final class CulinaryQualityTooltip {
     @SubscribeEvent public static void tooltip(ItemTooltipEvent event){
         var stack=event.getItemStack();
-        if(!stack.hasTag()||!stack.getTag().contains(CulinaryMastery.QUALITY_KEY))return;
+        if(!stack.hasTag())return;
+        if(stack.getTag().contains("OurMagicCarvedFrom")){
+            var id=net.minecraft.resources.ResourceLocation.tryParse(stack.getTag().getString("OurMagicCarvedFrom"));
+            if(id!=null&&net.minecraftforge.registries.ForgeRegistries.ITEMS.containsKey(id)){
+                var source=net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(id);
+                if(source!=null)event.getToolTip().add(Component.literal("Carved from: ").append(new net.minecraft.world.item.ItemStack(source).getHoverName()).withStyle(ChatFormatting.GRAY));
+            }
+        }
+        if(!stack.getTag().contains(CulinaryMastery.QUALITY_KEY))return;
         var quality=CulinaryMastery.quality(stack);
         ChatFormatting color=switch(quality){
             case RUINED -> ChatFormatting.GRAY;

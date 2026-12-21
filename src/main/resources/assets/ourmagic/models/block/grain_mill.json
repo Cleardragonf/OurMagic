@@ -101,38 +101,6 @@
           "texture": "#stone"
         }
       }
-    },
-    {
-      "from": [
-        7,
-        11,
-        7
-      ],
-      "to": [
-        9,
-        13,
-        14
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
     }
   ]
 }

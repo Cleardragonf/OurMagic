@@ -79,7 +79,10 @@ public final class CookingPotEntity extends BlockEntity {
         if(pot.experimental){
             if(pot.experimentValid()&&pot.experimentalHeat<com.ourmagic.cooking.ExperimentalCuisine.BURNT&&CookingHeat.isHeated(level,pos)){
                 var previous=com.ourmagic.cooking.ExperimentalTiming.stage(pot.experimentalHeat);
-                pot.experimentalHeat=com.ourmagic.cooking.ExperimentalTiming.advance(pot.experimentalHeat,true,level.getBlockState(pos.below()).is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE));
+                int units=CookingHeat.units(level,pos);
+                if(level.getBlockState(pos.below()).is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE))units=2;
+                if(units==0)return;
+                pot.experimentalHeat=Math.min(com.ourmagic.cooking.ExperimentalTiming.BURNT,pot.experimentalHeat+units);
                 if(state.is(com.ourmagic.registry.ModBlocks.SELF_STIRRING_POT.get())&&com.ourmagic.cooking.ExperimentalTiming.canStir(pot.experimentalHeat,pot.stirred)&&level instanceof net.minecraft.server.level.ServerLevel world&&pot.chef!=null){
                     var owner=world.getServer().getPlayerList().getPlayer(pot.chef);
                     if(owner!=null&&owner.level()==level&&owner.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)<64&&com.ourmagic.cooking.CulinaryMagic.spend(owner,4))pot.stir();
@@ -103,8 +106,8 @@ public final class CookingPotEntity extends BlockEntity {
         if(match.isEmpty()){if(pot.progress!=0||pot.total!=0){pot.reset();pot.setChanged();}return;}
         PotRecipe recipe=match.get();
         if(!pot.recipeId.equals(recipe.getId().toString())||pot.total!=recipe.ticks()){pot.reset();pot.recipeId=recipe.getId().toString();pot.total=recipe.ticks();pot.setChanged();}
-        if(!CookingHeat.isHeated(level,pos))return;
-        if(++pot.progress>=pot.total){pot.meal=recipe.assemble(c,level.registryAccess());com.ourmagic.cooking.CulinaryMastery.finishAt(level,pos,pot.chef,recipe.getId(),pot.meal);pot.chef=null;pot.portions=recipe.portions();pot.inputs.clear();pot.reset();pot.sync();}
+        int heat=CookingHeat.units(level,pos);if(heat==0)return;
+        if((pot.progress+=heat)>=pot.total){pot.meal=recipe.assemble(c,level.registryAccess());com.ourmagic.cooking.CulinaryMastery.finishAt(level,pos,pot.chef,recipe.getId(),pot.meal);pot.chef=null;pot.portions=recipe.portions();pot.inputs.clear();pot.reset();pot.sync();}
         pot.setChanged();
     }
     @Override protected void saveAdditional(CompoundTag tag){super.saveAdditional(tag);tag.putBoolean("Experimental",experimental);tag.putBoolean("Stirred",stirred);tag.putInt("ExperimentalHeat",experimentalHeat);tag.putBoolean("SaltBatch",saltBatch);tag.putInt("SaltProgress",saltProgress);if(chef!=null)tag.putUUID("Chef",chef);ContainerHelper.saveAllItems(tag,inputs);tag.put("Meal",meal.save(new CompoundTag()));tag.putInt("Portions",portions);tag.putInt("Progress",progress);tag.putInt("Total",total);tag.putString("Recipe",recipeId);}

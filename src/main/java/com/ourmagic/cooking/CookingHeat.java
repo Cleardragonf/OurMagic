@@ -10,6 +10,12 @@ public final class CookingHeat {
     public interface Source {
         boolean suppliesHeat(Level level, BlockPos pos, BlockState state);
     }
+    public static int units(Level level, BlockPos cookware){
+        if(!isHeated(level,cookware))return 0;
+        if(level.getBlockEntity(cookware.below()) instanceof com.ourmagic.block.entity.StoveEntity stove)
+            return KitchenHeatControl.units(stove.heatMode(),level.getGameTime());
+        return 1;
+    }
     public static boolean isHeated(Level level, BlockPos cookware) {
         BlockPos below = cookware.below();
         BlockState state = level.getBlockState(below);

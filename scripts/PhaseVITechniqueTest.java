@@ -1,4 +1,5 @@
 import com.ourmagic.cooking.CookingTechnique;
+import com.ourmagic.cooking.KitchenHeatControl;
 public final class PhaseVITechniqueTest {
     private static void check(boolean value,String name){if(!value)throw new AssertionError(name);}
     public static void main(String[] args){
@@ -14,6 +15,10 @@ public final class PhaseVITechniqueTest {
         check(CookingTechnique.modifier(-1,true)==0,"basting offsets early flip");
         check(CookingTechnique.modifier(-1,false)==-1,"optional mistake");
         check(CookingTechnique.modifier(0,false)==0,"legacy baseline");
-        System.out.println("Phase VI timing checks passed");
+        check(KitchenHeatControl.units(0,3)==1,"legacy medium heat");
+        check(KitchenHeatControl.units(1,3)==0&&KitchenHeatControl.units(1,4)==1,"slow heat");
+        check(KitchenHeatControl.units(2,3)==2,"searing heat");
+        check(KitchenHeatControl.units(99,3)==1,"invalid mode normalized");
+        System.out.println("Phase VI timing and heat checks passed");
     }
 }

@@ -41,6 +41,7 @@ public final class SmokehouseBlock extends Block implements EntityBlock {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         ItemStack held = player.getItemInHand(hand);
         if(held.is(com.ourmagic.registry.ModItems.WOODEN_SPOON.get())){
+            if(player.isShiftKeyDown()){player.displayClientMessage(Component.literal("Heat: "+oven.batch.cycleHeat()),true);oven.sync();return InteractionResult.CONSUME;}
             level.setBlock(pos,state.cycle(OPEN),3);
             level.playSound(null,pos,net.minecraft.sounds.SoundEvents.WOODEN_DOOR_OPEN,net.minecraft.sounds.SoundSource.BLOCKS,.5F,1F);
             return InteractionResult.CONSUME;

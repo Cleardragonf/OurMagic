@@ -19,9 +19,17 @@ public final class FoodDisplayEntity extends BlockEntity {
   int found=-1;for(int i=0;i<4;i++)if(!items.get(i).isEmpty()){if(found>=0)return false;found=i;}
   if(found<0)return false;
   ItemStack whole=items.get(found);
-  var portion=whole.is(ModItems.WHOLE_ROAST.get())?ModItems.ROAST_PORTION.get():whole.is(ModItems.FEAST_LOAF.get())?ModItems.LOAF_SLICE.get():null;
+  boolean pie=whole.is(ModItems.APPLE_PIE.get())||whole.is(ModItems.CHERRY_PIE.get())||whole.is(ModItems.PEAR_PIE.get())||whole.is(ModItems.PEACH_PIE.get());
+  boolean cheese=whole.is(ModItems.AGED_CHEESE.get());
+  var portion=whole.is(ModItems.WHOLE_ROAST.get())?ModItems.ROAST_PORTION.get():whole.is(ModItems.FEAST_LOAF.get())?ModItems.LOAF_SLICE.get():pie?ModItems.PIE_SLICE.get():cheese?ModItems.CHEESE_WEDGE.get():null;
   if(portion==null)return false;
-  for(int i=0;i<4;i++){ItemStack slice=new ItemStack(portion);if(whole.hasTag())slice.setTag(whole.getTag().copy());items.set(i,slice);}
+  for(int i=0;i<4;i++){
+   if(cheese&&i==3){items.set(i,ItemStack.EMPTY);continue;}
+   ItemStack slice=new ItemStack(portion);if(whole.hasTag())slice.setTag(whole.getTag().copy());
+   var source=net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(whole.getItem());
+   if(source!=null)slice.getOrCreateTag().putString("OurMagicCarvedFrom",source.toString());
+   items.set(i,slice);
+  }
   sync();return true;
  }
  public ItemStack take(){for(int i=capacity()-1;i>=0;i--)if(!items.get(i).isEmpty()){ItemStack s=items.get(i);items.set(i,ItemStack.EMPTY);sync();return s;}return ItemStack.EMPTY;}
