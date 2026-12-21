@@ -38,6 +38,8 @@ public final class VillageDevelopmentData extends SavedData {
         boolean bootstrapUsed;
         final java.util.ArrayList<Long> cottages = new java.util.ArrayList<>();
         final Map<Long,ProjectType> residences = new LinkedHashMap<>();
+        HousingUpgrade renovation;
+        int renovationStep;
         long buildOrigin;
         int buildStep;
         ProjectType buildType;
@@ -147,6 +149,35 @@ public final class VillageDevelopmentData extends SavedData {
                 .thenComparingLong(HousingUpgrade::origin))
             .findFirst();
     }
+    public record Renovation(HousingUpgrade upgrade,int step) {}
+    public Renovation renovation(ChunkPos start) {
+        Settlement s=require(start);
+        return s.renovation==null?null:new Renovation(s.renovation,s.renovationStep);
+    }
+    /** Reserve a registered property only after external site and resident checks. */
+    public boolean reserveRenovation(ChunkPos start,HousingUpgrade upgrade) {
+        Settlement s=require(start);
+        if(upgrade==null || s.renovation!=null || s.buildType!=null || housingShortage(start)==0
+                || nextHousingUpgrade(upgrade.existing())!=upgrade.target())return false;
+        boolean owned=upgrade.existing()==ProjectType.COTTAGE?s.cottages.contains(upgrade.origin()):
+                s.residences.get(upgrade.origin())==upgrade.existing();
+        if(!owned)return false;
+        s.renovation=upgrade;s.renovationStep=0;setDirty();return true;
+    }
+    public boolean advanceRenovation(ChunkPos start,int expectedStep) {
+        Settlement s=require(start);
+        if(s.renovation==null || s.renovationStep!=expectedStep || expectedStep==Integer.MAX_VALUE)return false;
+        s.renovationStep++;setDirty();return true;
+    }
+    /** Called only after the executor verifies the finished replacement and usable beds. */
+    public boolean finishRenovation(ChunkPos start) {
+        Settlement s=require(start);
+        if(s.renovation==null || s.renovationStep==0)return false;
+        HousingUpgrade u=s.renovation;
+        s.cottages.remove(Long.valueOf(u.origin()));
+        s.residences.put(u.origin(),u.target());
+        s.renovation=null;s.renovationStep=0;setDirty();return true;
+    }
     public static int plannedHousingCapacity(ProjectType type) {
         return switch(type) {
             case COTTAGE -> 2;
@@ -165,7 +196,7 @@ public final class VillageDevelopmentData extends SavedData {
     }
     public boolean beginBuild(ChunkPos start, ProjectType type, long origin) {
         Settlement s=require(start);
-        if(s.buildType!=null || s.queue.isEmpty() || s.queue.get(0).type()!=type
+        if(s.renovation!=null || s.buildType!=null || s.queue.isEmpty() || s.queue.get(0).type()!=type
                 || VillageConstructionTemplates.steps(type).isEmpty()
                 || !consume(start,type.wood,type.stone)) return false;
         s.buildType=type;s.buildOrigin=origin;s.buildStep=0;setDirty();return true;
@@ -259,6 +290,18 @@ public final class VillageDevelopmentData extends SavedData {
                 s.buildStep=entry.getInt("BuildStep");
                 if(s.buildStep<0 || s.buildStep>=VillageConstructionTemplates.steps(s.buildType).size()) s.buildType=null;
             } catch(IllegalArgumentException ignored) {s.buildType=null;}
+            if(entry.contains("Renovation",Tag.TAG_COMPOUND)) {
+                CompoundTag ren=entry.getCompound("Renovation");
+                try {
+                    ProjectType old=ProjectType.valueOf(ren.getString("Existing"));
+                    ProjectType target=ProjectType.valueOf(ren.getString("Target"));
+                    long origin=ren.getLong("Origin");
+                    if(nextHousingUpgrade(old)==target && (old==ProjectType.COTTAGE?s.cottages.contains(origin):s.residences.get(origin)==old)) {
+                        s.renovation=new HousingUpgrade(origin,old,target);
+                        s.renovationStep=Math.max(0,ren.getInt("Step"));
+                    }
+                } catch(IllegalArgumentException ignored) {}
+            }
             s.population = Math.max(0, entry.getInt("Population"));
             s.beds = Math.max(0, entry.getInt("Beds"));
             s.observedAt = entry.contains("ObservedAt") ? entry.getLong("ObservedAt") : -1;
@@ -290,6 +333,14 @@ public final class VillageDevelopmentData extends SavedData {
                 entry.putString("BuildType",s.buildType.name());
                 entry.putLong("BuildOrigin",s.buildOrigin);
                 entry.putInt("BuildStep",s.buildStep);
+            }
+            if(s.renovation!=null) {
+                CompoundTag ren=new CompoundTag();
+                ren.putLong("Origin",s.renovation.origin());
+                ren.putString("Existing",s.renovation.existing().name());
+                ren.putString("Target",s.renovation.target().name());
+                ren.putInt("Step",s.renovationStep);
+                entry.put("Renovation",ren);
             }
             entry.putInt("Population", s.population);
             entry.putInt("Beds", s.beds);
