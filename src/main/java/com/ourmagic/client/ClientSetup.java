@@ -75,6 +75,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.CORRUPTED_GOLEM.get(), context ->
                 new net.minecraft.client.renderer.entity.MobRenderer<com.ourmagic.entity.CorruptedGolemEntity, CorruptedGolemModel>(
                         context, new CorruptedGolemModel(context.bakeLayer(CorruptedGolemModel.LAYER)), 0.8F) {
+                    { addLayer(new GuardianGlowLayer<>(this, "corrupted_golem")); }
                     @Override public net.minecraft.resources.ResourceLocation getTextureLocation(com.ourmagic.entity.CorruptedGolemEntity entity) {
                         return new net.minecraft.resources.ResourceLocation("ourmagic", "textures/entity/corrupted_golem.png");
                     }
