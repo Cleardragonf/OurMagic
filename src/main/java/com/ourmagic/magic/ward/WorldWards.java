@@ -203,6 +203,50 @@ public class WorldWards extends SavedData {
         return new ApplyResult(true, "Village Ward Core reserved.");
     }
 
+    /**
+     * Explicit bootstrap hook for a settlement's standard defensive modules.
+     * Repeated calls preserve installed modules and never grant free energy.
+     * Call on the server thread after the physical core has been placed.
+     */
+    public static ApplyResult initializeVillageDefense(ServerLevel level, BlockPos anchor, UUID settlementId) {
+        ApplyResult reservation = reserveVillageCore(level, anchor, settlementId);
+        if (!reservation.success()) {
+            return reservation;
+        }
+        WorldWards data = get(level);
+        var core = WardStoneBlockEntity.findMultiblock(level, anchor).orElseThrow();
+        data.migrateWardCore(level, core);
+        BlockPos master = core.master();
+        WardTerritory territory = data.ensureTerritory(level, master, settlementId);
+        if (!settlementId.equals(territory.owner) || !data.refreshTerritory(level, territory)) {
+            return new ApplyResult(false, "Village ward territory is invalid.");
+        }
+        var stone = WardStoneBlockEntity.getOrCreate(level, master).orElseThrow();
+        List<ActiveWard> pending = new ArrayList<>();
+        for (String key : List.of("ward+sanctuary@ward_any", "ward+weakening@ward_hostile")) {
+            Spell spell = SpellRegistry.get(key);
+            if (spell == null) {
+                return new ApplyResult(false, "Missing village defense spell: " + key);
+            }
+            if (data.wards.stream().anyMatch(ward -> ward.anchor.equals(master) && ward.spellKey.equals(key))) {
+                continue;
+            }
+            ActiveWard module = new ActiveWard(master.immutable(), settlementId, key,
+                    spell.displayName(), territory, new HashSet<>(), true, 1);
+            var missing = missingManaRequirement(stone, wardStartupCosts(module, SpellRegistry.payloadParts(key)));
+            if (missing.isPresent()) {
+                return new ApplyResult(false, "Village core requires " + missing.get() + ".");
+            }
+            pending.add(module);
+        }
+        if (data.countWardsAt(master) + pending.size() > stone.wardSlots()) {
+            return new ApplyResult(false, "Not enough village ward module slots.");
+        }
+        data.wards.addAll(pending);
+        data.setDirty();
+        return new ApplyResult(true, "Village defense modules initialized.");
+    }
+
     public static ApplyResult apply(ServerLevel level, BlockPos anchor, ServerPlayer owner, SpellInstance spell) {
         Spell registered = SpellRegistry.get(spell.key());
         if (registered == null || !SpellRegistry.payloadParts(spell.key()).contains("ward")) {
