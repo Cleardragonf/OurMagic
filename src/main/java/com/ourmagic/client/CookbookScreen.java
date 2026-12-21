@@ -16,7 +16,9 @@ import java.util.*;
 public final class CookbookScreen extends Screen {
     private static final int W=320,H=236,ROWS=7;
     private int left,top,category,offset,mealGroup;
-    private Button groupButton,backButton;
+    private Button groupButton,backButton,guideButton;
+    private boolean guide;
+    private final Map<net.minecraft.world.item.Item,List<Recipe<?>>> preparationIndex=new HashMap<>();
     private record Page(int category,int group,int offset,String query,Recipe<?> recipe){}
     private final Deque<Page> history=new ArrayDeque<>();
     private static final String[] GROUPS={"all","hearty","bakery","desserts"};
@@ -26,14 +28,14 @@ public final class CookbookScreen extends Screen {
     private List<Recipe<?>> recipes=List.of();
     private Recipe<?> selected;
     private final List<Button> entries=new ArrayList<>();
-    private static final String[] TABS={"preparation","boiling","frying","meals"};
+    private static final String[] TABS={"preparation","boiling","frying","meals","magical"};
     public CookbookScreen(){super(Component.translatable("screen.ourmagic.cookbook"));}
     public static void open(){Minecraft.getInstance().setScreen(new CookbookScreen());}
     private static Component tr(String key,Object... args){return Component.translatable("screen.ourmagic.cookbook."+key,args);}
     @Override protected void init(){
         String previous=search==null?"":search.getValue();
         left=(width-W)/2;top=(height-H)/2;entries.clear();
-        for(int i=0;i<4;i++){final int tab=i;addRenderableWidget(Button.builder(tr(TABS[i]),b->{category=tab;offset=0;selected=null;refresh();}).bounds(left+5+i*78,top+18,76,20).build());}
+        for(int i=0;i<TABS.length;i++){final int tab=i;addRenderableWidget(Button.builder(tr(TABS[i]),b->{category=tab;guide=false;offset=0;selected=null;refresh();}).bounds(left+5+i*62,top+18,60,20).build());}
         search=new EditBox(font,left+8,top+43,W-16,18,tr("search"));
         search.setMaxLength(80);search.setValue(previous);search.setResponder(s->{offset=0;selected=null;refresh();});addRenderableWidget(search);
         for(int i=0;i<ROWS;i++){final int row=i;entries.add(addRenderableWidget(Button.builder(Component.empty(),b->{int index=offset+row;if(index<recipes.size())selected=recipes.get(index);}).bounds(left+8,top+65+i*17,132,16).build()));}
@@ -41,9 +43,11 @@ public final class CookbookScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal(">"),b->{offset=Math.min(Math.max(0,recipes.size()-ROWS),offset+ROWS);updateRows();}).bounds(left+115,top+185,25,16).build());
         groupButton=addRenderableWidget(Button.builder(tr(GROUPS[mealGroup]),b->{mealGroup=(mealGroup+1)%GROUPS.length;offset=0;selected=null;refresh();}).bounds(left+8,top+205,132,18).build());
         backButton=addRenderableWidget(Button.builder(tr("back"),b->goBack()).bounds(left+151,top+210,70,18).build());
+        guideButton=addRenderableWidget(Button.builder(tr("seasoning_guide"),b->{guide=!guide;}).bounds(left+224,top+210,90,18).build());
         refresh();
     }
     private int recipeCategory(Recipe<?> recipe){
+        if(output(recipe).getItem() instanceof com.ourmagic.item.MagicalMealItem)return 4;
         if(recipe instanceof CuttingRecipe)return 0;
         if(recipe instanceof PotRecipe)return 1;
         if(recipe instanceof FryingRecipe)return 2;
@@ -56,8 +60,8 @@ public final class CookbookScreen extends Screen {
     }
     private Recipe<?> preparation(ItemStack stack){
         if(minecraft==null||minecraft.level==null||stack.isEmpty())return null;
-        return minecraft.level.getRecipeManager().getRecipes().stream()
-            .filter(r->recipeCategory(r)>=0 && r!=selected && ItemStack.isSameItemSameTags(output(r),stack))
+        return preparationIndex.getOrDefault(stack.getItem(),List.of()).stream()
+            .filter(r->r!=selected && ItemStack.isSameItemSameTags(output(r),stack))
             .sorted(Comparator.comparingInt((Recipe<?> r)->recipeCategory(r)).thenComparing(r->r.getId().toString())).findFirst().orElse(null);
     }
     private void openPreparation(Recipe<?> recipe){
@@ -81,12 +85,14 @@ public final class CookbookScreen extends Screen {
         return ItemStack.EMPTY;
     }
     @Override public boolean mouseClicked(double mx,double my,int button){
-        if(button==0){Recipe<?> recipe=preparation(ingredientAt(mx,my));if(recipe!=null){openPreparation(recipe);return true;}}
+        if(button==0&&!guide){Recipe<?> recipe=preparation(ingredientAt(mx,my));if(recipe!=null){openPreparation(recipe);return true;}}
         return super.mouseClicked(mx,my,button);
     }
     private ItemStack output(Recipe<?> recipe){return recipe.getResultItem(minecraft.level.registryAccess());}
     private void refresh(){
         if(minecraft==null||minecraft.level==null)return;
+        preparationIndex.clear();
+        for(Recipe<?> r:minecraft.level.getRecipeManager().getRecipes())if(recipeCategory(r)>=0&&!output(r).isEmpty())preparationIndex.computeIfAbsent(output(r).getItem(),k->new ArrayList<>()).add(r);
         String query=search.getValue().toLowerCase(Locale.ROOT).trim();
         List<Recipe<?>> all=new ArrayList<>();
         for(Recipe<?> recipe:minecraft.level.getRecipeManager().getRecipes()){
@@ -117,6 +123,15 @@ public final class CookbookScreen extends Screen {
         g.drawCenteredString(font,title,left+W/2,top+6,0xff503923);
         g.fill(left+144,top+64,left+145,top+230,0xffad9368);
         super.render(g,mx,my,partial);
+        if(guide){
+            int gx=left+151,gy=top+70;
+            g.drawString(font,tr("seasoning_guide"),gx,gy,0xff503923,false);
+            String[] herbs={"basil","rosemary","mint","garlic","ginger","chili"};
+            for(int i=0;i<herbs.length;i++)g.drawString(font,font.plainSubstrByWidth(Component.translatable("tooltip.ourmagic.seasoning."+herbs[i]).getString(),160),gx,gy+15+i*13,0xff503923,false);
+            g.drawString(font,tr("seasoning_cost"),gx,gy+100,0xff503923,false);
+            g.drawString(font,tr("seasoning_once"),gx,gy+112,0xff503923,false);
+            return;
+        }
         if(selected==null){g.drawString(font,tr("empty"),left+151,top+70,0xff503923,false);return;}
         ItemStack result=output(selected);
         int x=left+151,y=top+67;
@@ -141,6 +156,7 @@ public final class CookbookScreen extends Screen {
             g.renderItem(item,ix,iy);
             if(mx>=ix&&mx<ix+16&&my>=iy&&my<iy+16)hover=item;
         }
+        if(com.ourmagic.cooking.MealSeasoning.isCompatible(result))g.drawString(font,tr("seasonable"),x,y+113,0xff503923,false);
         if(selected instanceof PotRecipe)g.drawString(font,tr("bowl"),x,y+125,0xff503923,false);
         if(selected instanceof CuttingRecipe)g.drawString(font,tr("knife"),x,y+122,0xff503923,false);
         if(mx>=x&&mx<x+16&&my>=y&&my<y+16)hover=result;
