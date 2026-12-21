@@ -22,6 +22,8 @@ public final class VillageRenovationReservationLifecycle {
                 ||renovation.step()<VillageRenovationPlan.changes(renovation.upgrade()).size())return false;
         var journal=VillageResidentAssignments.get(level);
         var assignments=journal.forProject(settlement,origin);
+        if(!data.renovationRosterKnown(settlement)||assignments.size()!=data.renovationResidents(settlement).size()
+                ||assignments.stream().anyMatch(a->!java.util.Objects.equals(data.renovationResidents(settlement).get(a.resident()),a.originalHome().asLong())))return false;
         var reservations=VillageAccommodationReservations.get(level);
         // Empty journal cannot prove that a nonempty reservation set is safe to release.
         if(assignments.isEmpty())return reservations.reserved(settlement,origin).isEmpty();
