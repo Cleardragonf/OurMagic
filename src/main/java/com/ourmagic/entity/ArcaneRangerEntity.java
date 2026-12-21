@@ -28,12 +28,66 @@ public class ArcaneRangerEntity extends PathfinderMob implements RangedAttackMob
     }
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(2, new RangedBowAttackGoal<>(this, 1.0, 30, 16));
+        goalSelector.addGoal(2, new GuardianBowGoal());
         goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 1.0));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false,
                 target -> isWithinRestriction(target.blockPosition())));
+    }
+    // Skeleton-inspired bow movement, without inheriting hostile Monster AI.
+    private final class GuardianBowGoal extends Goal {
+        private int visibleTicks, cooldown, strafeTicks;
+        private boolean clockwise, backwards;
+        GuardianBowGoal() { setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override public boolean canUse() {
+            return getTarget() != null && canAttack(getTarget()) && getMainHandItem().is(Items.BOW);
+        }
+        @Override public boolean canContinueToUse() { return canUse(); }
+        @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public void start() { setAggressive(true); }
+        @Override public void stop() {
+            setAggressive(false);
+            stopUsingItem();
+            getNavigation().stop();
+            visibleTicks = strafeTicks = cooldown = 0;
+        }
+        @Override public void tick() {
+            LivingEntity enemy = getTarget();
+            if (enemy == null) return;
+            double distance = distanceToSqr(enemy);
+            boolean visible = hasLineOfSight(enemy);
+            if (visible != (visibleTicks > 0)) visibleTicks = 0;
+            visibleTicks += visible ? 1 : -1;
+            if (distance <= 256 && visibleTicks >= 20) {
+                getNavigation().stop();
+                strafeTicks++;
+                if (strafeTicks >= 20) {
+                    if (getRandom().nextFloat() < 0.3F) clockwise = !clockwise;
+                    if (getRandom().nextFloat() < 0.3F) backwards = !backwards;
+                    strafeTicks = 0;
+                }
+                if (distance > 192) backwards = false;
+                else if (distance < 64) backwards = true;
+                getMoveControl().strafe(backwards ? -0.5F : 0.5F, clockwise ? 0.5F : -0.5F);
+            } else {
+                getNavigation().moveTo(enemy, 1.0);
+                strafeTicks = 0;
+            }
+            getLookControl().setLookAt(enemy, 30, 30);
+            if (cooldown > 0) cooldown--;
+            if (isUsingItem()) {
+                if (visibleTicks < -20) stopUsingItem();
+                else if (visible && getTicksUsingItem() >= 20) {
+                    int draw = getTicksUsingItem();
+                    stopUsingItem();
+                    performRangedAttack(enemy, BowItem.getPowerForTime(draw));
+                    cooldown = 30;
+                }
+            } else if (cooldown == 0 && visible && distance <= 256) {
+                startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+            }
+        }
     }
     @Override public boolean canAttack(LivingEntity target) {
         return target instanceof Monster && isWithinRestriction(target.blockPosition()) && super.canAttack(target);
