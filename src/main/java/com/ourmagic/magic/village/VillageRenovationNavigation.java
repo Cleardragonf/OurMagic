@@ -66,6 +66,18 @@ final class VillageRenovationNavigation {
         var path=v.getNavigation().getPath();
         if(path!=null&&a.goal.equals(path.getTarget()))v.getNavigation().stop();
     }
+    static void clear(ServerLevel level,Villager v,Mode mode,BlockPos target) {
+        var current=state(level).attempts.get(v.getUUID());
+        if(current!=null&&current.mode==mode&&current.target.equals(target))clear(level,v);
+    }
+    static void clearWork(ServerLevel level,Villager v) {
+        var current=state(level).attempts.get(v.getUUID());
+        if(current!=null&&current.mode==Mode.WORK)clear(level,v);
+    }
+    static boolean workStalled(ServerLevel level,Villager v) {
+        var current=state(level).attempts.get(v.getUUID());
+        return current!=null&&current.mode==Mode.WORK&&stalled(level,v,current.mode,current.target);
+    }
     static boolean stalled(ServerLevel level,Villager v,Mode mode,BlockPos target) {
         var a=state(level).attempts.get(v.getUUID());
         return a!=null&&a.mode==mode&&a.target.equals(target)&&a.failures>=4&&a.firstFailure>=0
@@ -88,6 +100,16 @@ final class VillageRenovationNavigation {
     private static boolean loadedPath(ServerLevel level,net.minecraft.world.level.pathfinder.Path path) {
         for(int i=0;i<path.getNodeCount();i++)if(!level.hasChunkAt(path.getNode(i).asBlockPos()))return false;
         return true;
+    }
+    /** An evacuation route may begin inside the site, but may not re-enter after leaving it. */
+    private static boolean respectsExclusion(Villager v,net.minecraft.world.level.pathfinder.Path path,Predicate<BlockPos> allowed) {
+        boolean outside=allowed.test(v.blockPosition());
+        for(int i=0;i<path.getNodeCount();i++) {
+            boolean permitted=allowed.test(path.getNode(i).asBlockPos());
+            if(outside&&!permitted)return false;
+            if(permitted)outside=true;
+        }
+        return outside;
     }
     static Result move(ServerLevel level,Villager v,BlockPos target,Mode mode,Predicate<BlockPos> allowed) {
         if(v.level()!=level||!safe(level,v)||!level.hasChunkAt(target))return Result.WAITING;
@@ -119,6 +141,7 @@ final class VillageRenovationNavigation {
             tested++;s.spent++;
             var candidate=v.getNavigation().createPath(goal,0);
             if(candidate==null||!candidate.canReach()||!loadedPath(level,candidate))continue;
+            if((mode==Mode.EXCLUDE||mode==Mode.RELOCATE)&&!respectsExclusion(v,candidate,allowed))continue;
             if(!v.getNavigation().moveTo(candidate,.6))continue;
             v.getBrain().setMemory(MemoryModuleType.WALK_TARGET,new WalkTarget(goal,.6F,1));
             a.goal=goal;a.lastPosition=v.position();a.lastMotion=now;a.nextAttempt=now+40;
