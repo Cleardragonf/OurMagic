@@ -38,6 +38,7 @@ public final class ClientSetup {
             MenuScreens.register(ModMenus.PREPARATION_COUNTER.get(), PreparationCounterScreen::new);
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.TEMPORARY_SHIELD.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.WARD_BOUNDARY.get(), RenderType.translucent());
+            BlockEntityRenderers.register(ModBlockEntities.CULINARY_PROCESSOR.get(), CulinaryProcessorRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.COOKING_POT.get(), CookingPotRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.SKILLET.get(), SkilletRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.CUTTING_BOARD.get(), CuttingBoardRenderer::new);
@@ -85,3 +86,4 @@ public final class ClientSetup {
         event.registerSpriteSet(ModParticles.BLOOD_DROP.get(), sprites -> new MagicSpriteParticle.Provider(sprites, MagicSpriteParticle.Preset.BLOOD));
     }
 }
+

@@ -26,12 +26,16 @@ public final class CulinaryProcessorEntity extends BlockEntity {
     public boolean busy(){return active!=null;}
     public boolean ready(){return outputs.stream().anyMatch(s->!s.isEmpty());}
     public int percent(){return total>0?(int)((long)elapsed*100/total):0;}
+    public ItemStack displayItem(int i){return ready()?outputs.get(i):inputs.get(i);}
+    public void sync(){setChanged();if(level!=null&&!level.isClientSide)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
+    @Override public CompoundTag getUpdateTag(){return saveWithoutMetadata();}
+    @Override public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket(){return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);}
     public int inputCount(){return (int)inputs.stream().filter(s->!s.isEmpty()).count();}
     private List<CulinaryProcessingRecipe> recipes(){return level.getRecipeManager().getAllRecipesFor(ModRecipeSerializers.CULINARY_PROCESSING_TYPE.get()).stream().filter(r->r.station()==station()).sorted(Comparator.comparing(r->r.getId().toString())).toList();}
-    public boolean insert(ItemStack stack){if(level==null||busy()||ready()||stack.isEmpty()||recipes().stream().noneMatch(r->r.allows(stack)))return false;for(int i=0;i<3;i++)if(inputs.get(i).isEmpty()){inputs.set(i,stack.copyWithCount(1));setChanged();return true;}return false;}
-    public boolean start(UUID owner){if(level==null||busy()||ready())return false;var match=recipes().stream().filter(r->r.matches(container(),level)).findFirst();if(match.isEmpty())return false;active=match.get().getId();total=match.get().ticks();elapsed=0;chef=owner;setChanged();return true;}
-    public ItemStack collect(boolean raw){if(busy())return ItemStack.EMPTY;var list=raw?inputs:outputs;for(int i=0;i<list.size();i++)if(!list.get(i).isEmpty()){ItemStack stack=list.set(i,ItemStack.EMPTY);setChanged();return stack;}return ItemStack.EMPTY;}
-    private void clearJob(){active=null;elapsed=total=0;chef=null;setChanged();}
+    public boolean insert(ItemStack stack){if(level==null||busy()||ready()||stack.isEmpty()||recipes().stream().noneMatch(r->r.allows(stack)))return false;for(int i=0;i<3;i++)if(inputs.get(i).isEmpty()){inputs.set(i,stack.copyWithCount(1));sync();return true;}return false;}
+    public boolean start(UUID owner){if(level==null||busy()||ready())return false;var match=recipes().stream().filter(r->r.matches(container(),level)).findFirst();if(match.isEmpty())return false;active=match.get().getId();total=match.get().ticks();elapsed=0;chef=owner;sync();return true;}
+    public ItemStack collect(boolean raw){if(busy())return ItemStack.EMPTY;var list=raw?inputs:outputs;for(int i=0;i<list.size();i++)if(!list.get(i).isEmpty()){ItemStack stack=list.set(i,ItemStack.EMPTY);sync();return stack;}return ItemStack.EMPTY;}
+    private void clearJob(){active=null;elapsed=total=0;chef=null;sync();}
     public static void tick(Level l,BlockPos p,BlockState s,CulinaryProcessorEntity e){
         if(!e.busy())return;
         var recipe=l.getRecipeManager().byKey(e.active).orElse(null);
