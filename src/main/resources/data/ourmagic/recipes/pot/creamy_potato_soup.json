@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:pot_cooking",
+  "ingredients": [
+    {
+      "item": "ourmagic:potato_slices"
+    },
+    {
+      "item": "ourmagic:crispy_potatoes"
+    },
+    {
+      "item": "ourmagic:dried_garlic"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:creamy_potato_soup"
+  },
+  "cookingtime": 300,
+  "portions": 2
+}
