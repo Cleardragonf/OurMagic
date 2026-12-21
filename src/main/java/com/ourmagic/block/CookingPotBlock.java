@@ -22,7 +22,22 @@ public final class CookingPotBlock extends Block implements EntityBlock {
         if(hand!=InteractionHand.MAIN_HAND||!(l.getBlockEntity(p) instanceof CookingPotEntity pot))return InteractionResult.PASS;
         if(!l.isClientSide){
             ItemStack held=player.getItemInHand(hand);
-            if(pot.saltBatch()){
+            if(held.is(com.ourmagic.registry.ModItems.WOODEN_SPOON.get())){
+                boolean changed=pot.count()==0?pot.toggleExperiment():pot.stir();
+                player.displayClientMessage(Component.translatable(changed?(pot.count()==0?(pot.experimental()?"message.ourmagic.experiment.on":"message.ourmagic.experiment.off"):"message.ourmagic.experiment.stirred"):"message.ourmagic.experiment.spoon_hint"),true);
+            }
+            else if(pot.experimental()){
+                if(held.is(Items.BOWL)&&pot.canServeExperiment()&&l instanceof net.minecraft.server.level.ServerLevel server){
+                    ItemStack result=pot.serveExperiment(server);if(!result.isEmpty()){if(!player.getAbilities().instabuild)held.shrink(1);give(player,result);}
+                }else if(held.isEmpty()&&player.isShiftKeyDown()&&pot.experimentalHeat()==0)give(player,pot.removeInput());
+                else if(!held.isEmpty()&&pot.insertExperiment(held,player.getUUID())){if(!player.getAbilities().instabuild)held.shrink(1);}
+                else{
+                    int heat=pot.experimentalHeat();
+                    String key=pot.count()<3?"message.ourmagic.experiment.inputs":!pot.experimentValid()?"message.ourmagic.experiment.invalid":heat<com.ourmagic.cooking.ExperimentalCuisine.EARLY?"message.ourmagic.experiment.heating":heat<com.ourmagic.cooking.ExperimentalCuisine.IDEAL?"message.ourmagic.experiment.undercooked":heat<com.ourmagic.cooking.ExperimentalCuisine.BURNT?"message.ourmagic.experiment.ideal":"message.ourmagic.experiment.burnt";
+                    player.displayClientMessage(Component.translatable(key,pot.count(),heat),true);
+                }
+            }
+            else if(pot.saltBatch()){
                 if(held.isEmpty()&&pot.saltReady())give(player,pot.collectSalt());
                 else player.displayClientMessage(Component.literal("Salt extraction: "+pot.saltPercent()+"%"),true);
             }
@@ -74,6 +89,7 @@ public final class CookingPotBlock extends Block implements EntityBlock {
     @Override public void onRemove(BlockState s,Level l,BlockPos p,BlockState replacement,boolean moving){
         if(!s.is(replacement.getBlock())&&!l.isClientSide&&l.getBlockEntity(p) instanceof CookingPotEntity pot){
             if(pot.saltReady())Block.popResource(l,p,pot.collectSalt());
+            pot.discardHeatedExperiment();
             while(pot.count()>0)Block.popResource(l,p,pot.removeInput());
             // Unserved meals are lost on breaking; no free serving bowls.
         }

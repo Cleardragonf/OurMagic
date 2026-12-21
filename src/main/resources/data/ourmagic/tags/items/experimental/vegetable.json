@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:carrot",
+    "minecraft:potato",
+    "minecraft:beetroot",
+    "minecraft:pumpkin",
+    "ourmagic:tomato",
+    "ourmagic:onion",
+    "ourmagic:cabbage",
+    "ourmagic:corn",
+    "ourmagic:carrot_slices"
+  ]
+}

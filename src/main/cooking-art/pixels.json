@@ -6869,5 +6869,33 @@
       "d": "65432d",
       "h": "d4b28a"
     }
+  },
+  "item/experimental_stew": {
+    "rows": [
+      "................",
+      "................",
+      ".....wwwwww.....",
+      "...wwwwwwwwww...",
+      "..wwwwwwwwwwww..",
+      "..wdppppappppw..",
+      ".wwaappdppapdww.",
+      ".wppaadppaadapw.",
+      ".wppappadpdpppw.",
+      ".wwppadppaapww..",
+      "..wbbbbbbbbbbw..",
+      "...wbbbbbbbbw...",
+      "....wbbllbbw....",
+      ".....wbbbbw.....",
+      "......wwww......",
+      "................"
+    ],
+    "palette": {
+      "w": "4b3125",
+      "b": "a87b4c",
+      "l": "d4ad75",
+      "p": "ac7243",
+      "a": "e4aa5c",
+      "d": "64854a"
+    }
   }
 }

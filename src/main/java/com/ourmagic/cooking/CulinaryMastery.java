@@ -90,12 +90,22 @@ public final class CulinaryMastery {
         ledger(chef);
         return completeBatch(chef.getServer(),chef.getUUID(),chef,recipe,result,chef.getRandom());
     }
+    public static Quality finishExperiment(net.minecraft.server.level.ServerLevel level,java.util.UUID chef,ResourceLocation recipe,ItemStack result,boolean ruined,boolean stirred){
+        if(chef==null){mark(result,ruined?Quality.RUINED:Quality.NORMAL);return quality(result);}
+        ServerPlayer player=level.getServer().getPlayerList().getPlayer(chef);
+        if(player!=null)ledger(player);
+        return completeBatch(level.getServer(),chef,player,recipe,result,level.getRandom(),ruined,stirred?1:-1);
+    }
     private static Quality completeBatch(net.minecraft.server.MinecraftServer server,java.util.UUID id,ServerPlayer chef,ResourceLocation recipe,ItemStack result,RandomSource random){
+        return completeBatch(server,id,chef,recipe,result,random,false,0);
+    }
+    private static Quality completeBatch(net.minecraft.server.MinecraftServer server,java.util.UUID id,ServerPlayer chef,ResourceLocation recipe,ItemStack result,RandomSource random,boolean forcedRuined,int technique){
         if(result.isEmpty())return Quality.NORMAL;
         var data=CulinarySavedData.get(server);
         CompoundTag root=data.read(id);
         Stats before=stats(root,recipe);
-        Quality quality=before.rank().roll(random);
+        Quality quality=forcedRuined?Quality.RUINED:before.rank().roll(random);
+        if(quality!=Quality.RUINED&&technique!=0)quality=Quality.values()[Math.max(Quality.NORMAL.ordinal(),Math.min(Quality.MASTERWORK.ordinal(),quality.ordinal()+technique))];
         int successes=quality==Quality.RUINED?before.successes():increment(before.successes());
         int failures=quality==Quality.RUINED?increment(before.failures()):before.failures();
         Quality best=quality.ordinal()>before.best().ordinal()?quality:before.best();
@@ -103,6 +113,7 @@ public final class CulinaryMastery {
         entry.putInt("Successes",successes);
         entry.putInt("Failures",failures);
         entry.putString("Best",best.name());
+        if(result.hasTag()&&result.getTag().contains(ExperimentalCuisine.INGREDIENTS,9))entry.put(ExperimentalCuisine.INGREDIENTS,result.getTag().getList(ExperimentalCuisine.INGREDIENTS,8).copy());
         root.put(recipe.toString(),entry);
         data.write(id,root);
         mark(result,quality);

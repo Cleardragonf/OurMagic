@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "ourmagic:stock_base",
+    "ourmagic:tomato_sauce",
+    "ourmagic:ground_spice",
+    "ourmagic:dried_basil",
+    "ourmagic:dried_rosemary",
+    "ourmagic:dried_mint",
+    "ourmagic:dried_garlic",
+    "ourmagic:dried_ginger",
+    "ourmagic:dried_chili_pepper"
+  ]
+}

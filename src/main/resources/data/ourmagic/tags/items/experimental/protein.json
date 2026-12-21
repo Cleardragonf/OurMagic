@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:beef",
+    "minecraft:chicken",
+    "minecraft:porkchop",
+    "minecraft:cod",
+    "minecraft:salmon",
+    "minecraft:mutton",
+    "minecraft:rabbit",
+    "minecraft:brown_mushroom",
+    "minecraft:red_mushroom",
+    "ourmagic:tenderized_beef",
+    "ourmagic:marinated_beef"
+  ]
+}

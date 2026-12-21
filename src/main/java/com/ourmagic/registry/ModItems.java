@@ -130,6 +130,7 @@ public final class ModItems {
     public static final RegistryObject<Item> MARINATED_BEEF = ITEMS.register("marinated_beef", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> TENDERIZED_BEEF = ITEMS.register("tenderized_beef", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> WOODEN_SPOON = ITEMS.register("wooden_spoon", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> EXPERIMENTAL_STEW = ITEMS.register("experimental_stew", () -> new com.ourmagic.item.ExperimentalStewItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(.55F).build())));
     public static final RegistryObject<Item> PREPARATION_COUNTER = ITEMS.register("preparation_counter", () -> new BlockItem(ModBlocks.PREPARATION_COUNTER.get(), new Item.Properties()));
     public static final RegistryObject<Item> CURED_BEEF = ITEMS.register("cured_beef", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationMod(0.9F).build())));
     public static final RegistryObject<Item> SALTED_BEEF = ITEMS.register("salted_beef", () -> new Item(new Item.Properties()));

@@ -359,5 +359,16 @@
   "item.ourmagic.stock_base": "Stock Base",
   "item.ourmagic.marinated_beef": "Marinated Beef",
   "item.ourmagic.tenderized_beef": "Tenderized Beef",
-  "item.ourmagic.wooden_spoon": "Wooden Spoon"
+  "item.ourmagic.wooden_spoon": "Wooden Spoon",
+  "item.ourmagic.experimental_stew": "Experimental Stew",
+  "message.ourmagic.experiment.on": "Experimental cooking enabled. Insert three different compatible ingredients.",
+  "message.ourmagic.experiment.off": "Traditional recipe cooking enabled.",
+  "message.ourmagic.experiment.stirred": "Stew stirred.",
+  "message.ourmagic.experiment.spoon_hint": "Use spoon on an empty pot to switch mode, or stir a heating stew once.",
+  "message.ourmagic.experiment.inputs": "Experimental ingredients: %s / 3",
+  "message.ourmagic.experiment.invalid": "Incompatible combination; sneak-empty-hand to remove an ingredient.",
+  "message.ourmagic.experiment.heating": "Heating (%s ingredients, %s heat).",
+  "message.ourmagic.experiment.undercooked": "Undercooked — wait for the ideal window.",
+  "message.ourmagic.experiment.ideal": "Ready! Serve with a bowl before it burns.",
+  "message.ourmagic.experiment.burnt": "Burnt! Serve with a bowl to clear the batch."
 }

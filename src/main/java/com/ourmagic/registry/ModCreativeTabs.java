@@ -156,6 +156,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.MARINATED_BEEF.get());
                 output.accept(ModItems.TENDERIZED_BEEF.get());
                 output.accept(ModItems.WOODEN_SPOON.get());
+                output.accept(ModItems.EXPERIMENTAL_STEW.get());
                 output.accept(ModItems.PREPARATION_COUNTER.get());
                 output.accept(ModItems.SALTWATER_BUCKET.get());
                 output.accept(ModItems.CULINARY_SALT.get());
