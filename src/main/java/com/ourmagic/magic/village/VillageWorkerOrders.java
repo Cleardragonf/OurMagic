@@ -29,7 +29,7 @@ public final class VillageWorkerOrders {
         var projects = data.projects(start);
         var next = projects.isEmpty() ? null : projects.get(0).type();
         var active=data.renovation(start);
-        var costs=active==null?null:VillageRenovationMaterials.remaining(active.upgrade(),active.step()).required();
+        var costs=active==null?null:VillageRenovationMaterials.remaining(active.upgrade(),active.step()+(data.pendingRenovationStep(start)==active.step()?1:0)).required();
         int woodNeeded=next==null?0:next.wood, stoneNeeded=next==null?0:next.stone;
         if(active!=null) {
             woodNeeded=costs.wood(); stoneNeeded=costs.stone();
@@ -72,9 +72,11 @@ public final class VillageWorkerOrders {
             if (!danger && (next != null || active != null || woodNeeded>0 || stoneNeeded>0)) {
                 if (profession == ModVillagers.BUILDER.get())
                     work = active!=null
-                        ?data.chooseWork(start,false,true,woodNeeded,stoneNeeded,lumberjack,miner)
+                        ?(data.pendingRenovationStep(start)==active.step()?VillageDevelopmentData.Work.BUILD
+                            :data.chooseWork(start,false,true,woodNeeded,stoneNeeded,lumberjack,miner))
                         :data.activeBuild(start)!=null?VillageDevelopmentData.Work.BUILD
-                        :data.chooseWork(start,false,next!=null,woodNeeded,stoneNeeded,lumberjack,miner);
+                        :data.chooseWork(start,false,next!=null||(data.housingShortage(start)>0
+                            &&data.preferredHousingUpgrade(start).isPresent()),woodNeeded,stoneNeeded,lumberjack,miner);
                 else if (profession == ModVillagers.LUMBERJACK.get()
                         && data.stock(start, VillageDevelopmentData.Resource.WOOD) < woodNeeded)
                     work = VillageDevelopmentData.Work.HARVEST_WOOD;
