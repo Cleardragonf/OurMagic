@@ -1,0 +1,11 @@
+{
+  "type": "ourmagic:baking",
+  "ingredient": {
+    "item": "ourmagic:pastry_dough"
+  },
+  "count": 1,
+  "ticks": 160,
+  "result": {
+    "item": "ourmagic:butterless_biscuit"
+  }
+}
