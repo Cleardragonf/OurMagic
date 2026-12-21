@@ -1,0 +1,11 @@
+{
+  "type": "ourmagic:baking",
+  "ingredient": {
+    "item": "ourmagic:apple_pastry"
+  },
+  "count": 1,
+  "ticks": 320,
+  "result": {
+    "item": "ourmagic:apple_pie"
+  }
+}
