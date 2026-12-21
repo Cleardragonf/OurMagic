@@ -34,6 +34,9 @@ public final class CookingPotBlock extends Block implements EntityBlock {
                 int cost=pot.portions();
                 if((player.getAbilities().instabuild||held.getCount()>=cost)&&pot.season(com.ourmagic.cooking.MealSeasoning.fromIngredient(held))){
                     if(!player.getAbilities().instabuild)held.shrink(cost);
+                    l.playSound(null,p,net.minecraft.sounds.SoundEvents.GRASS_BREAK,net.minecraft.sounds.SoundSource.BLOCKS,.45F,1.4F);
+                    if(l instanceof net.minecraft.server.level.ServerLevel server)
+                        server.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,p.getX()+.5,p.getY()+.65,p.getZ()+.5,4,.16,.05,.16,.01);
                     player.displayClientMessage(Component.translatable("message.ourmagic.pot.seasoned"),true);
                 }else player.displayClientMessage(Component.translatable("message.ourmagic.pot.season_rejected",cost),true);
             }
@@ -44,6 +47,15 @@ public final class CookingPotBlock extends Block implements EntityBlock {
         return InteractionResult.sidedSuccess(l.isClientSide);
     }
     @Override public void animateTick(BlockState state,Level level,BlockPos pos,net.minecraft.util.RandomSource random){
+        if(level.getBlockEntity(pos) instanceof CookingPotEntity finished && finished.portions()>0 && random.nextInt(8)==0){
+            ItemStack meal=finished.displayMeal();
+            net.minecraft.core.particles.ParticleOptions particle=null;
+            if(meal.is(com.ourmagic.registry.ModItems.EMBER_BROTH.get()))particle=net.minecraft.core.particles.ParticleTypes.SMALL_FLAME;
+            else if(meal.is(com.ourmagic.registry.ModItems.VERDANT_STEW.get()))particle=net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER;
+            else if(meal.is(com.ourmagic.registry.ModItems.TIDAL_CHOWDER.get()))particle=net.minecraft.core.particles.ParticleTypes.BUBBLE_POP;
+            else if(com.ourmagic.cooking.MealSeasoning.read(meal)!=null)particle=net.minecraft.core.particles.ParticleTypes.COMPOSTER;
+            if(particle!=null)level.addParticle(particle,pos.getX()+.35+random.nextDouble()*.3,pos.getY()+.65,pos.getZ()+.35+random.nextDouble()*.3,0,.025,0);
+        }
         if(level.getBlockEntity(pos) instanceof CookingPotEntity pot && (pot.count()==3 && pot.portions()==0) && com.ourmagic.cooking.CookingHeat.isHeated(level,pos)){
             if(random.nextInt(3)==0)level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD,pos.getX()+.35+random.nextDouble()*.3,pos.getY()+.65,pos.getZ()+.35+random.nextDouble()*.3,0,.025,0);
             if(random.nextInt(5)==0)level.addParticle(net.minecraft.core.particles.ParticleTypes.BUBBLE_POP,pos.getX()+.33+random.nextDouble()*.34,pos.getY()+.49,pos.getZ()+.33+random.nextDouble()*.34,0,.018,0);
