@@ -25,30 +25,32 @@ public final class VillagePerimeter {
         for(var e:buildings.entrySet()){BlockPos p=BlockPos.of(e.getKey());int w=VillageConstructionTemplates.width(e.getValue());
             r=Math.max(r,Math.min(46,Math.max(Math.max(Math.abs(p.getX()-center.getX()),Math.abs(p.getZ()-center.getZ())),Math.max(Math.abs(p.getX()+w-center.getX()),Math.abs(p.getZ()+w-center.getZ())))+2));}
         r=Math.min(46,r);
-        var occupied=new HashSet<Long>();
+        var occupied=new HashMap<Long,BlockPos>();
         for(var e:infra.cells(start)){
             if(e.getValue().kind()==Kind.WALL||e.getValue().kind().gate()){
                 BlockPos p=BlockPos.of(e.getKey());
-                occupied.add(new BlockPos(p.getX(),0,p.getZ()).asLong());
+                occupied.merge(new BlockPos(p.getX(),0,p.getZ()).asLong(),p,(a,b)->a.getY()<=b.getY()?a:b);
             }
         }
         var tasks=new ArrayList<VillageInfrastructureData.Task>();
         for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){
             if(Math.abs(dx)!=r&&Math.abs(dz)!=r)continue;
             int x=center.getX()+dx,z=center.getZ()+dz;
-            if(occupied.contains(new BlockPos(x,0,z).asLong()))continue;
-            BlockPos base=VillageInfrastructurePlanner.ground(l,x,z);if(base==null)continue;
+            BlockPos prior=occupied.get(new BlockPos(x,0,z).asLong());
+            BlockPos base=prior==null?VillageInfrastructurePlanner.ground(l,x,z):prior.below();if(base==null||!l.hasChunkAt(base))continue;
             var s=l.getBlockState(base);var c=infra.cell(base);
             boolean road=s.is(net.minecraft.world.level.block.Blocks.DIRT_PATH)||(c!=null&&c.kind().road());
             if(!road&&!VillageInfrastructurePlanner.natural(s))continue;
-            boolean gate=road||dx==0||dz==0;
+            boolean gate=prior==null?(road||dx==0||dz==0):infra.cell(prior).kind().gate();
             // Never seal a previously built street or place a wall into a structure.
             int height=gate?1:2;
             var column=new ArrayList<VillageInfrastructureData.Task>();
             for(int y=1;y<=height;y++){
                 BlockPos p=base.above(y);
-                if(!VillageInfrastructurePlanner.safe(l,d,infra,start,p)||!l.isEmptyBlock(p)){column.clear();break;}
                 Kind kind=gate?(Math.abs(dz)==r?Kind.GATE_NS:Kind.GATE_EW):Kind.WALL;
+                var old=infra.cell(p);
+                if(old!=null&&old.settlement()==start.toLong()&&old.kind()==kind&&kind.matches(l.getBlockState(p)))continue;
+                if(!VillageInfrastructurePlanner.safe(l,d,infra,start,p)||!l.isEmptyBlock(p)){column.clear();break;}
                 column.add(VillageInfrastructurePlanner.task(l,p,kind));
             }
             if(tasks.size()+column.size()>24)return infra.enqueue(start,tasks);
