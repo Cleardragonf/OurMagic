@@ -21,4 +21,8 @@ Run `bash gradlew --no-daemon build` (Windows: `gradlew.bat build`), then `gradl
 | G11 | Place villagers and players around hostile encounters | No deliberate friendly targeting; check projectile collateral damage separately |
 | G12 | Generate new villages in each supported biome | Record natural building placement frequency and terrain failures |
 
-Record actual result, pass/fail, screenshots and latest.log excerpts for each case. Natural shrine generation, separate Golem upward attack, and non-death roster removal recovery remain outstanding.
+| G13 | Spawn a zombie inside Golem melee range, observe a successful hit and vertical trajectory | Zombie gains visible upward velocity; villagers and players remain unharmed by the attack |
+| G14 | With a registered barracks and four guards, run /data get entity on a guard to record UUID, then remove it with a command that discards rather than kills; remain near barracks 24000 ticks | Only discarded slot repopulates after cooldown; no duplicate roster guard |
+| G15 | Reload the world or unload and reload its barracks chunk without killing guardians | Existing slots stay registered; no replacement guardians appear from ordinary chunk unload |
+
+Record actual result, pass/fail, screenshots and latest.log excerpts for each case. Natural shrine generation remains outstanding. Golem upward knockback and discard-based roster removal recovery are implemented but require in-game verification.
