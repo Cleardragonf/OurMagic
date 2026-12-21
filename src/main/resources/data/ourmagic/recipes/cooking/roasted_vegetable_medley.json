@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ourmagic:grilled_carrot"
+    },
+    {
+      "item": "ourmagic:crispy_potatoes"
+    },
+    {
+      "item": "ourmagic:corn"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:roasted_vegetable_medley",
+    "count": 1
+  }
+}
