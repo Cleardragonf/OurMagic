@@ -11,13 +11,14 @@ public final class CookingHeat {
         boolean suppliesHeat(Level level, BlockPos pos, BlockState state);
     }
     public static int units(Level level, BlockPos cookware){
-        if(!isHeated(level,cookware))return 0;
         if(level.getBlockEntity(cookware.below()) instanceof com.ourmagic.block.entity.StoveEntity stove)
-            return KitchenHeatControl.units(stove.heatMode(),level.getGameTime());
-        return 1;
+            return stove.heatForTick(level.getGameTime());
+        return isHeated(level,cookware) ? 1 : 0;
     }
     public static boolean isHeated(Level level, BlockPos cookware) {
         BlockPos below = cookware.below();
+        if (level.getBlockEntity(below) instanceof com.ourmagic.block.entity.StoveEntity stove)
+            return stove.burnTicks() > 0 || stove.heatForTick(level.getGameTime()) > 0;
         BlockState state = level.getBlockState(below);
         if (state.getBlock() instanceof Source source) return source.suppliesHeat(level, below, state);
         return state.getBlock() instanceof CampfireBlock && state.getValue(CampfireBlock.LIT);
