@@ -20,6 +20,7 @@ public final class ModEntityEvents {
     public static void entityAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.RUNIC_SENTINEL.get(), com.ourmagic.entity.RunicSentinelEntity.createAttributes().build());
         event.put(ModEntities.SPELLWARDEN.get(), com.ourmagic.entity.SpellwardenEntity.createAttributes().build());
+        event.put(ModEntities.ARCANE_RANGER.get(), com.ourmagic.entity.ArcaneRangerEntity.createAttributes().build());
         event.put(ModEntities.WARLOCK.get(), WarlockEntity.createAttributes().build());
     }
 
