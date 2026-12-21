@@ -11,7 +11,7 @@ import java.util.HashSet;
 /** Active-project coordinator. Scheduling and final inspection remain separate. */
 public final class VillageRenovationCoordinator {
     private VillageRenovationCoordinator() {}
-    public enum Result { WAITING, RELOCATING, BUILDING, INSPECTION }
+    public enum Result { WAITING, RELOCATING, BUILDING, INSPECTION, COMPLETED }
 
     public static Result step(ServerLevel level,ChunkPos settlement,Villager builder) {
         if(builder.level()!=level||!builder.isAlive()||builder.isBaby()
@@ -27,7 +27,7 @@ public final class VillageRenovationCoordinator {
         var upgrade=renovation.upgrade();
         var changes=VillageRenovationPlan.changes(upgrade);
         if(changes.isEmpty())return Result.WAITING;
-        if(renovation.step()>=changes.size())return Result.INSPECTION;
+        if(renovation.step()>=changes.size())return VillageRenovationCompletion.step(level,settlement,builder)?Result.COMPLETED:Result.INSPECTION;
         BlockPos origin=BlockPos.of(upgrade.origin());
         var journal=VillageResidentAssignments.get(level);
         var assignments=journal.forProject(settlement,origin);
@@ -56,6 +56,13 @@ public final class VillageRenovationCoordinator {
         }
         if(!cleared)return Result.RELOCATING;
         if(!VillageConstructionExclusion.evacuate(level,settlement,builder))return Result.RELOCATING;
+        var change=changes.get(renovation.step());
+        BlockPos target=origin.offset(change.offset());
+        if(!level.hasChunkAt(target))return Result.WAITING;
+        if(builder.distanceToSqr(target.getX()+.5,target.getY()+.5,target.getZ()+.5)>36) {
+            builder.getNavigation().moveTo(target.getX()+.5,target.getY(),target.getZ()+.5,.6);
+            return Result.WAITING;
+        }
         return switch(VillageRenovationExecution.step(level,builder,settlement)) {
             case PAUSED -> Result.WAITING;
             case PROGRESSED -> Result.BUILDING;
