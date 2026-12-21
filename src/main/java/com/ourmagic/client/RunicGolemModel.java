@@ -42,11 +42,11 @@ public final class RunicGolemModel extends HierarchicalModel<RunicGolemEntity> {
         root.getAllParts().forEach(ModelPart::resetPose);
         head.yRot = yaw * Mth.DEG_TO_RAD;
         head.xRot = pitch * Mth.DEG_TO_RAD;
-        float stride = Mth.cos(swing * 0.55F) * 0.65F * amount;
+        float stride = -1.5F * Mth.triangleWave(swing, 13F) * amount;
         rightLeg.xRot = stride;
         leftLeg.xRot = -stride;
-        rightArm.xRot = -stride * 0.6F;
-        leftArm.xRot = stride * 0.6F;
+        rightArm.xRot = (-0.2F + 1.5F * Mth.triangleWave(swing, 13F)) * amount;
+        leftArm.xRot = (-0.2F - 1.5F * Mth.triangleWave(swing, 13F)) * amount;
         int slam = entity.slamTicks();
         if (slam > 0) {
             float pose = slam > 6 ? -2.6F * (16-slam)/10F : -2.6F * slam/6F;
