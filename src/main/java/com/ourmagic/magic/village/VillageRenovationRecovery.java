@@ -24,6 +24,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid="ourmagic")
 public final class VillageRenovationRecovery {
     private VillageRenovationRecovery() {}
+    private static final WeakHashMap<ServerLevel,Integer> ORPHAN_CURSOR=new WeakHashMap<>();
 
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void death(LivingDeathEvent event) {
@@ -210,16 +211,7 @@ public final class VillageRenovationRecovery {
             for(var a:assignments)known.put(a.resident(),a.originalHome().asLong());
             data.initializeRenovationRoster(start,known);
         }
-        for(var a:assignments) {
-            var entity=level.getEntity(a.resident());
-            if(entity instanceof Villager v&&v.isAlive())journal.clearDeath(a.resident());
-            else if(journal.isConfirmedDead(a.resident())) {
-                // Vanilla owns death-time POI release. Never release a possibly re-claimed ticket here.
-                reservations.releaseBed(start,origin,a.temporaryHome());
-                data.forgetRenovationResident(start,a.resident());
-                journal.removeDead(a.resident());
-            }
-        }
+        reconcileDeaths(level,start,origin);
         assignments=journal.forProject(start,origin);
         // Safe cancellation only if census is fresh, no block/furniture operation began and no resident moved.
         long observed=data.observedAt(start);
@@ -287,6 +279,50 @@ public final class VillageRenovationRecovery {
         return ready;
     }
 
+    private static void reconcileDeaths(ServerLevel level,ChunkPos start,BlockPos origin) {
+        var data=VillageDevelopmentData.get(level);
+        var journal=VillageResidentAssignments.get(level);
+        var reservations=VillageAccommodationReservations.get(level);
+        for(var a:journal.forProject(start,origin)) {
+            var entity=level.getEntity(a.resident());
+            if(entity instanceof Villager v&&v.isAlive())journal.clearDeath(a.resident());
+            else if(journal.isConfirmedDead(a.resident())) {
+                // Vanilla owns death-time POI release; only mod reservations are removed.
+                reservations.releaseBed(start,origin,a.temporaryHome());
+                data.forgetRenovationResident(start,a.resident());
+                journal.removeDead(a.resident());
+            }
+        }
+    }
+
+    /** Bounded scheduler invokes this while the project has no eligible worker.
+     * Complete already-started relocation/return work; never start demolition or place blocks. */
+    static void maintainWithoutBuilder(ServerLevel level,ChunkPos start) {
+        var data=VillageDevelopmentData.get(level);
+        var r=data.renovation(start);
+        if(r==null)return;
+        var upgrade=r.upgrade();BlockPos origin=BlockPos.of(upgrade.origin());
+        if(data.renovationRosterKnown(start))reconcileDeaths(level,start,origin);
+        if(!data.renovationPlanMatches(start)||!VillageRenovationPlan.loadedSite(level,upgrade))return;
+        var site=VillageResidentRelocation.footprint(upgrade);
+        if(conflictingSite(data,start,site)||!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                ||level.getRaidAt(origin)!=null||!level.getEntitiesOfClass(Monster.class,site.inflate(8),Monster::isAlive).isEmpty())return;
+        if(r.step()==VillageRenovationPlan.changes(upgrade).size()) {
+            // Inspection and the same roster/HOME checks still gate final registration.
+            if(reconcile(level,start,null))VillageRenovationCompletion.step(level,start,null);
+            return;
+        }
+        var journal=VillageResidentAssignments.get(level);
+        var reservations=VillageAccommodationReservations.get(level);
+        for(var a:journal.forProject(start,origin)) {
+            if(a.stage()!=VillageResidentAssignments.Stage.RELOCATING&&a.stage()!=VillageResidentAssignments.Stage.CLEARED)continue;
+            if(!(level.getEntity(a.resident()) instanceof Villager v)||!v.isAlive()
+                    ||!usable(level,v,a.temporaryHome())||!reservations.adopt(start,origin,a.temporaryHome()))continue;
+            if(a.stage()==VillageResidentAssignments.Stage.RELOCATING||site.intersects(v.getBoundingBox()))
+                VillageResidentRelocation.step(level,v,a,upgrade);
+        }
+    }
+
     /** Independent of builder presence: reconcile mod-only leftovers after a committed finish/cancel. */
     @SubscribeEvent public static void tick(TickEvent.LevelTickEvent event) {
         if(event.phase!=TickEvent.Phase.END||!(event.level instanceof ServerLevel level)||level.getGameTime()%200!=0)return;
@@ -295,7 +331,11 @@ public final class VillageRenovationRecovery {
         var reservations=VillageAccommodationReservations.get(level);
         var projects=new HashSet<VillageAccommodationReservations.Project>(reservations.projects());
         for(var a:journal.all())projects.add(new VillageAccommodationReservations.Project(a.settlement(),a.origin().asLong()));
-        for(var project:projects) {
+        var ordered=projects.stream().sorted(Comparator.comparingLong(VillageAccommodationReservations.Project::settlement)
+                .thenComparingLong(VillageAccommodationReservations.Project::origin)).toList();
+        int cursor=ORPHAN_CURSOR.getOrDefault(level,0);
+        for(int i=0;i<Math.min(16,ordered.size());i++) {
+            var project=ordered.get(Math.floorMod(cursor++,ordered.size()));
             var start=new ChunkPos(project.settlement());BlockPos origin=BlockPos.of(project.origin());
             if(!data.contains(start))continue;
             var active=data.renovation(start);
@@ -312,5 +352,6 @@ public final class VillageRenovationRecovery {
             }
             if(journal.forProject(start,origin).isEmpty())reservations.release(start,origin);
         }
+        ORPHAN_CURSOR.put(level,cursor);
     }
 }
