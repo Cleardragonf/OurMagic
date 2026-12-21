@@ -32,11 +32,7 @@ public final class VillageStructureConstruction {
         if(!data.contains(start)||data.renovation(start)!=null)return;
         var active=data.activeBuild(start);
         if(active==null) {
-            // Give an eligible renovation first refusal regardless of Forge subscriber order.
-            if(data.housingShortage(start)>0&&data.preferredHousingUpgrade(start).isPresent()) {
-                var result=VillageRenovationInitialization.prepare(level,start);
-                if(result==VillageRenovationInitialization.Result.PREPARED||data.renovation(start)!=null)return;
-            }
+            if(VillageRenovationWorker.deferNewBuild(level,start))return;
             var queue=data.projects(start);
             if(queue.isEmpty())return;
             var type=queue.get(0).type();
