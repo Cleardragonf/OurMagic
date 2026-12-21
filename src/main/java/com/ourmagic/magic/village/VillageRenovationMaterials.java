@@ -6,6 +6,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Renovation-only material accounting. No world mutations or vanilla item drops. */
 public final class VillageRenovationMaterials {
     private VillageRenovationMaterials() {}
+    private static final java.util.Map<VillageDevelopmentData.ProjectType,java.util.List<Budget>> SUFFIXES=
+        new java.util.EnumMap<>(VillageDevelopmentData.ProjectType.class);
     public record Cost(int wood,int stone) {
         public Cost plus(Cost other) { return new Cost(wood+other.wood,stone+other.stone); }
     }
@@ -25,17 +27,22 @@ public final class VillageRenovationMaterials {
     public static Budget budget(VillageDevelopmentData.HousingUpgrade upgrade) {
         return remaining(upgrade,0);
     }
-    public static Budget remaining(VillageDevelopmentData.HousingUpgrade upgrade,int completed) {
-        int wood=0,stone=0,peakWood=0,peakStone=0;
-        Cost recovered=new Cost(0,0);
-        var changes=VillageRenovationPlan.changes(upgrade);
-        for(var change:changes.subList(Math.min(Math.max(0,completed),changes.size()),changes.size())) {
-            Cost cost=placement(change), salvage=salvage(change);
-            wood+=cost.wood();stone+=cost.stone();
-            peakWood=Math.max(peakWood,wood);peakStone=Math.max(peakStone,stone);
-            wood-=salvage.wood();stone-=salvage.stone();
-            recovered=recovered.plus(salvage);
+    public static synchronized Budget remaining(VillageDevelopmentData.HousingUpgrade upgrade,int completed) {
+        if(VillageDevelopmentData.nextHousingUpgrade(upgrade.existing())!=upgrade.target())
+            return new Budget(new Cost(0,0),new Cost(0,0));
+        var suffix=SUFFIXES.computeIfAbsent(upgrade.existing(),type->buildSuffixes(VillageRenovationPlan.changes(upgrade)));
+        return suffix.get(Math.min(Math.max(0,completed),suffix.size()-1));
+    }
+    /** The peak running deficit of a suffix is max(placement, placement - salvage + next peak). */
+    private static java.util.List<Budget> buildSuffixes(java.util.List<VillageRenovationPlan.Change> changes) {
+        var result=new Budget[changes.size()+1];
+        result[changes.size()]=new Budget(new Cost(0,0),new Cost(0,0));
+        for(int i=changes.size()-1;i>=0;i--) {
+            var cost=placement(changes.get(i));var salvage=salvage(changes.get(i));var next=result[i+1];
+            int wood=Math.max(cost.wood(),cost.wood()-salvage.wood()+next.required().wood());
+            int stone=Math.max(cost.stone(),cost.stone()-salvage.stone()+next.required().stone());
+            result[i]=new Budget(new Cost(wood,stone),salvage.plus(next.recovered()));
         }
-        return new Budget(new Cost(peakWood,peakStone),recovered);
+        return java.util.List.of(result);
     }
 }
