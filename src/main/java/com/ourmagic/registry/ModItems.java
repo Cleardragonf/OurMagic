@@ -105,6 +105,11 @@ public final class ModItems {
     public static final RegistryObject<Item> CUTTING_BOARD = ITEMS.register("cutting_board", () -> new BlockItem(ModBlocks.CUTTING_BOARD.get(), new Item.Properties()));
     public static final RegistryObject<Item> KITCHEN_KNIFE = ITEMS.register("kitchen_knife", () -> new Item(new Item.Properties().durability(128)));
 
+    public static final RegistryObject<Item> CARROT_SLICES = ITEMS.register("carrot_slices", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(1).saturationMod(0.3F).build())));
+    public static final RegistryObject<Item> BREAD_SLICES = ITEMS.register("bread_slices", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationMod(0.3F).build())));
+    public static final RegistryObject<Item> POTATO_SLICES = ITEMS.register("potato_slices", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> BEETROOT_SLICES = ITEMS.register("beetroot_slices", () -> new Item(new Item.Properties()));
+
     private ModItems() {
     }
 

@@ -86,5 +86,9 @@
   "item.ourmagic.trail_mix": "Trail Mix",
   "block.ourmagic.cutting_board": "Cutting Board",
   "item.ourmagic.kitchen_knife": "Kitchen Knife",
-  "message.ourmagic.cutting_board.hint": "Hold a kitchen knife in one hand and an apple in the other."
+  "message.ourmagic.cutting_board.hint": "Place an ingredient, then use a kitchen knife. Empty hand retrieves the contents.",
+  "item.ourmagic.carrot_slices": "Carrot Slices",
+  "item.ourmagic.bread_slices": "Bread Slices",
+  "item.ourmagic.potato_slices": "Potato Slices",
+  "item.ourmagic.beetroot_slices": "Beetroot Slices"
 }

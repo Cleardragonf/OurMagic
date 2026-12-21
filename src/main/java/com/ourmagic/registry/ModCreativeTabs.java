@@ -92,6 +92,10 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CUTTING_BOARD.get());
                 output.accept(ModItems.KITCHEN_KNIFE.get());
                 output.accept(ModItems.APPLE_SLICES.get());
+                output.accept(ModItems.CARROT_SLICES.get());
+                output.accept(ModItems.BREAD_SLICES.get());
+                output.accept(ModItems.POTATO_SLICES.get());
+                output.accept(ModItems.BEETROOT_SLICES.get());
                 output.accept(ModItems.CARROT_SALAD.get());
                 output.accept(ModItems.BERRY_MIX.get());
                 output.accept(ModItems.HEARTY_SANDWICH.get());
