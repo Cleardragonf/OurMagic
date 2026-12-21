@@ -1,0 +1,11 @@
+{
+  "type": "ourmagic:smokehouse",
+  "ingredient": {
+    "item": "ourmagic:prepared_herb_smoked_chicken"
+  },
+  "count": 1,
+  "ticks": 600,
+  "result": {
+    "item": "ourmagic:herb_smoked_chicken"
+  }
+}
