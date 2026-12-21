@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.Villager;
@@ -81,11 +80,14 @@ public final class VillageResidentReturn {
             if(stage==VillageResidentAssignments.Stage.RETURNING
                     &&!journal.advance(resident.getUUID(),stage,VillageResidentAssignments.Stage.RETURNED))
                 return Result.CONFLICT;
+            VillageRenovationNavigation.clear(level,resident);
             return Result.RETURNED;
         }
         if(resident.isTrading())return Result.WAITING;
         if(resident.isSleeping())resident.stopSleeping();
-        brain.setMemory(MemoryModuleType.WALK_TARGET,new WalkTarget(destination,0.6F,2));
-        return Result.MOVING;
+        var site=VillageResidentRelocation.footprint(upgrade);
+        var movement=VillageRenovationNavigation.move(level,resident,destination,VillageRenovationNavigation.Mode.RETURN,
+            p->site.intersects(new AABB(p)));
+        return movement==VillageRenovationNavigation.Result.MOVING?Result.MOVING:Result.WAITING;
     }
 }
