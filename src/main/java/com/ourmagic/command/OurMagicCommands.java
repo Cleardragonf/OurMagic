@@ -506,6 +506,15 @@ public final class OurMagicCommands {
             }
         }
         plan.put(origin, com.ourmagic.registry.ModBlocks.WARD_STONE.get().defaultBlockState());
+        List<BlockPos> perimeter = new ArrayList<>();
+        for (int x : new int[]{-12, 12}) {
+            for (int z : new int[]{-12, 12}) {
+                BlockPos point = origin.offset(x, 0, z);
+                perimeter.add(point);
+                plan.put(point.below(), bricks);
+                plan.put(point, com.ourmagic.registry.ModBlocks.WARD_PERIMETER_STONE.get().defaultBlockState());
+            }
+        }
         for (BlockPos pos : plan.keySet()) {
             if (!level.hasChunkAt(pos) || level.isOutsideBuildHeight(pos)
                     || !level.getWorldBorder().isWithinBounds(pos)
@@ -517,12 +526,18 @@ public final class OurMagicCommands {
         for (var entry : plan.entrySet()) {
             level.setBlock(entry.getKey(), entry.getValue(), 3);
         }
-        var result = WorldWards.enableVillageShrine(level, origin, java.util.UUID.randomUUID());
+        var settlementId = java.util.UUID.randomUUID();
+        var result = WorldWards.enableVillageShrine(level, origin, settlementId);
         if (!result.success()) {
             source.sendFailure(Component.literal("Shrine placed, but reservation failed: " + result.message()));
             return 0;
         }
-        source.sendSuccess(() -> Component.literal("Village shrine placed. Magic Flow will recharge and defenses will initialize automatically."), true);
+        var boundary = WorldWards.configureVillageBoundary(level, origin, settlementId, perimeter);
+        if (!boundary.success()) {
+            source.sendFailure(Component.literal("Shrine placed with default territory: " + boundary.message()));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal("Village shrine and perimeter placed. " + boundary.message()), true);
         return 1;
     }
 }
