@@ -16,7 +16,7 @@ import static com.ourmagic.magic.village.VillageInfrastructureData.Kind;
 
 /** Incremental outer rings, retaining inner defenses when villages grow. */
 @Mod.EventBusSubscriber(modid="ourmagic")
-final class VillagePerimeter {
+public final class VillagePerimeter {
     static boolean plan(ServerLevel l,VillageDevelopmentData d,VillageInfrastructureData infra,ChunkPos start,BlockPos center){
         if(!d.wallEligible(start))return false;
         int r=VillagePhaseVPolicy.defenseRadius(d.population(start));
