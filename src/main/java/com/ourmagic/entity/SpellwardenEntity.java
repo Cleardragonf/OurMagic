@@ -77,7 +77,8 @@ public class SpellwardenEntity extends PathfinderMob {
                 LivingEntity target = getTarget();
                 if (target == null) return;
                 getLookControl().setLookAt(target, 30, 30);
-                if (distanceToSqr(target) > 144 || !hasLineOfSight(target)) {
+                double range = com.ourmagic.magic.village.VillageDefensivePosition.elevated(SpellwardenEntity.this) ? 324 : 144;
+                if (distanceToSqr(target) > range || !hasLineOfSight(target)) {
                     entityData.set(CAST, 0);
                     getNavigation().moveTo(target, 0.9);
                     return;
