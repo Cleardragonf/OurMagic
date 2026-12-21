@@ -43,6 +43,16 @@ public final class OurMagicCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("ourmagic")
                 .then(Commands.literal("village").requires(source -> source.hasPermission(2))
+                        .then(Commands.literal("building")
+                                .then(Commands.argument("type", StringArgumentType.word())
+                                        .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                                List.of("arcane_tower", "runic_smithy", "alchemist_cottage", "guardian_barracks"), b))
+                                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                                .executes(c -> placeVillageBuilding(c.getSource(),
+                                                        StringArgumentType.getString(c, "type"),
+                                                        BlockPosArgument.getLoadedBlockPos(c, "pos"))))))));
+        dispatcher.register(Commands.literal("ourmagic")
+                .then(Commands.literal("village").requires(source -> source.hasPermission(2))
                         .then(Commands.literal("shrine")
                                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                         .executes(c -> placeVillageShrine(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "pos")))))));
@@ -538,6 +548,75 @@ public final class OurMagicCommands {
             return 0;
         }
         source.sendSuccess(() -> Component.literal("Village shrine and perimeter placed. " + boundary.message()), true);
+        return 1;
+    }
+
+    private static int placeVillageBuilding(CommandSourceStack source, String type, BlockPos origin) {
+        ServerLevel level = source.getLevel();
+        int width, depth, height;
+        net.minecraft.world.level.block.Block wall, roof, workstation;
+        switch (type) {
+            case "arcane_tower" -> {
+                width = 7; depth = 7; height = 9;
+                wall = net.minecraft.world.level.block.Blocks.STONE_BRICKS;
+                roof = net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES;
+                workstation = com.ourmagic.registry.ModBlocks.ARCANE_BOOKSHELF.get();
+            }
+            case "runic_smithy" -> {
+                width = 9; depth = 7; height = 4;
+                wall = net.minecraft.world.level.block.Blocks.COBBLESTONE;
+                roof = net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES;
+                workstation = net.minecraft.world.level.block.Blocks.SMITHING_TABLE;
+            }
+            case "alchemist_cottage" -> {
+                width = 7; depth = 7; height = 4;
+                wall = net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS;
+                roof = net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS;
+                workstation = net.minecraft.world.level.block.Blocks.BREWING_STAND;
+            }
+            case "guardian_barracks" -> {
+                width = 11; depth = 7; height = 4;
+                wall = net.minecraft.world.level.block.Blocks.STONE_BRICKS;
+                roof = net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS;
+                workstation = net.minecraft.world.level.block.Blocks.GRINDSTONE;
+            }
+            default -> {
+                source.sendFailure(Component.literal("Unknown village building: " + type));
+                return 0;
+            }
+        }
+        var plan = new java.util.LinkedHashMap<BlockPos, net.minecraft.world.level.block.state.BlockState>();
+        for (int x = 0; x < width; x++) {
+            for (int z = 0; z < depth; z++) {
+                plan.put(origin.offset(x, -1, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+                for (int y = 0; y < height; y++) {
+                    boolean edge = x == 0 || z == 0 || x == width - 1 || z == depth - 1;
+                    boolean entrance = z == 0 && x == width / 2 && y < 2;
+                    boolean window = y == 2 && ((x == 0 || x == width - 1) && z == depth / 2
+                            || z == depth - 1 && x == width / 2);
+                    var block = y == height - 1 ? roof : edge && !entrance
+                            ? (window ? net.minecraft.world.level.block.Blocks.GLASS : wall)
+                            : net.minecraft.world.level.block.Blocks.AIR;
+                    plan.put(origin.offset(x, y, z), block.defaultBlockState());
+                }
+            }
+        }
+        plan.put(origin.offset(2, 0, depth - 2), workstation.defaultBlockState());
+        plan.put(origin.offset(width - 2, 0, depth - 2), net.minecraft.world.level.block.Blocks.LANTERN.defaultBlockState());
+        if (type.equals("arcane_tower")) {
+            plan.put(origin.offset(width / 2, height, depth / 2), net.minecraft.world.level.block.Blocks.AMETHYST_BLOCK.defaultBlockState());
+        }
+        for (BlockPos pos : plan.keySet()) {
+            if (!level.hasChunkAt(pos) || level.isOutsideBuildHeight(pos)
+                    || !level.getWorldBorder().isWithinBounds(pos) || !level.getBlockState(pos).isAir()) {
+                source.sendFailure(Component.literal("Building requires a clear footprint: " + pos.toShortString()));
+                return 0;
+            }
+        }
+        for (var entry : plan.entrySet()) {
+            if (!entry.getValue().isAir()) level.setBlock(entry.getKey(), entry.getValue(), 3);
+        }
+        source.sendSuccess(() -> Component.literal("Placed village building prototype: " + type), true);
         return 1;
     }
 }
