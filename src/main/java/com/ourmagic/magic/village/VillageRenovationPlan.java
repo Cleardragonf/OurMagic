@@ -54,9 +54,9 @@ public final class VillageRenovationPlan {
         BlockPos origin=BlockPos.of(upgrade.origin());
         int w=Math.max(VillageConstructionTemplates.width(upgrade.existing()),VillageConstructionTemplates.width(upgrade.target()));
         int h=Math.max(VillageConstructionTemplates.height(upgrade.existing()),VillageConstructionTemplates.height(upgrade.target()));
-        for(int x=0;x<w;x++)for(int z=0;z<w;z++) {
+        for(int x=-1;x<=w;x++)for(int z=-1;z<=w;z++) {
             BlockPos bottom=origin.offset(x,0,z),top=bottom.above(h);
-            if(!level.hasChunkAt(bottom)||level.isOutsideBuildHeight(bottom)||level.isOutsideBuildHeight(top)
+            if(!level.hasChunkAt(bottom)||level.isOutsideBuildHeight(bottom.below())||level.isOutsideBuildHeight(top.above())
                     ||!level.getWorldBorder().isWithinBounds(bottom))return false;
         }
         return true;
