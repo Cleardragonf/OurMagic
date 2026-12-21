@@ -43,9 +43,16 @@ public final class BakingOvenBlock extends Block implements EntityBlock {
             ItemStack result = player.isShiftKeyDown() ? oven.batch.cancel() : oven.batch.takeOutput();
             give(player,result);
             player.displayClientMessage(Component.literal("Oven: "+oven.batch.elapsed()+"/"+oven.batch.duration()+" ticks; fuel "+oven.batch.fuel()),true);
-        } else if (held.is(Items.WHEAT) && held.getCount() >= 3) {
-            if (oven.batch.begin(new ResourceLocation("ourmagic","baking/bread"),player.getUUID(),new ItemStack(Items.WHEAT,3),new ItemStack(Items.BREAD),200)) held.shrink(3);
-        } else {
+         } else {
+            var recipe = level.getRecipeManager().getRecipeFor(com.ourmagic.recipe.ModRecipeSerializers.BAKING_TYPE.get(),new SimpleContainer(held.copy()),level);
+            if (recipe.isPresent()) {
+                var baking = recipe.get();
+                ItemStack reserved = held.copy();
+                reserved.setCount(baking.count());
+                if (oven.batch.begin(baking.getId(),player.getUUID(),reserved,baking.getResultItem(level.registryAccess()),baking.ticks())) held.shrink(baking.count());
+                oven.setChanged();
+                return InteractionResult.CONSUME;
+            }
             int burn = ForgeHooks.getBurnTime(held,RecipeType.SMELTING);
             if (oven.batch.addFuel(burn) && !player.getAbilities().instabuild) {
                 ItemStack remainder = held.getCraftingRemainingItem();
