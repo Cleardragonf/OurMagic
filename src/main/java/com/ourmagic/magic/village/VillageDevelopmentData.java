@@ -37,6 +37,7 @@ public final class VillageDevelopmentData extends SavedData {
         final java.util.ArrayList<Project> queue = new java.util.ArrayList<>();
         boolean bootstrapUsed;
         final java.util.ArrayList<Long> cottages = new java.util.ArrayList<>();
+        final Map<Long,ProjectType> residences = new LinkedHashMap<>();
         long buildOrigin;
         int buildStep;
         ProjectType buildType;
@@ -82,12 +83,12 @@ public final class VillageDevelopmentData extends SavedData {
         s.queue.removeIf(p -> p.type() == ProjectType.BED);
         int demand = Math.min(64, housingShortage(start));
         if (demand > 0) {
-            if (s.cottages.size() < Math.max(1, (s.population + 1) / 2) && s.population >= 4 && s.buildType != ProjectType.COTTAGE
-                    && s.queue.stream().noneMatch(p -> p.type()==ProjectType.COTTAGE)
-                    && s.queue.size()<15)
-                s.queue.add(0,new Project(ProjectType.COTTAGE,1));
-            // A commissioned cottage takes priority over outdoor beds.
-            int index=!s.queue.isEmpty() && s.queue.get(0).type()==ProjectType.COTTAGE?1:0;
+            int capacity=s.cottages.size()*2+s.residences.values().stream().mapToInt(VillageDevelopmentData::plannedHousingCapacity).sum();
+            boolean housingQueued=s.queue.stream().anyMatch(p -> plannedHousingCapacity(p.type())>0);
+            if(capacity<s.population+2 && s.population>=4 && !housingQueued
+                    && (s.buildType==null || plannedHousingCapacity(s.buildType)==0) && s.queue.size()<15)
+                s.queue.add(0,new Project(preferredHousing(start),1));
+            int index=!s.queue.isEmpty() && plannedHousingCapacity(s.queue.get(0).type())>0?1:0;
             s.queue.add(index,new Project(ProjectType.BED,demand));
         }
     }
@@ -134,6 +135,7 @@ public final class VillageDevelopmentData extends SavedData {
             default -> 0;
         };
     }
+    public Map<Long,ProjectType> residences(ChunkPos start) { return Map.copyOf(require(start).residences); }
     public List<Long> cottages(ChunkPos start) { return List.copyOf(require(start).cottages); }
     public record ActiveBuild(ProjectType type, long origin, int step) {}
     public ActiveBuild activeBuild(ChunkPos start) {
@@ -154,6 +156,7 @@ public final class VillageDevelopmentData extends SavedData {
         if(s.buildStep>=VillageConstructionTemplates.steps(s.buildType).size()) {
             ProjectType type=s.buildType;
             if(type==ProjectType.COTTAGE && !s.cottages.contains(s.buildOrigin)) s.cottages.add(s.buildOrigin);
+            else if(plannedHousingCapacity(type)>2) s.residences.put(s.buildOrigin,type);
             for(int i=0;i<s.queue.size();i++) {
                 Project p=s.queue.get(i);
                 if(p.type()!=type)continue;
@@ -221,6 +224,13 @@ public final class VillageDevelopmentData extends SavedData {
             for (Resource resource : Resource.values())
                 s.stock[resource.ordinal()] = Math.max(0, Math.min(MAX_STOCK, entry.getInt(resource.name())));
             s.bootstrapUsed = entry.getBoolean("BootstrapUsed");
+            for(Tag rawHome:entry.getList("Residences",Tag.TAG_COMPOUND)) {
+                CompoundTag home=(CompoundTag)rawHome;
+                try {
+                    ProjectType type=ProjectType.valueOf(home.getString("Type"));
+                    if(plannedHousingCapacity(type)>2)s.residences.put(home.getLong("Origin"),type);
+                } catch(IllegalArgumentException ignored) {}
+            }
             for(long origin:entry.getLongArray("Cottages")) if(!s.cottages.contains(origin)) s.cottages.add(origin);
             if(entry.contains("BuildType")) try {
                 s.buildType=ProjectType.valueOf(entry.getString("BuildType"));
@@ -248,6 +258,12 @@ public final class VillageDevelopmentData extends SavedData {
             CompoundTag entry = new CompoundTag();
             entry.putLong("Start", key);
             entry.putBoolean("BootstrapUsed", s.bootstrapUsed);
+            ListTag homes=new ListTag();
+            s.residences.forEach((origin,type)->{
+                CompoundTag home=new CompoundTag();
+                home.putLong("Origin",origin);home.putString("Type",type.name());homes.add(home);
+            });
+            entry.put("Residences",homes);
             entry.putLongArray("Cottages",s.cottages.stream().mapToLong(Long::longValue).toArray());
             if(s.buildType!=null) {
                 entry.putString("BuildType",s.buildType.name());
