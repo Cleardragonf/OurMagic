@@ -370,5 +370,7 @@
   "message.ourmagic.experiment.heating": "Heating (%s ingredients, %s heat).",
   "message.ourmagic.experiment.undercooked": "Undercooked — wait for the ideal window.",
   "message.ourmagic.experiment.ideal": "Ready! Serve with a bowl before it burns.",
-  "message.ourmagic.experiment.burnt": "Burnt! Serve with a bowl to clear the batch."
+  "message.ourmagic.experiment.burnt": "Burnt! Serve with a bowl to clear the batch.",
+  "screen.ourmagic.cookbook.experiments": "Experiments",
+  "screen.ourmagic.cookbook.experiment_empty": "No experiments recorded."
 }

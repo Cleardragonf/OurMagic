@@ -226,7 +226,6 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.HERB_ROLLS.get());
                 output.accept(ModItems.FRUIT_PASTRY.get());
                 output.accept(ModItems.APPLE_CRUMBLE.get());
-                output.accept(ModItems.CHERRY_PIE.get());
                 output.accept(ModItems.PEACH_COBBLER.get());
                 output.accept(ModItems.POTATO_SOUP.get());
                 output.accept(ModItems.BASIL_GARDEN_SOUP.get());
