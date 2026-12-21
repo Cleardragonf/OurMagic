@@ -24,6 +24,40 @@ public final class VillageResidentReturn {
             && level.getPoiManager().exists(p,h->h.is(PoiTypes.HOME));
     }
 
+    /** Switch only to a verified reachable, free return HOME; leave the old ticket intact on failure. */
+    static boolean retarget(ServerLevel level,Villager resident,VillageResidentAssignments.Assignment a,
+            VillageDevelopmentData.HousingUpgrade upgrade,BlockPos old,BlockPos replacement) {
+        var site=VillageResidentRelocation.footprint(upgrade);
+        var journal=VillageResidentAssignments.get(level);
+        if(!VillageRenovationNavigation.safe(level,resident)||!journal.forResident(a.resident()).filter(a::equals).isPresent()
+                ||!journal.destination(a.resident()).filter(old::equals).isPresent()
+                ||!site.intersects(new AABB(replacement))||journal.isBedAssigned(replacement)
+                ||!VillageAccommodationReservations.get(level).available(replacement)
+                ||!VillageRenovationRecovery.validHome(level,replacement)
+                ||!VillageRenovationRecovery.ticket(level,replacement,PoiManager.Occupancy.HAS_SPACE)
+                ||VillageRenovationRecovery.otherMemory(level,a.resident(),replacement)
+                ||!VillageRenovationNavigation.reachableAlternative(level,resident,replacement,VillageRenovationNavigation.Mode.RETURN,
+                    p->site.intersects(new AABB(p))))return false;
+        if(a.stage()==VillageResidentAssignments.Stage.CLEARED
+                &&VillageRenovationRecovery.homeIs(level,resident,a.temporaryHome()))
+            return journal.retargetDestination(a.resident(),old,replacement);
+        if(a.stage()!=VillageResidentAssignments.Stage.RETURNING||!VillageRenovationRecovery.homeIs(level,resident,old)
+                ||!VillageRenovationRecovery.validHome(level,old)
+                ||!VillageRenovationRecovery.ticket(level,old,PoiManager.Occupancy.IS_OCCUPIED)
+                ||VillageRenovationRecovery.otherMemory(level,a.resident(),old))return false;
+        var poi=level.getPoiManager();
+        if(poi.take(h->h.is(PoiTypes.HOME),(h,p)->p.equals(replacement),replacement,1).isEmpty())return false;
+        if(!journal.retargetDestination(a.resident(),old,replacement)) {poi.release(replacement);return false;}
+        if(!poi.release(old)) {
+            journal.retargetDestination(a.resident(),replacement,old);poi.release(replacement);return false;
+        }
+        VillageRenovationNavigation.clear(level,resident,VillageRenovationNavigation.Mode.RETURN,old);
+        resident.getBrain().setMemory(MemoryModuleType.HOME,GlobalPos.of(level.dimension(),replacement));
+        resident.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+        resident.getNavigation().stop();
+        return true;
+    }
+
     public static Result step(ServerLevel level,Villager resident,
             VillageResidentAssignments.Assignment assignment,
             VillageDevelopmentData.HousingUpgrade upgrade,BlockPos destination) {
