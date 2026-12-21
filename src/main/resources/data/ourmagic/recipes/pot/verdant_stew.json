@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:pot_cooking",
+  "ingredients": [
+    {
+      "item": "minecraft:glistering_melon_slice"
+    },
+    {
+      "item": "ourmagic:cabbage"
+    },
+    {
+      "item": "ourmagic:dried_basil"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:verdant_stew"
+  },
+  "cookingtime": 400,
+  "portions": 2
+}
