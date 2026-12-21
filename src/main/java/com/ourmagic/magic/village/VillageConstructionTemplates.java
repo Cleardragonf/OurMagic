@@ -47,7 +47,8 @@ public final class VillageConstructionTemplates {
         return type==VillageDevelopmentData.ProjectType.BARRACKS?11:VillageDevelopmentData.plannedHousingCapacity(type)>2?7:5;
     }
     public static int height(VillageDevelopmentData.ProjectType type) {
-        if(type==VillageDevelopmentData.ProjectType.BARRACKS||type==VillageDevelopmentData.ProjectType.GUARD_TOWER)return 5;
+        if(type==VillageDevelopmentData.ProjectType.GUARD_TOWER)return 6;
+        if(type==VillageDevelopmentData.ProjectType.BARRACKS)return 5;
         return VillageDevelopmentData.plannedHousingCapacity(type)>2?
                 VillageDevelopmentData.plannedHousingCapacity(type)*2:4;
     }
@@ -83,7 +84,18 @@ public final class VillageConstructionTemplates {
                 result.add(new Step(new BlockPos(2,1,2),Blocks.CHISELED_STONE_BRICKS.defaultBlockState()));
             }else{
                 for(int y=1;y<=4;y++)for(int x:new int[]{0,4})for(int z:new int[]{0,4})result.add(new Step(new BlockPos(x,y,z),Blocks.COBBLESTONE.defaultBlockState()));
-                for(int x=0;x<5;x++)for(int z=0;z<5;z++)result.add(new Step(new BlockPos(x,5,z),Blocks.OAK_PLANKS.defaultBlockState()));
+                // Interior stair flight rises north-to-south to the open firing deck.
+                for(int z=0;z<4;z++)result.add(new Step(new BlockPos(1,z+1,z),
+                    Blocks.OAK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING,net.minecraft.core.Direction.SOUTH)));
+                result.add(new Step(new BlockPos(1,5,4),Blocks.OAK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING,net.minecraft.core.Direction.SOUTH)));
+                for(int x=0;x<5;x++)for(int z=0;z<5;z++){
+                    if(x==1)continue; // open stair shaft, adjacent deck landing
+                    result.add(new Step(new BlockPos(x,5,z),Blocks.OAK_PLANKS.defaultBlockState()));
+                }
+                for(int x=0;x<5;x++)for(int z=0;z<5;z++){
+                    if(x==1 || (x!=0&&x!=4&&z!=0&&z!=4))continue;
+                    result.add(new Step(new BlockPos(x,6,z),Blocks.OAK_FENCE.defaultBlockState()));
+                }
             }
         }
         return List.copyOf(result);
