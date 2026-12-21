@@ -44,7 +44,7 @@ public final class VillageRenovationBeds {
                 .filter(p->p.dimension().equals(l.dimension())&&p.pos().equals(h)).isPresent())return true;
         return false;
     }
-    private static boolean authorized(ServerLevel l,ChunkPos s,BlockPos f,BlockPos h) {
+    private static boolean authorized(ServerLevel l,ChunkPos s,BlockPos f,BlockPos h,Villager builder,boolean removal) {
         var data=VillageDevelopmentData.get(l);
         if(!data.contains(s)||!l.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING)
                 ||l.getRaidAt(f)!=null)return false;
@@ -52,12 +52,13 @@ public final class VillageRenovationBeds {
         if(r==null)return false;
         var bounds=VillageResidentRelocation.footprint(r.upgrade());
         if(!bounds.intersects(new AABB(f))||!bounds.intersects(new AABB(h)))return false;
+        if(!removal)return true; // Furnishing only replaces empty, individually clear cells.
         for(var a:VillageResidentAssignments.get(l).forProject(s,BlockPos.of(r.upgrade().origin()))) {
             if(a.stage()!=VillageResidentAssignments.Stage.CLEARED
                 ||!(l.getEntity(a.resident()) instanceof Villager v)||!v.isAlive()
-                ||bounds.intersects(v.getBoundingBox()))return false;
+                ||(v!=builder&&bounds.intersects(v.getBoundingBox())))return false;
         }
-        return l.getEntitiesOfClass(Villager.class,bounds,Villager::isAlive).isEmpty();
+        return l.getEntitiesOfClass(Villager.class,bounds,v->v.isAlive()&&v!=builder).isEmpty();
     }
     public static Result verifyHome(ServerLevel l,ChunkPos s,BlockPos f,Direction d) {
         if(!d.getAxis().isHorizontal())return Result.CONFLICT;
@@ -66,14 +67,15 @@ public final class VillageRenovationBeds {
         if(!pair(l,f,h,d)||!owned(l,s,f,h))return Result.CONFLICT;
         return l.getPoiManager().exists(h,t->t.is(PoiTypes.HOME))?Result.READY:Result.PENDING_HOME;
     }
-    public static Result remove(ServerLevel l,ChunkPos s,BlockPos f,Direction d) {
+    public static Result remove(ServerLevel l,ChunkPos s,BlockPos f,Direction d,Villager builder) {
         if(!d.getAxis().isHorizontal())return Result.CONFLICT;
         BlockPos h=f.relative(d);
-        if(!loaded(l,f)||!loaded(l,h)||!authorized(l,s,f,h))return Result.WAITING;
+        if(!loaded(l,f)||!loaded(l,h)||!authorized(l,s,f,h,builder,true))return Result.WAITING;
         if(!pair(l,f,h,d)||!owned(l,s,f,h))return Result.CONFLICT;
         var a=l.getBlockState(f);var b=l.getBlockState(h);
         if(claimed(l,h)||a.getValue(BedBlock.OCCUPIED)||b.getValue(BedBlock.OCCUPIED)
             ||!l.getEntities(null,new AABB(f)).isEmpty()||!l.getEntities(null,new AABB(h)).isEmpty())return Result.WAITING;
+        VillageDevelopmentData.get(l).markRenovationStarted(s);
         if(!l.setBlock(f,Blocks.AIR.defaultBlockState(),18))return Result.WAITING;
         if(!l.setBlock(h,Blocks.AIR.defaultBlockState(),18)) {
             l.setBlock(f,a,18);return Result.CONFLICT;
@@ -82,7 +84,7 @@ public final class VillageRenovationBeds {
         l.updateNeighborsAt(f,Blocks.AIR);l.updateNeighborsAt(h,Blocks.AIR);
         return Result.REMOVED;
     }
-    public static Result place(ServerLevel l,ChunkPos s,BlockPos f,Direction d) {
+    public static Result place(ServerLevel l,ChunkPos s,BlockPos f,Direction d,Villager builder) {
         if(!d.getAxis().isHorizontal())return Result.CONFLICT;
         BlockPos h=f.relative(d);
         if(!loaded(l,f)||!loaded(l,h)||!authorized(l,s,f,h))return Result.WAITING;
