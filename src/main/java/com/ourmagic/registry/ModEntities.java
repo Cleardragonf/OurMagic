@@ -48,7 +48,7 @@ public final class ModEntities {
 
     public static final RegistryObject<EntityType<com.ourmagic.entity.CorruptedGolemEntity>> CORRUPTED_GOLEM = ENTITIES.register("corrupted_golem",
             () -> EntityType.Builder.of(com.ourmagic.entity.CorruptedGolemEntity::new, MobCategory.MONSTER)
-                    .sized(0.6F, 1.95F).clientTrackingRange(8).build(OurMagic.MOD_ID + ":corrupted_golem"));
+                    .sized(1.4F, 2.7F).clientTrackingRange(8).build(OurMagic.MOD_ID + ":corrupted_golem"));
 
     private ModEntities() {
     }
