@@ -74,21 +74,21 @@ public final class ClientSetup {
                 new net.minecraft.client.renderer.entity.MobRenderer<com.ourmagic.entity.RunicGolemEntity, RunicGolemModel>(
                         context, new RunicGolemModel(context.bakeLayer(RunicGolemModel.LAYER)), 0.8F) {
                     @Override public net.minecraft.resources.ResourceLocation getTextureLocation(com.ourmagic.entity.RunicGolemEntity entity) {
-                        return new net.minecraft.resources.ResourceLocation("minecraft", "textures/entity/iron_golem/iron_golem.png");
+                        return new net.minecraft.resources.ResourceLocation("ourmagic", "textures/entity/runic_golem.png");
                     }
                 });
         event.registerEntityRenderer(ModEntities.ARCANE_RANGER.get(), context ->
                 new net.minecraft.client.renderer.entity.HumanoidMobRenderer<com.ourmagic.entity.ArcaneRangerEntity, ArcaneRangerModel>(
                         context, new ArcaneRangerModel(context.bakeLayer(ArcaneRangerModel.LAYER)), 0.5F) {
                     @Override public net.minecraft.resources.ResourceLocation getTextureLocation(com.ourmagic.entity.ArcaneRangerEntity entity) {
-                        return new net.minecraft.resources.ResourceLocation("minecraft", "textures/entity/player/wide/steve.png");
+                        return new net.minecraft.resources.ResourceLocation("ourmagic", "textures/entity/arcane_ranger.png");
                     }
                 });
         event.registerEntityRenderer(ModEntities.SPELLWARDEN.get(), context ->
                 new net.minecraft.client.renderer.entity.HumanoidMobRenderer<com.ourmagic.entity.SpellwardenEntity, SpellwardenModel>(
                         context, new SpellwardenModel(context.bakeLayer(SpellwardenModel.LAYER)), 0.5F) {
                     @Override public net.minecraft.resources.ResourceLocation getTextureLocation(com.ourmagic.entity.SpellwardenEntity entity) {
-                        return new net.minecraft.resources.ResourceLocation("minecraft", "textures/entity/player/wide/steve.png");
+                        return new net.minecraft.resources.ResourceLocation("ourmagic", "textures/entity/spellwarden.png");
                     }
                 });
     }

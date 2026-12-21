@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
 public final class RunicSentinelRenderer extends HumanoidMobRenderer<RunicSentinelEntity, RunicSentinelModel> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation("minecraft", "textures/entity/player/wide/steve.png");
+    private static final ResourceLocation TEXTURE = new ResourceLocation("ourmagic", "textures/entity/runic_sentinel.png");
     public RunicSentinelRenderer(EntityRendererProvider.Context context) {
         super(context, new RunicSentinelModel(context.bakeLayer(RunicSentinelModel.LAYER)), 0.5F);
     }
