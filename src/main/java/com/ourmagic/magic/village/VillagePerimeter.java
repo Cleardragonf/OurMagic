@@ -58,6 +58,31 @@ public final class VillagePerimeter {
         }
         return infra.enqueue(start,tasks);
     }
+    /** Fail closed: every column of the requested ring must exist before civilian expansion. */
+    static boolean ringReady(ServerLevel l, VillageDevelopmentData d, ChunkPos start){
+        if(!d.wallEligible(start))return true;
+        int r=VillagePhaseVPolicy.defenseRadius(d.population(start));
+        int cx=start.getMinBlockX()+8,cz=start.getMinBlockZ()+8;
+        var infra=VillageInfrastructureData.get(l);
+        var columns=new HashMap<Long,BlockPos>();
+        for(var e:infra.cells(start)){
+            var k=e.getValue().kind();if(k!=Kind.WALL&&!k.gate())continue;
+            var p=BlockPos.of(e.getKey());
+            if(!l.hasChunkAt(p)||!k.matches(l.getBlockState(p)))continue;
+            columns.merge(new BlockPos(p.getX(),0,p.getZ()).asLong(),p,(a,b)->a.getY()<=b.getY()?a:b);
+        }
+        for(int x=-r;x<=r;x++)for(int z=-r;z<=r;z++){
+            if(Math.abs(x)!=r&&Math.abs(z)!=r)continue;
+            var p=columns.get(new BlockPos(cx+x,0,cz+z).asLong());
+            if(p==null)return false;
+            var k=infra.cell(p).kind();
+            if(!k.gate()){
+                var upper=infra.cell(p.above());
+                if(upper==null||upper.kind()!=Kind.WALL||!Kind.WALL.matches(l.getBlockState(p.above())))return false;
+            }
+        }
+        return true;
+    }
     @SubscribeEvent public static void gates(TickEvent.LevelTickEvent e){
         if(e.phase!=TickEvent.Phase.END||!(e.level instanceof ServerLevel l)||l.getGameTime()%40!=0||!l.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING))return;
         var d=VillageDevelopmentData.get(l);var infra=VillageInfrastructureData.get(l);
