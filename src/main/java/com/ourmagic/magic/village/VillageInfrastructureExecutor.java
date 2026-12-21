@@ -38,7 +38,9 @@ public final class VillageInfrastructureExecutor {
         var last=LAST.computeIfAbsent(l,k->new HashMap<>());
         if(l.getGameTime()-last.getOrDefault(start.toLong(),-40L)<40)return;
         if(v.distanceToSqr(p.getX()+.5,p.getY()+.5,p.getZ()+.5)>25){
-            VillageRenovationCoordinator.approach(l,v,p);return;
+            VillageRenovationCoordinator.approach(l,v,p);
+            if(VillageRenovationNavigation.workStalled(l,v)){infra.cancelBatch(start);VillageRenovationNavigation.clearWork(l,v);}
+            return;
         }
         if(!l.getEntities(null,new AABB(p)).isEmpty())return;
         var state=t.kind().state();
@@ -50,6 +52,7 @@ public final class VillageInfrastructureExecutor {
         }
         if(!l.setBlockAndUpdate(p,state)){refund(data,start,t);infra.cancelBatch(start);return;}
         VillageConstructionOwnership.get(l).record(start,p);infra.complete(start,t);
+        VillageRenovationNavigation.clearWork(l,v);
         last.put(start.toLong(),l.getGameTime());v.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
     }
     private static void refund(VillageDevelopmentData d,ChunkPos s,VillageInfrastructureData.Task t){
