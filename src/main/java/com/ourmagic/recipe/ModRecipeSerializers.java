@@ -25,6 +25,8 @@ public final class ModRecipeSerializers {
 
     public static final RegistryObject<net.minecraft.world.item.crafting.RecipeType<FryingRecipe>> FRYING_TYPE = TYPES.register("frying", () -> new net.minecraft.world.item.crafting.RecipeType<FryingRecipe>() {});
     public static final RegistryObject<RecipeSerializer<FryingRecipe>> FRYING = SERIALIZERS.register("frying", FryingRecipe.Serializer::new);
+    public static final RegistryObject<net.minecraft.world.item.crafting.RecipeType<BakingRecipe>> BAKING_TYPE = TYPES.register("baking", () -> new net.minecraft.world.item.crafting.RecipeType<BakingRecipe>() {});
+    public static final RegistryObject<RecipeSerializer<BakingRecipe>> BAKING = SERIALIZERS.register("baking", BakingRecipe.Serializer::new);
     private ModRecipeSerializers() {
     }
 
