@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:golden_carrot"
+    },
+    {
+      "item": "ourmagic:seared_steak"
+    },
+    {
+      "item": "ourmagic:crispy_potatoes"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:earthen_feast"
+  }
+}
