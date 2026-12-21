@@ -158,6 +158,18 @@ public final class ModItems {
     public static final RegistryObject<Item> PEACH_SAPLING = ITEMS.register("peach_sapling", () -> new BlockItem(ModBlocks.PEACH_SAPLING.get(), new Item.Properties()));
     public static final RegistryObject<Item> ORANGE_SAPLING = ITEMS.register("orange_sapling", () -> new BlockItem(ModBlocks.ORANGE_SAPLING.get(), new Item.Properties()));
     public static final RegistryObject<Item> LEMON_SAPLING = ITEMS.register("lemon_sapling", () -> new BlockItem(ModBlocks.LEMON_SAPLING.get(), new Item.Properties()));
+    public static final RegistryObject<Item> GARLIC = ITEMS.register("garlic", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> GARLIC_SEEDS = ITEMS.register("garlic_seeds", () -> new net.minecraft.world.item.ItemNameBlockItem(ModBlocks.GARLIC_CROP.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BASIL = ITEMS.register("basil", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> BASIL_SEEDS = ITEMS.register("basil_seeds", () -> new net.minecraft.world.item.ItemNameBlockItem(ModBlocks.BASIL_CROP.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ROSEMARY = ITEMS.register("rosemary", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> ROSEMARY_SEEDS = ITEMS.register("rosemary_seeds", () -> new net.minecraft.world.item.ItemNameBlockItem(ModBlocks.ROSEMARY_CROP.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MINT = ITEMS.register("mint", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> MINT_SEEDS = ITEMS.register("mint_seeds", () -> new net.minecraft.world.item.ItemNameBlockItem(ModBlocks.MINT_CROP.get(), new Item.Properties()));
+    public static final RegistryObject<Item> GINGER = ITEMS.register("ginger", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> GINGER_SEEDS = ITEMS.register("ginger_seeds", () -> new net.minecraft.world.item.ItemNameBlockItem(ModBlocks.GINGER_CROP.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CHILI_PEPPER = ITEMS.register("chili_pepper", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> CHILI_PEPPER_SEEDS = ITEMS.register("chili_pepper_seeds", () -> new net.minecraft.world.item.ItemNameBlockItem(ModBlocks.CHILI_PEPPER_CROP.get(), new Item.Properties()));
     private ModItems() {
     }
 

@@ -207,6 +207,12 @@ public final class ModBlocks {
     public static final RegistryObject<Block> PEACH_SAPLING = BLOCKS.register("peach_sapling", () -> new com.ourmagic.block.OrchardSaplingBlock(BlockBehaviour.Properties.copy(Blocks.OAK_SAPLING), () -> Blocks.OAK_LOG, () -> Blocks.OAK_LEAVES, () -> HANGING_PEACH.get(), 4, 2));
     public static final RegistryObject<Block> ORANGE_SAPLING = BLOCKS.register("orange_sapling", () -> new com.ourmagic.block.OrchardSaplingBlock(BlockBehaviour.Properties.copy(Blocks.OAK_SAPLING), () -> Blocks.JUNGLE_LOG, () -> Blocks.JUNGLE_LEAVES, () -> HANGING_ORANGE.get(), 3, 2));
     public static final RegistryObject<Block> LEMON_SAPLING = BLOCKS.register("lemon_sapling", () -> new com.ourmagic.block.OrchardSaplingBlock(BlockBehaviour.Properties.copy(Blocks.OAK_SAPLING), () -> Blocks.JUNGLE_LOG, () -> Blocks.JUNGLE_LEAVES, () -> HANGING_LEMON.get(), 3, 1));
+    public static final RegistryObject<Block> GARLIC_CROP = BLOCKS.register("garlic_crop", () -> new com.ourmagic.block.VegetableCropBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT), () -> ModItems.GARLIC_SEEDS.get()));
+    public static final RegistryObject<Block> BASIL_CROP = BLOCKS.register("basil_crop", () -> new com.ourmagic.block.RegrowingVegetableCropBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT), () -> ModItems.BASIL_SEEDS.get(), () -> ModItems.BASIL.get()));
+    public static final RegistryObject<Block> ROSEMARY_CROP = BLOCKS.register("rosemary_crop", () -> new com.ourmagic.block.RegrowingVegetableCropBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT), () -> ModItems.ROSEMARY_SEEDS.get(), () -> ModItems.ROSEMARY.get()));
+    public static final RegistryObject<Block> MINT_CROP = BLOCKS.register("mint_crop", () -> new com.ourmagic.block.RegrowingVegetableCropBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT), () -> ModItems.MINT_SEEDS.get(), () -> ModItems.MINT.get()));
+    public static final RegistryObject<Block> GINGER_CROP = BLOCKS.register("ginger_crop", () -> new com.ourmagic.block.VegetableCropBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT), () -> ModItems.GINGER_SEEDS.get()));
+    public static final RegistryObject<Block> CHILI_PEPPER_CROP = BLOCKS.register("chili_pepper_crop", () -> new com.ourmagic.block.RegrowingVegetableCropBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT), () -> ModItems.CHILI_PEPPER_SEEDS.get(), () -> ModItems.CHILI_PEPPER.get()));
     private ModBlocks() {
     }
 

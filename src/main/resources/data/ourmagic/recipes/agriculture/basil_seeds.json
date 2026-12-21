@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "ourmagic:basil"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:basil_seeds",
+    "count": 2
+  }
+}
