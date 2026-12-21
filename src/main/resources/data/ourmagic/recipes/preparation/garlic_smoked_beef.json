@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:beef"
+    },
+    {
+      "item": "ourmagic:dried_garlic"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:prepared_garlic_smoked_beef"
+  }
+}
