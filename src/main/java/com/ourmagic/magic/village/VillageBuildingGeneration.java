@@ -38,6 +38,7 @@ public final class VillageBuildingGeneration {
                                 .registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getHolder(key))
                         .map(holder -> holder.is(StructureTags.VILLAGE)).orElse(false));
         if (!villageStart) return;
+        VillageDevelopmentData.get(level).register(chunk);
         VillageShrineGeneration.register(level, chunk);
         var random = net.minecraft.util.RandomSource.create(level.getSeed() ^ chunk.toLong());
         if (random.nextInt(4) != 0) return;
