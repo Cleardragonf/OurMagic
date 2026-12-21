@@ -20,18 +20,12 @@ public final class PreparationCounterBlock extends Block implements EntityBlock 
     @Override public InteractionResult use(BlockState state,Level level,BlockPos pos,Player player,InteractionHand hand,BlockHitResult hit){
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
         if(player.isShiftKeyDown() && !player.getItemInHand(hand).isEmpty()
-            && player.getItemInHand(hand).getItem().isEdible()){
+            && com.ourmagic.cooking.PreparationIngredients.technique(player.getItemInHand(hand)) != null){
             if(!level.isClientSide){
                 net.minecraft.world.item.ItemStack stack=player.getItemInHand(hand);
-                if(stack.getCount()!=1){
-                    player.displayClientMessage(Component.literal("Hold one ingredient to prepare it."),true);
-                    return InteractionResult.SUCCESS;
-                }
                 net.minecraft.nbt.CompoundTag tag=stack.getOrCreateTag();
                 com.ourmagic.cooking.PreparationTechnique technique=
-                    stack.getItem().getFoodProperties()!=null && stack.getItem().getFoodProperties().isMeat()
-                    ? com.ourmagic.cooking.PreparationTechnique.SLICE
-                    : com.ourmagic.cooking.PreparationTechnique.CHOP;
+                    com.ourmagic.cooking.PreparationIngredients.technique(stack);
                 if(!tag.getBoolean("OurMagicPrepared")){
                     int progress=technique.advance(tag.getInt("OurMagicPreparationProgress"));
                     tag.putInt("OurMagicPreparationProgress",progress);
