@@ -59,17 +59,14 @@ public final class ClientSetup {
     }
 
     @SubscribeEvent
+    public static void registerGuardianLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(RunicSentinelModel.LAYER, RunicSentinelModel::createLayer);
+    }
+
+    @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.WARLOCK.get(), WarlockRenderer::new);
-        event.registerEntityRenderer(ModEntities.RUNIC_SENTINEL.get(), context ->
-                new net.minecraft.client.renderer.entity.HumanoidMobRenderer<com.ourmagic.entity.RunicSentinelEntity,
-                        net.minecraft.client.model.HumanoidModel<com.ourmagic.entity.RunicSentinelEntity>>(
-                        context, new net.minecraft.client.model.HumanoidModel<>(context.bakeLayer(net.minecraft.client.model.geom.ModelLayers.ZOMBIE)), 0.5F) {
-                    @Override
-                    public net.minecraft.resources.ResourceLocation getTextureLocation(com.ourmagic.entity.RunicSentinelEntity entity) {
-                        return new net.minecraft.resources.ResourceLocation("minecraft", "textures/entity/player/wide/steve.png");
-                    }
-                });
+        event.registerEntityRenderer(ModEntities.RUNIC_SENTINEL.get(), RunicSentinelRenderer::new);
     }
     @SubscribeEvent
     public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
