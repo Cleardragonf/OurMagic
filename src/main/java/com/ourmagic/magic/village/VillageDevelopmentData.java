@@ -36,6 +36,7 @@ public final class VillageDevelopmentData extends SavedData {
         final int[] stock = new int[Resource.values().length];
         final java.util.ArrayList<Project> queue = new java.util.ArrayList<>();
         boolean bootstrapUsed;
+        final java.util.ArrayList<Long> cottages = new java.util.ArrayList<>();
         long buildOrigin;
         int buildStep;
         ProjectType buildType;
@@ -80,7 +81,15 @@ public final class VillageDevelopmentData extends SavedData {
         Settlement s = require(start);
         s.queue.removeIf(p -> p.type() == ProjectType.BED);
         int demand = Math.min(64, housingShortage(start));
-        if (demand > 0) s.queue.add(0, new Project(ProjectType.BED, demand));
+        if (demand > 0) {
+            if (s.cottages.isEmpty() && s.population >= 4 && s.buildType != ProjectType.COTTAGE
+                    && s.queue.stream().noneMatch(p -> p.type()==ProjectType.COTTAGE)
+                    && s.queue.size()<15)
+                s.queue.add(0,new Project(ProjectType.COTTAGE,1));
+            // A commissioned cottage takes priority over outdoor beds.
+            int index=!s.queue.isEmpty() && s.queue.get(0).type()==ProjectType.COTTAGE?1:0;
+            s.queue.add(index,new Project(ProjectType.BED,demand));
+        }
     }
     public List<Project> projects(ChunkPos start) { return List.copyOf(require(start).queue); }
     public boolean enqueue(ChunkPos start, Project project) {
@@ -101,6 +110,7 @@ public final class VillageDevelopmentData extends SavedData {
         setDirty();
         return true;
     }
+    public List<Long> cottages(ChunkPos start) { return List.copyOf(require(start).cottages); }
     public record ActiveBuild(ProjectType type, long origin, int step) {}
     public ActiveBuild activeBuild(ChunkPos start) {
         Settlement s=require(start);
@@ -119,6 +129,7 @@ public final class VillageDevelopmentData extends SavedData {
         s.buildStep++;
         if(s.buildStep>=VillageConstructionTemplates.steps(s.buildType).size()) {
             ProjectType type=s.buildType;
+            if(type==ProjectType.COTTAGE && !s.cottages.contains(s.buildOrigin)) s.cottages.add(s.buildOrigin);
             for(int i=0;i<s.queue.size();i++) {
                 Project p=s.queue.get(i);
                 if(p.type()!=type)continue;
@@ -186,6 +197,7 @@ public final class VillageDevelopmentData extends SavedData {
             for (Resource resource : Resource.values())
                 s.stock[resource.ordinal()] = Math.max(0, Math.min(MAX_STOCK, entry.getInt(resource.name())));
             s.bootstrapUsed = entry.getBoolean("BootstrapUsed");
+            for(long origin:entry.getLongArray("Cottages")) if(!s.cottages.contains(origin)) s.cottages.add(origin);
             if(entry.contains("BuildType")) try {
                 s.buildType=ProjectType.valueOf(entry.getString("BuildType"));
                 s.buildOrigin=entry.getLong("BuildOrigin");
@@ -212,6 +224,7 @@ public final class VillageDevelopmentData extends SavedData {
             CompoundTag entry = new CompoundTag();
             entry.putLong("Start", key);
             entry.putBoolean("BootstrapUsed", s.bootstrapUsed);
+            entry.putLongArray("Cottages",s.cottages.stream().mapToLong(Long::longValue).toArray());
             if(s.buildType!=null) {
                 entry.putString("BuildType",s.buildType.name());
                 entry.putLong("BuildOrigin",s.buildOrigin);
