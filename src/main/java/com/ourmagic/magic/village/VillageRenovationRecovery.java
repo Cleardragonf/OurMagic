@@ -32,6 +32,21 @@ public final class VillageRenovationRecovery {
             VillageResidentAssignments.get(level).markDead(resident.getUUID());
     }
 
+    static boolean conflictingSite(VillageDevelopmentData data,ChunkPos start,AABB site) {
+        for(long key:data.settlementKeys()) {
+            if(key==start.toLong())continue;
+            var other=data.renovation(new ChunkPos(key));
+            if(other!=null&&site.intersects(VillageResidentRelocation.footprint(other.upgrade())))return true;
+        }
+        return false;
+    }
+    static boolean inActiveSite(VillageDevelopmentData data,BlockPos p) {
+        for(long key:data.settlementKeys()) {
+            var other=data.renovation(new ChunkPos(key));
+            if(other!=null&&VillageResidentRelocation.footprint(other.upgrade()).inflate(1).intersects(new AABB(p)))return true;
+        }
+        return false;
+    }
     static boolean validHome(ServerLevel level,BlockPos p) {
         if(!level.hasChunkAt(p)||!level.getWorldBorder().isWithinBounds(p))return false;
         var head=level.getBlockState(p);
@@ -75,7 +90,8 @@ public final class VillageRenovationRecovery {
             journal.destination(a.resident()).ifPresent(used::add);
         }
         return VillageRenovationAccommodation.survey(level,start,upgrade).spareHomes().stream()
-            .filter(p->!site.intersects(new AABB(p))&&!used.contains(p))
+            .filter(p->!site.intersects(new AABB(p))&&!used.contains(p)
+                &&!inActiveSite(VillageDevelopmentData.get(level),p))
             .filter(p->reservations.available(p)||reservations.reserved(start,origin).contains(p))
             .filter(p->validHome(level,p)&&ticket(level,p,PoiManager.Occupancy.HAS_SPACE)
                     &&!otherMemory(level,resident,p)).findFirst();
@@ -93,7 +109,6 @@ public final class VillageRenovationRecovery {
         BlockPos current=home.map(GlobalPos::pos).orElse(null);
         if(current!=null&&!level.hasChunkAt(current))return false;
         BlockPos old=a.temporaryHome();
-        if(!level.hasChunkAt(old))return false;
         boolean returning=stage==VillageResidentAssignments.Stage.RETURNING||stage==VillageResidentAssignments.Stage.RETURNED;
         if(destination.isPresent()) {
             BlockPos dest=destination.get();
@@ -103,17 +118,16 @@ public final class VillageRenovationRecovery {
                     &&(!validHome(level,dest)||!ticket(level,dest,PoiManager.Occupancy.HAS_SPACE)
                         ||otherMemory(level,a.resident(),dest)))journal.clearUnclaimedDestination(a.resident());
         }
-        if(!returning&&usable(level,resident,old))
-            return reservations.adopt(start,a.origin(),old);
+        if(!level.hasChunkAt(old))return false;
+        if(!returning&&usable(level,resident,old)&&reservations.adopt(start,a.origin(),old))return true;
         if(stage==VillageResidentAssignments.Stage.RESERVED&&usable(level,resident,a.originalHome())
                 &&validHome(level,old)&&ticket(level,old,PoiManager.Occupancy.HAS_SPACE)
-                &&!otherMemory(level,a.resident(),old))
-            return reservations.adopt(start,a.origin(),old);
+                &&!otherMemory(level,a.resident(),old)&&reservations.adopt(start,a.origin(),old))return true;
 
         // If vanilla already found housing outside the project, preserve it rather than take another ticket.
         AABB site=VillageResidentRelocation.footprint(upgrade).inflate(1);
         if(current!=null&&!current.equals(old)&&!current.equals(a.originalHome())
-                &&!site.intersects(new AABB(current))&&usable(level,resident,current)
+                &&!site.intersects(new AABB(current))&&!inActiveSite(VillageDevelopmentData.get(level),current)&&usable(level,resident,current)
                 &&journal.all().stream().noneMatch(b->!b.resident().equals(a.resident())
                     &&(b.temporaryHome().equals(current)||journal.destination(b.resident()).filter(current::equals).isPresent()))) {
             if(!reservations.adopt(start,a.origin(),current))return false;
@@ -162,6 +176,7 @@ public final class VillageRenovationRecovery {
         if(r==null||!data.renovationPlanMatches(start)||!VillageRenovationPlan.loadedSite(level,r.upgrade()))return false;
         var upgrade=r.upgrade();BlockPos origin=BlockPos.of(upgrade.origin());
         var site=VillageResidentRelocation.footprint(upgrade);
+        if(conflictingSite(data,start,site))return false;
         if(!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)||level.getRaidAt(origin)!=null
                 ||!level.getEntitiesOfClass(Monster.class,site.inflate(8),Monster::isAlive).isEmpty())return false;
         var ownership=VillageConstructionOwnership.get(level);
@@ -178,12 +193,21 @@ public final class VillageRenovationRecovery {
         var journal=VillageResidentAssignments.get(level);
         var reservations=VillageAccommodationReservations.get(level);
         var assignments=journal.forProject(start,origin);
+        if(!data.renovationRosterKnown(start)) {
+            // Legacy projects may adopt the journal only while still preparing, or when a
+            // nonempty journal provides evidence of the affected residents.
+            if(data.renovationStarted(start)&&assignments.isEmpty())return false;
+            var known=new LinkedHashMap<UUID,Long>();
+            for(var a:assignments)known.put(a.resident(),a.originalHome().asLong());
+            data.initializeRenovationRoster(start,known);
+        }
         for(var a:assignments) {
             var entity=level.getEntity(a.resident());
             if(entity instanceof Villager v&&v.isAlive())journal.clearDeath(a.resident());
             else if(journal.isConfirmedDead(a.resident())) {
                 // Vanilla owns death-time POI release. Never release a possibly re-claimed ticket here.
                 reservations.releaseBed(start,origin,a.temporaryHome());
+                data.forgetRenovationResident(start,a.resident());
                 journal.removeDead(a.resident());
             }
         }
@@ -192,6 +216,7 @@ public final class VillageRenovationRecovery {
         long observed=data.observedAt(start);
         if(!data.renovationStarted(start)&&r.step()==0&&observed>=0&&level.getGameTime()>=observed
                 &&level.getGameTime()-observed<=1200&&data.housingShortage(start)==0
+                &&assignments.size()==data.renovationResidents(start).size()
                 &&assignments.stream().allMatch(a->a.stage()==VillageResidentAssignments.Stage.RESERVED
                     &&level.getEntity(a.resident()) instanceof Villager v&&v.isAlive()&&usable(level,v,a.originalHome()))
                 &&VillageRenovationPlan.ownedPreflight(level,start,upgrade)
@@ -206,6 +231,7 @@ public final class VillageRenovationRecovery {
                 if(journal.forResident(resident.getUUID()).isPresent())continue;
                 var home=resident.getBrain().getMemory(MemoryModuleType.HOME);
                 if(home.isEmpty()||!usable(level,resident,home.get().pos()))return false;
+                data.addRenovationResident(start,resident.getUUID(),home.get().pos().asLong());
                 var replacement=spare(level,start,upgrade,resident.getUUID());
                 if(replacement.isEmpty()) {
                     VillageEmergencyAccommodation.buildOne(level,start,upgrade,builder);return false;
@@ -214,8 +240,29 @@ public final class VillageRenovationRecovery {
                         ||!journal.assign(start,origin,resident.getUUID(),home.get().pos(),replacement.get()))return false;
             }
         }
+        // Cross-file save interruption may lose an assignment after relocation. Recover only
+        // a roster member whose exact HOME is still a valid, reserved temporary bed.
+        var roster=data.renovationResidents(start);
+        for(var entry:roster.entrySet()) {
+            var prior=journal.forResident(entry.getKey());
+            if(prior.isPresent()) {
+                if(prior.get().settlement()!=start.toLong()||!prior.get().origin().equals(origin)
+                        ||prior.get().originalHome().asLong()!=entry.getValue())return false;
+                continue;
+            }
+            if(!(level.getEntity(entry.getKey()) instanceof Villager resident)||!resident.isAlive())return false;
+            var home=resident.getBrain().getMemory(MemoryModuleType.HOME);
+            if(home.isEmpty()||!home.get().dimension().equals(level.dimension()))return false;
+            BlockPos p=home.get().pos();
+            if(site.inflate(1).intersects(new AABB(p))||!usable(level,resident,p)
+                    ||!reservations.reserved(start,origin).contains(p)
+                    ||!journal.assign(start,origin,resident.getUUID(),BlockPos.of(entry.getValue()),p)
+                    ||!journal.advance(resident.getUUID(),VillageResidentAssignments.Stage.RESERVED,VillageResidentAssignments.Stage.RELOCATING))return false;
+        }
+        var currentAssignments=journal.forProject(start,origin);
+        if(currentAssignments.size()!=roster.size())return false;
         boolean ready=true;
-        for(var a:journal.forProject(start,origin)) {
+        for(var a:currentAssignments) {
             if(!(level.getEntity(a.resident()) instanceof Villager resident)||!resident.isAlive()) {
                 ready=false;continue; // no timeouts for unloaded or missing residents
             }
@@ -223,6 +270,7 @@ public final class VillageRenovationRecovery {
         }
         // Retire unused mod-only reservations after all known residents are reconciled.
         if(ready) {
+            data.setEmergencyBedNeeded(start,false);
             var used=new HashSet<BlockPos>();
             for(var a:journal.forProject(start,origin))used.add(a.temporaryHome());
             for(BlockPos p:reservations.reserved(start,origin))if(!used.contains(p))reservations.releaseBed(start,origin,p);
