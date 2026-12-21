@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "ourmagic:block/runic_faucet"
+    },
+    "facing=east": {
+      "model": "ourmagic:block/runic_faucet",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "ourmagic:block/runic_faucet",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ourmagic:block/runic_faucet",
+      "y": 270
     }
   }
 }
