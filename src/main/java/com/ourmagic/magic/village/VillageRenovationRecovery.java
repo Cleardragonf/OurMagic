@@ -33,29 +33,11 @@ public final class VillageRenovationRecovery {
             VillageResidentAssignments.get(level).markDead(resident.getUUID());
     }
 
-    private static AABB buildSite(VillageDevelopmentData.ActiveBuild build) {
-        BlockPos p=BlockPos.of(build.origin());
-        int w=VillageConstructionTemplates.width(build.type()),h=VillageConstructionTemplates.height(build.type());
-        return new AABB(p,p.offset(w,h+1,w));
-    }
     static boolean conflictingSite(VillageDevelopmentData data,ChunkPos start,AABB site) {
-        for(long key:data.settlementKeys()) {
-            if(key==start.toLong())continue;
-            var other=data.renovation(new ChunkPos(key));
-            if(other!=null&&site.intersects(VillageResidentRelocation.footprint(other.upgrade())))return true;
-            var build=data.activeBuild(new ChunkPos(key));
-            if(build!=null&&site.intersects(buildSite(build)))return true;
-        }
-        return false;
+        return data.constructionConflict(start,site);
     }
     static boolean inActiveSite(VillageDevelopmentData data,BlockPos p) {
-        for(long key:data.settlementKeys()) {
-            var other=data.renovation(new ChunkPos(key));
-            if(other!=null&&VillageResidentRelocation.footprint(other.upgrade()).inflate(1).intersects(new AABB(p)))return true;
-            var build=data.activeBuild(new ChunkPos(key));
-            if(build!=null&&buildSite(build).inflate(1).intersects(new AABB(p)))return true;
-        }
-        return false;
+        return data.inActiveConstruction(p);
     }
     static boolean validHome(ServerLevel level,BlockPos p) {
         if(!level.hasChunkAt(p)||!level.getWorldBorder().isWithinBounds(p))return false;
