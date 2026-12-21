@@ -60,6 +60,7 @@ public class RunicSentinelEntity extends PathfinderMob {
             }
         });
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, true));
+        goalSelector.addGoal(3, new com.ourmagic.magic.village.VillagePatrolGoal(this));
         goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 1.0));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8));
