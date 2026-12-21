@@ -19,7 +19,7 @@ public final class VillageDevelopmentData extends SavedData {
     public static final int BED_WOOD_COST = 3;
     public enum ProjectType {
         BED(BED_WOOD_COST, 0), COTTAGE(48, 24), FARM(16, 0), LUMBER_WORKSHOP(32, 8),
-        MINER_WORKSHOP(24, 32), GUARD_POST(24, 32), WARD_PLATFORM(8, 48), ROAD(0, 2), STREET_LAMP(3, 1), WALL_SECTION(0, 6), GATEHOUSE(12, 16);
+        MINER_WORKSHOP(24, 32), GUARD_POST(24, 32), WARD_PLATFORM(8, 48), ROAD(0, 2), STREET_LAMP(3, 1), WALL_SECTION(0, 6), GATEHOUSE(12, 16), TOWNHOUSE(96, 48), LARGE_TOWNHOUSE(144, 72), RESIDENTIAL_HALL(192, 96), BARRACKS(64, 64), GUARD_TOWER(32, 48);
         public final int wood, stone;
         ProjectType(int wood, int stone) { this.wood = wood; this.stone = stone; }
     }
@@ -112,6 +112,28 @@ public final class VillageDevelopmentData extends SavedData {
     }
     /** Initial population eligibility; full settlement tiers will include infrastructure. */
     public boolean wallEligible(ChunkPos start) { return population(start)>=9; }
+    public int desiredBarracks(ChunkPos start) {
+        int p=population(start);
+        return p<9?0:Math.max(1,(p+19)/20);
+    }
+    public int desiredGuardCapacity(ChunkPos start) {
+        int p=population(start);
+        return p==0?0:Math.max(1,(p+4)/5);
+    }
+    public ProjectType preferredHousing(ChunkPos start) {
+        int p=population(start);
+        return p>=81?ProjectType.RESIDENTIAL_HALL:p>=41?ProjectType.LARGE_TOWNHOUSE:
+                p>=21?ProjectType.TOWNHOUSE:ProjectType.COTTAGE;
+    }
+    public static int plannedHousingCapacity(ProjectType type) {
+        return switch(type) {
+            case COTTAGE -> 2;
+            case TOWNHOUSE -> 4;
+            case LARGE_TOWNHOUSE -> 6;
+            case RESIDENTIAL_HALL -> 8;
+            default -> 0;
+        };
+    }
     public List<Long> cottages(ChunkPos start) { return List.copyOf(require(start).cottages); }
     public record ActiveBuild(ProjectType type, long origin, int step) {}
     public ActiveBuild activeBuild(ChunkPos start) {
