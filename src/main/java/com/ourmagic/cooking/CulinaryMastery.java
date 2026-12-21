@@ -54,7 +54,8 @@ public final class CulinaryMastery {
         if(!data.contains(player.getUUID()))data.write(player.getUUID(),player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getCompound(ROOT));
         return data.read(player.getUUID());
     }
-    private static Stats stats(CompoundTag root,ResourceLocation recipe){
+    public static CompoundTag snapshot(ServerPlayer player){return ledger(player);}
+    public static Stats stats(CompoundTag root,ResourceLocation recipe){
         CompoundTag data=root.getCompound(recipe.toString());
         return new Stats(Math.max(0,data.getInt("Successes")),Math.max(0,data.getInt("Failures")),parseQuality(data.getString("Best"),Quality.RUINED));
     }
