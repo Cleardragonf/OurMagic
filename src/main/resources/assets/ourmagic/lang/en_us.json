@@ -302,4 +302,6 @@
   "screen.ourmagic.cookbook.journal_failure": "Ruined batches: %s",
   "screen.ourmagic.cookbook.journal_best": "Best: %s",
   "screen.ourmagic.cookbook.journal_next": "Next rank: %s batches"
+,
+  "tooltip.ourmagic.magical_meal_ruined": "Magical effect lost during cooking"
 }
