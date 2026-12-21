@@ -83,6 +83,13 @@ public final class VillageRenovationRecovery {
         return false;
     }
 
+    static Set<BlockPos> otherHomes(ServerLevel level,UUID resident) {
+        var result=new HashSet<BlockPos>();
+        for(var entity:level.getAllEntities())if(entity instanceof Villager v&&v.isAlive()&&!v.getUUID().equals(resident))
+            v.getBrain().getMemory(MemoryModuleType.HOME).filter(h->h.dimension().equals(level.dimension()))
+                .ifPresent(h->result.add(h.pos()));
+        return result;
+    }
     private static boolean usable(ServerLevel level,Villager resident,BlockPos p) {
         return validHome(level,p)&&ticket(level,p,PoiManager.Occupancy.IS_OCCUPIED)
             &&homeIs(level,resident,p)&&!otherMemory(level,resident.getUUID(),p);
@@ -94,17 +101,13 @@ public final class VillageRenovationRecovery {
         AABB site=VillageResidentRelocation.footprint(upgrade).inflate(1);
         var reservations=VillageAccommodationReservations.get(level);
         var journal=VillageResidentAssignments.get(level);
-        var used=new HashSet<BlockPos>();
-        for(var a:journal.all()) {
-            used.add(a.temporaryHome());
-            journal.destination(a.resident()).ifPresent(used::add);
-        }
+        var otherHomes=otherHomes(level,resident);
         return VillageRenovationAccommodation.survey(level,start,upgrade).spareHomes().stream()
-            .filter(p->!site.intersects(new AABB(p))&&!used.contains(p)
+            .filter(p->!site.intersects(new AABB(p))&&!journal.isBedAssigned(p)
                 &&!inActiveSite(VillageDevelopmentData.get(level),p))
-            .filter(p->reservations.available(p)||reservations.reserved(start,origin).contains(p))
+            .filter(p->reservations.available(p)||reservations.reservedBy(start,origin,p))
             .filter(p->validHome(level,p)&&ticket(level,p,PoiManager.Occupancy.HAS_SPACE)
-                    &&!otherMemory(level,resident,p)).findFirst();
+                    &&!otherHomes.contains(p)).findFirst();
     }
 
     /** Repair a lost or contested temporary bed without stealing an occupied ticket. */
@@ -138,8 +141,7 @@ public final class VillageRenovationRecovery {
         AABB site=VillageResidentRelocation.footprint(upgrade).inflate(1);
         if(current!=null&&!current.equals(old)&&!current.equals(a.originalHome())
                 &&!site.intersects(new AABB(current))&&!inActiveSite(VillageDevelopmentData.get(level),current)&&usable(level,resident,current)
-                &&journal.all().stream().noneMatch(b->!b.resident().equals(a.resident())
-                    &&(b.temporaryHome().equals(current)||journal.destination(b.resident()).filter(current::equals).isPresent()))) {
+                &&!journal.isBedAssigned(current)) {
             if(!reservations.adopt(start,a.origin(),current))return false;
             if(!journal.replaceTemporary(a.resident(),current,VillageResidentAssignments.Stage.RELOCATING))return false;
             reservations.releaseBed(start,a.origin(),old);
@@ -256,7 +258,7 @@ public final class VillageRenovationRecovery {
             if(home.isEmpty()||!home.get().dimension().equals(level.dimension()))return false;
             BlockPos p=home.get().pos();
             if(site.inflate(1).intersects(new AABB(p))||!usable(level,resident,p)
-                    ||!reservations.reserved(start,origin).contains(p)
+                    ||!reservations.reservedBy(start,origin,p)
                     ||!journal.assign(start,origin,resident.getUUID(),BlockPos.of(entry.getValue()),p)
                     ||!journal.advance(resident.getUUID(),VillageResidentAssignments.Stage.RESERVED,VillageResidentAssignments.Stage.RELOCATING))return false;
         }
