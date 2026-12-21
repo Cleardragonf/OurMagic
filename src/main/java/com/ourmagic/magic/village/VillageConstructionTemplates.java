@@ -69,11 +69,13 @@ public final class VillageConstructionTemplates {
         if(type==VillageDevelopmentData.ProjectType.FARM){
             for(int x=0;x<5;x++)for(int z=0;z<5;z++){
                 boolean edge=x==0||x==4||z==0||z==4;
-                result.add(new Step(new BlockPos(x,0,z),edge?Blocks.OAK_PLANKS.defaultBlockState():x==2&&z==2?Blocks.WATER.defaultBlockState():Blocks.DIRT.defaultBlockState()));
+                result.add(new Step(new BlockPos(x,0,z),edge?Blocks.OAK_PLANKS.defaultBlockState():x==2&&z==2?Blocks.WATER.defaultBlockState():Blocks.FARMLAND.defaultBlockState().setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE,7)));
                 if(edge&&!(x==2&&z==0))result.add(new Step(new BlockPos(x,1,z),Blocks.OAK_FENCE.defaultBlockState()));
             }
             // Water is enclosed by the dirt and board foundation before placement (move it last).
             var water=result.stream().filter(s->s.state().is(Blocks.WATER)).findFirst().orElseThrow();result.remove(water);result.add(water);
+            for(int x=1;x<=3;x++)for(int z=1;z<=3;z++)if(x!=2||z!=2)
+                result.add(new Step(new BlockPos(x,1,z),Blocks.WHEAT.defaultBlockState()));
         }else{
             for(int x=0;x<5;x++)for(int z=0;z<5;z++)result.add(new Step(new BlockPos(x,0,z),Blocks.COBBLESTONE.defaultBlockState()));
             if(type==VillageDevelopmentData.ProjectType.WARD_PLATFORM){
