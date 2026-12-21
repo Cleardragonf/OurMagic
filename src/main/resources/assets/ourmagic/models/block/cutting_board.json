@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "minecraft:block/oak_planks",
-    "wood": "minecraft:block/oak_planks"
+    "particle": "ourmagic:block/cutting_board",
+    "wood": "ourmagic:block/cutting_board"
   },
   "elements": [
     {

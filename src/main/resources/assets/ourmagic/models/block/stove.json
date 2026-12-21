@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "top": "minecraft:block/smoker_top",
-    "side": "minecraft:block/furnace_side",
-    "front": "minecraft:block/furnace_front"
+    "top": "ourmagic:block/stove_top",
+    "side": "ourmagic:block/cookware_metal",
+    "front": "ourmagic:block/stove_front"
   }
 }

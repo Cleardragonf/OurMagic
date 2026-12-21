@@ -51,160 +51,710 @@
       "e": "ead9b3"
     }
   },
-  "item/vegetable_soup": {
+  "item/apple_slices": {
     "rows": [
       "................",
       "................",
       "................",
-      "................",
-      "...hhhhhhhhhh...",
-      "..hcccccccccch..",
-      ".hccacccaccacch.",
-      ".hccccacccccach.",
-      ".hcccccccccccch.",
-      "..hhhhhhhhhhhh..",
-      "..hbbbbbbbbbbh..",
-      "...hbbbbbbbbh...",
-      "....hbbbbbbh....",
-      ".....hhhhhh.....",
-      "................",
+      ".....hhhh.......",
+      "...hhcccchh.....",
+      "..hccaccccch....",
+      "..hccccaccch....",
+      "...hhcccchh.....",
+      ".....hhhh.......",
+      ".......hhhh.....",
+      ".....hhcccchh...",
+      "....hccaccccch..",
+      "....hccccaccch..",
+      ".....hhcccchh...",
+      ".......hhhh.....",
       "................"
     ],
     "palette": {
-      "h": "543b2b",
-      "b": "a16b40",
-      "c": "9c8b42",
-      "a": "db883e"
+      "h": "59402e",
+      "c": "e9d3a0",
+      "a": "c43c35",
+      "g": "739347"
     }
   },
-  "item/beef_stew": {
+  "item/carrot_slices": {
     "rows": [
       "................",
       "................",
       "................",
-      "................",
-      "...hhhhhhhhhh...",
-      "..hcccccccccch..",
-      ".hccacccaccacch.",
-      ".hccccacccccach.",
-      ".hcccccccccccch.",
-      "..hhhhhhhhhhhh..",
-      "..hbbbbbbbbbbh..",
-      "...hbbbbbbbbh...",
-      "....hbbbbbbh....",
-      ".....hhhhhh.....",
-      "................",
+      ".....hhhh.......",
+      "...hhcccchh.....",
+      "..hccaccccch....",
+      "..hccccaccch....",
+      "...hhcccchh.....",
+      ".....hhhh.......",
+      ".......hhhh.....",
+      ".....hhcccchh...",
+      "....hccaccccch..",
+      "....hccccaccch..",
+      ".....hhcccchh...",
+      ".......hhhh.....",
       "................"
     ],
     "palette": {
-      "h": "543b2b",
-      "b": "a16b40",
-      "c": "75432b",
-      "a": "bd8150"
+      "h": "59402e",
+      "c": "e88b2d",
+      "a": "f6b44a",
+      "g": "739347"
     }
   },
-  "item/chicken_soup": {
+  "item/bread_slices": {
     "rows": [
       "................",
       "................",
       "................",
-      "................",
-      "...hhhhhhhhhh...",
-      "..hcccccccccch..",
-      ".hccacccaccacch.",
-      ".hccccacccccach.",
-      ".hcccccccccccch.",
-      "..hhhhhhhhhhhh..",
-      "..hbbbbbbbbbbh..",
-      "...hbbbbbbbbh...",
-      "....hbbbbbbh....",
-      ".....hhhhhh.....",
-      "................",
+      ".....hhhh.......",
+      "...hhcccchh.....",
+      "..hccaccccch....",
+      "..hccccaccch....",
+      "...hhcccchh.....",
+      ".....hhhh.......",
+      ".......hhhh.....",
+      ".....hhcccchh...",
+      "....hccaccccch..",
+      "....hccccaccch..",
+      ".....hhcccchh...",
+      ".......hhhh.....",
       "................"
     ],
     "palette": {
-      "h": "543b2b",
-      "b": "a16b40",
-      "c": "c29a48",
-      "a": "f1d79b"
+      "h": "59402e",
+      "c": "d5aa68",
+      "a": "f2d8a1",
+      "g": "739347"
     }
   },
-  "item/fish_stew": {
+  "item/potato_slices": {
     "rows": [
       "................",
       "................",
       "................",
-      "................",
-      "...hhhhhhhhhh...",
-      "..hcccccccccch..",
-      ".hccacccaccacch.",
-      ".hccccacccccach.",
-      ".hcccccccccccch.",
-      "..hhhhhhhhhhhh..",
-      "..hbbbbbbbbbbh..",
-      "...hbbbbbbbbh...",
-      "....hbbbbbbh....",
-      ".....hhhhhh.....",
-      "................",
+      ".....hhhh.......",
+      "...hhcccchh.....",
+      "..hccaccccch....",
+      "..hccccaccch....",
+      "...hhcccchh.....",
+      ".....hhhh.......",
+      ".......hhhh.....",
+      ".....hhcccchh...",
+      "....hccaccccch..",
+      "....hccccaccch..",
+      ".....hhcccchh...",
+      ".......hhhh.....",
       "................"
     ],
     "palette": {
-      "h": "543b2b",
-      "b": "a16b40",
-      "c": "a48c59",
-      "a": "e3c6a1"
+      "h": "59402e",
+      "c": "d4bd80",
+      "a": "b48b51",
+      "g": "739347"
     }
   },
-  "item/forest_mushroom_soup": {
+  "item/beetroot_slices": {
     "rows": [
       "................",
       "................",
       "................",
-      "................",
-      "...hhhhhhhhhh...",
-      "..hcccccccccch..",
-      ".hccacccaccacch.",
-      ".hccccacccccach.",
-      ".hcccccccccccch.",
-      "..hhhhhhhhhhhh..",
-      "..hbbbbbbbbbbh..",
-      "...hbbbbbbbbh...",
-      "....hbbbbbbh....",
-      ".....hhhhhh.....",
-      "................",
+      ".....hhhh.......",
+      "...hhcccchh.....",
+      "..hccaccccch....",
+      "..hccccaccch....",
+      "...hhcccchh.....",
+      ".....hhhh.......",
+      ".......hhhh.....",
+      ".....hhcccchh...",
+      "....hccaccccch..",
+      "....hccccaccch..",
+      ".....hhcccchh...",
+      ".......hhhh.....",
       "................"
     ],
     "palette": {
-      "h": "543b2b",
-      "b": "a16b40",
-      "c": "96714f",
-      "a": "d8c2a2"
+      "h": "59402e",
+      "c": "a62c48",
+      "a": "e15b70",
+      "g": "739347"
     }
   },
-  "item/potato_soup": {
+  "item/carrot_salad": {
     "rows": [
       "................",
       "................",
       "................",
+      "......hhh.......",
+      ".....hcach......",
+      "...hhhccchhh....",
+      "..hcachhcacch...",
+      "..hccchhcccch...",
+      "...hhhccchhh....",
+      "..hcacchhcach...",
+      "..hcccchhccch...",
+      "...hhhhhhhhh....",
       "................",
-      "...hhhhhhhhhh...",
-      "..hcccccccccch..",
-      ".hccacccaccacch.",
-      ".hccccacccccach.",
-      ".hcccccccccccch.",
-      "..hhhhhhhhhhhh..",
-      "..hbbbbbbbbbbh..",
-      "...hbbbbbbbbh...",
-      "....hbbbbbbh....",
-      ".....hhhhhh.....",
+      "................",
       "................",
       "................"
     ],
     "palette": {
-      "h": "543b2b",
-      "b": "a16b40",
-      "c": "d0b87a",
-      "a": "f0dca0"
+      "h": "59402e",
+      "c": "e89031",
+      "a": "77a74b",
+      "g": "739347"
     }
+  },
+  "item/berry_mix": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "......hhh.......",
+      ".....hcach......",
+      "...hhhccchhh....",
+      "..hcachhcacch...",
+      "..hccchhcccch...",
+      "...hhhccchhh....",
+      "..hcacchhcach...",
+      "..hcccchhccch...",
+      "...hhhhhhhhh....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "59402e",
+      "c": "a72d55",
+      "a": "d94c65",
+      "g": "739347"
+    }
+  },
+  "item/hearty_sandwich": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "....hhhhhhhh....",
+      "...hcccccccch...",
+      "..hccacccaccch..",
+      "..hhhhhhhhhhhh..",
+      "..gggggggggggg..",
+      "..aaaaaaaaaaaa..",
+      "..gggggggggggg..",
+      "..hhhhhhhhhhhh..",
+      "..hcccccccccch..",
+      "...hhhhhhhhhh...",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "59402e",
+      "c": "d4a35d",
+      "a": "8c4930",
+      "g": "679441"
+    }
+  },
+  "item/chicken_sandwich": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "....hhhhhhhh....",
+      "...hcccccccch...",
+      "..hccacccaccch..",
+      "..hhhhhhhhhhhh..",
+      "..gggggggggggg..",
+      "..aaaaaaaaaaaa..",
+      "..gggggggggggg..",
+      "..hhhhhhhhhhhh..",
+      "..hcccccccccch..",
+      "...hhhhhhhhhh...",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "59402e",
+      "c": "d4a35d",
+      "a": "e0b77d",
+      "g": "679441"
+    }
+  },
+  "item/fish_sandwich": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "....hhhhhhhh....",
+      "...hcccccccch...",
+      "..hccacccaccch..",
+      "..hhhhhhhhhhhh..",
+      "..gggggggggggg..",
+      "..aaaaaaaaaaaa..",
+      "..gggggggggggg..",
+      "..hhhhhhhhhhhh..",
+      "..hcccccccccch..",
+      "...hhhhhhhhhh...",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "59402e",
+      "c": "d4a35d",
+      "a": "b8c2ad",
+      "g": "679441"
+    }
+  },
+  "item/honey_toast": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".....hhhh.......",
+      "...hhcccchh.....",
+      "..hccaccccch....",
+      "..hccccaccch....",
+      "...hhcccchh.....",
+      ".....hhhh.......",
+      ".......hhhh.....",
+      ".....hhcccchh...",
+      "....hccaccccch..",
+      "....hccccaccch..",
+      ".....hhcccchh...",
+      ".......hhhh.....",
+      "................"
+    ],
+    "palette": {
+      "h": "59402e",
+      "c": "c99346",
+      "a": "f2c84d",
+      "g": "739347"
+    }
+  },
+  "item/potato_hash": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "......hhh.......",
+      ".....hcach......",
+      "...hhhccchhh....",
+      "..hcachhcacch...",
+      "..hccchhcccch...",
+      "...hhhccchhh....",
+      "..hcacchhcach...",
+      "..hcccchhccch...",
+      "...hhhhhhhhh....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "59402e",
+      "c": "c79946",
+      "a": "edc36d",
+      "g": "739347"
+    }
+  },
+  "item/roasted_vegetables": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "......hhh.......",
+      ".....hcach......",
+      "...hhhccchhh....",
+      "..hcachhcacch...",
+      "..hccchhcccch...",
+      "...hhhccchhh....",
+      "..hcacchhcach...",
+      "..hcccchhccch...",
+      "...hhhhhhhhh....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "59402e",
+      "c": "bd7033",
+      "a": "7c9b42",
+      "g": "739347"
+    }
+  },
+  "item/berry_pastry": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".....hhhh.......",
+      "...hhcccchh.....",
+      "..hccaccccch....",
+      "..hccccaccch....",
+      "...hhcccchh.....",
+      ".....hhhh.......",
+      ".......hhhh.....",
+      ".....hhcccchh...",
+      "....hccaccccch..",
+      "....hccccaccch..",
+      ".....hhcccchh...",
+      ".......hhhh.....",
+      "................"
+    ],
+    "palette": {
+      "h": "59402e",
+      "c": "d5a05a",
+      "a": "a72d55",
+      "g": "739347"
+    }
+  },
+  "item/pumpkin_bread": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      ".....hhhh.......",
+      "...hhcccchh.....",
+      "..hccaccccch....",
+      "..hccccaccch....",
+      "...hhcccchh.....",
+      ".....hhhh.......",
+      ".......hhhh.....",
+      ".....hhcccchh...",
+      "....hccaccccch..",
+      "....hccccaccch..",
+      ".....hhcccchh...",
+      ".......hhhh.....",
+      "................"
+    ],
+    "palette": {
+      "h": "59402e",
+      "c": "bc7632",
+      "a": "e6a34a",
+      "g": "739347"
+    }
+  },
+  "item/trail_mix": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "......hhh.......",
+      ".....hcach......",
+      "...hhhccchhh....",
+      "..hcachhcacch...",
+      "..hccchhcccch...",
+      "...hhhccchhh....",
+      "..hcacchhcach...",
+      "..hcccchhccch...",
+      "...hhhhhhhhh....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "59402e",
+      "c": "a97942",
+      "a": "bd3f4c",
+      "g": "739347"
+    }
+  },
+  "item/fried_egg": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "......hhhh......",
+      "....hhcccchh....",
+      "...hcccccccch...",
+      "..hccccaaaccch..",
+      "..hcccaaaaccch..",
+      "..hcccaaaaccch..",
+      "...hcccaaacch...",
+      "....hhcccchh....",
+      "......hhhh......",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "59402e",
+      "c": "f3ead0",
+      "a": "eab42c",
+      "g": "739347"
+    }
+  },
+  "item/crispy_potatoes": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "......hhh.......",
+      ".....hcach......",
+      "...hhhccchhh....",
+      "..hcachhcacch...",
+      "..hccchhcccch...",
+      "...hhhccchhh....",
+      "..hcacchhcach...",
+      "..hcccchhccch...",
+      "...hhhhhhhhh....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "59402e",
+      "c": "d6a247",
+      "a": "f0c46a",
+      "g": "739347"
+    }
+  },
+  "item/seared_steak": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "........hhhh....",
+      "......hhcccch...",
+      "....hhccacccch..",
+      "...hccacccccch..",
+      "..hccccacccch...",
+      "..hccaccccch....",
+      "...hccccchh.....",
+      "....hhchh.......",
+      "......h.........",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "59402e",
+      "c": "94502f",
+      "a": "d28b56",
+      "g": "739347"
+    }
+  },
+  "item/fried_fish": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "........hhhh....",
+      "......hhcccch...",
+      "....hhccacccch..",
+      "...hccacccccch..",
+      "..hccccacccch...",
+      "..hccaccccch....",
+      "...hccccchh.....",
+      "....hhchh.......",
+      "......h.........",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "59402e",
+      "c": "c59a54",
+      "a": "e8c77e",
+      "g": "739347"
+    }
+  },
+  "item/grilled_carrot": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "........hhhh....",
+      "......hhcccch...",
+      "....hhccacccch..",
+      "...hccacccccch..",
+      "..hccccacccch...",
+      "..hccaccccch....",
+      "...hccccchh.....",
+      "....hhchh.......",
+      "......h.........",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "59402e",
+      "c": "d47a2b",
+      "a": "a84c24",
+      "g": "739347"
+    }
+  },
+  "item/fried_mushroom": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "......hhh.......",
+      ".....hcach......",
+      "...hhhccchhh....",
+      "..hcachhcacch...",
+      "..hccchhcccch...",
+      "...hhhccchhh....",
+      "..hcacchhcach...",
+      "..hcccchhccch...",
+      "...hhhhhhhhh....",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    "palette": {
+      "h": "59402e",
+      "c": "a57a51",
+      "a": "d5b48a",
+      "g": "739347"
+    }
+  },
+  "block/cutting_board": {
+    "palette": {
+      "h": "684324",
+      "c": "b68148",
+      "a": "c9985d",
+      "g": "9b6938"
+    },
+    "rows": [
+      "hhhhhhhhhhhhhhhh",
+      "hccaccaccaccccah",
+      "haccaccaccccacch",
+      "hcaccaccccaccach",
+      "hccaccccaccaccah",
+      "hggggggggggggggh",
+      "hcccaccaccacccch",
+      "hcaccaccaccccach",
+      "hccaccaccccaccah",
+      "haccaccccaccacch",
+      "hggggggggggggggh",
+      "hccccaccaccaccch",
+      "hccaccaccaccccah",
+      "haccaccaccccacch",
+      "hcaccaccccaccach",
+      "hhhhhhhhhhhhhhhh"
+    ]
+  },
+  "block/cookware_metal": {
+    "palette": {
+      "h": "292d30",
+      "c": "41474a",
+      "a": "565d60",
+      "g": "353a3d"
+    },
+    "rows": [
+      "aaaaaaaaaaaaaaaa",
+      "accccccgcgcgccch",
+      "agcgcgccccccccgh",
+      "acccccccgcgcgcch",
+      "acgcgcgcccccccch",
+      "accccccccgcgcgch",
+      "accgcgcgccccccch",
+      "agccccccccgcgcgh",
+      "acccgcgcgcccccch",
+      "acgccccccccgcgch",
+      "accccgcgcgccccch",
+      "agcgccccccccgcgh",
+      "acccccgcgcgcccch",
+      "acgcgccccccccgch",
+      "accccccgcgcgccch",
+      "ahhhhhhhhhhhhhhh"
+    ]
+  },
+  "block/stove_top": {
+    "palette": {
+      "h": "282a2b",
+      "c": "55595a",
+      "a": "777b7c",
+      "g": "373a3b"
+    },
+    "rows": [
+      "aaaaaaaaaaaaaaaa",
+      "accgggccccgggccc",
+      "acghhhgccghhhgcc",
+      "aghhhhhgghhhhhgc",
+      "aghhhhhgghhhhhgc",
+      "aghhhhhgghhhhhgc",
+      "acghhhgccghhhgcc",
+      "accgggccccgggccc",
+      "accgggccccgggccc",
+      "acghhhgccghhhgcc",
+      "aghhhhhgghhhhhgc",
+      "aghhhhhgghhhhhgc",
+      "aghhhhhgghhhhhgc",
+      "acghhhgccghhhgcc",
+      "accgggccccgggccc",
+      "accccccccccccccc"
+    ]
+  },
+  "block/stove_front": {
+    "palette": {
+      "h": "252729",
+      "c": "505557",
+      "a": "777b7c",
+      "g": "34383a",
+      "f": "d75b24",
+      "e": "f8b94b"
+    },
+    "rows": [
+      "aaaaaaaaaaaaaaaa",
+      "accccccccccccccc",
+      "accccccccccccccc",
+      "accccccccccccccc",
+      "accccccccccccccc",
+      "accggggggggggccc",
+      "accghhhhhhhhgccc",
+      "accghhhhhhhhgccc",
+      "accghhhhhhhhgccc",
+      "accghhhhhhhhgccc",
+      "accghhhhhhhhgccc",
+      "accghhhhhhhhgccc",
+      "accggggggggggccc",
+      "accccccccccccccc",
+      "accccccccccccccc",
+      "accccccccccccccc"
+    ]
+  },
+  "block/stove_front_lit": {
+    "palette": {
+      "h": "252729",
+      "c": "505557",
+      "a": "777b7c",
+      "g": "34383a",
+      "f": "d75b24",
+      "e": "f8b94b"
+    },
+    "rows": [
+      "aaaaaaaaaaaaaaaa",
+      "accccccccccccccc",
+      "accccccccccccccc",
+      "accccccccccccccc",
+      "accccccccccccccc",
+      "accggggggggggccc",
+      "accghhhhhhhhgccc",
+      "accghhhhhhhhgccc",
+      "accghhfhhfhhgccc",
+      "accgfhffhffhgccc",
+      "accgffffffffgccc",
+      "accgeeeeeeeegccc",
+      "accggggggggggccc",
+      "accccccccccccccc",
+      "accccccccccccccc",
+      "accccccccccccccc"
+    ]
   }
 }
