@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "ourmagic:block/salt_basin_0"
+    },
+    "stage=1": {
+      "model": "ourmagic:block/salt_basin_1"
+    },
+    "stage=2": {
+      "model": "ourmagic:block/salt_basin_2"
+    }
+  }
+}
