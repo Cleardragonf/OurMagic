@@ -1,0 +1,10 @@
+{
+  "type": "ourmagic:frying",
+  "ingredient": {
+    "item": "minecraft:cod"
+  },
+  "result": {
+    "item": "ourmagic:fried_fish",
+    "count": 1
+  }
+}

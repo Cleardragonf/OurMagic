@@ -120,6 +120,13 @@ public final class ModItems {
     public static final RegistryObject<Item> FOREST_MUSHROOM_SOUP = ITEMS.register("forest_mushroom_soup", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationMod(0.7F).build())));
     public static final RegistryObject<Item> POTATO_SOUP = ITEMS.register("potato_soup", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(0.7F).build())));
 
+    public static final RegistryObject<Item> SKILLET = ITEMS.register("skillet", () -> new BlockItem(ModBlocks.SKILLET.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FRIED_EGG = ITEMS.register("fried_egg", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationMod(0.6F).build())));
+    public static final RegistryObject<Item> CRISPY_POTATOES = ITEMS.register("crispy_potatoes", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(5).saturationMod(0.6F).build())));
+    public static final RegistryObject<Item> SEARED_STEAK = ITEMS.register("seared_steak", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(0.6F).build())));
+    public static final RegistryObject<Item> FRIED_FISH = ITEMS.register("fried_fish", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(0.6F).build())));
+    public static final RegistryObject<Item> GRILLED_CARROT = ITEMS.register("grilled_carrot", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationMod(0.6F).build())));
+    public static final RegistryObject<Item> FRIED_MUSHROOM = ITEMS.register("fried_mushroom", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(3).saturationMod(0.6F).build())));
     private ModItems() {
     }
 

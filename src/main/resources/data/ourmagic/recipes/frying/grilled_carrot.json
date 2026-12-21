@@ -1,0 +1,10 @@
+{
+  "type": "ourmagic:frying",
+  "ingredient": {
+    "item": "minecraft:carrot"
+  },
+  "result": {
+    "item": "ourmagic:grilled_carrot",
+    "count": 1
+  }
+}

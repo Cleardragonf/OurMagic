@@ -90,6 +90,13 @@ public final class ModCreativeTabs {
             .icon(() -> new ItemStack(ModItems.HEARTY_SANDWICH.get()))
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.STOVE.get());
+                output.accept(ModItems.SKILLET.get());
+                output.accept(ModItems.FRIED_EGG.get());
+                output.accept(ModItems.CRISPY_POTATOES.get());
+                output.accept(ModItems.SEARED_STEAK.get());
+                output.accept(ModItems.FRIED_FISH.get());
+                output.accept(ModItems.GRILLED_CARROT.get());
+                output.accept(ModItems.FRIED_MUSHROOM.get());
                 output.accept(ModItems.COOKING_POT.get());
                 output.accept(ModItems.VEGETABLE_SOUP.get());
                 output.accept(ModItems.BEEF_STEW.get());

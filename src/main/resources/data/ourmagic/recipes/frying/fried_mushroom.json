@@ -1,0 +1,10 @@
+{
+  "type": "ourmagic:frying",
+  "ingredient": {
+    "item": "minecraft:brown_mushroom"
+  },
+  "result": {
+    "item": "ourmagic:fried_mushroom",
+    "count": 1
+  }
+}

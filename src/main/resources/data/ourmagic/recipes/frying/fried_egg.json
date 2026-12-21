@@ -1,0 +1,10 @@
+{
+  "type": "ourmagic:frying",
+  "ingredient": {
+    "item": "minecraft:egg"
+  },
+  "result": {
+    "item": "ourmagic:fried_egg",
+    "count": 1
+  }
+}

@@ -103,5 +103,13 @@
   "item.ourmagic.chicken_soup": "Chicken Soup",
   "item.ourmagic.fish_stew": "Fish Stew",
   "item.ourmagic.forest_mushroom_soup": "Forest Mushroom Soup",
-  "item.ourmagic.potato_soup": "Potato Soup"
+  "item.ourmagic.potato_soup": "Potato Soup",
+  "block.ourmagic.skillet": "Skillet",
+  "message.ourmagic.skillet.status": "Frying: %s%%. Insert a valid ingredient or sneak with empty hand to retrieve it.",
+  "item.ourmagic.fried_egg": "Fried Egg",
+  "item.ourmagic.crispy_potatoes": "Crispy Potatoes",
+  "item.ourmagic.seared_steak": "Seared Steak",
+  "item.ourmagic.fried_fish": "Fried Fish",
+  "item.ourmagic.grilled_carrot": "Grilled Carrot",
+  "item.ourmagic.fried_mushroom": "Fried Mushroom"
 }

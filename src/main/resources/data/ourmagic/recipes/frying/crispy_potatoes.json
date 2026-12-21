@@ -1,0 +1,10 @@
+{
+  "type": "ourmagic:frying",
+  "ingredient": {
+    "item": "ourmagic:potato_slices"
+  },
+  "result": {
+    "item": "ourmagic:crispy_potatoes",
+    "count": 1
+  }
+}

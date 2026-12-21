@@ -1,0 +1,10 @@
+{
+  "type": "ourmagic:frying",
+  "ingredient": {
+    "item": "minecraft:beef"
+  },
+  "result": {
+    "item": "ourmagic:seared_steak",
+    "count": 1
+  }
+}
