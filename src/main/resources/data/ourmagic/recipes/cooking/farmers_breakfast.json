@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ourmagic:fried_egg"
+    },
+    {
+      "item": "ourmagic:crispy_potatoes"
+    },
+    {
+      "item": "ourmagic:bread_slices"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:farmers_breakfast",
+    "count": 1
+  }
+}
