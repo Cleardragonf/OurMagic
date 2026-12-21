@@ -126,6 +126,27 @@ public final class VillageDevelopmentData extends SavedData {
         return p>=81?ProjectType.RESIDENTIAL_HALL:p>=41?ProjectType.LARGE_TOWNHOUSE:
                 p>=21?ProjectType.TOWNHOUSE:ProjectType.COTTAGE;
     }
+    public record HousingUpgrade(long origin, ProjectType existing, ProjectType target) {}
+    public static ProjectType nextHousingUpgrade(ProjectType type) {
+        return switch(type) {
+            case COTTAGE -> ProjectType.TOWNHOUSE;
+            case TOWNHOUSE -> ProjectType.LARGE_TOWNHOUSE;
+            case LARGE_TOWNHOUSE -> ProjectType.RESIDENTIAL_HALL;
+            default -> null;
+        };
+    }
+    /** Advisory only: execution must verify ownership, footprint and resident safety. */
+    public java.util.Optional<HousingUpgrade> preferredHousingUpgrade(ChunkPos start) {
+        ProjectType preferred=preferredHousing(start);
+        int limit=plannedHousingCapacity(preferred);
+        return java.util.stream.Stream.concat(
+            cottages(start).stream().map(origin -> new HousingUpgrade(origin,ProjectType.COTTAGE,ProjectType.TOWNHOUSE)),
+            residences(start).entrySet().stream().map(e -> new HousingUpgrade(e.getKey(),e.getValue(),nextHousingUpgrade(e.getValue()))))
+            .filter(u -> u.target()!=null && plannedHousingCapacity(u.target())<=limit)
+            .sorted(java.util.Comparator.comparingInt((HousingUpgrade u)->plannedHousingCapacity(u.existing()))
+                .thenComparingLong(HousingUpgrade::origin))
+            .findFirst();
+    }
     public static int plannedHousingCapacity(ProjectType type) {
         return switch(type) {
             case COTTAGE -> 2;
