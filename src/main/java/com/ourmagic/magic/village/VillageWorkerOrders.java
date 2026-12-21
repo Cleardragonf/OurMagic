@@ -46,6 +46,10 @@ public final class VillageWorkerOrders {
                 stoneNeeded=Math.max(stoneNeeded,supply.stone());
             }
         }
+        if(data.emergencyBedNeeded(start)) {
+            if(active!=null||data.housingShortage(start)>0)woodNeeded=Math.max(woodNeeded,VillageDevelopmentData.BED_WOOD_COST);
+            else data.setEmergencyBedNeeded(start,false);
+        }
         for (Villager villager : villagers) {
             var profession = villager.getVillagerData().getProfession();
             var tag = villager.getPersistentData();
