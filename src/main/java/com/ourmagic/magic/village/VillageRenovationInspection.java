@@ -40,7 +40,7 @@ public final class VillageRenovationInspection {
         }
         int width=VillageConstructionTemplates.width(u.target()),height=VillageConstructionTemplates.height(u.target());
         BlockPos entrance=origin.offset(width/2,1,0);
-        if(!standing(l,entrance)||!standing(l,entrance.north())||!standing(l,entrance.south()))
+        if(!standing(l,entrance)||(!standing(l,entrance.north())&&!standing(l,entrance.north().below()))||!standing(l,entrance.south()))
             return new Report(Status.ACCESS_BLOCKED,List.of(),required);
         var homes=new ArrayList<BlockPos>();boolean pending=false;
         for(int x=1;x<width-1;x++)for(int z=1;z<width-1;z++)for(int y=1;y<height;y++) {
