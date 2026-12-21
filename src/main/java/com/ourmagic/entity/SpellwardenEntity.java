@@ -29,6 +29,8 @@ public class SpellwardenEntity extends PathfinderMob {
         super.defineSynchedData();
         entityData.define(CAST, 0);
     }
+    public boolean needsVillageMana() { return mana <= 55; }
+    public void restoreVillageMana() { mana = Math.min(60, mana + 5); }
     public int castingTicks() { return entityData.get(CAST); }
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
