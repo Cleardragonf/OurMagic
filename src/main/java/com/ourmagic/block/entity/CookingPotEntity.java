@@ -107,7 +107,7 @@ public final class CookingPotEntity extends BlockEntity {
         PotRecipe recipe=match.get();
         if(!pot.recipeId.equals(recipe.getId().toString())||pot.total!=recipe.ticks()){pot.reset();pot.recipeId=recipe.getId().toString();pot.total=recipe.ticks();pot.setChanged();}
         int heat=CookingHeat.units(level,pos);if(heat==0)return;
-        if((pot.progress+=heat)>=pot.total){pot.meal=recipe.assemble(c,level.registryAccess());com.ourmagic.cooking.CulinaryMastery.finishAt(level,pos,pot.chef,recipe.getId(),pot.meal);pot.chef=null;pot.portions=recipe.portions();pot.inputs.clear();pot.reset();pot.sync();}
+        if((pot.progress+=heat)>=pot.total){pot.meal=recipe.assemble(c,level.registryAccess());com.ourmagic.cooking.CulinaryMastery.finishAt(level,pos,pot.chef,recipe.getId(),pot.meal,com.ourmagic.cooking.PreparationQuality.bonus(pot.inputs.toArray(new ItemStack[0])));pot.chef=null;pot.portions=recipe.portions();pot.inputs.clear();pot.reset();pot.sync();}
         pot.setChanged();
     }
     @Override protected void saveAdditional(CompoundTag tag){super.saveAdditional(tag);tag.putBoolean("Experimental",experimental);tag.putBoolean("Stirred",stirred);tag.putInt("ExperimentalHeat",experimentalHeat);tag.putBoolean("SaltBatch",saltBatch);tag.putInt("SaltProgress",saltProgress);if(chef!=null)tag.putUUID("Chef",chef);ContainerHelper.saveAllItems(tag,inputs);tag.put("Meal",meal.save(new CompoundTag()));tag.putInt("Portions",portions);tag.putInt("Progress",progress);tag.putInt("Total",total);tag.putString("Recipe",recipeId);}
