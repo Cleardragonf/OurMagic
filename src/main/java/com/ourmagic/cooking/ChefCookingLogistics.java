@@ -23,7 +23,7 @@ public final class ChefCookingLogistics {
             var entity=level.getBlockEntity(station.pos());
             int fuel=entity instanceof com.ourmagic.block.entity.BakingOvenEntity oven?oven.batch.fuel():
                 entity instanceof com.ourmagic.block.entity.SmokehouseEntity smoke?smoke.batch.fuel():0;
-            if(fuel<=0)continue;
+            if(fuel<=0){if(ChefVillageService.refuel(chef,level,kitchen,station))return true;continue;}
             if(!near(chef,station.pos())){walk(chef,station.pos());return true;}
             if(ChefCookingStations.start(chef,level,station,stack)){ChefCargo.save(chef,cargo);return true;}
         }

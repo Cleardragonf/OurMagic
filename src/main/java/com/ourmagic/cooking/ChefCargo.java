@@ -66,5 +66,10 @@ public final class ChefCargo {
         if(!(event.getEntity() instanceof Villager v)||v.level().isClientSide)return;
         for(ItemStack stack:read(v))event.getDrops().add(new ItemEntity(v.level(),v.getX(),v.getY(),v.getZ(),stack));
         save(v,List.of());
+        for(String key:List.of("OurMagicChefFuel","OurMagicChefMeal")){
+            ItemStack extra=ItemStack.of(v.getPersistentData().getCompound(key));
+            if(!extra.isEmpty())event.getDrops().add(new ItemEntity(v.level(),v.getX(),v.getY(),v.getZ(),extra));
+            v.getPersistentData().remove(key);
+        }
     }
 }

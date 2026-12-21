@@ -14,6 +14,8 @@ public final class BakingBatch {
     private ItemStack planned = ItemStack.EMPTY;
     private ItemStack output = ItemStack.EMPTY;
     private int fuel;
+    private UUID outputOwner;
+    public UUID owner(){return active()?progress.chef():outputOwner;}
     public static final int MAX_FUEL = 24000;
 
     public boolean begin(ResourceLocation recipe, UUID chef, ItemStack reserved, ItemStack result, int ticks) {
@@ -44,6 +46,7 @@ public final class BakingBatch {
             changed = true;
         }
         if (progress.ready()) {
+            outputOwner=progress.chef();
             output = planned.copy();
             CulinaryMastery.finishAt(level, pos, progress.chef(), progress.recipe(), output);
             planned = ItemStack.EMPTY;
@@ -56,6 +59,7 @@ public final class BakingBatch {
     public ItemStack takeOutput() {
         ItemStack result = output;
         output = ItemStack.EMPTY;
+        outputOwner=null;
         return result;
     }
     public ItemStack cancel() {
@@ -72,6 +76,7 @@ public final class BakingBatch {
         tag.put("Planned", planned.save(new CompoundTag()));
         tag.put("Output", output.save(new CompoundTag()));
         tag.putInt("Fuel", fuel);
+        if(outputOwner!=null)tag.putUUID("OutputOwner",outputOwner);
         return tag;
     }
     public void load(CompoundTag tag) {
@@ -79,6 +84,7 @@ public final class BakingBatch {
         ingredients = ItemStack.of(tag.getCompound("Ingredients"));
         planned = ItemStack.of(tag.getCompound("Planned"));
         output = ItemStack.of(tag.getCompound("Output"));
+        outputOwner=tag.hasUUID("OutputOwner")?tag.getUUID("OutputOwner"):null;
         fuel = Math.max(0, Math.min(MAX_FUEL, tag.getInt("Fuel")));
         if (!progress.active() || ingredients.isEmpty() || planned.isEmpty() || !output.isEmpty()) {
             progress.clear();
