@@ -269,4 +269,10 @@
   "tooltip.ourmagic.seasoning.garlic": "Garlic: Resistance I (15 s)",
   "tooltip.ourmagic.seasoning.ginger": "Ginger: Regeneration I (5 s)",
   "tooltip.ourmagic.seasoning.chili": "Chili: Strength I (15 s)"
+,
+  "screen.ourmagic.cookbook.magical": "Magic",
+  "screen.ourmagic.cookbook.seasoning_guide": "Seasonings",
+  "screen.ourmagic.cookbook.seasoning_cost": "1 dried herb per portion",
+  "screen.ourmagic.cookbook.seasoning_once": "Season finished pot once",
+  "screen.ourmagic.cookbook.seasonable": "Optional seasoning"
 }
