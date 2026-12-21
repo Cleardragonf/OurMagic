@@ -147,7 +147,7 @@ public final class RunicSurfaceModels {
                 int material=surfaces[tint];
                 if(material<0 || (glow&&!RunicIllumination.luminous(material))) continue;
                 // Generated sword layers rely on their original alpha masks; use item tint instead of replacing the sprite.
-                if(kind==RunicAssembly.SWORD){if(!glow)output.add(quad);continue;}
+                if(kind==RunicAssembly.SWORD||kind==RunicAssembly.DAGGER){if(!glow)output.add(quad);continue;}
                 if(material>=SPRITES.length) {output.add(quad);continue;}
                 TextureAtlasSprite[] cache=glow?emissiveSprites:sprites;
                 TextureAtlasSprite target=cache[material];
