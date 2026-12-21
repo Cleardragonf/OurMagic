@@ -152,6 +152,12 @@ public final class ModItems {
     public static final RegistryObject<Item> ORANGE_FRUIT_LEAVES = ITEMS.register("orange_fruit_leaves", () -> new BlockItem(ModBlocks.ORANGE_FRUIT_LEAVES.get(), new Item.Properties()));
     public static final RegistryObject<Item> LEMON = ITEMS.register("lemon", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(3).saturationMod(0.3F).build())));
     public static final RegistryObject<Item> LEMON_FRUIT_LEAVES = ITEMS.register("lemon_fruit_leaves", () -> new BlockItem(ModBlocks.LEMON_FRUIT_LEAVES.get(), new Item.Properties()));
+    public static final RegistryObject<Item> APPLE_SAPLING = ITEMS.register("apple_sapling", () -> new BlockItem(ModBlocks.APPLE_SAPLING.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PEAR_SAPLING = ITEMS.register("pear_sapling", () -> new BlockItem(ModBlocks.PEAR_SAPLING.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CHERRY_SAPLING = ITEMS.register("cherry_sapling", () -> new BlockItem(ModBlocks.CHERRY_SAPLING.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PEACH_SAPLING = ITEMS.register("peach_sapling", () -> new BlockItem(ModBlocks.PEACH_SAPLING.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ORANGE_SAPLING = ITEMS.register("orange_sapling", () -> new BlockItem(ModBlocks.ORANGE_SAPLING.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LEMON_SAPLING = ITEMS.register("lemon_sapling", () -> new BlockItem(ModBlocks.LEMON_SAPLING.get(), new Item.Properties()));
     private ModItems() {
     }
 

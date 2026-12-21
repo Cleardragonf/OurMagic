@@ -113,6 +113,12 @@ public final class ModCreativeTabs {
     output.accept(ModItems.ORANGE_FRUIT_LEAVES.get());
     output.accept(ModItems.LEMON.get());
     output.accept(ModItems.LEMON_FRUIT_LEAVES.get());
+    output.accept(ModItems.APPLE_SAPLING.get());
+    output.accept(ModItems.PEAR_SAPLING.get());
+    output.accept(ModItems.CHERRY_SAPLING.get());
+    output.accept(ModItems.PEACH_SAPLING.get());
+    output.accept(ModItems.ORANGE_SAPLING.get());
+    output.accept(ModItems.LEMON_SAPLING.get());
     output.accept(ModItems.COOKBOOK.get());
                 output.accept(ModItems.STOVE.get());
                 output.accept(ModItems.SKILLET.get());

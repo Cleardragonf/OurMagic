@@ -168,5 +168,11 @@
   "block.ourmagic.hanging_cherry": "Hanging Cherry",
   "block.ourmagic.hanging_peach": "Hanging Peach",
   "block.ourmagic.hanging_orange": "Hanging Orange",
-  "block.ourmagic.hanging_lemon": "Hanging Lemon"
+  "block.ourmagic.hanging_lemon": "Hanging Lemon",
+  "block.ourmagic.apple_sapling": "Apple Sapling",
+  "block.ourmagic.pear_sapling": "Pear Sapling",
+  "block.ourmagic.cherry_sapling": "Cherry Sapling",
+  "block.ourmagic.peach_sapling": "Peach Sapling",
+  "block.ourmagic.orange_sapling": "Orange Sapling",
+  "block.ourmagic.lemon_sapling": "Lemon Sapling"
 }

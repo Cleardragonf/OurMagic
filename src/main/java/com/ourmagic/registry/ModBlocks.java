@@ -201,6 +201,12 @@ public final class ModBlocks {
     public static final RegistryObject<Block> HANGING_PEACH = BLOCKS.register("hanging_peach", () -> new com.ourmagic.block.HangingFruitBlock(BlockBehaviour.Properties.copy(Blocks.COCOA).noCollission().noOcclusion().randomTicks(), () -> ModItems.PEACH.get()));
     public static final RegistryObject<Block> HANGING_ORANGE = BLOCKS.register("hanging_orange", () -> new com.ourmagic.block.HangingFruitBlock(BlockBehaviour.Properties.copy(Blocks.COCOA).noCollission().noOcclusion().randomTicks(), () -> ModItems.ORANGE.get()));
     public static final RegistryObject<Block> HANGING_LEMON = BLOCKS.register("hanging_lemon", () -> new com.ourmagic.block.HangingFruitBlock(BlockBehaviour.Properties.copy(Blocks.COCOA).noCollission().noOcclusion().randomTicks(), () -> ModItems.LEMON.get()));
+    public static final RegistryObject<Block> APPLE_SAPLING = BLOCKS.register("apple_sapling", () -> new com.ourmagic.block.OrchardSaplingBlock(BlockBehaviour.Properties.copy(Blocks.OAK_SAPLING), () -> Blocks.OAK_LOG, () -> Blocks.OAK_LEAVES, () -> HANGING_APPLE.get(), 4, 2));
+    public static final RegistryObject<Block> PEAR_SAPLING = BLOCKS.register("pear_sapling", () -> new com.ourmagic.block.OrchardSaplingBlock(BlockBehaviour.Properties.copy(Blocks.OAK_SAPLING), () -> Blocks.BIRCH_LOG, () -> Blocks.BIRCH_LEAVES, () -> HANGING_PEAR.get(), 5, 2));
+    public static final RegistryObject<Block> CHERRY_SAPLING = BLOCKS.register("cherry_sapling", () -> new com.ourmagic.block.OrchardSaplingBlock(BlockBehaviour.Properties.copy(Blocks.OAK_SAPLING), () -> Blocks.CHERRY_LOG, () -> Blocks.CHERRY_LEAVES, () -> HANGING_CHERRY.get(), 4, 3));
+    public static final RegistryObject<Block> PEACH_SAPLING = BLOCKS.register("peach_sapling", () -> new com.ourmagic.block.OrchardSaplingBlock(BlockBehaviour.Properties.copy(Blocks.OAK_SAPLING), () -> Blocks.OAK_LOG, () -> Blocks.OAK_LEAVES, () -> HANGING_PEACH.get(), 4, 2));
+    public static final RegistryObject<Block> ORANGE_SAPLING = BLOCKS.register("orange_sapling", () -> new com.ourmagic.block.OrchardSaplingBlock(BlockBehaviour.Properties.copy(Blocks.OAK_SAPLING), () -> Blocks.JUNGLE_LOG, () -> Blocks.JUNGLE_LEAVES, () -> HANGING_ORANGE.get(), 3, 2));
+    public static final RegistryObject<Block> LEMON_SAPLING = BLOCKS.register("lemon_sapling", () -> new com.ourmagic.block.OrchardSaplingBlock(BlockBehaviour.Properties.copy(Blocks.OAK_SAPLING), () -> Blocks.JUNGLE_LOG, () -> Blocks.JUNGLE_LEAVES, () -> HANGING_LEMON.get(), 3, 1));
     private ModBlocks() {
     }
 

@@ -1,0 +1,2 @@
+# Orchard saplings
+Six saplings grow by random tick or bonemeal. Trees use vanilla logs and leaves, varying canopy radius and trunk height. Growth checks all planned blocks for air and loaded chunks before placement. Three to five hanging fruits start at blossom stage. Saplings craft from corresponding vanilla sapling and fruit; apple provides initial survival entry, other fruits require creative or future wild generation. Vanilla leaves can decay; wide cherry canopy needs testing. No natural world generation yet. Compilation and gameplay unverified.
