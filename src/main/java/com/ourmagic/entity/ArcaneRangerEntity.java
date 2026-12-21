@@ -60,7 +60,13 @@ public class ArcaneRangerEntity extends PathfinderMob implements RangedAttackMob
             boolean visible = hasLineOfSight(enemy);
             if (visible != (visibleTicks > 0)) visibleTicks = 0;
             visibleTicks += visible ? 1 : -1;
-            if (distance <= 256 && visibleTicks >= 20) {
+            boolean elevated = com.ourmagic.magic.village.VillageDefensivePosition.elevated(ArcaneRangerEntity.this);
+            double range = elevated ? 576 : 256;
+            if (elevated && visible && distance <= range) {
+                getNavigation().stop();
+                getMoveControl().strafe(0,0);
+                strafeTicks = 0;
+            } else if (distance <= range && visibleTicks >= 20) {
                 getNavigation().stop();
                 strafeTicks++;
                 if (strafeTicks >= 20) {
@@ -85,7 +91,7 @@ public class ArcaneRangerEntity extends PathfinderMob implements RangedAttackMob
                     performRangedAttack(enemy, BowItem.getPowerForTime(draw));
                     cooldown = 30;
                 }
-            } else if (cooldown == 0 && visible && distance <= 256) {
+            } else if (cooldown == 0 && visible && distance <= range) {
                 startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
             }
         }
