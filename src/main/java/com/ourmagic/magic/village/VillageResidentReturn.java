@@ -55,7 +55,10 @@ public final class VillageResidentReturn {
         if(stage==VillageResidentAssignments.Stage.CLEARED) {
             BlockPos temporary=assignment.temporaryHome();
             if(home.get().pos().equals(temporary)) {
-                if(!valid(level,temporary)||resident.isTrading())return Result.WAITING;
+                if(!valid(level,temporary)||!VillageRenovationNavigation.safe(level,resident))return Result.WAITING;
+                var site=VillageResidentRelocation.footprint(upgrade);
+                if(!VillageRenovationNavigation.verifyHomeRoute(level,resident,destination,VillageRenovationNavigation.Mode.RETURN,
+                        p->site.intersects(new AABB(p))))return Result.WAITING;
                 if(!poi.getInRange(h->h.is(PoiTypes.HOME),temporary,1,PoiManager.Occupancy.IS_OCCUPIED)
                         .anyMatch(p->p.getPos().equals(temporary)))return Result.CONFLICT;
                 if(poi.take(h->h.is(PoiTypes.HOME),(h,p)->p.equals(destination),destination,1).isEmpty())
