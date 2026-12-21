@@ -12,6 +12,9 @@ public final class VillageConstructionTemplates {
     private VillageConstructionTemplates() {}
     public record Step(BlockPos offset, BlockState state) {}
     public static List<Step> steps(VillageDevelopmentData.ProjectType type) {
+        if(type==VillageDevelopmentData.ProjectType.BARRACKS)return barracks();
+        if(type==VillageDevelopmentData.ProjectType.GUARD_TOWER)return civic(type);
+        if(type==VillageDevelopmentData.ProjectType.WARD_PLATFORM||type==VillageDevelopmentData.ProjectType.FARM)return civic(type);
         int floors=switch(type) {
             case TOWNHOUSE -> 2;
             case LARGE_TOWNHOUSE -> 3;
@@ -41,11 +44,47 @@ public final class VillageConstructionTemplates {
         return List.copyOf(result);
     }
     public static int width(VillageDevelopmentData.ProjectType type) {
-        return VillageDevelopmentData.plannedHousingCapacity(type)>2?7:5;
+        return type==VillageDevelopmentData.ProjectType.BARRACKS?11:VillageDevelopmentData.plannedHousingCapacity(type)>2?7:5;
     }
     public static int height(VillageDevelopmentData.ProjectType type) {
+        if(type==VillageDevelopmentData.ProjectType.BARRACKS||type==VillageDevelopmentData.ProjectType.GUARD_TOWER)return 5;
         return VillageDevelopmentData.plannedHousingCapacity(type)>2?
                 VillageDevelopmentData.plannedHousingCapacity(type)*2:4;
+    }
+    private static List<Step> barracks(){
+        var result=new ArrayList<Step>();
+        for(int x=0;x<11;x++)for(int z=0;z<7;z++)result.add(new Step(new BlockPos(x,0,z),Blocks.COBBLESTONE.defaultBlockState()));
+        for(int y=1;y<=4;y++)for(int x=0;x<11;x++)for(int z=0;z<7;z++){
+            if(x!=0&&x!=10&&z!=0&&z!=6)continue;
+            if(z==0&&x>=4&&x<=6&&y<=3)continue;
+            if(y==2&&(x==0||x==10)&&z==3)continue;
+            result.add(new Step(new BlockPos(x,y,z),Blocks.OAK_PLANKS.defaultBlockState()));
+        }
+        for(int x=0;x<11;x++)for(int z=0;z<7;z++)result.add(new Step(new BlockPos(x,5,z),Blocks.OAK_PLANKS.defaultBlockState()));
+        result.add(new Step(new BlockPos(2,1,5),Blocks.GRINDSTONE.defaultBlockState()));
+        return List.copyOf(result);
+    }
+    private static List<Step> civic(VillageDevelopmentData.ProjectType type){
+        var result=new ArrayList<Step>();
+        if(type==VillageDevelopmentData.ProjectType.FARM){
+            for(int x=0;x<5;x++)for(int z=0;z<5;z++){
+                boolean edge=x==0||x==4||z==0||z==4;
+                result.add(new Step(new BlockPos(x,0,z),edge?Blocks.OAK_PLANKS.defaultBlockState():x==2&&z==2?Blocks.WATER.defaultBlockState():Blocks.DIRT.defaultBlockState()));
+                if(edge&&!(x==2&&z==0))result.add(new Step(new BlockPos(x,1,z),Blocks.OAK_FENCE.defaultBlockState()));
+            }
+            // Water is enclosed by the dirt and board foundation before placement (move it last).
+            var water=result.stream().filter(s->s.state().is(Blocks.WATER)).findFirst().orElseThrow();result.remove(water);result.add(water);
+        }else{
+            for(int x=0;x<5;x++)for(int z=0;z<5;z++)result.add(new Step(new BlockPos(x,0,z),Blocks.COBBLESTONE.defaultBlockState()));
+            if(type==VillageDevelopmentData.ProjectType.WARD_PLATFORM){
+                for(int x:new int[]{0,4})for(int z:new int[]{0,4})result.add(new Step(new BlockPos(x,1,z),Blocks.COBBLESTONE_WALL.defaultBlockState()));
+                result.add(new Step(new BlockPos(2,1,2),Blocks.CHISELED_STONE_BRICKS.defaultBlockState()));
+            }else{
+                for(int y=1;y<=4;y++)for(int x:new int[]{0,4})for(int z:new int[]{0,4})result.add(new Step(new BlockPos(x,y,z),Blocks.COBBLESTONE.defaultBlockState()));
+                for(int x=0;x<5;x++)for(int z=0;z<5;z++)result.add(new Step(new BlockPos(x,5,z),Blocks.OAK_PLANKS.defaultBlockState()));
+            }
+        }
+        return List.copyOf(result);
     }
     private static List<Step> tallHouse(int floors) {
         var result=new ArrayList<Step>();
