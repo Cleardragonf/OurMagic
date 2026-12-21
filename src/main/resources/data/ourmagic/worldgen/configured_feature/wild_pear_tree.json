@@ -39,7 +39,7 @@
       "type": "minecraft:blob_foliage_placer",
       "radius": 2,
       "offset": 0,
-      "height": 3
+      "height": 4
     },
     "minimum_size": {
       "type": "minecraft:two_layers_feature_size",

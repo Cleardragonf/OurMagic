@@ -1,0 +1,2 @@
+# Orchard branching
+Cultivated trees now use randomized crown edges and one to three supported horizontal branches with axis-correct logs. Fruit candidates are limited to canopy undersides above ground level. Wild apple, peach and cherry use vanilla forking trunks; wild pear has a deeper crown. Citrus remains compact. Wild and cultivated shapes are intentionally not identical. Build, codecs and visual checks remain pending.
