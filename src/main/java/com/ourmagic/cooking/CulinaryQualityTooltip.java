@@ -20,6 +20,7 @@ public final class CulinaryQualityTooltip {
             case MASTERWORK -> ChatFormatting.GOLD;
         };
         event.getToolTip().add(Component.translatable("quality.ourmagic.culinary."+quality.name().toLowerCase(Locale.ROOT)).withStyle(color));
+        if(stack.getTag().hasUUID("OurMagicSignatureChef"))event.getToolTip().add(Component.literal("Signature dish • "+(stack.getTag().contains("OurMagicSignatureName")?stack.getTag().getString("OurMagicSignatureName"):stack.getTag().getUUID("OurMagicSignatureChef").toString())).withStyle(ChatFormatting.GOLD));
         var food=stack.getItem().getFoodProperties(stack,event.getEntity());
         if(food!=null)event.getToolTip().add(Component.translatable("tooltip.ourmagic.culinary.nutrition",food.getNutrition(),String.format(Locale.ROOT,"%.1f",food.getNutrition()*food.getSaturationModifier()*2)).withStyle(ChatFormatting.GRAY));
     }

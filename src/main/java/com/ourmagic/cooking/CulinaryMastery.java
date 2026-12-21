@@ -76,10 +76,13 @@ public final class CulinaryMastery {
         }else stack.getOrCreateTag().putString(QUALITY_KEY,quality.name());
     }
     public static void finishAt(net.minecraft.world.level.Level level,net.minecraft.core.BlockPos pos,java.util.UUID chef,ResourceLocation recipe,ItemStack result){
+        finishAt(level,pos,chef,recipe,result,0);
+    }
+    public static void finishAt(net.minecraft.world.level.Level level,net.minecraft.core.BlockPos pos,java.util.UUID chef,ResourceLocation recipe,ItemStack result,int technique){
         if(!(level instanceof net.minecraft.server.level.ServerLevel server)||chef==null||result.isEmpty()||!result.isEdible())return;
         ServerPlayer player=server.getServer().getPlayerList().getPlayer(chef);
         if(player!=null)ledger(player);
-        Quality q=completeBatch(server.getServer(),chef,player,recipe,result,server.getRandom());
+        Quality q=completeBatch(server.getServer(),chef,player,recipe,result,server.getRandom(),false,technique);
         boolean ruined=q==Quality.RUINED;
         server.sendParticles(ruined?net.minecraft.core.particles.ParticleTypes.SMOKE:net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,pos.getX()+.5,pos.getY()+.7,pos.getZ()+.5,ruined?8:3,.2,.1,.2,.02);
         server.playSound(null,pos,ruined?net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH:net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP,net.minecraft.sounds.SoundSource.BLOCKS,.4F,1.1F);
@@ -105,6 +108,7 @@ public final class CulinaryMastery {
         CompoundTag root=data.read(id);
         Stats before=stats(root,recipe);
         Quality quality=forcedRuined?Quality.RUINED:before.rank().roll(random);
+        if(technique<0&&before.rank().ordinal()>=Rank.MASTER.ordinal())technique=0;
         if(quality!=Quality.RUINED&&technique!=0)quality=Quality.values()[Math.max(Quality.NORMAL.ordinal(),Math.min(Quality.MASTERWORK.ordinal(),quality.ordinal()+technique))];
         int successes=quality==Quality.RUINED?before.successes():increment(before.successes());
         int failures=quality==Quality.RUINED?increment(before.failures()):before.failures();
@@ -117,6 +121,11 @@ public final class CulinaryMastery {
         root.put(recipe.toString(),entry);
         data.write(id,root);
         mark(result,quality);
+        if(before.rank().ordinal()>=Rank.EXPERT.ordinal()&&quality.ordinal()>=Quality.EXCELLENT.ordinal()){
+            result.getOrCreateTag().putUUID("OurMagicSignatureChef",id);
+            if(chef!=null)result.getOrCreateTag().putString("OurMagicSignatureName",chef.getGameProfile().getName());
+            result.getOrCreateTag().putString("OurMagicSignatureRecipe",recipe.toString());
+        }
         if(chef!=null&&!before.discovered()&&successes>0)chef.displayClientMessage(Component.translatable("message.ourmagic.culinary.discovered",result.getHoverName()),false);
         Rank after=Rank.forSuccesses(successes);
         if(chef!=null&&after!=before.rank())chef.displayClientMessage(Component.translatable("message.ourmagic.culinary.rank",result.getHoverName(),Component.translatable("rank.ourmagic.culinary."+after.name().toLowerCase(java.util.Locale.ROOT))),false);

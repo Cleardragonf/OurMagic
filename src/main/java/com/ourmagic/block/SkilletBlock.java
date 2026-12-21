@@ -22,7 +22,12 @@ public final class SkilletBlock extends Block implements EntityBlock {
         if(hand!=InteractionHand.MAIN_HAND||!(l.getBlockEntity(p) instanceof SkilletEntity pan))return InteractionResult.PASS;
         if(!l.isClientSide){
             ItemStack held=player.getItemInHand(hand);
-            if(pan.contents().isEmpty()&&!held.isEmpty()&&l.getRecipeManager().getRecipeFor(ModRecipeSerializers.FRYING_TYPE.get(),new SimpleContainer(held.copyWithCount(1)),l).isPresent()){
+            if(held.is(com.ourmagic.registry.ModItems.WOODEN_SPOON.get())&&pan.flip()){
+                player.displayClientMessage(Component.literal("Flipped the meal"),true);
+            }else if(held.is(com.ourmagic.registry.ModItems.BUTTER.get())&&pan.baste()){
+                if(!player.getAbilities().instabuild)held.shrink(1);
+                player.displayClientMessage(Component.literal("Basted the meal"),true);
+            }else if(pan.contents().isEmpty()&&!held.isEmpty()&&l.getRecipeManager().getRecipeFor(ModRecipeSerializers.FRYING_TYPE.get(),new SimpleContainer(held.copyWithCount(1)),l).isPresent()){
                 pan.setContents(held.copyWithCount(1));pan.setChef(player.getUUID());if(!player.getAbilities().instabuild)held.shrink(1);
             }else if(held.isEmpty()&&!pan.contents().isEmpty()&&(pan.finished()||player.isShiftKeyDown())){
                 ItemStack result=pan.contents().copy();pan.setContents(ItemStack.EMPTY);if(!player.getInventory().add(result))player.drop(result,false);
@@ -42,3 +47,4 @@ public final class SkilletBlock extends Block implements EntityBlock {
         super.onRemove(s,l,p,replacement,moving);
     }
 }
+
