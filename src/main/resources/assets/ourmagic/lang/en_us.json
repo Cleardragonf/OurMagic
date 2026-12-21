@@ -103,6 +103,7 @@
   "item.ourmagic.chicken_soup": "Chicken Soup",
   "item.ourmagic.fish_stew": "Fish Stew",
   "item.ourmagic.forest_mushroom_soup": "Forest Mushroom Soup",
+  "item.ourmagic.hearty_mushroom_stew": "Hearty Mushroom Stew",
   "item.ourmagic.potato_soup": "Potato Soup",
   "block.ourmagic.skillet": "Skillet",
   "message.ourmagic.skillet.status": "Frying: %s%%. Insert a valid ingredient or sneak with empty hand to retrieve it.",
