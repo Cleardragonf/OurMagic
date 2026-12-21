@@ -6004,5 +6004,55 @@
       "o": "a77947",
       "b": "765033"
     }
+  },
+  "block/serving_platter": {
+    "rows": [
+      "................",
+      "....wwwwwwww....",
+      "..wwwwwwwwwwww..",
+      ".wwllllllllllww.",
+      ".wllssssssssllw.",
+      ".wlsssssssssswl.",
+      ".wlsssssssssswl.",
+      ".wlsssssssssswl.",
+      ".wlsssssssssswl.",
+      ".wlsssssssssswl.",
+      ".wlsssssssssswl.",
+      ".wllssssssssllw.",
+      ".wwllllllllllww.",
+      "..wwwwwwwwwwww..",
+      "....wwwwwwww....",
+      "................"
+    ],
+    "palette": {
+      "w": "4c3430",
+      "l": "a78a66",
+      "s": "d7c7a4"
+    }
+  },
+  "block/ingredient_basket": {
+    "rows": [
+      "wwwwwwwwwwwwwwww",
+      "wboobboobboobbww",
+      "wobboobboobboobw",
+      "wbbwwbbwwbbwwbbw",
+      "woobboobboobboow",
+      "wboobboobboobbww",
+      "wobboobboobboobw",
+      "wbbwwbbwwbbwwbbw",
+      "woobboobboobboow",
+      "wboobboobboobbww",
+      "wobboobboobboobw",
+      "wbbwwbbwwbbwwbbw",
+      "woobboobboobboow",
+      "wboobboobboobbww",
+      "wobboobboobboobw",
+      "wwwwwwwwwwwwwwww"
+    ],
+    "palette": {
+      "w": "5c3823",
+      "b": "a57642",
+      "o": "d2a268"
+    }
   }
 }

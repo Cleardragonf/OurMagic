@@ -41,6 +41,7 @@ public final class ClientSetup {
             BlockEntityRenderers.register(ModBlockEntities.SKILLET.get(), SkilletRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.CUTTING_BOARD.get(), CuttingBoardRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.HERB_DRYING_RACK.get(), HerbDryingRackRenderer::new);
+            BlockEntityRenderers.register(ModBlockEntities.FOOD_DISPLAY.get(), FoodDisplayRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.ARCANE_BOOKSHELF.get(), ArcaneBookshelfRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.MAGIC_BATTERY.get(), MagicBatteryBlockEntityRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.WARD_STONE.get(), WardStoneBlockEntityRenderer::new);

@@ -220,5 +220,10 @@
   "block.ourmagic.herb_drying_rack": "Herb Drying Rack",
   "item.ourmagic.herb_drying_rack": "Herb Drying Rack",
   "message.ourmagic.herb_drying_rack.status": "Drying: %s%%",
-  "message.ourmagic.herb_drying_rack.hint": "Insert chopped herbs, or use an empty hand to collect."
+  "message.ourmagic.herb_drying_rack.hint": "Insert chopped herbs, or use an empty hand to collect.",
+  "block.ourmagic.serving_platter": "Serving Platter",
+  "item.ourmagic.serving_platter": "Serving Platter",
+  "block.ourmagic.ingredient_basket": "Ingredient Basket",
+  "item.ourmagic.ingredient_basket": "Ingredient Basket",
+  "message.ourmagic.food_display.hint": "Use a valid food or ingredient; empty hand collects."
 }
