@@ -1,0 +1,24 @@
+# Village guardian acceptance tests
+
+Target: Minecraft 1.20.1, Forge 47.4.1, Java 17. Use a disposable creative world with cheats. No tests below are marked passed until observed.
+
+## Build
+Run `bash gradlew --no-daemon build` (Windows: `gradlew.bat build`), then `gradlew runClient`. Verify registry startup and no missing textures. Branch CI runs the build, not interactive gameplay.
+
+## Manual tests
+| ID | Procedure | Expected |
+|---|---|---|
+| G01 | Summon each of ourmagic:runic_sentinel, ourmagic:spellwarden, ourmagic:arcane_ranger, ourmagic:runic_golem using /summon | All render, walk and persist |
+| G02 | Spawn a zombie near Sentinel in a separate enclosure | Sword attacks and shield raise/lower; verify actual frontal damage reduction |
+| G03 | Spawn a zombie 10 blocks from Ranger | Bow draw, strafe, release; no shot through intervening villager; verify obstacle cancellation |
+| G04 | Injure a villager by at least 6 HP near Spellwarden, then spawn a zombie separately | Healing and offensive poses distinct; healing restores health; attack particles |
+| G05 | Spawn several zombies near Golem | Heavy gait, slam windup, hostile-only area damage and impact ring |
+| G06 | Inspect all four in darkness and during combat | Only intended mask pixels fullbright; core pulses; no UV artifacts |
+| G07 | On a flat cleared site run /ourmagic village building guardian_barracks ~ ~1 ~; remain within 48 blocks | Up to four distinct roster guardians, no duplicates |
+| G08 | Place shrine using /ourmagic village shrine ~ ~1 ~ in a separate clear site; arrange barracks and guards inside its coverage without overlap | Ward modules initialize; energy replenishes; empowered arrows consume energy, reserve respected |
+| G09 | Save/reload and unload/reload barracks chunks | Existing guardians retained, no duplicate roster spawns |
+| G10 | Kill a roster guardian; remain nearby for 24000 game ticks | Replacement after cooldown if spawn space clear |
+| G11 | Place villagers and players around hostile encounters | No deliberate friendly targeting; check projectile collateral damage separately |
+| G12 | Generate new villages in each supported biome | Record natural building placement frequency and terrain failures |
+
+Record actual result, pass/fail, screenshots and latest.log excerpts for each case. Natural shrine generation, separate Golem upward attack, and non-death roster removal recovery remain outstanding.
