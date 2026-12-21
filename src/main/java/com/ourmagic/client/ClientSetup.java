@@ -68,6 +68,11 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.CORRUPTED_THRALL.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
+        event.registerEntityRenderer(ModEntities.CORRUPTED_RANGER.get(), net.minecraft.client.renderer.entity.SkeletonRenderer::new);
+        event.registerEntityRenderer(ModEntities.CORRUPTED_ARCANIST.get(), net.minecraft.client.renderer.entity.EvokerRenderer::new);
+        event.registerEntityRenderer(ModEntities.CORRUPTED_GOLEM.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
+
         event.registerEntityRenderer(ModEntities.WARLOCK.get(), WarlockRenderer::new);
         event.registerEntityRenderer(ModEntities.RUNIC_SENTINEL.get(), RunicSentinelRenderer::new);
         event.registerEntityRenderer(ModEntities.RUNIC_GOLEM.get(), context ->
