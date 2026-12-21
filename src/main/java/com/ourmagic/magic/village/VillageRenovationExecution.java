@@ -24,6 +24,22 @@ public final class VillageRenovationExecution {
         if(!data.contains(start))return Result.PAUSED;
         var renovation=data.renovation(start);
         if(renovation==null)return Result.PAUSED;
+        // Recheck the entire worksite before every mutation, not only the next block.
+        // Until resident relocation is integrated, furnished sites must remain untouched.
+        BlockPos site=BlockPos.of(renovation.upgrade().origin());
+        int width=Math.max(VillageConstructionTemplates.width(renovation.upgrade().existing()),
+                VillageConstructionTemplates.width(renovation.upgrade().target()));
+        int height=Math.max(VillageConstructionTemplates.height(renovation.upgrade().existing()),
+                VillageConstructionTemplates.height(renovation.upgrade().target()));
+        var bounds=new net.minecraft.world.phys.AABB(site,site.offset(width,height+1,width));
+        if(!level.getEntitiesOfClass(Villager.class,bounds,v->v.isAlive() && v!=worker).isEmpty())
+            return Result.PAUSED;
+        for(int x=0;x<width;x++)for(int z=0;z<width;z++)for(int y=0;y<=height;y++) {
+            BlockPos pos=site.offset(x,y,z);
+            if(!level.hasChunkAt(pos)||level.isOutsideBuildHeight(pos)
+                    ||level.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.BedBlock)
+                return Result.PAUSED;
+        }
         var changes=VillageRenovationPlan.changes(renovation.upgrade());
         if(changes.isEmpty())return Result.PAUSED;
         if(renovation.step()>=changes.size())return Result.AWAITING_INSPECTION;
