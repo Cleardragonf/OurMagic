@@ -23,6 +23,24 @@ public final class ModVillagers {
             () -> new VillagerProfession("wizard", ModVillagers::isWizardPoi, ModVillagers::isWizardPoi,
                     ImmutableSet.of(), ImmutableSet.of(), SoundEvents.ENCHANTMENT_TABLE_USE));
 
+    public static final RegistryObject<PoiType> BUILDER_POI = POIS.register("builder_poi",
+            () -> new PoiType(ImmutableSet.copyOf(ModBlocks.BUILDER_WORKBENCH.get().getStateDefinition().getPossibleStates()), 1, 1));
+    public static final RegistryObject<VillagerProfession> BUILDER = PROFESSIONS.register("builder",
+            () -> new VillagerProfession("builder", poi -> poi.value() == BUILDER_POI.get(),
+                    poi -> poi.value() == BUILDER_POI.get(), ImmutableSet.of(), ImmutableSet.of(), SoundEvents.VILLAGER_WORK_MASON));
+
+    public static final RegistryObject<PoiType> LUMBERJACK_POI = POIS.register("lumberjack_poi",
+            () -> new PoiType(ImmutableSet.copyOf(ModBlocks.LUMBERJACK_WORKBENCH.get().getStateDefinition().getPossibleStates()), 1, 1));
+    public static final RegistryObject<VillagerProfession> LUMBERJACK = PROFESSIONS.register("lumberjack",
+            () -> new VillagerProfession("lumberjack", poi -> poi.value() == LUMBERJACK_POI.get(),
+                    poi -> poi.value() == LUMBERJACK_POI.get(), ImmutableSet.of(), ImmutableSet.of(), SoundEvents.VILLAGER_WORK_FLETCHER));
+
+    public static final RegistryObject<PoiType> MINER_POI = POIS.register("miner_poi",
+            () -> new PoiType(ImmutableSet.copyOf(ModBlocks.MINER_WORKBENCH.get().getStateDefinition().getPossibleStates()), 1, 1));
+    public static final RegistryObject<VillagerProfession> MINER = PROFESSIONS.register("miner",
+            () -> new VillagerProfession("miner", poi -> poi.value() == MINER_POI.get(),
+                    poi -> poi.value() == MINER_POI.get(), ImmutableSet.of(), ImmutableSet.of(), SoundEvents.VILLAGER_WORK_TOOLSMITH));
+
     private ModVillagers() {
     }
 
