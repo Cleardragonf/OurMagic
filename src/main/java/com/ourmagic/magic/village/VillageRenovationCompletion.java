@@ -28,43 +28,58 @@ public final class VillageRenovationCompletion {
         if(!cleared)return false;
         var report=VillageRenovationInspection.inspect(level,start);
         if(report.status()==VillageRenovationInspection.Status.NEEDS_BEDS) {
-            int width=VillageConstructionTemplates.width(u.target());
-            int height=VillageConstructionTemplates.height(u.target());
-            for(int y=1;y<height;y+=4)for(int x=2;x<width-1;x++)for(int z=1;z<width-2;z++) {
-                BlockPos f=origin.offset(x,y,z);
-                if(!level.hasChunkAt(f)||!level.hasChunkAt(f.south())
-                    ||!level.isEmptyBlock(f)||!level.isEmptyBlock(f.south()))continue;
-                if(!VillageRenovationCoordinator.withinReach(builder,f)) {
-                    if(VillageRenovationCoordinator.approach(level,builder,f))return false;
-                    continue;
-                }
-                var result=VillageRenovationBeds.place(level,start,f,Direction.SOUTH,builder);
-                if(result==VillageRenovationBeds.Result.READY||result==VillageRenovationBeds.Result.PENDING_HOME)return false;
-            }
-            return false;
+            furnish(level,start,builder,u);return false;
         }
         if(report.status()!=VillageRenovationInspection.Status.READY)return false;
         var assignments=journal.forProject(start,origin);
         var used=new HashSet<BlockPos>();
-        for(var a:assignments)journal.destination(a.resident()).ifPresent(used::add);
+        for(var a:journal.all()) {
+            journal.destination(a.resident()).ifPresent(used::add);used.add(a.temporaryHome());
+        }
+        var reservations=VillageAccommodationReservations.get(level);
+        boolean needsReturnBed=false;
         boolean returned=true;
         for(var a:assignments) {
             if(!(level.getEntity(a.resident()) instanceof Villager resident)||!resident.isAlive()){returned=false;continue;}
             var destination=journal.destination(a.resident());
             if(destination.isEmpty()) {
                 if(a.stage()!=VillageResidentAssignments.Stage.CLEARED){returned=false;continue;}
-                destination=report.homes().stream().filter(p->!used.contains(p))
+                destination=report.homes().stream().filter(p->!used.contains(p)&&reservations.available(p)
+                        &&!VillageRenovationRecovery.otherMemory(level,resident.getUUID(),p))
                     .filter(p->level.getPoiManager().getInRange(t->t.is(PoiTypes.HOME),p,1,PoiManager.Occupancy.HAS_SPACE)
                         .anyMatch(q->q.getPos().equals(p))).findFirst();
-                if(destination.isEmpty()||!journal.reserveDestination(a.resident(),destination.get())){returned=false;continue;}
+                if(destination.isEmpty()){needsReturnBed=true;returned=false;continue;}
+                if(!journal.reserveDestination(a.resident(),destination.get())){returned=false;continue;}
                 used.add(destination.get());
             }
             if(!report.homes().contains(destination.get())){returned=false;continue;}
             if(VillageResidentReturn.step(level,resident,a,u,destination.get())!=VillageResidentReturn.Result.RETURNED)returned=false;
         }
+        if(needsReturnBed){furnish(level,start,builder,u);return false;}
         if(!returned||!VillageRenovationReservationLifecycle.verifiedCompleted(level,start,origin))return false;
         if(!data.finishRenovation(start))return false;
         VillageRenovationReservationLifecycle.cleanupFinished(level,start,origin);
         return true;
+    }
+    private static void furnish(ServerLevel level,ChunkPos start,Villager builder,VillageDevelopmentData.HousingUpgrade u) {
+        var data=VillageDevelopmentData.get(level);
+        if(data.stock(start,VillageDevelopmentData.Resource.WOOD)<VillageDevelopmentData.BED_WOOD_COST) {
+            data.setEmergencyBedNeeded(start,true);return;
+        }
+        BlockPos origin=BlockPos.of(u.origin());
+        int width=VillageConstructionTemplates.width(u.target()),height=VillageConstructionTemplates.height(u.target());
+        for(int y=1;y<height;y+=4)for(int x=2;x<width-1;x++)for(int z=1;z<width-2;z++) {
+            if(x==width/2)continue; // leave the doorway corridor clear
+            BlockPos f=origin.offset(x,y,z);
+            if(!VillageRenovationBeds.canPlace(level,f,Direction.SOUTH))continue;
+            if(!VillageRenovationCoordinator.withinReach(builder,f)) {
+                if(VillageRenovationCoordinator.approach(level,builder,f))return;
+                continue;
+            }
+            var result=VillageRenovationBeds.place(level,start,f,Direction.SOUTH,builder);
+            if(result==VillageRenovationBeds.Result.READY||result==VillageRenovationBeds.Result.PENDING_HOME) {
+                data.setEmergencyBedNeeded(start,false);return;
+            }
+        }
     }
 }
