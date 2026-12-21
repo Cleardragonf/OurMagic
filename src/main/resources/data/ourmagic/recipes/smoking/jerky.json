@@ -1,0 +1,11 @@
+{
+  "type": "ourmagic:smokehouse",
+  "ingredient": {
+    "item": "ourmagic:smoked_beef"
+  },
+  "count": 1,
+  "ticks": 900,
+  "result": {
+    "item": "ourmagic:beef_jerky"
+  }
+}
