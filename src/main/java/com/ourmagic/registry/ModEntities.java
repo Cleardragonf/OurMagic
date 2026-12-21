@@ -26,6 +26,10 @@ public final class ModEntities {
             () -> EntityType.Builder.of(com.ourmagic.entity.SpellwardenEntity::new, MobCategory.CREATURE)
                     .sized(0.6F, 1.95F).clientTrackingRange(8).build(OurMagic.MOD_ID + ":spellwarden"));
 
+    public static final RegistryObject<EntityType<com.ourmagic.entity.ArcaneRangerEntity>> ARCANE_RANGER = ENTITIES.register("arcane_ranger",
+            () -> EntityType.Builder.of(com.ourmagic.entity.ArcaneRangerEntity::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.95F).clientTrackingRange(8).build(OurMagic.MOD_ID + ":arcane_ranger"));
+
     private ModEntities() {
     }
 
