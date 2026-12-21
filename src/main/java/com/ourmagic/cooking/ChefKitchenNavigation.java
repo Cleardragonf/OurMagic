@@ -43,6 +43,9 @@ public final class ChefKitchenNavigation {
             trips.remove(chef);return;
         }
         Trip trip=trips.get(chef);
+        if (trip==null && !ChefCargo.has(chef) && near(chef,kitchen)) {
+            if (ChefPreparation.work(chef,level,(PreparationCounterEntity)level.getBlockEntity(kitchen))) return;
+        }
         if (trip==null && ChefCargo.has(chef)) {
             if(near(chef,kitchen)) ChefCargo.deliver(chef,(PreparationCounterEntity)level.getBlockEntity(kitchen));
             else chef.getBrain().setMemory(MemoryModuleType.WALK_TARGET,new net.minecraft.world.entity.ai.memory.WalkTarget(kitchen,0.5F,2));
