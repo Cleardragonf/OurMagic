@@ -16,6 +16,16 @@ public final class VillageRenovationCompletion {
         var r=data.renovation(start);
         if(r==null||r.step()<VillageRenovationPlan.changes(r.upgrade()).size())return false;
         var u=r.upgrade();BlockPos origin=BlockPos.of(u.origin());
+        var journal=VillageResidentAssignments.get(level);
+        // Recovery may have reassigned a resident after their return bed was damaged.
+        // Finish that temporary relocation before beginning (or resuming) the return.
+        boolean cleared=true;
+        for(var a:journal.forProject(start,origin)) {
+            if(a.stage()!=VillageResidentAssignments.Stage.RESERVED&&a.stage()!=VillageResidentAssignments.Stage.RELOCATING)continue;
+            if(!(level.getEntity(a.resident()) instanceof Villager resident)||!resident.isAlive()
+                    ||VillageResidentRelocation.step(level,resident,a,u)!=VillageResidentRelocation.Result.CLEARED)cleared=false;
+        }
+        if(!cleared)return false;
         var report=VillageRenovationInspection.inspect(level,start);
         if(report.status()==VillageRenovationInspection.Status.NEEDS_BEDS) {
             int width=VillageConstructionTemplates.width(u.target());
@@ -24,31 +34,37 @@ public final class VillageRenovationCompletion {
                 BlockPos f=origin.offset(x,y,z);
                 if(!level.hasChunkAt(f)||!level.hasChunkAt(f.south())
                     ||!level.isEmptyBlock(f)||!level.isEmptyBlock(f.south()))continue;
-                var result=VillageRenovationBeds.place(level,start,f,Direction.SOUTH);
+                if(!VillageRenovationCoordinator.withinReach(builder,f)) {
+                    if(VillageRenovationCoordinator.approach(level,builder,f))return false;
+                    continue;
+                }
+                var result=VillageRenovationBeds.place(level,start,f,Direction.SOUTH,builder);
                 if(result==VillageRenovationBeds.Result.READY||result==VillageRenovationBeds.Result.PENDING_HOME)return false;
             }
             return false;
         }
         if(report.status()!=VillageRenovationInspection.Status.READY)return false;
-        var journal=VillageResidentAssignments.get(level);
         var assignments=journal.forProject(start,origin);
         var used=new HashSet<BlockPos>();
         for(var a:assignments)journal.destination(a.resident()).ifPresent(used::add);
+        boolean returned=true;
         for(var a:assignments) {
-            if(!(level.getEntity(a.resident()) instanceof Villager resident)||!resident.isAlive())return false;
+            if(!(level.getEntity(a.resident()) instanceof Villager resident)||!resident.isAlive()){returned=false;continue;}
             var destination=journal.destination(a.resident());
             if(destination.isEmpty()) {
-                if(a.stage()!=VillageResidentAssignments.Stage.CLEARED)return false;
+                if(a.stage()!=VillageResidentAssignments.Stage.CLEARED){returned=false;continue;}
                 destination=report.homes().stream().filter(p->!used.contains(p))
                     .filter(p->level.getPoiManager().getInRange(t->t.is(PoiTypes.HOME),p,1,PoiManager.Occupancy.HAS_SPACE)
                         .anyMatch(q->q.getPos().equals(p))).findFirst();
-                if(destination.isEmpty()||!journal.reserveDestination(a.resident(),destination.get()))return false;
+                if(destination.isEmpty()||!journal.reserveDestination(a.resident(),destination.get())){returned=false;continue;}
                 used.add(destination.get());
             }
-            if(!report.homes().contains(destination.get()))return false;
-            if(VillageResidentReturn.step(level,resident,a,u,destination.get())!=VillageResidentReturn.Result.RETURNED)return false;
+            if(!report.homes().contains(destination.get())){returned=false;continue;}
+            if(VillageResidentReturn.step(level,resident,a,u,destination.get())!=VillageResidentReturn.Result.RETURNED)returned=false;
         }
-        if(!VillageRenovationReservationLifecycle.releaseCompleted(level,start,origin))return false;
-        return data.finishRenovation(start);
+        if(!returned||!VillageRenovationReservationLifecycle.verifiedCompleted(level,start,origin))return false;
+        if(!data.finishRenovation(start))return false;
+        VillageRenovationReservationLifecycle.cleanupFinished(level,start,origin);
+        return true;
     }
 }
