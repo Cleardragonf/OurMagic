@@ -100,21 +100,9 @@ public final class VillageRenovationCoordinator {
 
     /** Choose a reachable standing position, not the solid target block or an unreachable roof. */
     static boolean approach(ServerLevel level,Villager builder,BlockPos target) {
-        var candidates=new java.util.ArrayList<BlockPos>();
-        for(int dx=-4;dx<=4;dx++)for(int dz=-4;dz<=4;dz++)for(int dy=-3;dy<=2;dy++) {
-            BlockPos p=target.offset(dx,dy,dz);
-            if(p.distSqr(target)>25||!level.hasChunkAt(p)||level.isOutsideBuildHeight(p.below())
-                    ||level.isOutsideBuildHeight(p.above())||!level.getWorldBorder().isWithinBounds(p))continue;
-            if(!level.getBlockState(p).getCollisionShape(level,p).isEmpty()
-                    ||!level.getBlockState(p.above()).getCollisionShape(level,p.above()).isEmpty()
-                    ||!level.getBlockState(p.below()).isFaceSturdy(level,p.below(),net.minecraft.core.Direction.UP))continue;
-            candidates.add(p);
-        }
-        candidates.sort(java.util.Comparator.comparingDouble(p->builder.distanceToSqr(p.getX()+.5,p.getY(),p.getZ()+.5)));
-        for(BlockPos p:candidates.stream().limit(12).toList()) {
-            var path=builder.getNavigation().createPath(p,0);
-            if(path!=null&&path.canReach())return builder.getNavigation().moveTo(path,.6);
-        }
-        return false;
+        var result=VillageRenovationNavigation.move(level,builder,target,VillageRenovationNavigation.Mode.WORK,p->true);
+        // WAITING includes the bounded navigation cooldown; callers should not select a
+        // competing bed or block just because a path request was deferred.
+        return result!=VillageRenovationNavigation.Result.BLOCKED;
     }
 }
