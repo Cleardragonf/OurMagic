@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:salmon"
+    },
+    {
+      "item": "ourmagic:dried_ginger"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:prepared_ginger_smoked_salmon"
+  }
+}
