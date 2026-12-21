@@ -5511,5 +5511,173 @@
       ".......dd.......",
       ".......dd......."
     ]
+  },
+  "item/basil_garden_soup": {
+    "rows": [
+      "................",
+      "................",
+      ".....wwwwww.....",
+      "...wwwwwwwwww...",
+      "..wwwwwwwwwwww..",
+      "..wppappppppaw..",
+      ".wwdappappappww.",
+      ".wapaaappaaadpw.",
+      ".wppappappaappw.",
+      ".wwppdapdpdpww..",
+      "..wbbbbbbbbbbw..",
+      "...wbbbbbbbbw...",
+      "....wbbllbbw....",
+      ".....wbbbbw.....",
+      "......wwww......",
+      "................"
+    ],
+    "palette": {
+      "w": "4b3125",
+      "b": "a87b4c",
+      "l": "d4ad75",
+      "p": "6c9e52",
+      "a": "92b96b",
+      "d": "e9b35c"
+    }
+  },
+  "item/rosemary_beef_stew": {
+    "rows": [
+      "................",
+      "................",
+      ".....wwwwww.....",
+      "...wwwwwwwwww...",
+      "..wwwwwwwwwwww..",
+      "..wdppppappppw..",
+      ".wwaappdppapdww.",
+      ".wppaadppaadapw.",
+      ".wppappadpdpppw.",
+      ".wwppadppaapww..",
+      "..wbbbbbbbbbbw..",
+      "...wbbbbbbbbw...",
+      "....wbbllbbw....",
+      ".....wbbbbw.....",
+      "......wwww......",
+      "................"
+    ],
+    "palette": {
+      "w": "4b3125",
+      "b": "a87b4c",
+      "l": "d4ad75",
+      "p": "9f5c35",
+      "a": "bf8250",
+      "d": "52713c"
+    }
+  },
+  "item/mint_forest_soup": {
+    "rows": [
+      "................",
+      "................",
+      ".....wwwwww.....",
+      "...wwwwwwwwww...",
+      "..wwwwwwwwwwww..",
+      "..wpdppapppppw..",
+      ".wwpdppapaappww.",
+      ".wppaaappaaappw.",
+      ".wppapadpdappaw.",
+      ".wwppapdapapww..",
+      "..wbbbbbbbbbbw..",
+      "...wbbbbbbbbw...",
+      "....wbbllbbw....",
+      ".....wbbbbw.....",
+      "......wwww......",
+      "................"
+    ],
+    "palette": {
+      "w": "4b3125",
+      "b": "a87b4c",
+      "l": "d4ad75",
+      "p": "7f8d56",
+      "a": "b1aa71",
+      "d": "5b7541"
+    }
+  },
+  "item/chili_fish_stew": {
+    "rows": [
+      "................",
+      "................",
+      ".....wwwwww.....",
+      "...wwwwwwwwww...",
+      "..wwwwwwwwwwww..",
+      "..wappppppappw..",
+      ".wwpaapappapaww.",
+      ".wppaaaapaaappw.",
+      ".wapappadaapppw.",
+      ".wwpaddpppdaww..",
+      "..wbbbbbbbbbbw..",
+      "...wbbbbbbbbw...",
+      "....wbbllbbw....",
+      ".....wbbbbw.....",
+      "......wwww......",
+      "................"
+    ],
+    "palette": {
+      "w": "4b3125",
+      "b": "a87b4c",
+      "l": "d4ad75",
+      "p": "c66c37",
+      "a": "e69b5c",
+      "d": "a42f30"
+    }
+  },
+  "item/garlic_chicken_soup": {
+    "rows": [
+      "................",
+      "................",
+      ".....wwwwww.....",
+      "...wwwwwwwwww...",
+      "..wwwwwwwwwwww..",
+      "..wppadpppppaw..",
+      ".wwpappappdppww.",
+      ".wapdaappdaapdw.",
+      ".wppappappaappw.",
+      ".wwppaappdapww..",
+      "..wbbbbbbbbbbw..",
+      "...wbbbbbbbbw...",
+      "....wbbllbbw....",
+      ".....wbbbbw.....",
+      "......wwww......",
+      "................"
+    ],
+    "palette": {
+      "w": "4b3125",
+      "b": "a87b4c",
+      "l": "d4ad75",
+      "p": "d4b66c",
+      "a": "f2d595",
+      "d": "d9d8a5"
+    }
+  },
+  "item/ginger_vegetable_broth": {
+    "rows": [
+      "................",
+      "................",
+      ".....wwwwww.....",
+      "...wwwwwwwwww...",
+      "..wwwwwwwwwwww..",
+      "..wppppapppppw..",
+      ".wwpadpdpaappww.",
+      ".wpdaadppaadppw.",
+      ".wppapaappdpdaw.",
+      ".wwppappapapww..",
+      "..wbbbbbbbbbbw..",
+      "...wbbbbbbbbw...",
+      "....wbbllbbw....",
+      ".....wbbbbw.....",
+      "......wwww......",
+      "................"
+    ],
+    "palette": {
+      "w": "4b3125",
+      "b": "a87b4c",
+      "l": "d4ad75",
+      "p": "c69048",
+      "a": "e3bd71",
+      "d": "8f9b52"
+    }
   }
 }

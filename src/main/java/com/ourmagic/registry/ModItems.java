@@ -170,6 +170,12 @@ public final class ModItems {
     public static final RegistryObject<Item> GINGER_SEEDS = ITEMS.register("ginger_seeds", () -> new net.minecraft.world.item.ItemNameBlockItem(ModBlocks.GINGER_CROP.get(), new Item.Properties()));
     public static final RegistryObject<Item> CHILI_PEPPER = ITEMS.register("chili_pepper", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> CHILI_PEPPER_SEEDS = ITEMS.register("chili_pepper_seeds", () -> new net.minecraft.world.item.ItemNameBlockItem(ModBlocks.CHILI_PEPPER_CROP.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BASIL_GARDEN_SOUP = ITEMS.register("basil_garden_soup", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(0.75F).build())));
+    public static final RegistryObject<Item> ROSEMARY_BEEF_STEW = ITEMS.register("rosemary_beef_stew", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(11).saturationMod(0.85F).build())));
+    public static final RegistryObject<Item> MINT_FOREST_SOUP = ITEMS.register("mint_forest_soup", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(0.8F).build())));
+    public static final RegistryObject<Item> CHILI_FISH_STEW = ITEMS.register("chili_fish_stew", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(9).saturationMod(0.75F).build())));
+    public static final RegistryObject<Item> GARLIC_CHICKEN_SOUP = ITEMS.register("garlic_chicken_soup", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(9).saturationMod(0.8F).build())));
+    public static final RegistryObject<Item> GINGER_VEGETABLE_BROTH = ITEMS.register("ginger_vegetable_broth", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationMod(0.8F).build())));
     private ModItems() {
     }
 

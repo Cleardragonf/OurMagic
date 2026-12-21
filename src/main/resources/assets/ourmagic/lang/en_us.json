@@ -198,5 +198,11 @@
   "block.ourmagic.wild_rosemary": "Wild Rosemary",
   "block.ourmagic.wild_mint": "Wild Mint",
   "block.ourmagic.wild_ginger": "Wild Ginger",
-  "block.ourmagic.wild_chili_pepper": "Wild Chili Pepper"
+  "block.ourmagic.wild_chili_pepper": "Wild Chili Pepper",
+  "item.ourmagic.basil_garden_soup": "Basil Garden Soup",
+  "item.ourmagic.rosemary_beef_stew": "Rosemary Beef Stew",
+  "item.ourmagic.mint_forest_soup": "Mint Forest Soup",
+  "item.ourmagic.chili_fish_stew": "Spicy Fish Stew",
+  "item.ourmagic.garlic_chicken_soup": "Garlic Chicken Soup",
+  "item.ourmagic.ginger_vegetable_broth": "Ginger Vegetable Broth"
 }
