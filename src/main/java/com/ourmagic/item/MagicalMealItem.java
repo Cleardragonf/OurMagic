@@ -7,7 +7,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.network.chat.Component;
 import java.util.List;
 
-public final class MagicalMealItem extends Item {
+public final class MagicalMealItem extends com.ourmagic.cooking.QualityFoodItem {
     private final MobEffect effect;
     private final int duration;
     private final boolean bowl;
@@ -16,8 +16,9 @@ public final class MagicalMealItem extends Item {
         super(properties);this.effect=effect;this.duration=duration;this.bowl=bowl;
     }
     @Override public ItemStack finishUsingItem(ItemStack stack,Level level,LivingEntity entity){
+        var quality=com.ourmagic.cooking.CulinaryMastery.quality(stack);
         ItemStack result=super.finishUsingItem(stack,level,entity);
-        if(!level.isClientSide && entity instanceof Player player){
+        if(!level.isClientSide && entity instanceof Player player && quality!=com.ourmagic.cooking.CulinaryMastery.Quality.RUINED){
             long now=level.getGameTime();
             var data=player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
             if(now>=data.getLong(COOLDOWN)){
