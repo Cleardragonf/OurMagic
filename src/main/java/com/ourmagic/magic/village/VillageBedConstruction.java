@@ -35,7 +35,7 @@ public final class VillageBedConstruction {
         }
         var start=new ChunkPos(tag.getLong(VillageWorkerOrders.SETTLEMENT));
         var data=VillageDevelopmentData.get(level);
-        if (!data.contains(start) || data.activeBuild(start)!=null || data.projects(start).isEmpty()
+        if (!data.contains(start) || data.activeBuild(start)!=null || data.renovation(start)!=null || data.projects(start).isEmpty()
                 || data.projects(start).get(0).type()!=VillageDevelopmentData.ProjectType.BED
                 || data.stock(start,VillageDevelopmentData.Resource.WOOD)<VillageDevelopmentData.BED_WOOD_COST) {
             tag.remove(SITE); return;
@@ -71,6 +71,8 @@ public final class VillageBedConstruction {
         if(level.setBlock(site,state.setValue(BedBlock.PART,BedPart.FOOT),2)) {
             if(level.setBlock(head,state.setValue(BedBlock.PART,BedPart.HEAD),2)) {
                 if(data.completeBed(start)) {
+                    VillageConstructionOwnership.get(level).record(start,site);
+                    VillageConstructionOwnership.get(level).record(start,head);
                     level.updateNeighborsAt(site,Blocks.RED_BED);
                     level.updateNeighborsAt(head,Blocks.RED_BED);
                     v.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
