@@ -43,6 +43,8 @@ public final class VillageDevelopmentData extends SavedData {
         int renovationSignature;
         boolean renovationStarted;
         boolean emergencyBedNeeded;
+        boolean renovationRosterKnown;
+        final Map<java.util.UUID,Long> renovationResidents=new LinkedHashMap<>();
         int pendingRenovationStep=-1;
         long buildOrigin;
         int buildStep;
@@ -160,6 +162,9 @@ public final class VillageDevelopmentData extends SavedData {
     }
     /** Reserve a registered property only after external site and resident checks. */
     public boolean reserveRenovation(ChunkPos start,HousingUpgrade upgrade) {
+        return reserveRenovation(start,upgrade,Map.of());
+    }
+    public boolean reserveRenovation(ChunkPos start,HousingUpgrade upgrade, Map<java.util.UUID,net.minecraft.core.BlockPos> residents) {
         Settlement s=require(start);
         if(upgrade==null || s.renovation!=null || s.buildType!=null || housingShortage(start)==0
                 || nextHousingUpgrade(upgrade.existing())!=upgrade.target())return false;
@@ -167,7 +172,24 @@ public final class VillageDevelopmentData extends SavedData {
                 s.residences.get(upgrade.origin())==upgrade.existing();
         if(!owned)return false;
         s.renovation=upgrade;s.renovationStep=0;s.renovationSignature=VillageRenovationPlan.signature(upgrade);
-        s.renovationStarted=false;s.pendingRenovationStep=-1;setDirty();return true;
+        s.renovationStarted=false;s.pendingRenovationStep=-1;s.renovationRosterKnown=true;
+        s.renovationResidents.clear();residents.forEach((id,home)->s.renovationResidents.put(id,home.asLong()));
+        setDirty();return true;
+    }
+    public boolean renovationRosterKnown(ChunkPos start) { return require(start).renovationRosterKnown; }
+    public Map<java.util.UUID,Long> renovationResidents(ChunkPos start) { return Map.copyOf(require(start).renovationResidents); }
+    public void initializeRenovationRoster(ChunkPos start,Map<java.util.UUID,Long> roster) {
+        Settlement s=require(start);
+        if(s.renovation!=null&&!s.renovationRosterKnown) {
+            s.renovationResidents.putAll(roster);s.renovationRosterKnown=true;setDirty();
+        }
+    }
+    public void addRenovationResident(ChunkPos start,java.util.UUID resident,long originalHome) {
+        Settlement s=require(start);
+        if(s.renovation!=null&&!s.renovationStarted&&s.renovationResidents.putIfAbsent(resident,originalHome)==null)setDirty();
+    }
+    public void forgetRenovationResident(ChunkPos start,java.util.UUID resident) {
+        if(require(start).renovationResidents.remove(resident)!=null)setDirty();
     }
     public boolean renovationPlanMatches(ChunkPos start) {
         Settlement s=require(start);
@@ -210,7 +232,7 @@ public final class VillageDevelopmentData extends SavedData {
     public boolean cancelUntouchedRenovation(ChunkPos start) {
         Settlement s=require(start);
         if(s.renovation==null||s.renovationStarted||s.renovationStep!=0||s.pendingRenovationStep!=-1)return false;
-        s.renovation=null;s.emergencyBedNeeded=false;setDirty();return true;
+        s.renovation=null;s.emergencyBedNeeded=false;s.renovationResidents.clear();s.renovationRosterKnown=false;setDirty();return true;
     }
     /** Called only after the executor verifies the finished replacement and usable beds. */
     public boolean finishRenovation(ChunkPos start) {
@@ -220,7 +242,8 @@ public final class VillageDevelopmentData extends SavedData {
         HousingUpgrade u=s.renovation;
         s.cottages.remove(Long.valueOf(u.origin()));
         s.residences.put(u.origin(),u.target());
-        s.renovation=null;s.renovationStep=0;s.renovationStarted=false;s.emergencyBedNeeded=false;s.pendingRenovationStep=-1;setDirty();return true;
+        s.renovation=null;s.renovationStep=0;s.renovationStarted=false;s.emergencyBedNeeded=false;s.pendingRenovationStep=-1;
+        s.renovationResidents.clear();s.renovationRosterKnown=false;setDirty();return true;
     }
     public static int plannedHousingCapacity(ProjectType type) {
         return switch(type) {
@@ -347,6 +370,12 @@ public final class VillageDevelopmentData extends SavedData {
                         s.renovationSignature=ren.contains("Signature")?ren.getInt("Signature"):VillageRenovationPlan.signature(s.renovation);
                         s.pendingRenovationStep=ren.contains("PendingStep")?ren.getInt("PendingStep"):-1;
                         s.renovationStarted=ren.getBoolean("Started")||s.renovationStep>0||s.pendingRenovationStep!=-1;
+                        s.renovationRosterKnown=ren.getBoolean("RosterKnown");
+                        for(Tag rawResident:ren.getList("Roster",Tag.TAG_COMPOUND)) {
+                            CompoundTag resident=(CompoundTag)rawResident;
+                            if(resident.hasUUID("Resident")&&resident.contains("Home",Tag.TAG_LONG))
+                                s.renovationResidents.putIfAbsent(resident.getUUID("Resident"),resident.getLong("Home"));
+                        }
                     }
                 } catch(IllegalArgumentException ignored) {}
             }
@@ -390,7 +419,11 @@ public final class VillageDevelopmentData extends SavedData {
                 ren.putString("Target",s.renovation.target().name());
                 ren.putInt("Step",s.renovationStep);
                 ren.putInt("Signature",s.renovationSignature);ren.putInt("PendingStep",s.pendingRenovationStep);
-                ren.putBoolean("Started",s.renovationStarted);
+                ren.putBoolean("Started",s.renovationStarted);ren.putBoolean("RosterKnown",s.renovationRosterKnown);
+                ListTag roster=new ListTag();
+                s.renovationResidents.forEach((id,home)->{
+                    CompoundTag resident=new CompoundTag();resident.putUUID("Resident",id);resident.putLong("Home",home);roster.add(resident);
+                });ren.put("Roster",roster);
                 entry.put("Renovation",ren);
             }
             entry.putInt("Population", s.population);
