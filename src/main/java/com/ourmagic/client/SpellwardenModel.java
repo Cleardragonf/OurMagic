@@ -20,7 +20,13 @@ public final class SpellwardenModel extends HumanoidModel<SpellwardenEntity> {
     }
     @Override public void setupAnim(SpellwardenEntity entity, float swing, float amount, float age, float yaw, float pitch) {
         super.setupAnim(entity, swing, amount, age, yaw, pitch);
-        if (entity.castingTicks() > 0) {
+        if (entity.castingTicks() < 0) {
+            float progress = Math.min(1F, -entity.castingTicks() / 8F);
+            rightArm.xRot = -1.05F * progress;
+            leftArm.xRot = -1.05F * progress;
+            rightArm.zRot = 0.55F * progress;
+            leftArm.zRot = -0.55F * progress;
+        } else if (entity.castingTicks() > 0) {
             float progress = Math.min(1F, entity.castingTicks() / 8F);
             rightArm.xRot = -1.65F * progress;
             leftArm.xRot = -1.2F * progress;
