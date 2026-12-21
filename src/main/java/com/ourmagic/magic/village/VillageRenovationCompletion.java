@@ -63,6 +63,7 @@ public final class VillageRenovationCompletion {
     }
     private static void furnish(ServerLevel level,ChunkPos start,Villager builder,VillageDevelopmentData.HousingUpgrade u) {
         var data=VillageDevelopmentData.get(level);
+        if(builder==null||!VillageRenovationNavigation.safe(level,builder))return;
         if(data.stock(start,VillageDevelopmentData.Resource.WOOD)<VillageDevelopmentData.BED_WOOD_COST) {
             data.setEmergencyBedNeeded(start,true);return;
         }
