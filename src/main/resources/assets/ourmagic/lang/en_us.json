@@ -225,5 +225,11 @@
   "item.ourmagic.serving_platter": "Serving Platter",
   "block.ourmagic.ingredient_basket": "Ingredient Basket",
   "item.ourmagic.ingredient_basket": "Ingredient Basket",
-  "message.ourmagic.food_display.hint": "Use a valid food or ingredient; empty hand collects."
+  "message.ourmagic.food_display.hint": "Use a valid food or ingredient; empty hand collects.",
+  "block.ourmagic.pantry_cabinet": "Pantry Cabinet",
+  "item.ourmagic.pantry_cabinet": "Pantry Cabinet",
+  "block.ourmagic.pantry_shelf": "Pantry Shelf",
+  "item.ourmagic.pantry_shelf": "Pantry Shelf",
+  "message.ourmagic.pantry_storage.hint": "Store food or ingredients; use an empty hand to retrieve a stack.",
+  "message.ourmagic.pantry_storage.full": "Pantry full or item not eligible."
 }

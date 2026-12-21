@@ -191,6 +191,8 @@ public final class ModItems {
     public static final RegistryObject<Item> HERB_DRYING_RACK = ITEMS.register("herb_drying_rack", () -> new BlockItem(ModBlocks.HERB_DRYING_RACK.get(), new Item.Properties()));
     public static final RegistryObject<Item> SERVING_PLATTER = ITEMS.register("serving_platter", () -> new BlockItem(ModBlocks.SERVING_PLATTER.get(), new Item.Properties()));
     public static final RegistryObject<Item> INGREDIENT_BASKET = ITEMS.register("ingredient_basket", () -> new BlockItem(ModBlocks.INGREDIENT_BASKET.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PANTRY_CABINET = ITEMS.register("pantry_cabinet", () -> new BlockItem(ModBlocks.PANTRY_CABINET.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PANTRY_SHELF = ITEMS.register("pantry_shelf", () -> new BlockItem(ModBlocks.PANTRY_SHELF.get(), new Item.Properties()));
     private ModItems() {
     }
 

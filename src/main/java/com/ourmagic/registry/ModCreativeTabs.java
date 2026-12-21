@@ -134,6 +134,8 @@ public final class ModCreativeTabs {
     output.accept(ModItems.HERB_DRYING_RACK.get());
                 output.accept(ModItems.SERVING_PLATTER.get());
                 output.accept(ModItems.INGREDIENT_BASKET.get());
+                output.accept(ModItems.PANTRY_CABINET.get());
+                output.accept(ModItems.PANTRY_SHELF.get());
                 output.accept(ModItems.COOKBOOK.get());
                 output.accept(ModItems.STOVE.get());
                 output.accept(ModItems.SKILLET.get());

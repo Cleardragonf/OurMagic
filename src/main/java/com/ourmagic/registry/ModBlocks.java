@@ -222,6 +222,8 @@ public final class ModBlocks {
     public static final RegistryObject<Block> HERB_DRYING_RACK = BLOCKS.register("herb_drying_rack", () -> new com.ourmagic.block.HerbDryingRackBlock(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS).noOcclusion()));
     public static final RegistryObject<Block> SERVING_PLATTER = BLOCKS.register("serving_platter", () -> new com.ourmagic.block.FoodDisplayBlock(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS).noOcclusion(), true));
     public static final RegistryObject<Block> INGREDIENT_BASKET = BLOCKS.register("ingredient_basket", () -> new com.ourmagic.block.FoodDisplayBlock(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS).noOcclusion(), false));
+    public static final RegistryObject<Block> PANTRY_CABINET = BLOCKS.register("pantry_cabinet", () -> new com.ourmagic.block.PantryStorageBlock(BlockBehaviour.Properties.copy(Blocks.BARREL), false));
+    public static final RegistryObject<Block> PANTRY_SHELF = BLOCKS.register("pantry_shelf", () -> new com.ourmagic.block.PantryStorageBlock(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS).noOcclusion(), true));
     private ModBlocks() {
     }
 

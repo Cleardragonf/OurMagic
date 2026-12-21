@@ -6054,5 +6054,55 @@
       "b": "a57642",
       "o": "d2a268"
     }
+  },
+  "block/pantry_cabinet": {
+    "rows": [
+      "wwwwwwwwwwwwwwww",
+      "wbbbbbbbbbbbbbbw",
+      "wbwwbwwbwwbwwbbw",
+      "wbooobooobooobw",
+      "wbooobooobooobw",
+      "wbwwbwwbwwbwwbbw",
+      "wbbbbbbbbbbbbbbw",
+      "wbbbobbbobbbbbw",
+      "wbbbobbbobbbbbw",
+      "wbbbbbbbbbbbbbbw",
+      "wbwwbwwbwwbwwbbw",
+      "wbooobooobooobw",
+      "wbooobooobooobw",
+      "wbwwbwwbwwbwwbbw",
+      "wbbbbbbbbbbbbbbw",
+      "wwwwwwwwwwwwwwww"
+    ],
+    "palette": {
+      "w": "4c301c",
+      "b": "936336",
+      "o": "c79553"
+    }
+  },
+  "block/pantry_shelf": {
+    "rows": [
+      "wwwwwwwwwwwwwwww",
+      "wbbbbbbbbbbbbbbw",
+      "wbwwbwwbwwbwwbbw",
+      "wbooobooobooobw",
+      "wbooobooobooobw",
+      "wbwwbwwbwwbwwbbw",
+      "wbbbbbbbbbbbbbbw",
+      "wbbbobbbobbbbbw",
+      "wbbbobbbobbbbbw",
+      "wbbbbbbbbbbbbbbw",
+      "wbwwbwwbwwbwwbbw",
+      "wbooobooobooobw",
+      "wbooobooobooobw",
+      "wbwwbwwbwwbwwbbw",
+      "wbbbbbbbbbbbbbbw",
+      "wwwwwwwwwwwwwwww"
+    ],
+    "palette": {
+      "w": "4c301c",
+      "b": "936336",
+      "o": "b47c43"
+    }
   }
 }
