@@ -46,7 +46,16 @@ public final class CulinaryMastery {
         public boolean discovered(){return successes>0;}
     }
     public static Stats stats(Player player,ResourceLocation recipe){
-        CompoundTag data=player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getCompound(ROOT).getCompound(recipe.toString());
+        CompoundTag root=player instanceof ServerPlayer sp?ledger(sp):player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getCompound(ROOT);
+        return stats(root,recipe);
+    }
+    private static CompoundTag ledger(ServerPlayer player){
+        var data=CulinarySavedData.get(player.getServer());
+        if(!data.contains(player.getUUID()))data.write(player.getUUID(),player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getCompound(ROOT));
+        return data.read(player.getUUID());
+    }
+    private static Stats stats(CompoundTag root,ResourceLocation recipe){
+        CompoundTag data=root.getCompound(recipe.toString());
         return new Stats(Math.max(0,data.getInt("Successes")),Math.max(0,data.getInt("Failures")),parseQuality(data.getString("Best"),Quality.RUINED));
     }
     private static Quality parseQuality(String name,Quality fallback){
@@ -64,8 +73,8 @@ public final class CulinaryMastery {
     public static void finishAt(net.minecraft.world.level.Level level,net.minecraft.core.BlockPos pos,java.util.UUID chef,ResourceLocation recipe,ItemStack result){
         if(!(level instanceof net.minecraft.server.level.ServerLevel server)||chef==null||result.isEmpty()||!result.isEdible())return;
         ServerPlayer player=server.getServer().getPlayerList().getPlayer(chef);
-        if(player==null)return;
-        Quality q=completeBatch(player,recipe,result);
+        if(player!=null)ledger(player);
+        Quality q=completeBatch(server.getServer(),chef,player,recipe,result,server.getRandom());
         boolean ruined=q==Quality.RUINED;
         server.sendParticles(ruined?net.minecraft.core.particles.ParticleTypes.SMOKE:net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,pos.getX()+.5,pos.getY()+.7,pos.getZ()+.5,ruined?8:3,.2,.1,.2,.02);
         server.playSound(null,pos,ruined?net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH:net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP,net.minecraft.sounds.SoundSource.BLOCKS,.4F,1.1F);
@@ -73,25 +82,28 @@ public final class CulinaryMastery {
     private static int increment(int n){return n==Integer.MAX_VALUE?n:n+1;}
     // Invoke exactly once for a completed batch, never for each served portion.
     public static Quality completeBatch(ServerPlayer chef,ResourceLocation recipe,ItemStack result){
+        ledger(chef);
+        return completeBatch(chef.getServer(),chef.getUUID(),chef,recipe,result,chef.getRandom());
+    }
+    private static Quality completeBatch(net.minecraft.server.MinecraftServer server,java.util.UUID id,ServerPlayer chef,ResourceLocation recipe,ItemStack result,RandomSource random){
         if(result.isEmpty())return Quality.NORMAL;
-        Stats before=stats(chef,recipe);
-        Quality quality=before.rank().roll(chef.getRandom());
+        var data=CulinarySavedData.get(server);
+        CompoundTag root=data.read(id);
+        Stats before=stats(root,recipe);
+        Quality quality=before.rank().roll(random);
         int successes=quality==Quality.RUINED?before.successes():increment(before.successes());
         int failures=quality==Quality.RUINED?increment(before.failures()):before.failures();
         Quality best=quality.ordinal()>before.best().ordinal()?quality:before.best();
-        CompoundTag persisted=chef.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
-        CompoundTag root=persisted.getCompound(ROOT);
         CompoundTag entry=root.getCompound(recipe.toString());
         entry.putInt("Successes",successes);
         entry.putInt("Failures",failures);
         entry.putString("Best",best.name());
         root.put(recipe.toString(),entry);
-        persisted.put(ROOT,root);
-        chef.getPersistentData().put(Player.PERSISTED_NBT_TAG,persisted);
+        data.write(id,root);
         mark(result,quality);
-        if(!before.discovered()&&successes>0)chef.displayClientMessage(Component.translatable("message.ourmagic.culinary.discovered",result.getHoverName()),false);
+        if(chef!=null&&!before.discovered()&&successes>0)chef.displayClientMessage(Component.translatable("message.ourmagic.culinary.discovered",result.getHoverName()),false);
         Rank after=Rank.forSuccesses(successes);
-        if(after!=before.rank())chef.displayClientMessage(Component.translatable("message.ourmagic.culinary.rank",result.getHoverName(),Component.translatable("rank.ourmagic.culinary."+after.name().toLowerCase(java.util.Locale.ROOT))),false);
+        if(chef!=null&&after!=before.rank())chef.displayClientMessage(Component.translatable("message.ourmagic.culinary.rank",result.getHoverName(),Component.translatable("rank.ourmagic.culinary."+after.name().toLowerCase(java.util.Locale.ROOT))),false);
         return quality;
     }
 }
