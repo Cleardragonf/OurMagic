@@ -1,0 +1,73 @@
+package com.ourmagic.block;
+import com.ourmagic.block.entity.SmokehouseEntity;
+import com.ourmagic.registry.ModBlockEntities;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.*;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.*;
+import net.minecraft.world.level.block.state.*;
+import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraftforge.common.ForgeHooks;
+
+public final class SmokehouseBlock extends Block implements EntityBlock {
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public SmokehouseBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(LIT,false).setValue(FACING,Direction.NORTH));
+    }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { builder.add(LIT,FACING); }
+    @Override public BlockState getStateForPlacement(BlockPlaceContext context) { return defaultBlockState().setValue(FACING,context.getHorizontalDirection().getOpposite()); }
+    @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new SmokehouseEntity(pos,state); }
+    @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide || type != ModBlockEntities.SMOKEHOUSE.get()) return null;
+        return (world,pos,s,entity) -> SmokehouseEntity.tick(world,pos,s,(SmokehouseEntity)entity);
+    }
+    private static void give(Player player, ItemStack stack) {
+        if (!stack.isEmpty() && !player.getInventory().add(stack)) player.drop(stack,false);
+    }
+    @Override public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (hand != InteractionHand.MAIN_HAND || !(level.getBlockEntity(pos) instanceof SmokehouseEntity oven)) return InteractionResult.PASS;
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        ItemStack held = player.getItemInHand(hand);
+        if (held.isEmpty()) {
+            ItemStack result = player.isShiftKeyDown() ? oven.batch.cancel() : oven.batch.takeOutput();
+            give(player,result);
+            player.displayClientMessage(Component.literal("Smokehouse: "+oven.batch.elapsed()+"/"+oven.batch.duration()+" ticks; fuel "+oven.batch.fuel()),true);
+         } else {
+            var recipe = level.getRecipeManager().getRecipeFor(com.ourmagic.recipe.ModRecipeSerializers.SMOKING_TYPE.get(),new SimpleContainer(held.copy()),level);
+            if (recipe.isPresent()) {
+                var baking = recipe.get();
+                ItemStack reserved = held.copy();
+                reserved.setCount(baking.count());
+                if (oven.batch.begin(baking.getId(),player.getUUID(),reserved,baking.getResultItem(level.registryAccess()),baking.ticks())) held.shrink(baking.count());
+                oven.setChanged();
+                return InteractionResult.CONSUME;
+            }
+            int burn = ForgeHooks.getBurnTime(held,RecipeType.SMELTING);
+            if (oven.batch.addFuel(burn) && !player.getAbilities().instabuild) {
+                ItemStack remainder = held.getCraftingRemainingItem();
+                held.shrink(1);
+                give(player,remainder);
+            }
+        }
+        oven.setChanged();
+        return InteractionResult.CONSUME;
+    }
+    @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
+        if (!state.is(next.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof SmokehouseEntity oven) {
+            popResource(level,pos,oven.batch.cancel());
+            popResource(level,pos,oven.batch.takeOutput());
+        }
+        super.onRemove(state,level,pos,next,moving);
+    }
+}
