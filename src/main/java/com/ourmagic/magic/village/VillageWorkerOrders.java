@@ -64,6 +64,7 @@ public final class VillageWorkerOrders {
             tag.putString(ORDER, work.name());
             tag.putLong(SETTLEMENT, start.toLong());
             tag.putLong(ASSIGNED_AT, level.getGameTime());
+            VillageResourceAreas.assign(level, villager, start);
         }
     }
 
