@@ -9,6 +9,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import java.util.*;
@@ -146,6 +147,22 @@ public final class VillageGuardRoster extends SavedData {
         }
     }
 
+    /** A guard removed via /kill-free discard, command cleanup or mod removal
+     * should not permanently occupy its roster slot. Chunk unload is ignored. */
+    @SubscribeEvent public static void leave(EntityLeaveLevelEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        Entity entity = event.getEntity();
+        if (entity.getRemovalReason() != Entity.RemovalReason.DISCARDED) return;
+        CompoundTag data = entity.getPersistentData();
+        if (!data.contains(HOME) || !data.contains(SLOT)) return;
+        VillageGuardRoster roster = get(level);
+        Barracks b = roster.barracks.get(data.getLong(HOME));
+        int slot = data.getInt(SLOT);
+        if (b == null || slot < 0 || slot >= 4 || !entity.getUUID().equals(b.guards[slot])) return;
+        b.guards[slot] = null;
+        b.ready[slot] = level.getGameTime() + 24000;
+        roster.setDirty();
+    }
     @SubscribeEvent public static void death(LivingDeathEvent event) {
         if(!(event.getEntity().level() instanceof ServerLevel level)) return;
         CompoundTag data=event.getEntity().getPersistentData();
