@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "ourmagic:pastry_dough"
+    },
+    {
+      "item": "ourmagic:cherry"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:cherry_pastry"
+  }
+}
