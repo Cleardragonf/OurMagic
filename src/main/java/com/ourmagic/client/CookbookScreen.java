@@ -17,7 +17,17 @@ public final class CookbookScreen extends Screen {
     private static final int W=320,H=236,ROWS=7;
     private int left,top,category,offset,mealGroup;
     private Button groupButton,backButton,guideButton;
-    private boolean guide;
+    private boolean guide,journal;
+    private int journalFilter;
+    private boolean masteryLoaded;
+    private net.minecraft.nbt.CompoundTag mastery=new net.minecraft.nbt.CompoundTag();
+    private Button journalButton,filterButton;
+    private static final String[] FILTERS={"all","discovered","undiscovered","mastered","near_rank"};
+    public static void acceptMastery(net.minecraft.nbt.CompoundTag data){if(Minecraft.getInstance().screen instanceof CookbookScreen screen){screen.mastery=data.copy();screen.masteryLoaded=true;screen.refresh();}}
+    private com.ourmagic.cooking.CulinaryMastery.Stats stats(Recipe<?> recipe){return com.ourmagic.cooking.CulinaryMastery.stats(mastery,recipe.getId());}
+    private boolean eligible(Recipe<?> r){return (r instanceof PotRecipe||r instanceof FryingRecipe)&&output(r).isEdible();}
+    private boolean journalMatches(Recipe<?> r){if(!eligible(r))return false;var st=stats(r);return switch(journalFilter){case 1->st.discovered();case 2->!st.discovered();case 3->st.rank()==com.ourmagic.cooking.CulinaryMastery.Rank.GRANDMASTER;case 4->st.discovered()&&remaining(r)<=10;default->true;};}
+    private int remaining(Recipe<?> r){var st=stats(r);var ranks=com.ourmagic.cooking.CulinaryMastery.Rank.values();return st.rank().ordinal()+1>=ranks.length?Integer.MAX_VALUE:ranks[st.rank().ordinal()+1].threshold-st.successes();}
     private final Map<net.minecraft.world.item.Item,List<Recipe<?>>> preparationIndex=new HashMap<>();
     private record Page(int category,int group,int offset,String query,Recipe<?> recipe){}
     private final Deque<Page> history=new ArrayDeque<>();
@@ -35,7 +45,7 @@ public final class CookbookScreen extends Screen {
     @Override protected void init(){
         String previous=search==null?"":search.getValue();
         left=(width-W)/2;top=(height-H)/2;entries.clear();
-        for(int i=0;i<TABS.length;i++){final int tab=i;addRenderableWidget(Button.builder(tr(TABS[i]),b->{category=tab;guide=false;offset=0;selected=null;refresh();}).bounds(left+5+i*62,top+18,60,20).build());}
+        for(int i=0;i<TABS.length;i++){final int tab=i;addRenderableWidget(Button.builder(tr(TABS[i]),b->{category=tab;guide=false;journal=false;offset=0;selected=null;refresh();}).bounds(left+5+i*62,top+18,60,20).build());}
         search=new EditBox(font,left+8,top+43,W-16,18,tr("search"));
         search.setMaxLength(80);search.setValue(previous);search.setResponder(s->{offset=0;selected=null;refresh();});addRenderableWidget(search);
         for(int i=0;i<ROWS;i++){final int row=i;entries.add(addRenderableWidget(Button.builder(Component.empty(),b->{int index=offset+row;if(index<recipes.size())selected=recipes.get(index);}).bounds(left+8,top+65+i*17,132,16).build()));}
@@ -43,9 +53,13 @@ public final class CookbookScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal(">"),b->{offset=Math.min(Math.max(0,recipes.size()-ROWS),offset+ROWS);updateRows();}).bounds(left+115,top+185,25,16).build());
         groupButton=addRenderableWidget(Button.builder(tr(GROUPS[mealGroup]),b->{mealGroup=(mealGroup+1)%GROUPS.length;offset=0;selected=null;refresh();}).bounds(left+8,top+205,132,18).build());
         backButton=addRenderableWidget(Button.builder(tr("back"),b->goBack()).bounds(left+151,top+210,70,18).build());
-        guideButton=addRenderableWidget(Button.builder(tr("seasoning_guide"),b->{guide=!guide;}).bounds(left+224,top+210,90,18).build());
+        guideButton=addRenderableWidget(Button.builder(tr("seasoning_guide"),b->{guide=!guide;journal=false;refresh();}).bounds(left+224,top+210,90,18).build());
+        journalButton=addRenderableWidget(Button.builder(tr("journal"),b->{journal=!journal;guide=false;offset=0;selected=null;refresh();if(journal)requestMastery();}).bounds(left+35,top+185,76,16).build());
+        filterButton=addRenderableWidget(Button.builder(tr(FILTERS[journalFilter]),b->{journalFilter=(journalFilter+1)%FILTERS.length;offset=0;refresh();}).bounds(left+8,top+205,132,18).build());
         refresh();
+        requestMastery();
     }
+    private void requestMastery(){if(minecraft!=null&&minecraft.getConnection()!=null)com.ourmagic.network.ModNetwork.CHANNEL.sendToServer(new com.ourmagic.network.CulinaryQueryPacket());}
     private int recipeCategory(Recipe<?> recipe){
         if(output(recipe).getItem() instanceof com.ourmagic.item.MagicalMealItem)return 4;
         if(recipe instanceof CuttingRecipe)return 0;
@@ -85,7 +99,7 @@ public final class CookbookScreen extends Screen {
         return ItemStack.EMPTY;
     }
     @Override public boolean mouseClicked(double mx,double my,int button){
-        if(button==0&&!guide){Recipe<?> recipe=preparation(ingredientAt(mx,my));if(recipe!=null){openPreparation(recipe);return true;}}
+        if(button==0&&!guide&&!journal){Recipe<?> recipe=preparation(ingredientAt(mx,my));if(recipe!=null){openPreparation(recipe);return true;}}
         return super.mouseClicked(mx,my,button);
     }
     private ItemStack output(Recipe<?> recipe){return recipe.getResultItem(minecraft.level.registryAccess());}
@@ -96,21 +110,23 @@ public final class CookbookScreen extends Screen {
         String query=search.getValue().toLowerCase(Locale.ROOT).trim();
         List<Recipe<?>> all=new ArrayList<>();
         for(Recipe<?> recipe:minecraft.level.getRecipeManager().getRecipes()){
-            boolean match=recipeCategory(recipe)==category && (category!=3||groupMatches(recipe));
+            boolean match=journal?journalMatches(recipe):recipeCategory(recipe)==category && (category!=3||groupMatches(recipe));
             if(!match)continue;
             ItemStack result=output(recipe);
             if(result.isEmpty())continue;
             if(result.getHoverName().getString().toLowerCase(Locale.ROOT).contains(query)||recipe.getId().toString().contains(query)||recipe.getIngredients().stream().flatMap(i->java.util.Arrays.stream(i.getItems())).anyMatch(s->s.getHoverName().getString().toLowerCase(Locale.ROOT).contains(query)))all.add(recipe);
         }
         all.sort(Comparator.comparing((Recipe<?> x)->output(x).getHoverName().getString()).thenComparing(x->x.getId().toString()));
+        if(journal&&journalFilter==4)all.sort(Comparator.comparingInt(this::remaining));
         recipes=all;offset=Math.min(offset,Math.max(0,recipes.size()-ROWS));
         if(!recipes.contains(selected))selected=recipes.isEmpty()?null:recipes.get(0);
         updateRows();
     }
     private void updateRows(){
-        if(groupButton!=null){groupButton.visible=category==3;groupButton.setMessage(tr(GROUPS[mealGroup]));}
-        if(backButton!=null)backButton.active=!history.isEmpty();
-        for(int i=0;i<entries.size();i++){Button b=entries.get(i);int index=offset+i;b.visible=index<recipes.size();if(b.visible)b.setMessage(Component.literal(font.plainSubstrByWidth(output(recipes.get(index)).getHoverName().getString(),122)));}
+        if(groupButton!=null){groupButton.visible=!journal&&category==3;groupButton.setMessage(tr(GROUPS[mealGroup]));}
+        if(filterButton!=null){filterButton.visible=journal;filterButton.setMessage(tr(FILTERS[journalFilter]));}
+        if(backButton!=null)backButton.active=!journal&&!history.isEmpty();
+        for(int i=0;i<entries.size();i++){Button b=entries.get(i);int index=offset+i;b.visible=index<recipes.size();if(b.visible)b.setMessage(Component.literal(font.plainSubstrByWidth((journal&&stats(recipes.get(index)).discovered()?"+ ":"")+output(recipes.get(index)).getHoverName().getString(),122)));}
     }
     @Override public boolean mouseScrolled(double x,double y,double delta){
         if(x>=left&&x<left+145&&y>=top+65&&y<top+185){offset=Math.max(0,Math.min(Math.max(0,recipes.size()-ROWS),offset+(delta>0?-1:1)));updateRows();return true;}
@@ -123,6 +139,7 @@ public final class CookbookScreen extends Screen {
         g.drawCenteredString(font,title,left+W/2,top+6,0xff503923);
         g.fill(left+144,top+64,left+145,top+230,0xffad9368);
         super.render(g,mx,my,partial);
+        if(journal){renderJournal(g);return;}
         if(guide){
             int gx=left+151,gy=top+70;
             g.drawString(font,tr("seasoning_guide"),gx,gy,0xff503923,false);
@@ -162,6 +179,26 @@ public final class CookbookScreen extends Screen {
         if(mx>=x&&mx<x+16&&my>=y&&my<y+16)hover=result;
         if(!hover.isEmpty())g.renderTooltip(font,hover,mx,my);
         if(preparation(ingredientAt(mx,my))!=null)g.drawString(font,tr("click_preparation"),left+151,top+199,0xff503923,false);
+    }
+    private void renderJournal(GuiGraphics g){
+        int x=left+151,y=top+68,c=0xff503923;
+        if(!masteryLoaded){g.drawString(font,tr("journal_loading"),x,y,c,false);return;}
+        if(selected==null){g.drawString(font,tr("empty"),x,y,c,false);return;}
+        var st=stats(selected);var rank=st.rank();
+        g.renderItem(output(selected),x,y);
+        g.drawString(font,font.plainSubstrByWidth(output(selected).getHoverName().getString(),135),x+19,y+4,c,false);
+        g.drawString(font,Component.translatable("rank.ourmagic.culinary."+rank.name().toLowerCase(Locale.ROOT)),x,y+20,c,false);
+        g.drawString(font,tr("journal_success",st.successes()),x,y+32,c,false);
+        g.drawString(font,tr("journal_failure",st.failures()),x,y+44,c,false);
+        g.drawString(font,tr("journal_best",st.discovered()?Component.translatable("quality.ourmagic.culinary."+st.best().name().toLowerCase(Locale.ROOT)):tr("undiscovered")),x,y+56,c,false);
+        int rem=remaining(selected);
+        g.drawString(font,rem==Integer.MAX_VALUE?tr("mastered"):tr("journal_next",rem),x,y+68,c,false);
+        int span=rem==Integer.MAX_VALUE?1:st.successes()+rem-rank.threshold;
+        int progress=rem==Integer.MAX_VALUE?156:156*(st.successes()-rank.threshold)/Math.max(1,span);
+        g.fill(x,y+80,x+156,y+86,0xffad9368);g.fill(x,y+80,x+progress,y+86,0xff638b55);
+        int[] odds={rank.ruined,rank.normal,rank.fine,rank.excellent,rank.masterwork};
+        String[] names={"ruined","normal","fine","excellent","masterwork"};
+        for(int i=0;i<odds.length;i++)g.drawString(font,Component.translatable("quality.ourmagic.culinary."+names[i]).append(": "+odds[i]+"%"),x,y+90+i*10,c,false);
     }
     @Override public boolean isPauseScreen(){return false;}
 }
