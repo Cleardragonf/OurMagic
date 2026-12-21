@@ -6,7 +6,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.CropBlock;
 
 /** Standard farmland crop with a lazily resolved seed item. */
-public final class VegetableCropBlock extends CropBlock {
+public class VegetableCropBlock extends CropBlock {
     private final Supplier<Item> seed;
     public VegetableCropBlock(Properties properties, Supplier<Item> seed) {
         super(properties);

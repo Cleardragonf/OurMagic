@@ -1,0 +1,2 @@
+# Renewable vegetable harvest
+Tomato and cucumber: empty-hand right-click at age 7 drops 2–3 produce and resets age to 4. Server owns harvest and plays berry picking sound. Breaking still uses existing loot table. Immature crops and held items pass through. Corn double-height and cucumber support mechanics are deferred to subsequent commits. Test repeated clicks, bonemeal, break drops, multiplayer, and chunk reload. Compilation not verified.
