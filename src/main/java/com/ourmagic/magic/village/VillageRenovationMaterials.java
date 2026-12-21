@@ -23,9 +23,13 @@ public final class VillageRenovationMaterials {
     }
     /** Reserve the maximum running deficit; salvage cannot fund earlier operations. */
     public static Budget budget(VillageDevelopmentData.HousingUpgrade upgrade) {
+        return remaining(upgrade,0);
+    }
+    public static Budget remaining(VillageDevelopmentData.HousingUpgrade upgrade,int completed) {
         int wood=0,stone=0,peakWood=0,peakStone=0;
         Cost recovered=new Cost(0,0);
-        for(var change:VillageRenovationPlan.changes(upgrade)) {
+        var changes=VillageRenovationPlan.changes(upgrade);
+        for(var change:changes.subList(Math.min(Math.max(0,completed),changes.size()),changes.size())) {
             Cost cost=placement(change), salvage=salvage(change);
             wood+=cost.wood();stone+=cost.stone();
             peakWood=Math.max(peakWood,wood);peakStone=Math.max(peakStone,stone);
