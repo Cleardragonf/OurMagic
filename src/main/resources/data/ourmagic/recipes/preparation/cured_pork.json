@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "ourmagic:culinary_salt"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:salted_porkchop"
+  }
+}
