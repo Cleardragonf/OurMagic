@@ -22,6 +22,8 @@ public final class VillageGuardRoster extends SavedData {
     private static final class Barracks {
         final UUID[] guards = new UUID[4];
         final long[] ready = new long[4];
+        long lastThreat = -1200;
+        String alert = "peaceful";
     }
     public static VillageGuardRoster get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(VillageGuardRoster::load, VillageGuardRoster::new, ID);
@@ -39,6 +41,7 @@ public final class VillageGuardRoster extends SavedData {
                 if (entry.hasUUID("Guard"+i)) b.guards[i]=entry.getUUID("Guard"+i);
                 b.ready[i]=entry.getLong("Ready"+i);
             }
+            if (entry.contains("LastThreat")) b.lastThreat = entry.getLong("LastThreat");
             roster.barracks.put(entry.getLong("Origin"), b);
         }
         return roster;
@@ -48,20 +51,7 @@ public final class VillageGuardRoster extends SavedData {
         barracks.forEach((pos,b)->{
             CompoundTag entry=new CompoundTag();
             entry.putLong("Origin",pos);
-            for (UUID id : b.guards) {
-                if (id == null || !(level.getEntity(id) instanceof PathfinderMob guard) || !guard.isAlive()) continue;
-                if (!guard.getPersistentData().contains(HOME) || guard.getPersistentData().getLong(HOME) != packed) continue;
-                int cost = 0;
-                if (guard instanceof com.ourmagic.entity.SpellwardenEntity w && w.needsVillageMana()) cost = 25;
-                else if (guard instanceof com.ourmagic.entity.RunicGolemEntity && guard.getHealth() <= guard.getMaxHealth()-2) cost = 40;
-                else if ((guard instanceof com.ourmagic.entity.RunicSentinelEntity || guard instanceof com.ourmagic.entity.ArcaneRangerEntity)
-                        && guard.getTarget() != null && !guard.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST)) cost = 30;
-                if (cost == 0 || !com.ourmagic.magic.ward.WorldWards.supplyVillageGuardian(level, center, guard.blockPosition(), cost)) continue;
-                if (guard instanceof com.ourmagic.entity.SpellwardenEntity w) w.restoreVillageMana();
-                else if (guard instanceof com.ourmagic.entity.RunicGolemEntity) guard.heal(2);
-                else guard.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 100, 0));
-                level.sendParticles(net.minecraft.core.particles.ParticleTypes.ENCHANT, guard.getX(), guard.getY()+1, guard.getZ(), 8, 0.4, 0.5, 0.4, 0.05);
-            }
+            entry.putLong("LastThreat",b.lastThreat);
             for(int i=0;i<4;i++){
                 if(b.guards[i]!=null) entry.putUUID("Guard"+i,b.guards[i]);
                 entry.putLong("Ready"+i,b.ready[i]);
@@ -81,6 +71,21 @@ public final class VillageGuardRoster extends SavedData {
             if(!level.hasChunkAt(center) || !level.hasChunkAt(origin.offset(2,0,5))) return;
             if(!level.getBlockState(origin.offset(2,0,5)).is(net.minecraft.world.level.block.Blocks.GRINDSTONE)) return;
             if(level.getNearestPlayer(center.getX()+0.5,center.getY(),center.getZ()+0.5,48,false)==null) return;
+            coordinateDefense(level, center, b, roster);
+            for (UUID id : b.guards) {
+                if (id == null || !(level.getEntity(id) instanceof PathfinderMob guard) || !guard.isAlive()) continue;
+                if (!guard.getPersistentData().contains(HOME) || guard.getPersistentData().getLong(HOME) != packed) continue;
+                int cost = 0;
+                if (guard instanceof com.ourmagic.entity.SpellwardenEntity w && w.needsVillageMana()) cost = 25;
+                else if (guard instanceof com.ourmagic.entity.RunicGolemEntity && guard.getHealth() <= guard.getMaxHealth()-2) cost = 40;
+                else if ((guard instanceof com.ourmagic.entity.RunicSentinelEntity)
+                        && guard.getTarget() != null && !guard.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST)) cost = 30;
+                if (cost == 0 || !com.ourmagic.magic.ward.WorldWards.supplyVillageGuardian(level, center, guard.blockPosition(), cost)) continue;
+                if (guard instanceof com.ourmagic.entity.SpellwardenEntity w) w.restoreVillageMana();
+                else if (guard instanceof com.ourmagic.entity.RunicGolemEntity) guard.heal(2);
+                else guard.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 100, 0));
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.ENCHANT, guard.getX(), guard.getY()+1, guard.getZ(), 8, 0.4, 0.5, 0.4, 0.05);
+            }
             for(int i=0;i<4;i++){
                 if(b.guards[i]!=null || level.getGameTime()<b.ready[i]) continue;
                 EntityType<? extends PathfinderMob> type=switch(i){
@@ -107,6 +112,40 @@ public final class VillageGuardRoster extends SavedData {
             }
         });
     }
+    private static void coordinateDefense(ServerLevel level, BlockPos center, Barracks b, VillageGuardRoster roster) {
+        var threats = level.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class,
+                new AABB(center).inflate(24, 8, 24), e -> e.isAlive()
+                        && e.distanceToSqr(center.getX()+0.5, center.getY()+0.5, center.getZ()+0.5) <= 576);
+        long now = level.getGameTime();
+        boolean raid = level.getRaidAt(center) != null;
+        if (!threats.isEmpty() || raid) {
+            b.lastThreat = now;
+            roster.setDirty();
+        }
+        String state = !threats.isEmpty() ? "defense" : raid ? "alert"
+                : now-b.lastThreat < 600 ? "recovery" : "peaceful";
+        b.alert = state;
+        var villagers = level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class,
+                new AABB(center).inflate(24,8,24), LivingEntity::isAlive);
+        for (UUID id : b.guards) {
+            if (id == null || !(level.getEntity(id) instanceof PathfinderMob guard) || !guard.isAlive()) continue;
+            guard.getPersistentData().putString("OurMagicAlert", state);
+            if (threats.isEmpty()) continue;
+            var target = threats.stream().filter(e -> guard.canAttack(e) && guard.hasLineOfSight(e))
+                    .min(Comparator.comparingDouble(e -> {
+                        double distance = guard.distanceToSqr(e);
+                        if (guard instanceof com.ourmagic.entity.RunicGolemEntity)
+                            return e.distanceToSqr(center.getX()+0.5,center.getY()+0.5,center.getZ()+0.5);
+                        if (guard instanceof com.ourmagic.entity.RunicSentinelEntity)
+                            return villagers.stream().mapToDouble(v -> v.distanceToSqr(e)).min().orElse(distance);
+                        if (guard instanceof com.ourmagic.entity.ArcaneRangerEntity)
+                            return (e instanceof net.minecraft.world.entity.monster.Creeper ? -1000 : 0) + distance;
+                        return distance;
+                    })).orElse(null);
+            if (target != null) guard.setTarget(target);
+        }
+    }
+
     @SubscribeEvent public static void death(LivingDeathEvent event) {
         if(!(event.getEntity().level() instanceof ServerLevel level)) return;
         CompoundTag data=event.getEntity().getPersistentData();
