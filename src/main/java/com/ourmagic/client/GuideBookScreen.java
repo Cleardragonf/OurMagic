@@ -38,7 +38,7 @@ public class GuideBookScreen extends ResponsiveScreen {
     private static final int HEADER_BG = 0x22FFFFFF;
     private static final int[] COVERS = {0xFF416749, 0xFF304F80, 0xFF684080, 0xFF873B3B, 0xFF285C62, 0xFF80552F, 0xFF9B6331};
     private int volumeIndex;
-    private int coverColor() { return COVERS[volumeIndex]; }
+    private int coverColor() { return COVERS[Math.floorMod(volumeIndex,COVERS.length)]; }
     private int coverShade(float amount) {
         int c=coverColor();
         return 0xFF000000 | ((int)(((c>>16)&255)*amount)<<16) | ((int)(((c>>8)&255)*amount)<<8) | (int)((c&255)*amount);
