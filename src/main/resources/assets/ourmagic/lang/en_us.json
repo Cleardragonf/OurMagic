@@ -298,5 +298,12 @@
   "screen.ourmagic.cookbook.journal_best": "Best: %s",
   "screen.ourmagic.cookbook.journal_next": "Next rank: %s batches",
   "tooltip.ourmagic.magical_meal_ruined": "Magical effect lost during cooking",
-  "block.ourmagic.baking_oven": "Baking Oven"
+  "block.ourmagic.baking_oven": "Baking Oven",
+  "item.ourmagic.bread_dough": "Bread Dough",
+  "item.ourmagic.pastry_dough": "Pastry Dough",
+  "item.ourmagic.apple_pastry": "Unbaked Apple Pastry",
+  "item.ourmagic.cherry_pastry": "Unbaked Cherry Pastry",
+  "item.ourmagic.rustic_bread": "Rustic Bread",
+  "item.ourmagic.butterless_biscuit": "Biscuit",
+  "item.ourmagic.apple_pie": "Apple Pie"
 }
