@@ -64,6 +64,7 @@ public final class ClientSetup {
         event.registerLayerDefinition(SpellwardenModel.LAYER, SpellwardenModel::createLayer);
         event.registerLayerDefinition(ArcaneRangerModel.LAYER, ArcaneRangerModel::createLayer);
         event.registerLayerDefinition(RunicGolemModel.LAYER, RunicGolemModel::createLayer);
+        event.registerLayerDefinition(CorruptedGolemModel.LAYER, CorruptedGolemModel::createLayer);
     }
 
     @SubscribeEvent
@@ -71,7 +72,13 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.CORRUPTED_THRALL.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
         event.registerEntityRenderer(ModEntities.CORRUPTED_RANGER.get(), net.minecraft.client.renderer.entity.SkeletonRenderer::new);
         event.registerEntityRenderer(ModEntities.CORRUPTED_ARCANIST.get(), net.minecraft.client.renderer.entity.EvokerRenderer::new);
-        event.registerEntityRenderer(ModEntities.CORRUPTED_GOLEM.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
+        event.registerEntityRenderer(ModEntities.CORRUPTED_GOLEM.get(), context ->
+                new net.minecraft.client.renderer.entity.MobRenderer<com.ourmagic.entity.CorruptedGolemEntity, CorruptedGolemModel>(
+                        context, new CorruptedGolemModel(context.bakeLayer(CorruptedGolemModel.LAYER)), 0.8F) {
+                    @Override public net.minecraft.resources.ResourceLocation getTextureLocation(com.ourmagic.entity.CorruptedGolemEntity entity) {
+                        return new net.minecraft.resources.ResourceLocation("ourmagic", "textures/entity/corrupted_golem.png");
+                    }
+                });
 
         event.registerEntityRenderer(ModEntities.WARLOCK.get(), WarlockRenderer::new);
         event.registerEntityRenderer(ModEntities.RUNIC_SENTINEL.get(), RunicSentinelRenderer::new);
