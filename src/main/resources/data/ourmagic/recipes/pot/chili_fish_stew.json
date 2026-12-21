@@ -1,0 +1,19 @@
+{
+  "type": "ourmagic:pot_cooking",
+  "ingredients": [
+    {
+      "item": "ourmagic:chili_pepper"
+    },
+    {
+      "item": "minecraft:cod"
+    },
+    {
+      "item": "minecraft:carrot"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:fish_stew"
+  },
+  "cookingtime": 240,
+  "portions": 2
+}
