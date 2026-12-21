@@ -38,6 +38,7 @@ public final class VillageBuildingGeneration {
                                 .registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getHolder(key))
                         .map(holder -> holder.is(StructureTags.VILLAGE)).orElse(false));
         if (!villageStart) return;
+        VillageShrineGeneration.register(level, chunk);
         var random = net.minecraft.util.RandomSource.create(level.getSeed() ^ chunk.toLong());
         if (random.nextInt(4) != 0) return;
         String[] types = {"arcane_tower", "runic_smithy", "alchemist_cottage", "guardian_barracks"};
@@ -64,7 +65,7 @@ public final class VillageBuildingGeneration {
                     .withLevel(level).withSuppressedOutput(), type, origin) > 0) return;
         }
     }
-    private static boolean isVillageGround(ServerLevel level, BlockPos pos) {
+    public static boolean isVillageGround(ServerLevel level, BlockPos pos) {
         var state = level.getBlockState(pos);
         return state.is(net.minecraft.tags.BlockTags.DIRT)
                 || state.is(net.minecraft.tags.BlockTags.SAND)
