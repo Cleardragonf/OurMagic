@@ -42,7 +42,9 @@ public class SpellwardenEntity extends PathfinderMob {
                 if (cooldown > 0 || mana < 12) return false;
                 patient = level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8),
                         e -> e.isAlive() && (e instanceof net.minecraft.world.entity.npc.Villager
-                                || e instanceof RunicSentinelEntity || e instanceof SpellwardenEntity)
+                                || e instanceof RunicSentinelEntity || e instanceof SpellwardenEntity
+                                || e instanceof ArcaneRangerEntity || e instanceof RunicGolemEntity)
+                                && distanceToSqr(e) <= 64
                                 && e.getHealth() <= e.getMaxHealth() - 6 && hasLineOfSight(e))
                         .stream().min(java.util.Comparator.comparingDouble(e -> e.getHealth() / e.getMaxHealth())).orElse(null);
                 return patient != null;
@@ -119,6 +121,14 @@ public class SpellwardenEntity extends PathfinderMob {
                 cooldown = 100;
                 entityData.set(CAST, 0);
                 if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.ENCHANT, getX(), getY() + 1, getZ(), 24, 0.5, 0.8, 0.5, 0.1);
+            }
+            if (castingTicks() != 0 && tickCount % 4 == 0 && level() instanceof ServerLevel server) {
+                double angle = tickCount * 0.25;
+                for (int side : new int[]{-1,1}) {
+                    server.sendParticles(castingTicks() < 0 ? ParticleTypes.HAPPY_VILLAGER : ParticleTypes.ENCHANT,
+                            getX()+side*Math.cos(angle)*0.65, getY()+1.3,
+                            getZ()+side*Math.sin(angle)*0.65, 2, 0.08, 0.08, 0.08, 0.02);
+                }
             }
             if (tickCount % 20 == 0 && mana < 60) mana++;
         }
