@@ -5,13 +5,14 @@ import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.level.Level;
 import net.minecraft.network.syncher.*;
 
-public class CorruptedGolemEntity extends Monster {
+public class CorruptedGolemEntity extends Raider {
     private static final EntityDataAccessor<Integer> SLAM = SynchedEntityData.defineId(CorruptedGolemEntity.class, EntityDataSerializers.INT);
     private int recovery;
-    public CorruptedGolemEntity(EntityType<? extends Monster> type, Level level) { super(type, level); }
+    public CorruptedGolemEntity(EntityType<? extends Raider> type, Level level) { super(type, level); }
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,80)
             .add(Attributes.MOVEMENT_SPEED,0.19).add(Attributes.ATTACK_DAMAGE,10)
@@ -30,6 +31,10 @@ public class CorruptedGolemEntity extends Monster {
         goalSelector.addGoal(5,new WaterAvoidingRandomStrollGoal(this,0.65));
         goalSelector.addGoal(6,new RandomLookAroundGoal(this));
         targetSelector.addGoal(1,new NearestAttackableTargetGoal<>(this,LivingEntity.class,10,true,false,CorruptedGolemEntity::victim));
+    }
+    @Override public void applyRaidBuffs(int wave, boolean unused) {}
+    @Override public net.minecraft.sounds.SoundEvent getCelebrateSound() {
+        return net.minecraft.sounds.SoundEvents.IRON_GOLEM_ATTACK;
     }
     private static boolean victim(LivingEntity e) {
         return e instanceof net.minecraft.world.entity.npc.Villager || e instanceof net.minecraft.world.entity.player.Player
