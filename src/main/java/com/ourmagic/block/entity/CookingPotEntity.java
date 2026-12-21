@@ -80,6 +80,10 @@ public final class CookingPotEntity extends BlockEntity {
             if(pot.experimentValid()&&pot.experimentalHeat<com.ourmagic.cooking.ExperimentalCuisine.BURNT&&CookingHeat.isHeated(level,pos)){
                 var previous=com.ourmagic.cooking.ExperimentalTiming.stage(pot.experimentalHeat);
                 pot.experimentalHeat=com.ourmagic.cooking.ExperimentalTiming.advance(pot.experimentalHeat,true,level.getBlockState(pos.below()).is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE));
+                if(state.is(com.ourmagic.registry.ModBlocks.SELF_STIRRING_POT.get())&&com.ourmagic.cooking.ExperimentalTiming.canStir(pot.experimentalHeat,pot.stirred)&&level instanceof net.minecraft.server.level.ServerLevel world&&pot.chef!=null){
+                    var owner=world.getServer().getPlayerList().getPlayer(pot.chef);
+                    if(owner!=null&&owner.level()==level&&owner.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)<64&&com.ourmagic.cooking.CulinaryMagic.spend(owner,4))pot.stir();
+                }
                 var stage=com.ourmagic.cooking.ExperimentalTiming.stage(pot.experimentalHeat);
                 if(previous!=stage&&level instanceof net.minecraft.server.level.ServerLevel server){
                     var cook=pot.chef==null?null:server.getServer().getPlayerList().getPlayer(pot.chef);

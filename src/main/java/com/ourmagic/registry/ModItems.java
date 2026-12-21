@@ -111,6 +111,7 @@ public final class ModItems {
     public static final RegistryObject<Item> BEETROOT_SLICES = ITEMS.register("beetroot_slices", () -> new Item(new Item.Properties()));
 
     public static final RegistryObject<Item> BAKING_OVEN = ITEMS.register("baking_oven", () -> new BlockItem(ModBlocks.BAKING_OVEN.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ENCHANTED_OVEN = ITEMS.register("enchanted_oven", () -> new BlockItem(ModBlocks.ENCHANTED_OVEN.get(), new Item.Properties()));
     public static final RegistryObject<Item> SMOKEHOUSE = ITEMS.register("smokehouse", () -> new BlockItem(ModBlocks.SMOKEHOUSE.get(), new Item.Properties()));
     public static final RegistryObject<Item> CULINARY_SALT = ITEMS.register("culinary_salt", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> SALTWATER_BUCKET = ITEMS.register("saltwater_bucket", () -> new Item(new Item.Properties().stacksTo(1).craftRemainder(net.minecraft.world.item.Items.BUCKET)));
@@ -119,6 +120,7 @@ public final class ModItems {
     public static final RegistryObject<Item> GRAIN_MILL = ITEMS.register("grain_mill", () -> new BlockItem(ModBlocks.GRAIN_MILL.get(), new Item.Properties()));
     public static final RegistryObject<Item> MORTAR_AND_PESTLE = ITEMS.register("mortar_and_pestle", () -> new BlockItem(ModBlocks.MORTAR_AND_PESTLE.get(), new Item.Properties()));
     public static final RegistryObject<Item> MIXING_BOWL = ITEMS.register("mixing_bowl", () -> new BlockItem(ModBlocks.MIXING_BOWL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ARCANE_MIXING_BOWL = ITEMS.register("arcane_mixing_bowl", () -> new BlockItem(ModBlocks.ARCANE_MIXING_BOWL.get(), new Item.Properties()));
     public static final RegistryObject<Item> AGING_CROCK = ITEMS.register("aging_crock", () -> new BlockItem(ModBlocks.AGING_CROCK.get(), new Item.Properties()));
     public static final RegistryObject<Item> FLOUR = ITEMS.register("flour", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> GROUND_SPICE = ITEMS.register("ground_spice", () -> new Item(new Item.Properties()));
@@ -154,11 +156,12 @@ public final class ModItems {
     public static final RegistryObject<Item> APPLE_JUICE = ITEMS.register("apple_juice", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationMod(0.65F).build())));
     public static final RegistryObject<Item> LEMONADE = ITEMS.register("lemonade", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationMod(0.65F).build())));
     public static final RegistryObject<Item> HOT_CHOCOLATE = ITEMS.register("hot_chocolate", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationMod(0.65F).build())));
-    public static final RegistryObject<Item> MOONSPICE_INFUSION = ITEMS.register("moonspice_infusion", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationMod(0.65F).build())));
+    public static final RegistryObject<Item> MOONSPICE_INFUSION = ITEMS.register("moonspice_infusion", () -> new com.ourmagic.item.ManaMealItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationMod(0.65F).build()),12,null,0));
     public static final RegistryObject<Item> WHOLE_ROAST = ITEMS.register("whole_roast", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(12).saturationMod(0.65F).build())));
     public static final RegistryObject<Item> ROAST_PORTION = ITEMS.register("roast_portion", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationMod(0.65F).build())));
     public static final RegistryObject<Item> FEAST_LOAF = ITEMS.register("feast_loaf", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(12).saturationMod(0.65F).build())));
     public static final RegistryObject<Item> LOAF_SLICE = ITEMS.register("loaf_slice", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(3).saturationMod(0.65F).build())));
+    public static final RegistryObject<Item> CULINARY_FOCUS = ITEMS.register("culinary_focus", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> WOODEN_SPOON = ITEMS.register("wooden_spoon", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> EXPERIMENTAL_STEW = ITEMS.register("experimental_stew", () -> new com.ourmagic.item.ExperimentalStewItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(.55F).build())));
     public static final RegistryObject<Item> MOONSPICE = ITEMS.register("moonspice", () -> new Item(new Item.Properties()));
@@ -210,8 +213,10 @@ public final class ModItems {
     public static final RegistryObject<Item> APPLE_PIE = ITEMS.register("apple_pie", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(0.6F).build())));
     public static final RegistryObject<Item> CHERRY_PIE = ITEMS.register("cherry_pie", () -> new com.ourmagic.cooking.QualityFoodItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(0.6F).build())));
     public static final RegistryObject<Item> STOVE = ITEMS.register("stove", () -> new BlockItem(ModBlocks.STOVE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RUNIC_STOVE = ITEMS.register("runic_stove", () -> new BlockItem(ModBlocks.RUNIC_STOVE.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> COOKING_POT = ITEMS.register("cooking_pot", () -> new BlockItem(ModBlocks.COOKING_POT.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SELF_STIRRING_POT = ITEMS.register("self_stirring_pot", () -> new BlockItem(ModBlocks.SELF_STIRRING_POT.get(), new Item.Properties()));
     public static final RegistryObject<Item> VEGETABLE_SOUP = ITEMS.register("vegetable_soup", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationMod(0.7F).build())));
     public static final RegistryObject<Item> BEEF_STEW = ITEMS.register("beef_stew", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(10).saturationMod(0.7F).build())));
     public static final RegistryObject<Item> CHICKEN_SOUP = ITEMS.register("chicken_soup", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(0.7F).build())));
@@ -317,8 +322,10 @@ public final class ModItems {
     public static final RegistryObject<Item> KITCHEN_BASIN = ITEMS.register("kitchen_basin", () -> new BlockItem(ModBlocks.KITCHEN_BASIN.get(), new Item.Properties()));
     public static final RegistryObject<Item> FEAST_PLATTER = ITEMS.register("feast_platter", () -> new BlockItem(ModBlocks.FEAST_PLATTER.get(), new Item.Properties()));
     public static final RegistryObject<Item> SERVING_PLATTER = ITEMS.register("serving_platter", () -> new BlockItem(ModBlocks.SERVING_PLATTER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> EVERWARM_PLATTER = ITEMS.register("everwarm_platter", () -> new BlockItem(ModBlocks.EVERWARM_PLATTER.get(), new Item.Properties()));
     public static final RegistryObject<Item> INGREDIENT_BASKET = ITEMS.register("ingredient_basket", () -> new BlockItem(ModBlocks.INGREDIENT_BASKET.get(), new Item.Properties()));
     public static final RegistryObject<Item> PANTRY_CABINET = ITEMS.register("pantry_cabinet", () -> new BlockItem(ModBlocks.PANTRY_CABINET.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FROSTSTONE_PANTRY = ITEMS.register("froststone_pantry", () -> new BlockItem(ModBlocks.FROSTSTONE_PANTRY.get(), new Item.Properties()));
     public static final RegistryObject<Item> PANTRY_SHELF = ITEMS.register("pantry_shelf", () -> new BlockItem(ModBlocks.PANTRY_SHELF.get(), new Item.Properties()));
     private ModItems() {
     }

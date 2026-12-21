@@ -39,6 +39,11 @@ public final class BakingOvenBlock extends Block implements EntityBlock {
         if (hand != InteractionHand.MAIN_HAND || !(level.getBlockEntity(pos) instanceof BakingOvenEntity oven)) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
         ItemStack held = player.getItemInHand(hand);
+        if(state.is(com.ourmagic.registry.ModBlocks.ENCHANTED_OVEN.get())&&held.is(com.ourmagic.registry.ModItems.CULINARY_FOCUS.get())&&player instanceof net.minecraft.server.level.ServerPlayer sp){
+            if(oven.batch.fuel()<=com.ourmagic.cooking.BakingBatch.MAX_FUEL-400&&com.ourmagic.cooking.CulinaryMagic.spend(sp,8)){oven.batch.addFuel(400);oven.setChanged();}
+            else player.displayClientMessage(Component.literal("Enchanted oven: not enough mana or heat storage is full"),true);
+            return InteractionResult.CONSUME;
+        }
         if (held.isEmpty()) {
             ItemStack result = player.isShiftKeyDown() ? oven.batch.cancel() : oven.batch.takeOutput();
             give(player,result);
@@ -71,3 +76,4 @@ public final class BakingOvenBlock extends Block implements EntityBlock {
         super.onRemove(state,level,pos,next,moving);
     }
 }
+

@@ -40,6 +40,10 @@ public final class CulinaryProcessorEntity extends BlockEntity {
         if(!e.busy())return;
         var recipe=l.getRecipeManager().byKey(e.active).orElse(null);
         if(!(recipe instanceof CulinaryProcessingRecipe r)||r.station()!=e.station()||!r.matches(e.container(),l)||r.ticks()!=e.total){e.clearJob();return;}
+        if(e.elapsed==0&&s.is(com.ourmagic.registry.ModBlocks.ARCANE_MIXING_BOWL.get())&&e.chef!=null&&l instanceof net.minecraft.server.level.ServerLevel server){
+            var owner=server.getServer().getPlayerList().getPlayer(e.chef);
+            if(owner!=null&&owner.level()==l&&owner.distanceToSqr(p.getX()+.5,p.getY()+.5,p.getZ()+.5)<64&&com.ourmagic.cooking.CulinaryMagic.spend(owner,4))e.elapsed=e.total/2;
+        }
         if(++e.elapsed<e.total){e.setChanged();return;}
         ItemStack result=r.assemble(e.container(),l.registryAccess());if(result.isEmpty()){e.clearJob();return;}
         CulinaryMastery.finishAt(l,p,e.chef,r.getId(),result);e.outputs.set(0,result);

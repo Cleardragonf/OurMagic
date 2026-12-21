@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "ABA",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "B": {
+      "item": "ourmagic:baking_oven"
+    }
+  },
+  "result": {
+    "item": "ourmagic:enchanted_oven"
+  }
+}

@@ -426,5 +426,12 @@
   "item.ourmagic.whole_roast": "Whole Roast",
   "item.ourmagic.roast_portion": "Roast Portion",
   "item.ourmagic.feast_loaf": "Feast Loaf",
-  "item.ourmagic.loaf_slice": "Loaf Slice"
+  "item.ourmagic.loaf_slice": "Loaf Slice",
+  "block.ourmagic.runic_stove": "Runic Stove",
+  "block.ourmagic.enchanted_oven": "Enchanted Oven",
+  "block.ourmagic.self_stirring_pot": "Self Stirring Pot",
+  "block.ourmagic.froststone_pantry": "Froststone Pantry",
+  "block.ourmagic.arcane_mixing_bowl": "Arcane Mixing Bowl",
+  "block.ourmagic.everwarm_platter": "Everwarm Platter",
+  "item.ourmagic.culinary_focus": "Culinary Focus"
 }
