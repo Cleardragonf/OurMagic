@@ -55,7 +55,7 @@ public final class VillageConstructionTemplates {
                 result.add(new Step(new BlockPos(x,y,z),Blocks.COBBLESTONE.defaultBlockState()));
             } else if(y%4==0) {
                 // Continuous ladder shaft with an adjacent landing on every floor.
-                if(y<floors*4 && x==1 && z==1)continue;
+                if(y<floors*4 && x==1 && z>=2 && z<=5)continue;
                 result.add(new Step(new BlockPos(x,y,z),Blocks.OAK_PLANKS.defaultBlockState()));
             } else if(edge) {
                 if(y<=2 && x==3 && z==0)continue;
@@ -63,10 +63,17 @@ public final class VillageConstructionTemplates {
                 result.add(new Step(new BlockPos(x,y,z),Blocks.OAK_PLANKS.defaultBlockState()));
             }
         }
-        // Ladders are a prototype access method; villager stair navigation is not assumed.
-        for(int y=1;y<floors*4;y++)
-            result.add(new Step(new BlockPos(1,y,1),Blocks.LADDER.defaultBlockState()
-                    .setValue(net.minecraft.world.level.block.LadderBlock.FACING,net.minecraft.core.Direction.EAST)));
+        // Alternating straight stair flights along the west interior wall.
+        for(int floor=0;floor<floors-1;floor++) {
+            boolean north=floor%2==1;
+            for(int step=0;step<4;step++) {
+                int z=north?5-step:2+step;
+                result.add(new Step(new BlockPos(1,floor*4+1+step,z),
+                    Blocks.OAK_STAIRS.defaultBlockState().setValue(
+                        net.minecraft.world.level.block.StairBlock.FACING,
+                        north?net.minecraft.core.Direction.NORTH:net.minecraft.core.Direction.SOUTH)));
+            }
+        }
         return List.copyOf(result);
     }
 }
