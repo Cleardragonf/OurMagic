@@ -36,6 +36,9 @@ public final class VillageDevelopmentData extends SavedData {
         final int[] stock = new int[Resource.values().length];
         final java.util.ArrayList<Project> queue = new java.util.ArrayList<>();
         boolean bootstrapUsed;
+        long buildOrigin;
+        int buildStep;
+        ProjectType buildType;
         int population;
         int beds;
         long observedAt = -1;
@@ -98,7 +101,37 @@ public final class VillageDevelopmentData extends SavedData {
         setDirty();
         return true;
     }
+    public record ActiveBuild(ProjectType type, long origin, int step) {}
+    public ActiveBuild activeBuild(ChunkPos start) {
+        Settlement s=require(start);
+        return s.buildType==null?null:new ActiveBuild(s.buildType,s.buildOrigin,s.buildStep);
+    }
+    public boolean beginBuild(ChunkPos start, ProjectType type, long origin) {
+        Settlement s=require(start);
+        if(s.buildType!=null || s.queue.isEmpty() || s.queue.get(0).type()!=type
+                || VillageConstructionTemplates.steps(type).isEmpty()
+                || !consume(start,type.wood,type.stone)) return false;
+        s.buildType=type;s.buildOrigin=origin;s.buildStep=0;setDirty();return true;
+    }
+    public void advanceBuild(ChunkPos start) {
+        Settlement s=require(start);
+        if(s.buildType==null)return;
+        s.buildStep++;
+        if(s.buildStep>=VillageConstructionTemplates.steps(s.buildType).size()) {
+            ProjectType type=s.buildType;
+            for(int i=0;i<s.queue.size();i++) {
+                Project p=s.queue.get(i);
+                if(p.type()!=type)continue;
+                s.queue.remove(i);
+                if(p.quantity()>1)s.queue.add(i,new Project(type,p.quantity()-1));
+                break;
+            }
+            s.buildType=null;s.buildStep=0;
+        }
+        setDirty();
+    }
     public Work chooseNextWork(ChunkPos start, boolean danger, boolean lumberjack, boolean miner) {
+        if (require(start).buildType != null) return danger ? Work.IDLE : Work.BUILD;
         var queue = require(start).queue;
         if (queue.isEmpty()) return Work.IDLE;
         Project p = queue.get(0);
@@ -153,6 +186,12 @@ public final class VillageDevelopmentData extends SavedData {
             for (Resource resource : Resource.values())
                 s.stock[resource.ordinal()] = Math.max(0, Math.min(MAX_STOCK, entry.getInt(resource.name())));
             s.bootstrapUsed = entry.getBoolean("BootstrapUsed");
+            if(entry.contains("BuildType")) try {
+                s.buildType=ProjectType.valueOf(entry.getString("BuildType"));
+                s.buildOrigin=entry.getLong("BuildOrigin");
+                s.buildStep=entry.getInt("BuildStep");
+                if(s.buildStep<0 || s.buildStep>=VillageConstructionTemplates.steps(s.buildType).size()) s.buildType=null;
+            } catch(IllegalArgumentException ignored) {s.buildType=null;}
             s.population = Math.max(0, entry.getInt("Population"));
             s.beds = Math.max(0, entry.getInt("Beds"));
             s.observedAt = entry.contains("ObservedAt") ? entry.getLong("ObservedAt") : -1;
@@ -173,6 +212,11 @@ public final class VillageDevelopmentData extends SavedData {
             CompoundTag entry = new CompoundTag();
             entry.putLong("Start", key);
             entry.putBoolean("BootstrapUsed", s.bootstrapUsed);
+            if(s.buildType!=null) {
+                entry.putString("BuildType",s.buildType.name());
+                entry.putLong("BuildOrigin",s.buildOrigin);
+                entry.putInt("BuildStep",s.buildStep);
+            }
             entry.putInt("Population", s.population);
             entry.putInt("Beds", s.beds);
             entry.putLong("ObservedAt", s.observedAt);
