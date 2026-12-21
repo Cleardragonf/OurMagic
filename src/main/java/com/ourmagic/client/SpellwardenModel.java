@@ -28,10 +28,14 @@ public final class SpellwardenModel extends HumanoidModel<SpellwardenEntity> {
             leftArm.zRot = -0.55F * progress;
         } else if (entity.castingTicks() > 0) {
             float progress = Math.min(1F, entity.castingTicks() / 8F);
-            rightArm.xRot = -1.65F * progress;
-            leftArm.xRot = -1.2F * progress;
-            rightArm.zRot = 0.2F;
-            leftArm.zRot = -0.2F;
+            // Evoker-inspired raised, outward arms with a subtle casting pulse.
+            float pulse = net.minecraft.util.Mth.cos(age * 0.6662F) * 0.25F;
+            rightArm.xRot = pulse * progress;
+            leftArm.xRot = pulse * progress;
+            rightArm.yRot = 0;
+            leftArm.yRot = 0;
+            rightArm.zRot = 2.3561945F * progress;
+            leftArm.zRot = -2.3561945F * progress;
         }
     }
 }
