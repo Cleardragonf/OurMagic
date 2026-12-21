@@ -1,0 +1,10 @@
+{
+  "type": "ourmagic:cutting",
+  "ingredient": {
+    "item": "minecraft:carrot"
+  },
+  "result": {
+    "item": "ourmagic:carrot_slices",
+    "count": 2
+  }
+}

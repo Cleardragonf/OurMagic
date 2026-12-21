@@ -1,0 +1,10 @@
+{
+  "type": "ourmagic:cutting",
+  "ingredient": {
+    "item": "minecraft:bread"
+  },
+  "result": {
+    "item": "ourmagic:bread_slices",
+    "count": 2
+  }
+}

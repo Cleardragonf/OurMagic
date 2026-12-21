@@ -9,7 +9,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import com.ourmagic.recipe.ModRecipeSerializers;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -25,23 +26,21 @@ public final class CuttingBoardBlock extends Block implements EntityBlock {
     public CuttingBoardBlock(Properties properties) { super(properties); }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new CuttingBoardEntity(pos,state); }
     @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return SHAPE; }
-    private static ItemStack cut(ItemStack input) {
-        if (input.is(Items.APPLE)) return new ItemStack(ModItems.APPLE_SLICES.get(),2);
-        if (input.is(Items.CARROT)) return new ItemStack(ModItems.CARROT_SLICES.get(),2);
-        if (input.is(Items.BREAD)) return new ItemStack(ModItems.BREAD_SLICES.get(),2);
-        if (input.is(Items.POTATO)) return new ItemStack(ModItems.POTATO_SLICES.get(),2);
-        if (input.is(Items.BEETROOT)) return new ItemStack(ModItems.BEETROOT_SLICES.get(),2);
-        return ItemStack.EMPTY;
+    private static ItemStack cut(Level level, ItemStack input) {
+        if (input.isEmpty()) return ItemStack.EMPTY;
+        SimpleContainer container = new SimpleContainer(input.copyWithCount(1));
+        return level.getRecipeManager().getRecipeFor(ModRecipeSerializers.CUTTING_TYPE.get(), container, level)
+                .map(recipe -> recipe.assemble(container, level.registryAccess())).orElse(ItemStack.EMPTY);
     }
     @Override public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (hand != InteractionHand.MAIN_HAND || !(level.getBlockEntity(pos) instanceof CuttingBoardEntity board)) return InteractionResult.PASS;
         ItemStack held = player.getItemInHand(hand);
         if (!level.isClientSide) {
-            if (board.contents().isEmpty() && !cut(held).isEmpty()) {
+            if (board.contents().isEmpty() && !cut(level, held).isEmpty()) {
                 board.setContents(held.copyWithCount(1));
                 if (!player.getAbilities().instabuild) held.shrink(1);
-            } else if (held.is(ModItems.KITCHEN_KNIFE.get()) && !cut(board.contents()).isEmpty()) {
-                board.setContents(cut(board.contents()));
+            } else if (held.is(ModItems.KITCHEN_KNIFE.get()) && board.contents().getCount() == 1 && !cut(level, board.contents()).isEmpty()) {
+                board.setContents(cut(level, board.contents()));
                 if (!player.getAbilities().instabuild) held.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
                 level.playSound(null,pos,SoundEvents.WOOD_HIT,SoundSource.BLOCKS,0.8F,1.2F);
             } else if (held.isEmpty() && !board.contents().isEmpty()) {

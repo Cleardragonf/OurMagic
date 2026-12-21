@@ -14,10 +14,17 @@ public final class ModRecipeSerializers {
 
     public static final RegistryObject<RecipeSerializer<HiddenTalismanRecipe>> HIDDEN_TALISMAN = SERIALIZERS.register("hidden_talisman", HiddenTalismanRecipe.Serializer::new);
 
+    private static final DeferredRegister<net.minecraft.world.item.crafting.RecipeType<?>> TYPES = DeferredRegister.create(ForgeRegistries.RECIPE_TYPES, OurMagic.MOD_ID);
+    public static final RegistryObject<net.minecraft.world.item.crafting.RecipeType<CuttingRecipe>> CUTTING_TYPE = TYPES.register("cutting", () -> new net.minecraft.world.item.crafting.RecipeType<CuttingRecipe>() {
+        @Override public String toString() { return "ourmagic:cutting"; }
+    });
+    public static final RegistryObject<RecipeSerializer<CuttingRecipe>> CUTTING = SERIALIZERS.register("cutting", CuttingRecipe.Serializer::new);
+
     private ModRecipeSerializers() {
     }
 
     public static void register(IEventBus bus) {
         SERIALIZERS.register(bus);
+        TYPES.register(bus);
     }
 }
