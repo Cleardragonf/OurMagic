@@ -44,6 +44,9 @@ public final class VillageResidentRelocation {
                 || !level.getPoiManager().exists(target,h->h.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME)))
             return Result.WAITING;
         if(stage==VillageResidentAssignments.Stage.RESERVED) {
+            if(!VillageRenovationRecovery.homeIs(level,resident,target)
+                    &&!VillageRenovationNavigation.verifyHomeRoute(level,resident,target,VillageRenovationNavigation.Mode.RELOCATE,
+                        p->!site.intersects(new AABB(p))))return Result.WAITING;
             var transfer=VillageResidentHomeTransfer.relocate(level,resident,assignment);
             if(transfer==VillageResidentHomeTransfer.Result.CONFLICT)return Result.CONFLICT;
             if(transfer==VillageResidentHomeTransfer.Result.WAITING)return Result.WAITING;
