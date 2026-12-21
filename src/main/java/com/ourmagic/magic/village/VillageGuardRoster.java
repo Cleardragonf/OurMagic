@@ -40,6 +40,12 @@ public final class VillageGuardRoster extends SavedData {
     static int count(ServerLevel l,net.minecraft.world.level.ChunkPos start){
         return (int)get(l).barracks.entrySet().stream().filter(e->belongs(e.getKey(),e.getValue(),start)).count();
     }
+    static boolean recruitmentDemand(ServerLevel l,net.minecraft.world.level.ChunkPos start){
+        var r=get(l);var d=VillageDevelopmentData.get(l);
+        if(r.filled(start)>=d.desiredGuardCapacity(start))return false;
+        return r.barracks.values().stream().anyMatch(b->b.settlement!=null&&b.settlement==start.toLong()
+            &&java.util.stream.IntStream.range(0,4).anyMatch(i->b.guards[i]==null&&l.getGameTime()>=b.ready[i]));
+    }
     private static boolean belongs(long packed,Barracks b,net.minecraft.world.level.ChunkPos start){
         if(b.settlement!=null)return b.settlement==start.toLong();
         BlockPos p=BlockPos.of(packed);
