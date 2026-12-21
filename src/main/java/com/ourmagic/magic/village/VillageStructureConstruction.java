@@ -39,7 +39,7 @@ public final class VillageStructureConstruction {
             for(int i=0;i<8;i++) {
                 BlockPos p=v.blockPosition().offset(level.random.nextInt(25)-12,0,level.random.nextInt(25)-12);
                 if(Math.abs((long)p.getX()-start.getMinBlockX()-8)>40
-                        || Math.abs((long)p.getZ()-start.getMinBlockZ()-8)>40 || !clearSite(level,p))continue;
+                        || Math.abs((long)p.getZ()-start.getMinBlockZ()-8)>40 || !clearSite(level,p,type))continue;
                 if(data.beginBuild(start,type,p.asLong()))break;
             }
             return;
@@ -58,13 +58,13 @@ public final class VillageStructureConstruction {
             v.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         }
     }
-    private static boolean clearSite(ServerLevel level,BlockPos origin) {
-        for(int x=0;x<5;x++)for(int z=0;z<5;z++) {
+    private static boolean clearSite(ServerLevel level,BlockPos origin,VillageDevelopmentData.ProjectType type) {
+        for(int x=0;x<VillageConstructionTemplates.width(type);x++)for(int z=0;z<VillageConstructionTemplates.width(type);z++) {
             BlockPos p=origin.offset(x,0,z);
             if(!level.hasChunkAt(p) || !level.getWorldBorder().isWithinBounds(p)
                     || !level.getBlockState(p.below()).is(Blocks.GRASS_BLOCK)
                     || !level.getBlockState(p.below()).isFaceSturdy(level,p.below(),Direction.UP))return false;
-            for(int y=0;y<=4;y++) {
+            for(int y=0;y<=VillageConstructionTemplates.height(type);y++) {
                 BlockPos q=p.above(y);
                 if(level.isOutsideBuildHeight(q) || !level.isEmptyBlock(q)
                         || !level.getEntities(null,new AABB(q)).isEmpty())return false;
