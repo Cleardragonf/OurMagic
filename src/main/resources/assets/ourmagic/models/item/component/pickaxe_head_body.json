@@ -1,8 +1,11 @@
 {
   "gui_light": "front",
   "textures": {
-    "surface": "minecraft:block/white_concrete",
-    "particle": "minecraft:block/white_concrete"
+    "forged": "ourmagic:item/component_forged",
+    "polished": "ourmagic:item/component_polished",
+    "edge": "ourmagic:item/component_edge",
+    "recess": "ourmagic:item/component_recess",
+    "particle": "#forged"
   },
   "display": {
     "gui": {
@@ -70,27 +73,27 @@
       ],
       "faces": {
         "north": {
-          "texture": "#surface",
+          "texture": "#edge",
           "tintindex": 0
         },
         "south": {
-          "texture": "#surface",
+          "texture": "#edge",
           "tintindex": 0
         },
         "east": {
-          "texture": "#surface",
+          "texture": "#edge",
           "tintindex": 0
         },
         "west": {
-          "texture": "#surface",
+          "texture": "#edge",
           "tintindex": 0
         },
         "up": {
-          "texture": "#surface",
+          "texture": "#polished",
           "tintindex": 0
         },
         "down": {
-          "texture": "#surface",
+          "texture": "#recess",
           "tintindex": 0
         }
       }
@@ -118,27 +121,27 @@
       },
       "faces": {
         "north": {
-          "texture": "#surface",
+          "texture": "#edge",
           "tintindex": 0
         },
         "south": {
-          "texture": "#surface",
+          "texture": "#edge",
           "tintindex": 0
         },
         "east": {
-          "texture": "#surface",
+          "texture": "#edge",
           "tintindex": 0
         },
         "west": {
-          "texture": "#surface",
+          "texture": "#edge",
           "tintindex": 0
         },
         "up": {
-          "texture": "#surface",
+          "texture": "#forged",
           "tintindex": 0
         },
         "down": {
-          "texture": "#surface",
+          "texture": "#recess",
           "tintindex": 0
         }
       }
@@ -166,27 +169,27 @@
       },
       "faces": {
         "north": {
-          "texture": "#surface",
+          "texture": "#edge",
           "tintindex": 0
         },
         "south": {
-          "texture": "#surface",
+          "texture": "#edge",
           "tintindex": 0
         },
         "east": {
-          "texture": "#surface",
+          "texture": "#edge",
           "tintindex": 0
         },
         "west": {
-          "texture": "#surface",
+          "texture": "#edge",
           "tintindex": 0
         },
         "up": {
-          "texture": "#surface",
+          "texture": "#forged",
           "tintindex": 0
         },
         "down": {
-          "texture": "#surface",
+          "texture": "#recess",
           "tintindex": 0
         }
       }
@@ -204,27 +207,27 @@
       ],
       "faces": {
         "north": {
-          "texture": "#surface",
+          "texture": "#edge",
           "tintindex": 0
         },
         "south": {
-          "texture": "#surface",
+          "texture": "#edge",
           "tintindex": 0
         },
         "east": {
-          "texture": "#surface",
+          "texture": "#edge",
           "tintindex": 0
         },
         "west": {
-          "texture": "#surface",
+          "texture": "#edge",
           "tintindex": 0
         },
         "up": {
-          "texture": "#surface",
+          "texture": "#polished",
           "tintindex": 0
         },
         "down": {
-          "texture": "#surface",
+          "texture": "#recess",
           "tintindex": 0
         }
       }
