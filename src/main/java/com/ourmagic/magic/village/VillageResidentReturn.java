@@ -80,7 +80,7 @@ public final class VillageResidentReturn {
             if(stage==VillageResidentAssignments.Stage.RETURNING
                     &&!journal.advance(resident.getUUID(),stage,VillageResidentAssignments.Stage.RETURNED))
                 return Result.CONFLICT;
-            VillageRenovationNavigation.clear(level,resident);
+            VillageRenovationNavigation.clear(level,resident,VillageRenovationNavigation.Mode.RETURN,destination);
             return Result.RETURNED;
         }
         if(resident.isTrading())return Result.WAITING;
