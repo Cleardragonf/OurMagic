@@ -221,7 +221,7 @@ public final class VillageDevelopmentData extends SavedData {
         setDirty();
     }
     public Work chooseNextWork(ChunkPos start, boolean danger, boolean lumberjack, boolean miner) {
-        if (require(start).buildType != null) return danger ? Work.IDLE : Work.BUILD;
+        if (require(start).buildType != null || require(start).renovation != null) return danger ? Work.IDLE : Work.BUILD;
         var queue = require(start).queue;
         if (queue.isEmpty()) return Work.IDLE;
         Project p = queue.get(0);
