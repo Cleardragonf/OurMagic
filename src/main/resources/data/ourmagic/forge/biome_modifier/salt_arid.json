@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#ourmagic:salt_arid",
+  "features": "ourmagic:salt_arid",
+  "step": "underground_ores"
+}
