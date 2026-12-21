@@ -37,6 +37,8 @@ public final class VillageStructureConstruction {
             if(queue.isEmpty())return;
             var type=queue.get(0).type();
             if(VillageConstructionTemplates.steps(type).isEmpty())return;
+            if(type!=VillageDevelopmentData.ProjectType.GUARD_TOWER && type!=VillageDevelopmentData.ProjectType.BARRACKS
+                && !VillagePerimeter.ringReady(level,data,start))return;
             for(int i=0;i<8;i++) {
                 int x=v.getBlockX()+level.random.nextInt(49)-24,z=v.getBlockZ()+level.random.nextInt(49)-24;
                 if(!level.hasChunk(x>>4,z>>4)||Math.abs((long)x-start.getMinBlockX()-8)>40||Math.abs((long)z-start.getMinBlockZ()-8)>40)continue;
@@ -50,6 +52,12 @@ public final class VillageStructureConstruction {
                     default -> district;
                 };
                 if(i<6&&district!=preferred)continue;
+                if(data.wallEligible(start)){
+                    int r=VillagePhaseVPolicy.defenseRadius(data.population(start));
+                    int w=VillageConstructionTemplates.width(type);
+                    int dx=x-start.getMinBlockX()-8,dz=z-start.getMinBlockZ()-8;
+                    if(dx<=-r||dz<=-r||dx+w-1>=r||dz+w-1>=r)continue;
+                }
                 if(i<6&&(type==VillageDevelopmentData.ProjectType.BARRACKS||type==VillageDevelopmentData.ProjectType.GUARD_TOWER)
                     &&Math.max(Math.abs(x-start.getMinBlockX()-8),Math.abs(z-start.getMinBlockZ()-8))<VillagePhaseVPolicy.defenseRadius(data.population(start))/2)continue;
                 if(Math.abs((long)p.getX()-start.getMinBlockX()-8)>40
