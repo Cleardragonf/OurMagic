@@ -54,6 +54,7 @@ public final class VillageStructureConstruction {
         }
         if(!level.isEmptyBlock(p) || !level.getEntities(null,new AABB(p)).isEmpty())return;
         if(level.setBlockAndUpdate(p,step.state())) {
+            VillageConstructionOwnership.get(level).record(start,p);
             data.advanceBuild(start);
             v.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         }
