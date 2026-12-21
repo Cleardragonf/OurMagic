@@ -36,7 +36,7 @@ public class GuideBookScreen extends ResponsiveScreen {
     private static final int GOLD = 0xFF6F430E;
     private static final int PURPLE = 0xFF5B147F;
     private static final int HEADER_BG = 0x22FFFFFF;
-    private static final int[] COVERS = {0xFF416749, 0xFF304F80, 0xFF684080, 0xFF873B3B, 0xFF285C62, 0xFF80552F};
+    private static final int[] COVERS = {0xFF416749, 0xFF304F80, 0xFF684080, 0xFF873B3B, 0xFF285C62, 0xFF80552F, 0xFF9B6331};
     private int volumeIndex;
     private int coverColor() { return COVERS[volumeIndex]; }
     private int coverShade(float amount) {

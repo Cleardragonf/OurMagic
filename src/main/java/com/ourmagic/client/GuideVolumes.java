@@ -17,6 +17,7 @@ final class GuideVolumes {
             if (!numeral.equals("IV")) pages.add(new Page("Volume IV - Mastery of the Arcane", "Crafting recipe", List.of("Craft this separate handbook to read its chapters."), Visual.RECIPE, "guide_book_4"));
             if (!numeral.equals("V")) pages.add(new Page("Volume V - Encyclopedia of Spells", "Crafting recipe", List.of("Craft this separate handbook to read its chapters."), Visual.RECIPE, "guide_book_5"));
             if (!numeral.equals("VI")) pages.add(new Page("Volume VI - Applied Magic", "Crafting recipe", List.of("Craft this separate handbook to read its chapters."), Visual.RECIPE, "guide_book_6"));
+            if (!numeral.equals("VII")) pages.add(new Page("Volume VII - Runic Metallurgy", "Crafting recipe", List.of("The dedicated crucible and metals handbook."), Visual.RECIPE, "guide_book_7"));
             var expanded = new ArrayList<>(chapters);
             expanded.add(new Chapter("Other Guide Volumes", "Craft the other handbooks", List.copyOf(pages)));
             chapters = List.copyOf(expanded);
@@ -29,7 +30,8 @@ final class GuideVolumes {
         new Volume("III", "Rituals & Realmcraft", chapters("Ritual Magic")),
         new Volume("IV", "Mastery of the Arcane", chapters("Upgrades")),
         new Volume("V", "Encyclopedia of Spells", chapters("Spellcraft", "Live Spell Examples", "Recipes")),
-        new Volume("VI", "Applied Magic", chapters("Creation Magic", "Utility Magic"))
+        new Volume("VI", "Applied Magic", chapters("Creation Magic", "Utility Magic")),
+        new Volume("VII", "Runic Metallurgy", MetallurgyGuide.chapters())
     );
     private static List<Chapter> chapters(String... titles) {
         return java.util.Arrays.stream(titles)
