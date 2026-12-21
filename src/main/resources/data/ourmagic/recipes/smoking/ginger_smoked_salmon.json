@@ -1,0 +1,11 @@
+{
+  "type": "ourmagic:smokehouse",
+  "ingredient": {
+    "item": "ourmagic:prepared_ginger_smoked_salmon"
+  },
+  "count": 1,
+  "ticks": 500,
+  "result": {
+    "item": "ourmagic:ginger_smoked_salmon"
+  }
+}
