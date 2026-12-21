@@ -103,6 +103,7 @@ public class SpellwardenEntity extends PathfinderMob {
             @Override public void stop() { entityData.set(CAST, 0); }
             @Override public boolean requiresUpdateEveryTick() { return true; }
         });
+        goalSelector.addGoal(3, new com.ourmagic.magic.village.VillagePatrolGoal(this));
         goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 1.0));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
