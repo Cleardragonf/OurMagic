@@ -36,6 +36,16 @@ public final class PreparationCounterBlock extends Block implements EntityBlock 
                         tag.putString("OurMagicPreparationTechnique",technique.name());
                         tag.remove("OurMagicPreparationProgress");
                     }
+                    level.playSound(null,pos,progress>=required
+                        ? net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP
+                        : net.minecraft.sounds.SoundEvents.WOOD_HIT,
+                        net.minecraft.sounds.SoundSource.BLOCKS,0.6F,progress>=required?1.2F:0.9F);
+                    if(level instanceof net.minecraft.server.level.ServerLevel world){
+                        world.sendParticles(new net.minecraft.core.particles.ItemParticleOption(
+                            net.minecraft.core.particles.ParticleTypes.ITEM,stack.copyWithCount(1)),
+                            pos.getX()+0.5,pos.getY()+1.05,pos.getZ()+0.5,
+                            progress>=required?8:3,0.15,0.05,0.15,0.02);
+                    }
                     player.displayClientMessage(Component.literal(technique.label()+": "+progress+"/"+required),true);
                 }else player.displayClientMessage(Component.literal("Ingredient already prepared."),true);
             }
