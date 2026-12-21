@@ -15,6 +15,21 @@ import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 public final class VillageAccommodationReservations extends SavedData {
     private record Owner(long settlement,long origin) {}
     private final Map<Long,Owner> beds=new HashMap<>();
+    private final Map<Owner,Set<Long>> byProject=new HashMap<>();
+    private void put(long pos,Owner owner) {
+        beds.put(pos,owner);byProject.computeIfAbsent(owner,k->new HashSet<>()).add(pos);
+    }
+    private boolean remove(Owner owner,long pos) {
+        if(!beds.remove(pos,owner))return false;
+        byProject.computeIfPresent(owner,(k,positions)->{positions.remove(pos);return positions.isEmpty()?null:positions;});
+        return true;
+    }
+    private boolean removeAll(Owner owner) {
+        Set<Long> positions=byProject.remove(owner);
+        if(positions==null)return false;
+        for(long pos:positions)beds.remove(pos,owner);
+        return true;
+    }
     public static VillageAccommodationReservations get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(VillageAccommodationReservations::load,
             VillageAccommodationReservations::new,"ourmagic_accommodation_reservations");
@@ -30,8 +45,8 @@ public final class VillageAccommodationReservations extends SavedData {
                 PoiManager.Occupancy.HAS_SPACE).anyMatch(r->r.getPos().equals(p)))
             .limit(count).toList();
         if(selected.size()!=count)return false;
-        beds.entrySet().removeIf(e->e.getValue().equals(owner));
-        for(BlockPos p:selected)beds.put(p.asLong(),owner);
+        removeAll(owner);
+        for(BlockPos p:selected)put(p.asLong(),owner);
         setDirty();return true;
     }
     public boolean reserveAdditional(ServerLevel level,ChunkPos start,BlockPos origin,BlockPos bed) {
@@ -40,38 +55,41 @@ public final class VillageAccommodationReservations extends SavedData {
         if(!level.hasChunkAt(bed)||!level.getWorldBorder().isWithinBounds(bed)
                 ||!level.getPoiManager().getInRange(h->h.is(PoiTypes.HOME),bed,1,
                     PoiManager.Occupancy.HAS_SPACE).anyMatch(p->p.getPos().equals(bed)))return false;
-        beds.put(bed.asLong(),owner);setDirty();return true;
+        put(bed.asLong(),owner);setDirty();return true;
     }
     /** Reconcile a bed already claimed by the exact resident, verified by the caller. */
     public boolean adopt(ChunkPos start,BlockPos origin,BlockPos bed) {
         Owner owner=new Owner(start.toLong(),origin.asLong());
-        Owner previous=beds.putIfAbsent(bed.asLong(),owner);
-        if(previous==null)setDirty();
+        Owner previous=beds.get(bed.asLong());
+        if(previous==null){put(bed.asLong(),owner);setDirty();}
         return previous==null||previous.equals(owner);
+    }
+    public boolean reservedBy(ChunkPos start,BlockPos origin,BlockPos bed) {
+        return new Owner(start.toLong(),origin.asLong()).equals(beds.get(bed.asLong()));
     }
     public boolean available(BlockPos bed) { return !beds.containsKey(bed.asLong()); }
     public void releaseBed(ChunkPos start,BlockPos origin,BlockPos bed) {
-        if(beds.remove(bed.asLong(),new Owner(start.toLong(),origin.asLong())))setDirty();
+        if(remove(new Owner(start.toLong(),origin.asLong()),bed.asLong()))setDirty();
     }
     public record Project(long settlement,long origin) {}
     public List<Project> projects() {
-        return beds.values().stream().map(o->new Project(o.settlement(),o.origin())).distinct().toList();
+        return byProject.keySet().stream().map(o->new Project(o.settlement(),o.origin())).toList();
     }
     public List<BlockPos> reserved(ChunkPos start,BlockPos origin) {
         Owner owner=new Owner(start.toLong(),origin.asLong());
-        return beds.entrySet().stream().filter(e->e.getValue().equals(owner))
-            .map(e->BlockPos.of(e.getKey())).toList();
+        return byProject.getOrDefault(owner,Set.of()).stream().map(BlockPos::of).toList();
     }
     public void release(ChunkPos start,BlockPos origin) {
         Owner owner=new Owner(start.toLong(),origin.asLong());
-        if(beds.entrySet().removeIf(e->e.getValue().equals(owner)))setDirty();
+        if(removeAll(owner))setDirty();
     }
     public static VillageAccommodationReservations load(CompoundTag tag) {
         var data=new VillageAccommodationReservations();
         ListTag entries=tag.getList("Beds",Tag.TAG_COMPOUND);
         for(int i=0;i<entries.size();i++) {
             CompoundTag entry=entries.getCompound(i);
-            data.beds.put(entry.getLong("Pos"),new Owner(entry.getLong("Settlement"),entry.getLong("Origin")));
+            long pos=entry.getLong("Pos");
+            if(!data.beds.containsKey(pos))data.put(pos,new Owner(entry.getLong("Settlement"),entry.getLong("Origin")));
         }
         return data;
     }
