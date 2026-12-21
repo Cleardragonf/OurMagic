@@ -33,7 +33,9 @@ public final class VillageRenovationWorker {
         if(now-ticks.getOrDefault(start.toLong(),now-40)<40)return;
         ticks.put(start.toLong(),now);
         if(data.renovation(start)==null) {
-            VillageRenovationInitialization.prepare(level,start);
+            var result=VillageRenovationInitialization.prepare(level,start);
+            if(result==VillageRenovationInitialization.Result.NEEDS_ACCOMMODATION)
+                data.preferredHousingUpgrade(start).ifPresent(u->VillageEmergencyAccommodation.buildOne(level,start,u,v));
             return;
         }
         VillageRenovationCoordinator.step(level,start,v);
