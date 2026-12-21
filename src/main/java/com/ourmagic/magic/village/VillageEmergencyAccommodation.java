@@ -30,6 +30,7 @@ public final class VillageEmergencyAccommodation {
     private static boolean safe(ServerLevel l,ChunkPos start,BlockPos p,AABB excluded) {
         var ownership=VillageConstructionOwnership.get(l);
         return standing(l,p)&&loaded(l,p.above(3))&&!excluded.intersects(new AABB(p))
+            &&!VillageRenovationRecovery.inActiveSite(VillageDevelopmentData.get(l),p)
             &&ownership.owns(start,p.below())&&ownership.owns(start,p.above(3))
             &&l.getBlockState(p.above(3)).isFaceSturdy(l,p.above(3),Direction.DOWN)
             &&l.getEntities(null,new AABB(p).expandTowards(0,1,0)).isEmpty()
