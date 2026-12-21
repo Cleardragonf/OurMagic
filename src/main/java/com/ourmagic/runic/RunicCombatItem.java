@@ -64,5 +64,5 @@ public final class RunicCombatItem extends Item {
             default->false;
         };
     }
-    @Override public void appendHoverText(ItemStack stack,Level level,List<Component> lines,TooltipFlag flag){RunicEquipmentItem.tooltip(kind,stack,lines);if(kind.valid(stack))lines.add(Component.literal(RunicEquipmentBehaviors.description(kind,stack)));}
+    @Override public void appendHoverText(ItemStack stack,Level level,List<Component> lines,TooltipFlag flag){RunicEquipmentItem.tooltip(kind,stack,lines);}
 }

@@ -49,7 +49,6 @@ public final class RunicBowItem extends BowItem {
     }
     @Override public void appendHoverText(ItemStack stack,Level level,List<Component> lines,TooltipFlag flag){
         RunicEquipmentItem.tooltip(RunicAssembly.BOW,stack,lines);
-        if(RunicAssembly.BOW.valid(stack)){var s=RunicRangedStats.bow(stack);lines.add(Component.literal(String.format(java.util.Locale.ROOT,"Draw: %.2fs | Velocity: %.0f%% | Spread: %.0f%%",s.drawTicks()/20f,s.speed()*100,s.spread()*100)));}
     }
     @Override public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level,net.minecraft.world.entity.player.Player player,net.minecraft.world.InteractionHand hand){
         if(!RunicAssembly.BOW.valid(player.getItemInHand(hand)))return net.minecraft.world.InteractionResultHolder.fail(player.getItemInHand(hand));
