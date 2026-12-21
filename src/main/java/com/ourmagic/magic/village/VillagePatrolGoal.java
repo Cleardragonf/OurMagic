@@ -30,9 +30,27 @@ public final class VillagePatrolGoal extends Goal {
         }
         Collections.shuffle(positions);
         if(defending && !gates.isEmpty()){
-            Collections.shuffle(gates);
-            positions.removeAll(gates);
-            positions.addAll(0,gates);
+            boolean ranged=guard instanceof com.ourmagic.entity.ArcaneRangerEntity
+                || guard instanceof com.ourmagic.entity.SpellwardenEntity;
+            var center=guard.getRestrictCenter();
+            var preferred=new ArrayList<BlockPos>();
+            if(ranged){
+                for(var p:positions){
+                    if(gates.contains(p))continue;
+                    for(var gate:gates){
+                        double d=p.distSqr(gate);
+                        if(d>=16 && d<=100 && p.distSqr(center)<gate.distSqr(center)){
+                            preferred.add(p);break;
+                        }
+                    }
+                }
+            }else preferred.addAll(gates);
+            preferred.sort(java.util.Comparator.comparingLong(p -> p.asLong() ^ guard.getUUID().getLeastSignificantBits()));
+            if(!preferred.isEmpty()){
+                java.util.Collections.rotate(preferred,Math.floorMod(guard.getUUID().hashCode(),preferred.size()));
+                positions.removeAll(preferred);
+                positions.addAll(0,preferred);
+            }
         }
         for(int i=0;i<Math.min(4,positions.size());i++){
             path=guard.getNavigation().createPath(positions.get(i),0);
