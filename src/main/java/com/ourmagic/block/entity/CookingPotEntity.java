@@ -13,6 +13,8 @@ public final class CookingPotEntity extends BlockEntity {
     private final NonNullList<ItemStack> inputs=NonNullList.withSize(3,ItemStack.EMPTY);
     private ItemStack meal=ItemStack.EMPTY;
     private int portions,progress,total;
+    private java.util.UUID chef;
+    public void claimChef(java.util.UUID id){if(chef==null)chef=id;setChanged();}
     private String recipeId="";
     public CookingPotEntity(BlockPos pos,BlockState state){super(ModBlockEntities.COOKING_POT.get(),pos,state);}
     public ItemStack displayItem(int slot){return inputs.get(slot);}
@@ -28,9 +30,10 @@ public final class CookingPotEntity extends BlockEntity {
         for(int i=0;i<3;i++)if(inputs.get(i).isEmpty()){inputs.set(i,stack.copyWithCount(1));reset();sync();return true;}
         return false;
     }
-    public ItemStack removeInput(){for(int i=2;i>=0;i--)if(!inputs.get(i).isEmpty()){ItemStack s=inputs.set(i,ItemStack.EMPTY);reset();sync();return s;}return ItemStack.EMPTY;}
+    public ItemStack removeInput(){for(int i=2;i>=0;i--)if(!inputs.get(i).isEmpty()){ItemStack s=inputs.set(i,ItemStack.EMPTY);reset();if(count()==0)chef=null;sync();return s;}return ItemStack.EMPTY;}
     public boolean canSeason(){
         return portions>0 && meal.getItem() instanceof com.ourmagic.item.SoupItem
+            && com.ourmagic.cooking.CulinaryMastery.quality(meal)!=com.ourmagic.cooking.CulinaryMastery.Quality.RUINED
             && com.ourmagic.cooking.MealSeasoning.read(meal)==null
             && (meal.is(com.ourmagic.registry.ModItems.HEARTY_MUSHROOM_STEW.get())
                 ||meal.is(com.ourmagic.registry.ModItems.HARVEST_STEW.get())
@@ -51,9 +54,9 @@ public final class CookingPotEntity extends BlockEntity {
         PotRecipe recipe=match.get();
         if(!pot.recipeId.equals(recipe.getId().toString())||pot.total!=recipe.ticks()){pot.reset();pot.recipeId=recipe.getId().toString();pot.total=recipe.ticks();pot.setChanged();}
         if(!CookingHeat.isHeated(level,pos))return;
-        if(++pot.progress>=pot.total){pot.meal=recipe.assemble(c,level.registryAccess());pot.portions=recipe.portions();pot.inputs.clear();pot.reset();pot.sync();}
+        if(++pot.progress>=pot.total){pot.meal=recipe.assemble(c,level.registryAccess());com.ourmagic.cooking.CulinaryMastery.finishAt(level,pos,pot.chef,recipe.getId(),pot.meal);pot.chef=null;pot.portions=recipe.portions();pot.inputs.clear();pot.reset();pot.sync();}
         pot.setChanged();
     }
-    @Override protected void saveAdditional(CompoundTag tag){super.saveAdditional(tag);ContainerHelper.saveAllItems(tag,inputs);tag.put("Meal",meal.save(new CompoundTag()));tag.putInt("Portions",portions);tag.putInt("Progress",progress);tag.putInt("Total",total);tag.putString("Recipe",recipeId);}
-    @Override public void load(CompoundTag tag){super.load(tag);inputs.clear();ContainerHelper.loadAllItems(tag,inputs);meal=ItemStack.of(tag.getCompound("Meal"));portions=meal.isEmpty()?0:Math.max(0,Math.min(16,tag.getInt("Portions")));progress=Math.max(0,tag.getInt("Progress"));total=Math.max(0,tag.getInt("Total"));recipeId=tag.getString("Recipe");}
+    @Override protected void saveAdditional(CompoundTag tag){super.saveAdditional(tag);if(chef!=null)tag.putUUID("Chef",chef);ContainerHelper.saveAllItems(tag,inputs);tag.put("Meal",meal.save(new CompoundTag()));tag.putInt("Portions",portions);tag.putInt("Progress",progress);tag.putInt("Total",total);tag.putString("Recipe",recipeId);}
+    @Override public void load(CompoundTag tag){super.load(tag);chef=tag.hasUUID("Chef")?tag.getUUID("Chef"):null;inputs.clear();ContainerHelper.loadAllItems(tag,inputs);meal=ItemStack.of(tag.getCompound("Meal"));portions=meal.isEmpty()?0:Math.max(0,Math.min(16,tag.getInt("Portions")));progress=Math.max(0,tag.getInt("Progress"));total=Math.max(0,tag.getInt("Total"));recipeId=tag.getString("Recipe");}
 }
