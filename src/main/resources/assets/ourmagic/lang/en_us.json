@@ -275,4 +275,18 @@
   "screen.ourmagic.cookbook.seasoning_cost": "1 dried herb per portion",
   "screen.ourmagic.cookbook.seasoning_once": "Season finished pot once",
   "screen.ourmagic.cookbook.seasonable": "Optional seasoning"
+,
+  "message.ourmagic.culinary.discovered": "Recipe discovered: %s",
+  "message.ourmagic.culinary.rank": "Culinary mastery: %s — %s",
+  "rank.ourmagic.culinary.novice": "Novice",
+  "rank.ourmagic.culinary.apprentice": "Apprentice",
+  "rank.ourmagic.culinary.journeyman": "Journeyman",
+  "rank.ourmagic.culinary.expert": "Expert",
+  "rank.ourmagic.culinary.master": "Master",
+  "rank.ourmagic.culinary.grandmaster": "Grandmaster",
+  "quality.ourmagic.culinary.ruined": "Ruined",
+  "quality.ourmagic.culinary.normal": "Normal",
+  "quality.ourmagic.culinary.fine": "Fine",
+  "quality.ourmagic.culinary.excellent": "Excellent",
+  "quality.ourmagic.culinary.masterwork": "Masterwork"
 }
