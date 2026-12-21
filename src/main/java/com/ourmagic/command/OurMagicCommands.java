@@ -646,6 +646,9 @@ public final class OurMagicCommands {
         for (var entry : plan.entrySet()) {
             if (!entry.getValue().isAir()) level.setBlock(entry.getKey(), entry.getValue(), 3);
         }
+        if (type.equals("guardian_barracks")) {
+            com.ourmagic.magic.village.VillageGuardRoster.register(level, origin);
+        }
         source.sendSuccess(() -> Component.literal("Placed village building prototype: " + type), true);
         return 1;
     }
