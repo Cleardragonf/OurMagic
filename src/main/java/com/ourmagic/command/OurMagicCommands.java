@@ -585,10 +585,40 @@ public final class OurMagicCommands {
                 return 0;
             }
         }
+        // Match the local vanilla village biome without changing the building's function.
+        var biome = level.getBiome(origin);
+        var foundation = net.minecraft.world.level.block.Blocks.STONE_BRICKS;
+        var accent = net.minecraft.world.level.block.Blocks.AMETHYST_BLOCK;
+        if (biome.is(net.minecraft.world.level.biome.Biomes.DESERT)) {
+            foundation = net.minecraft.world.level.block.Blocks.SANDSTONE;
+            wall = type.equals("alchemist_cottage") ? net.minecraft.world.level.block.Blocks.TERRACOTTA
+                    : net.minecraft.world.level.block.Blocks.SMOOTH_SANDSTONE;
+            roof = net.minecraft.world.level.block.Blocks.CUT_SANDSTONE;
+            accent = net.minecraft.world.level.block.Blocks.YELLOW_GLAZED_TERRACOTTA;
+        } else if (biome.is(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS)) {
+            foundation = net.minecraft.world.level.block.Blocks.STONE_BRICKS;
+            wall = type.equals("alchemist_cottage") ? net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS
+                    : net.minecraft.world.level.block.Blocks.STONE_BRICKS;
+            roof = net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS;
+            accent = net.minecraft.world.level.block.Blocks.PACKED_ICE;
+        } else if (biome.is(net.minecraft.world.level.biome.Biomes.TAIGA)
+                || biome.is(net.minecraft.world.level.biome.Biomes.SNOWY_TAIGA)) {
+            foundation = net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE;
+            wall = type.equals("alchemist_cottage") ? net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS
+                    : net.minecraft.world.level.block.Blocks.MOSSY_STONE_BRICKS;
+            roof = net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS;
+        } else if (biome.is(net.minecraft.world.level.biome.Biomes.SAVANNA)
+                || biome.is(net.minecraft.world.level.biome.Biomes.SAVANNA_PLATEAU)) {
+            foundation = net.minecraft.world.level.block.Blocks.COBBLESTONE;
+            wall = type.equals("alchemist_cottage") ? net.minecraft.world.level.block.Blocks.ACACIA_PLANKS
+                    : net.minecraft.world.level.block.Blocks.ORANGE_TERRACOTTA;
+            roof = net.minecraft.world.level.block.Blocks.ACACIA_PLANKS;
+            accent = net.minecraft.world.level.block.Blocks.WAXED_COPPER_BLOCK;
+        }
         var plan = new java.util.LinkedHashMap<BlockPos, net.minecraft.world.level.block.state.BlockState>();
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < depth; z++) {
-                plan.put(origin.offset(x, -1, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+                plan.put(origin.offset(x, -1, z), foundation.defaultBlockState());
                 for (int y = 0; y < height; y++) {
                     boolean edge = x == 0 || z == 0 || x == width - 1 || z == depth - 1;
                     boolean entrance = z == 0 && x == width / 2 && y < 2;
@@ -604,7 +634,7 @@ public final class OurMagicCommands {
         plan.put(origin.offset(2, 0, depth - 2), workstation.defaultBlockState());
         plan.put(origin.offset(width - 2, 0, depth - 2), net.minecraft.world.level.block.Blocks.LANTERN.defaultBlockState());
         if (type.equals("arcane_tower")) {
-            plan.put(origin.offset(width / 2, height, depth / 2), net.minecraft.world.level.block.Blocks.AMETHYST_BLOCK.defaultBlockState());
+            plan.put(origin.offset(width / 2, height, depth / 2), accent.defaultBlockState());
         }
         for (BlockPos pos : plan.keySet()) {
             if (!level.hasChunkAt(pos) || level.isOutsideBuildHeight(pos)
