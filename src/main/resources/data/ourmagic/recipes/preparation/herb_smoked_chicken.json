@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:chicken"
+    },
+    {
+      "item": "ourmagic:dried_basil"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:prepared_herb_smoked_chicken"
+  }
+}
