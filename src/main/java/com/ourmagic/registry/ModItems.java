@@ -89,6 +89,19 @@ public final class ModItems {
     public static final RegistryObject<Item> CRIMSON_ARCANE_BOOKSHELF = ITEMS.register("crimson_arcane_bookshelf", () -> new BlockItem(ModBlocks.CRIMSON_ARCANE_BOOKSHELF.get(), new Item.Properties()));
     public static final RegistryObject<Item> WARPED_ARCANE_BOOKSHELF = ITEMS.register("warped_arcane_bookshelf", () -> new BlockItem(ModBlocks.WARPED_ARCANE_BOOKSHELF.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> APPLE_SLICES = ITEMS.register("apple_slices", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationMod(0.3F).build())));
+    public static final RegistryObject<Item> CARROT_SALAD = ITEMS.register("carrot_salad", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(5).saturationMod(0.6F).build())));
+    public static final RegistryObject<Item> BERRY_MIX = ITEMS.register("berry_mix", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationMod(0.4F).build())));
+    public static final RegistryObject<Item> HEARTY_SANDWICH = ITEMS.register("hearty_sandwich", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(9).saturationMod(0.7F).build())));
+    public static final RegistryObject<Item> CHICKEN_SANDWICH = ITEMS.register("chicken_sandwich", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(0.7F).build())));
+    public static final RegistryObject<Item> FISH_SANDWICH = ITEMS.register("fish_sandwich", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(0.7F).build())));
+    public static final RegistryObject<Item> HONEY_TOAST = ITEMS.register("honey_toast", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(0.6F).build())));
+    public static final RegistryObject<Item> POTATO_HASH = ITEMS.register("potato_hash", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationMod(0.6F).build())));
+    public static final RegistryObject<Item> ROASTED_VEGETABLES = ITEMS.register("roasted_vegetables", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(0.6F).build())));
+    public static final RegistryObject<Item> BERRY_PASTRY = ITEMS.register("berry_pastry", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(5).saturationMod(0.5F).build())));
+    public static final RegistryObject<Item> PUMPKIN_BREAD = ITEMS.register("pumpkin_bread", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(0.6F).build())));
+    public static final RegistryObject<Item> TRAIL_MIX = ITEMS.register("trail_mix", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(5).saturationMod(0.6F).build())));
+
     private ModItems() {
     }
 

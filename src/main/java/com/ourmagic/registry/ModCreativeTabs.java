@@ -85,6 +85,24 @@ public final class ModCreativeTabs {
             })
             .build());
 
+    public static final RegistryObject<CreativeModeTab> COOKING = TABS.register("cooking", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.ourmagic.cooking"))
+            .icon(() -> new ItemStack(ModItems.HEARTY_SANDWICH.get()))
+            .displayItems((parameters, output) -> {
+                output.accept(ModItems.APPLE_SLICES.get());
+                output.accept(ModItems.CARROT_SALAD.get());
+                output.accept(ModItems.BERRY_MIX.get());
+                output.accept(ModItems.HEARTY_SANDWICH.get());
+                output.accept(ModItems.CHICKEN_SANDWICH.get());
+                output.accept(ModItems.FISH_SANDWICH.get());
+                output.accept(ModItems.HONEY_TOAST.get());
+                output.accept(ModItems.POTATO_HASH.get());
+                output.accept(ModItems.ROASTED_VEGETABLES.get());
+                output.accept(ModItems.BERRY_PASTRY.get());
+                output.accept(ModItems.PUMPKIN_BREAD.get());
+                output.accept(ModItems.TRAIL_MIX.get());
+            }).build());
+
     private ModCreativeTabs() {
     }
 

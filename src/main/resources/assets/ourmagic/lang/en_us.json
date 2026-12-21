@@ -70,5 +70,18 @@
   "block.ourmagic.cherry_arcane_bookshelf": "Cherry Arcane Bookshelf",
   "block.ourmagic.bamboo_arcane_bookshelf": "Bamboo Arcane Bookshelf",
   "block.ourmagic.crimson_arcane_bookshelf": "Crimson Arcane Bookshelf",
-  "block.ourmagic.warped_arcane_bookshelf": "Warped Arcane Bookshelf"
+  "block.ourmagic.warped_arcane_bookshelf": "Warped Arcane Bookshelf",
+  "itemGroup.ourmagic.cooking": "OurMagic Cooking",
+  "item.ourmagic.apple_slices": "Apple Slices",
+  "item.ourmagic.carrot_salad": "Carrot Salad",
+  "item.ourmagic.berry_mix": "Berry Mix",
+  "item.ourmagic.hearty_sandwich": "Hearty Sandwich",
+  "item.ourmagic.chicken_sandwich": "Chicken Sandwich",
+  "item.ourmagic.fish_sandwich": "Fish Sandwich",
+  "item.ourmagic.honey_toast": "Honey Toast",
+  "item.ourmagic.potato_hash": "Potato Hash",
+  "item.ourmagic.roasted_vegetables": "Roasted Vegetables",
+  "item.ourmagic.berry_pastry": "Berry Pastry",
+  "item.ourmagic.pumpkin_bread": "Pumpkin Bread",
+  "item.ourmagic.trail_mix": "Trail Mix"
 }
