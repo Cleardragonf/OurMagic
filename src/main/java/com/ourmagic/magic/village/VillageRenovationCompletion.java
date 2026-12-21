@@ -7,7 +7,6 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.level.ChunkPos;
-import java.util.HashSet;
 
 public final class VillageRenovationCompletion {
     private VillageRenovationCompletion() {}
@@ -32,10 +31,6 @@ public final class VillageRenovationCompletion {
         }
         if(report.status()!=VillageRenovationInspection.Status.READY)return false;
         var assignments=journal.forProject(start,origin);
-        var used=new HashSet<BlockPos>();
-        for(var a:journal.all()) {
-            journal.destination(a.resident()).ifPresent(used::add);used.add(a.temporaryHome());
-        }
         var reservations=VillageAccommodationReservations.get(level);
         boolean needsReturnBed=false;
         boolean returned=true;
@@ -44,13 +39,13 @@ public final class VillageRenovationCompletion {
             var destination=journal.destination(a.resident());
             if(destination.isEmpty()) {
                 if(a.stage()!=VillageResidentAssignments.Stage.CLEARED){returned=false;continue;}
-                destination=report.homes().stream().filter(p->!used.contains(p)&&reservations.available(p)
-                        &&!VillageRenovationRecovery.otherMemory(level,resident.getUUID(),p))
+                var otherHomes=VillageRenovationRecovery.otherHomes(level,resident.getUUID());
+                destination=report.homes().stream().filter(p->!journal.isBedAssigned(p)&&reservations.available(p)
+                        &&!otherHomes.contains(p))
                     .filter(p->level.getPoiManager().getInRange(t->t.is(PoiTypes.HOME),p,1,PoiManager.Occupancy.HAS_SPACE)
                         .anyMatch(q->q.getPos().equals(p))).findFirst();
                 if(destination.isEmpty()){needsReturnBed=true;returned=false;continue;}
                 if(!journal.reserveDestination(a.resident(),destination.get())){returned=false;continue;}
-                used.add(destination.get());
             }
             if(!report.homes().contains(destination.get())){returned=false;continue;}
             if(VillageResidentReturn.step(level,resident,a,u,destination.get())!=VillageResidentReturn.Result.RETURNED)returned=false;
