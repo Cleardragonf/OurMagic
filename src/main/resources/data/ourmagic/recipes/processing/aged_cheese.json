@@ -1,0 +1,17 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "crock",
+  "ingredients": [
+    {
+      "item": "ourmagic:fresh_curds"
+    },
+    {
+      "item": "ourmagic:culinary_salt"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:aged_cheese",
+    "count": 1
+  },
+  "time": 3600
+}

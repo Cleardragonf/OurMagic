@@ -1,0 +1,17 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mixer",
+  "ingredients": [
+    {
+      "item": "minecraft:sweet_berries"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:berry_preserve_base",
+    "count": 1
+  },
+  "time": 80
+}

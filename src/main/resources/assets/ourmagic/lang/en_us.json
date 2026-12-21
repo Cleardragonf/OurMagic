@@ -248,7 +248,7 @@
   "block.ourmagic.herb_drying_rack": "Herb Drying Rack",
   "item.ourmagic.herb_drying_rack": "Herb Drying Rack",
   "message.ourmagic.herb_drying_rack.status": "Drying: %s%%",
-  "message.ourmagic.herb_drying_rack.hint": "Insert chopped herbs, or use an empty hand to collect.",
+  "message.ourmagic.herb_drying_rack.hint": "Insert chopped herbs, apple slices or sweet berries to dry.",
   "block.ourmagic.serving_platter": "Serving Platter",
   "item.ourmagic.serving_platter": "Serving Platter",
   "block.ourmagic.ingredient_basket": "Ingredient Basket",
@@ -377,5 +377,12 @@
   "item.ourmagic.mana_infused_berries": "Mana-Infused Berries",
   "item.ourmagic.arcane_broth": "Arcane Broth",
   "item.ourmagic.astral_stew": "Astral Stew",
-  "tooltip.ourmagic.mana_meal": "Restores up to %s mana (shared magical meal cooldown)."
+  "tooltip.ourmagic.mana_meal": "Restores up to %s mana (shared magical meal cooldown).",
+  "item.ourmagic.aged_cheese": "Aged Cheese",
+  "item.ourmagic.pickled_cucumber": "Pickled Cucumber",
+  "item.ourmagic.fermented_cabbage": "Fermented Cabbage",
+  "item.ourmagic.berry_preserve_base": "Berry Preserve Base",
+  "item.ourmagic.berry_jam": "Berry Jam",
+  "item.ourmagic.dried_apple": "Dried Apple",
+  "item.ourmagic.dried_berries": "Dried Berries"
 }

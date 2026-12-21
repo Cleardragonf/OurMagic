@@ -1,0 +1,11 @@
+{
+  "type": "ourmagic:baking",
+  "ingredient": {
+    "item": "ourmagic:berry_preserve_base"
+  },
+  "result": {
+    "item": "ourmagic:berry_jam"
+  },
+  "count": 1,
+  "ticks": 200
+}

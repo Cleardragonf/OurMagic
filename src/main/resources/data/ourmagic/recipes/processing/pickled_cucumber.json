@@ -1,0 +1,20 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "crock",
+  "ingredients": [
+    {
+      "item": "ourmagic:cucumber"
+    },
+    {
+      "item": "ourmagic:culinary_salt"
+    },
+    {
+      "item": "minecraft:water_bucket"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:pickled_cucumber",
+    "count": 1
+  },
+  "time": 1200
+}

@@ -1,0 +1,17 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "crock",
+  "ingredients": [
+    {
+      "item": "ourmagic:cabbage"
+    },
+    {
+      "item": "ourmagic:culinary_salt"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:fermented_cabbage",
+    "count": 2
+  },
+  "time": 2400
+}

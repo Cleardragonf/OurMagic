@@ -161,6 +161,13 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.MANA_INFUSED_BERRIES.get());
                 output.accept(ModItems.ARCANE_BROTH.get());
                 output.accept(ModItems.ASTRAL_STEW.get());
+                output.accept(ModItems.AGED_CHEESE.get());
+                output.accept(ModItems.PICKLED_CUCUMBER.get());
+                output.accept(ModItems.FERMENTED_CABBAGE.get());
+                output.accept(ModItems.BERRY_PRESERVE_BASE.get());
+                output.accept(ModItems.BERRY_JAM.get());
+                output.accept(ModItems.DRIED_APPLE.get());
+                output.accept(ModItems.DRIED_BERRIES.get());
                 output.accept(ModItems.PREPARATION_COUNTER.get());
                 output.accept(ModItems.SALTWATER_BUCKET.get());
                 output.accept(ModItems.CULINARY_SALT.get());

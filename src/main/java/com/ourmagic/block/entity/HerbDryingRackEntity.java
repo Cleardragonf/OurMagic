@@ -15,6 +15,8 @@ public final class HerbDryingRackEntity extends BlockEntity {
     public ItemStack contents(){return contents;}
     public int percent(){return progress*100/DRYING_TICKS;}
     public static Item driedFor(ItemStack s){
+        if(s.is(ModItems.APPLE_SLICES.get()))return ModItems.DRIED_APPLE.get();
+        if(s.is(Items.SWEET_BERRIES))return ModItems.DRIED_BERRIES.get();
         if(s.is(ModItems.CHOPPED_BASIL.get()))return ModItems.DRIED_BASIL.get();
         if(s.is(ModItems.CHOPPED_ROSEMARY.get()))return ModItems.DRIED_ROSEMARY.get();
         if(s.is(ModItems.CHOPPED_MINT.get()))return ModItems.DRIED_MINT.get();
