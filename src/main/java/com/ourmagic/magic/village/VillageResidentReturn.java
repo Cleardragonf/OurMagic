@@ -76,8 +76,8 @@ public final class VillageResidentReturn {
         } else if(!home.get().pos().equals(destination))return Result.CONFLICT;
         if(!poi.getInRange(h->h.is(PoiTypes.HOME),destination,1,PoiManager.Occupancy.IS_OCCUPIED)
                 .anyMatch(p->p.getPos().equals(destination)))return Result.CONFLICT;
-        if(resident.distanceToSqr(destination.getX()+.5,destination.getY()+.5,destination.getZ()+.5)<=9
-                && VillageResidentRelocation.footprint(upgrade).intersects(resident.getBoundingBox())) {
+        if(stage==VillageResidentAssignments.Stage.RETURNED || (resident.distanceToSqr(destination.getX()+.5,destination.getY()+.5,destination.getZ()+.5)<=9
+                && VillageResidentRelocation.footprint(upgrade).intersects(resident.getBoundingBox()))) {
             if(stage==VillageResidentAssignments.Stage.RETURNING
                     &&!journal.advance(resident.getUUID(),stage,VillageResidentAssignments.Stage.RETURNED))
                 return Result.CONFLICT;
