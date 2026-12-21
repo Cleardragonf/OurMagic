@@ -39,6 +39,11 @@ public final class VillageInfrastructurePlanner {
     static void plan(ServerLevel l,VillageDevelopmentData d,ChunkPos start,BlockPos center){
         var infra=VillageInfrastructureData.get(l);
         if(d.population(start)<4||infra.next(start)!=null||d.activeBuild(start)!=null||d.renovation(start)!=null)return;
+        // Defense takes precedence over new roads and lighting until the ring is verified.
+        if(d.wallEligible(start)&&!VillagePerimeter.ringReady(l,d,start)){
+            VillagePerimeter.plan(l,d,infra,start,center);
+            return;
+        }
         int turn=infra.turn(start);
         if(turn%3==1&&VillageInfrastructureLighting.plan(l,d,infra,start))return;
         if(turn%3==2&&VillagePerimeter.plan(l,d,infra,start,center))return;
