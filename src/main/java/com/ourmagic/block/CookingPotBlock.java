@@ -30,6 +30,13 @@ public final class CookingPotBlock extends Block implements EntityBlock {
                 if(l instanceof net.minecraft.server.level.ServerLevel server)
                     server.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH,p.getX()+.5,p.getY()+.64,p.getZ()+.5,5,.12,.03,.12,.02);
             }
+            else if(pot.portions()>0 && com.ourmagic.cooking.MealSeasoning.fromIngredient(held)!=null){
+                int cost=pot.portions();
+                if((player.getAbilities().instabuild||held.getCount()>=cost)&&pot.season(com.ourmagic.cooking.MealSeasoning.fromIngredient(held))){
+                    if(!player.getAbilities().instabuild)held.shrink(cost);
+                    player.displayClientMessage(Component.translatable("message.ourmagic.pot.seasoned"),true);
+                }else player.displayClientMessage(Component.translatable("message.ourmagic.pot.season_rejected",cost),true);
+            }
             else if(held.isEmpty()&&player.isShiftKeyDown())give(player,pot.removeInput());
             else if(!held.isEmpty()&&!held.is(Items.BOWL)&&pot.insert(held)){if(!player.getAbilities().instabuild)held.shrink(1);}
             else player.displayClientMessage(Component.translatable("message.ourmagic.pot.status",pot.count(),pot.percent(),pot.portions()),true);
