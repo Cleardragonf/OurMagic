@@ -1,0 +1,108 @@
+package com.ourmagic.magic.village;
+
+import com.ourmagic.registry.ModEntities;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.AABB;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import java.util.*;
+
+@Mod.EventBusSubscriber(modid = "ourmagic")
+public final class VillageGuardRoster extends SavedData {
+    private static final String ID = "ourmagic_village_guard_roster";
+    private static final String HOME = "OurMagicBarracks";
+    private static final String SLOT = "OurMagicGuardSlot";
+    private final Map<Long, Barracks> barracks = new HashMap<>();
+    private static final class Barracks {
+        final UUID[] guards = new UUID[4];
+        final long[] ready = new long[4];
+    }
+    public static VillageGuardRoster get(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(VillageGuardRoster::load, VillageGuardRoster::new, ID);
+    }
+    public static void register(ServerLevel level, BlockPos origin) {
+        VillageGuardRoster roster = get(level);
+        if (roster.barracks.putIfAbsent(origin.asLong(), new Barracks()) == null) roster.setDirty();
+    }
+    private static VillageGuardRoster load(CompoundTag tag) {
+        VillageGuardRoster roster = new VillageGuardRoster();
+        for (Tag raw : tag.getList("Barracks", Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) raw;
+            Barracks b = new Barracks();
+            for (int i=0;i<4;i++) {
+                if (entry.hasUUID("Guard"+i)) b.guards[i]=entry.getUUID("Guard"+i);
+                b.ready[i]=entry.getLong("Ready"+i);
+            }
+            roster.barracks.put(entry.getLong("Origin"), b);
+        }
+        return roster;
+    }
+    @Override public CompoundTag save(CompoundTag tag) {
+        ListTag list = new ListTag();
+        barracks.forEach((pos,b)->{
+            CompoundTag entry=new CompoundTag();
+            entry.putLong("Origin",pos);
+            for(int i=0;i<4;i++){
+                if(b.guards[i]!=null) entry.putUUID("Guard"+i,b.guards[i]);
+                entry.putLong("Ready"+i,b.ready[i]);
+            }
+            list.add(entry);
+        });
+        tag.put("Barracks",list);
+        return tag;
+    }
+    @SubscribeEvent public static void tick(TickEvent.LevelTickEvent event) {
+        if(event.phase!=TickEvent.Phase.END || !(event.level instanceof ServerLevel level)
+                || level.getGameTime()%100!=0) return;
+        VillageGuardRoster roster=get(level);
+        roster.barracks.forEach((packed,b)->{
+            BlockPos origin=BlockPos.of(packed);
+            BlockPos center=origin.offset(5,0,3);
+            if(!level.hasChunkAt(center) || !level.hasChunkAt(origin.offset(2,0,5))) return;
+            if(!level.getBlockState(origin.offset(2,0,5)).is(net.minecraft.world.level.block.Blocks.GRINDSTONE)) return;
+            if(level.getNearestPlayer(center.getX()+0.5,center.getY(),center.getZ()+0.5,48,false)==null) return;
+            for(int i=0;i<4;i++){
+                if(b.guards[i]!=null || level.getGameTime()<b.ready[i]) continue;
+                EntityType<? extends PathfinderMob> type=switch(i){
+                    case 0 -> ModEntities.RUNIC_SENTINEL.get();
+                    case 1 -> ModEntities.SPELLWARDEN.get();
+                    case 2 -> ModEntities.ARCANE_RANGER.get();
+                    default -> ModEntities.RUNIC_GOLEM.get();
+                };
+                BlockPos spawn=origin.offset(3+i,0,3);
+                if(!level.hasChunkAt(spawn)) continue;
+                PathfinderMob mob=type.create(level);
+                if(mob==null) continue;
+                mob.moveTo(spawn.getX()+0.5,spawn.getY(),spawn.getZ()+0.5,0,0);
+                if(!level.noCollision(mob) || !level.getEntities(mob,mob.getBoundingBox()).isEmpty()) continue;
+                mob.finalizeSpawn(level,level.getCurrentDifficultyAt(spawn),MobSpawnType.STRUCTURE,null,null);
+                mob.restrictTo(center,24);
+                mob.getPersistentData().putLong(HOME,packed);
+                mob.getPersistentData().putInt(SLOT,i);
+                if(level.addFreshEntity(mob)){
+                    b.guards[i]=mob.getUUID();
+                    roster.setDirty();
+                }
+                break;
+            }
+        });
+    }
+    @SubscribeEvent public static void death(LivingDeathEvent event) {
+        if(!(event.getEntity().level() instanceof ServerLevel level)) return;
+        CompoundTag data=event.getEntity().getPersistentData();
+        if(!data.contains(HOME)||!data.contains(SLOT)) return;
+        VillageGuardRoster roster=get(level);
+        Barracks b=roster.barracks.get(data.getLong(HOME));
+        int slot=data.getInt(SLOT);
+        if(b==null||slot<0||slot>=4||!event.getEntity().getUUID().equals(b.guards[slot])) return;
+        b.guards[slot]=null;
+        b.ready[slot]=level.getGameTime()+24000;
+        roster.setDirty();
+    }
+}
