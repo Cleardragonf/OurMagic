@@ -73,6 +73,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.RUNIC_GOLEM.get(), context ->
                 new net.minecraft.client.renderer.entity.MobRenderer<com.ourmagic.entity.RunicGolemEntity, RunicGolemModel>(
                         context, new RunicGolemModel(context.bakeLayer(RunicGolemModel.LAYER)), 0.8F) {
+                    { addLayer(new GuardianGlowLayer<>(this, "runic_golem")); }
                     @Override public net.minecraft.resources.ResourceLocation getTextureLocation(com.ourmagic.entity.RunicGolemEntity entity) {
                         return new net.minecraft.resources.ResourceLocation("ourmagic", "textures/entity/runic_golem.png");
                     }
@@ -80,6 +81,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.ARCANE_RANGER.get(), context ->
                 new net.minecraft.client.renderer.entity.HumanoidMobRenderer<com.ourmagic.entity.ArcaneRangerEntity, ArcaneRangerModel>(
                         context, new ArcaneRangerModel(context.bakeLayer(ArcaneRangerModel.LAYER)), 0.5F) {
+                    { addLayer(new GuardianGlowLayer<>(this, "arcane_ranger")); }
                     @Override public net.minecraft.resources.ResourceLocation getTextureLocation(com.ourmagic.entity.ArcaneRangerEntity entity) {
                         return new net.minecraft.resources.ResourceLocation("ourmagic", "textures/entity/arcane_ranger.png");
                     }
@@ -87,6 +89,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.SPELLWARDEN.get(), context ->
                 new net.minecraft.client.renderer.entity.HumanoidMobRenderer<com.ourmagic.entity.SpellwardenEntity, SpellwardenModel>(
                         context, new SpellwardenModel(context.bakeLayer(SpellwardenModel.LAYER)), 0.5F) {
+                    { addLayer(new GuardianGlowLayer<>(this, "spellwarden")); }
                     @Override public net.minecraft.resources.ResourceLocation getTextureLocation(com.ourmagic.entity.SpellwardenEntity entity) {
                         return new net.minecraft.resources.ResourceLocation("ourmagic", "textures/entity/spellwarden.png");
                     }
