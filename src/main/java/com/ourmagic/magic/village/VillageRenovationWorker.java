@@ -23,7 +23,7 @@ public final class VillageRenovationWorker {
     private static final class State {
         final Map<Long,Lease> leases=new HashMap<>();
         final Map<Long,Attempt> attempts=new HashMap<>();
-        final Map<Long,Long> prepAttempts=new HashMap<>();
+        final Map<Long,Attempt> prepAttempts=new HashMap<>();
         int activeCursor,prepCursor,exclusionCursor;
     }
     private static State state(ServerLevel level) { return STATES.computeIfAbsent(level,k->new State()); }
@@ -63,8 +63,9 @@ public final class VillageRenovationWorker {
         if(!data.contains(start))return false;
         if(data.renovation(start)!=null)return true;
         if(data.activeBuild(start)!=null||data.housingShortage(start)==0||data.preferredHousingUpgrade(start).isEmpty())return false;
-        Long attempted=state(level).prepAttempts.get(start.toLong());
-        return attempted==null||level.getGameTime()<attempted;
+        var attempted=state(level).prepAttempts.get(start.toLong());
+        long now=level.getGameTime(),origin=data.preferredHousingUpgrade(start).orElseThrow().origin();
+        return attempted==null||attempted.origin()!=origin||now<attempted.time()||now-attempted.time()>=1200;
     }
     private static int fingerprint(ServerLevel level,ChunkPos start,long origin) {
         var journal=VillageResidentAssignments.get(level);int hash=1;
@@ -151,16 +152,16 @@ public final class VillageRenovationWorker {
         int prepCount=Math.min(PREP_PER_PASS,prep.size());
         for(int i=0;i<prepCount;i++) {
             long key=prep.get(Math.floorMod(runtime.prepCursor++,prep.size()));var start=new ChunkPos(key);
-            Long last=runtime.prepAttempts.get(key);
-            if(last!=null&&now>=last&&now-last<100)continue;
+            var last=runtime.prepAttempts.get(key);
             var candidate=data.preferredHousingUpgrade(start);
+            if(candidate.isPresent()&&last!=null&&last.origin()==candidate.get().origin()&&now>=last.time()&&now-last.time()<100)continue;
             if(candidate.isEmpty()||data.activeBuild(start)!=null||data.renovation(start)!=null)continue;
             BlockPos p=BlockPos.of(candidate.get().origin());
             var worker=grouped.getOrDefault(key,List.of()).stream().filter(v->eligible(level,v,key))
                 .min(Comparator.comparingDouble((Villager v)->v.distanceToSqr(p.getX()+.5,p.getY(),p.getZ()+.5))
                     .thenComparing(Villager::getUUID)).orElse(null);
             if(worker==null)continue;
-            runtime.prepAttempts.put(key,now);
+            runtime.prepAttempts.put(key,new Attempt(candidate.get().origin(),now));
             var result=VillageRenovationInitialization.prepare(level,start);
             if(result==VillageRenovationInitialization.Result.PREPARED) {
                 runtime.leases.put(key,new Lease(candidate.get().origin(),worker.getUUID()));runtime.prepAttempts.remove(key);
