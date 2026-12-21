@@ -61,6 +61,15 @@ public final class CulinaryMastery {
             if(stack.hasTag())stack.removeTagKey(QUALITY_KEY);
         }else stack.getOrCreateTag().putString(QUALITY_KEY,quality.name());
     }
+    public static void finishAt(net.minecraft.world.level.Level level,net.minecraft.core.BlockPos pos,java.util.UUID chef,ResourceLocation recipe,ItemStack result){
+        if(!(level instanceof net.minecraft.server.level.ServerLevel server)||chef==null||result.isEmpty()||!result.isEdible())return;
+        ServerPlayer player=server.getServer().getPlayerList().getPlayer(chef);
+        if(player==null)return;
+        Quality q=completeBatch(player,recipe,result);
+        boolean ruined=q==Quality.RUINED;
+        server.sendParticles(ruined?net.minecraft.core.particles.ParticleTypes.SMOKE:net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,pos.getX()+.5,pos.getY()+.7,pos.getZ()+.5,ruined?8:3,.2,.1,.2,.02);
+        server.playSound(null,pos,ruined?net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH:net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP,net.minecraft.sounds.SoundSource.BLOCKS,.4F,1.1F);
+    }
     private static int increment(int n){return n==Integer.MAX_VALUE?n:n+1;}
     // Invoke exactly once for a completed batch, never for each served portion.
     public static Quality completeBatch(ServerPlayer chef,ResourceLocation recipe,ItemStack result){
