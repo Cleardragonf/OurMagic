@@ -17,10 +17,24 @@ public final class VillageDevelopmentData extends SavedData {
     public enum Work { BUILD, HARVEST_WOOD, MINE_STONE, REQUEST_SUPPLIES, IDLE }
     // Village-only construction cost; does not alter vanilla recipes.
     public static final int BED_WOOD_COST = 3;
+    public enum ProjectType {
+        BED(BED_WOOD_COST, 0), COTTAGE(48, 24), FARM(16, 0), LUMBER_WORKSHOP(32, 8),
+        MINER_WORKSHOP(24, 32), GUARD_POST(24, 32), WARD_PLATFORM(8, 48);
+        public final int wood, stone;
+        ProjectType(int wood, int stone) { this.wood = wood; this.stone = stone; }
+    }
+    public record Project(ProjectType type, int quantity) {
+        public Project {
+            if (quantity < 1 || quantity > 64) throw new IllegalArgumentException("invalid quantity");
+        }
+        public int wood() { return type.wood * quantity; }
+        public int stone() { return type.stone * quantity; }
+    }
     private static final int MAX_STOCK = 100000;
     private final Map<Long, Settlement> settlements = new LinkedHashMap<>();
     private static final class Settlement {
         final int[] stock = new int[Resource.values().length];
+        final java.util.ArrayList<Project> queue = new java.util.ArrayList<>();
         int population;
         int beds;
         long observedAt = -1;
@@ -39,6 +53,7 @@ public final class VillageDevelopmentData extends SavedData {
         s.population = Math.max(0, population);
         s.beds = Math.max(0, beds);
         s.observedAt = gameTime;
+        planHousing(start);
         setDirty();
     }
     public List<Long> settlementKeys() { return List.copyOf(settlements.keySet()); }
@@ -50,6 +65,28 @@ public final class VillageDevelopmentData extends SavedData {
     public int housingShortage(ChunkPos start) {
         Settlement s = require(start);
         return s.observedAt < 0 || s.population == 0 ? 0 : (int)Math.max(0L, (long)s.population - s.beds + 2);
+    }
+    /** Reconcile unstarted bed demand after a fresh census; no resource debit here. */
+    private void planHousing(ChunkPos start) {
+        Settlement s = require(start);
+        s.queue.removeIf(p -> p.type() == ProjectType.BED);
+        int demand = Math.min(64, housingShortage(start));
+        if (demand > 0) s.queue.add(0, new Project(ProjectType.BED, demand));
+    }
+    public List<Project> projects(ChunkPos start) { return List.copyOf(require(start).queue); }
+    public boolean enqueue(ChunkPos start, Project project) {
+        Settlement s = require(start);
+        if (s.queue.size() >= 16 || s.queue.stream().anyMatch(p -> p.type() == project.type())) return false;
+        s.queue.add(project);
+        setDirty();
+        return true;
+    }
+    public Work chooseNextWork(ChunkPos start, boolean danger, boolean lumberjack, boolean miner) {
+        var queue = require(start).queue;
+        if (queue.isEmpty()) return Work.IDLE;
+        Project p = queue.get(0);
+        // Gather for one unit at a time, not the whole batch.
+        return chooseWork(start, danger, true, p.type().wood, p.type().stone, lumberjack, miner);
     }
     public int stock(ChunkPos start, Resource resource) {
         return require(start).stock[resource.ordinal()];
@@ -101,6 +138,13 @@ public final class VillageDevelopmentData extends SavedData {
             s.population = Math.max(0, entry.getInt("Population"));
             s.beds = Math.max(0, entry.getInt("Beds"));
             s.observedAt = entry.contains("ObservedAt") ? entry.getLong("ObservedAt") : -1;
+            for (Tag rawProject : entry.getList("Projects", Tag.TAG_COMPOUND)) {
+                CompoundTag project = (CompoundTag) rawProject;
+                try {
+                    Project p = new Project(ProjectType.valueOf(project.getString("Type")), project.getInt("Quantity"));
+                    if (s.queue.size() < 16 && s.queue.stream().noneMatch(q -> q.type() == p.type())) s.queue.add(p);
+                } catch (IllegalArgumentException ignored) { }
+            }
             data.settlements.put(entry.getLong("Start"), s);
         }
         return data;
@@ -115,6 +159,14 @@ public final class VillageDevelopmentData extends SavedData {
             entry.putLong("ObservedAt", s.observedAt);
             for (Resource resource : Resource.values())
                 entry.putInt(resource.name(), s.stock[resource.ordinal()]);
+            ListTag projects = new ListTag();
+            for (Project p : s.queue) {
+                CompoundTag project = new CompoundTag();
+                project.putString("Type", p.type().name());
+                project.putInt("Quantity", p.quantity());
+                projects.add(project);
+            }
+            entry.put("Projects", projects);
             list.add(entry);
         });
         tag.put("Settlements", list);
