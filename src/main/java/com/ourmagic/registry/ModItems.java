@@ -118,6 +118,7 @@ public final class ModItems {
     public static final RegistryObject<Item> CHICKEN_SOUP = ITEMS.register("chicken_soup", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(0.7F).build())));
     public static final RegistryObject<Item> FISH_STEW = ITEMS.register("fish_stew", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationMod(0.7F).build())));
     public static final RegistryObject<Item> FOREST_MUSHROOM_SOUP = ITEMS.register("forest_mushroom_soup", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationMod(0.7F).build())));
+    public static final RegistryObject<Item> HEARTY_MUSHROOM_STEW = ITEMS.register("hearty_mushroom_stew", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(9).saturationMod(0.75F).build())));
     public static final RegistryObject<Item> POTATO_SOUP = ITEMS.register("potato_soup", () -> new com.ourmagic.item.SoupItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(0.7F).build())));
 
     public static final RegistryObject<Item> SKILLET = ITEMS.register("skillet", () -> new BlockItem(ModBlocks.SKILLET.get(), new Item.Properties()));
