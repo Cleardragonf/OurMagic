@@ -551,7 +551,7 @@ public final class OurMagicCommands {
         return 1;
     }
 
-    private static int placeVillageBuilding(CommandSourceStack source, String type, BlockPos origin) {
+    public static int placeVillageBuilding(CommandSourceStack source, String type, BlockPos origin) {
         ServerLevel level = source.getLevel();
         int width, depth, height;
         net.minecraft.world.level.block.Block wall, roof, workstation;
