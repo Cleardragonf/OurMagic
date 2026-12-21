@@ -29,7 +29,8 @@ public final class VillageResidentReturn {
             VillageDevelopmentData.HousingUpgrade upgrade,BlockPos old,BlockPos replacement) {
         var site=VillageResidentRelocation.footprint(upgrade);
         var journal=VillageResidentAssignments.get(level);
-        if(!VillageRenovationNavigation.safe(level,resident)||!journal.forResident(a.resident()).filter(a::equals).isPresent()
+        if(resident.level()!=level||!resident.getUUID().equals(a.resident())||!VillageRenovationNavigation.safe(level,resident)
+                ||!journal.forResident(a.resident()).filter(a::equals).isPresent()
                 ||!journal.destination(a.resident()).filter(old::equals).isPresent()
                 ||!site.intersects(new AABB(replacement))||journal.isBedAssigned(replacement)
                 ||!VillageAccommodationReservations.get(level).available(replacement)
