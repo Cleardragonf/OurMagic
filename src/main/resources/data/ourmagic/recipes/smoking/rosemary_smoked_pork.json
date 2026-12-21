@@ -1,0 +1,11 @@
+{
+  "type": "ourmagic:smokehouse",
+  "ingredient": {
+    "item": "ourmagic:prepared_rosemary_smoked_pork"
+  },
+  "count": 1,
+  "ticks": 700,
+  "result": {
+    "item": "ourmagic:rosemary_smoked_pork"
+  }
+}
