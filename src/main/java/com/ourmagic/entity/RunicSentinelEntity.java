@@ -73,6 +73,16 @@ public class RunicSentinelEntity extends PathfinderMob {
         if (!level().isClientSide && shieldCooldown > 0) shieldCooldown--;
     }
 
+    @Override public boolean doHurtTarget(Entity target) {
+        boolean hit = super.doHurtTarget(target);
+        if (hit && hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST)
+                && level() instanceof net.minecraft.server.level.ServerLevel server) {
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+                    target.getX(), target.getY()+target.getBbHeight()*0.5, target.getZ(), 12, 0.3, 0.4, 0.3, 0.08);
+        }
+        return hit;
+    }
+
     @Override
     public boolean canAttack(LivingEntity target) {
         return target instanceof Monster && !(target instanceof Creeper)
