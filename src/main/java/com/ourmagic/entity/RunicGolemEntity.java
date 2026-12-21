@@ -52,6 +52,14 @@ public class RunicGolemEntity extends PathfinderMob {
         return target instanceof Monster && !(target instanceof Creeper)
                 && isWithinRestriction(target.blockPosition()) && super.canAttack(target);
     }
+    // Iron Golem-inspired launch: the slam can throw monsters upward, while
+    // villagers, players, and allied guardians are never valid attack targets.
+    @Override public boolean doHurtTarget(Entity entity) {
+        if (!(entity instanceof Monster monster) || !canAttack(monster)) return false;
+        boolean hit = super.doHurtTarget(monster);
+        if (hit) monster.setDeltaMovement(monster.getDeltaMovement().add(0, 0.32, 0));
+        return hit;
+    }
     @Override public void aiStep() {
         super.aiStep();
         if (level().isClientSide) return;
