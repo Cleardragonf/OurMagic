@@ -27,16 +27,30 @@ public final class CookingPotRenderer implements BlockEntityRenderer<CookingPotE
                 case "fish_stew" -> {broth=0xa48c59;bits=0xd7d1a5;}
                 case "forest_mushroom_soup" -> {broth=0x96714f;bits=0xd8c2a2;}
                 case "potato_soup" -> {broth=0xd0b87a;bits=0xf0dca0;}
+                case "basil_garden_soup" -> {broth=0x779645;bits=0xb9d16e;}
+                case "rosemary_beef_stew" -> {broth=0x70402a;bits=0x668147;}
+                case "mint_forest_soup" -> {broth=0x8e8c56;bits=0x66ac78;}
+                case "chili_fish_stew" -> {broth=0xc16837;bits=0xdb3d2a;}
+                case "garlic_chicken_soup" -> {broth=0xd3b86e;bits=0xf0e1ae;}
+                case "ginger_vegetable_broth" -> {broth=0xc29a56;bits=0xa8ba69;}
             }
         }
         VertexConsumer out=buffers.getBuffer(RenderType.entitySolid(new net.minecraft.resources.ResourceLocation("ourmagic","textures/block/broth.png")));
         quad(out,pose,.251F,.251F,.749F,.749F,y,broth,light,overlay);
         for(int i=0;i<7;i++){
             float x=.29F+((i*37)%39)/100F,z=.29F+((i*23)%39)/100F;
-            if(heated){x+=(float)Math.sin(time*.08+i)*.012F;z+=(float)Math.cos(time*.07+i)*.012F;}
+            if(heated){
+                double angle=time*.038+i*2.399963;
+                float orbit=.013F+(i%3)*.005F;
+                x+=(float)Math.sin(angle)*orbit;
+                z+=(float)Math.cos(angle)*orbit;
+            }
             quad(out,pose,x,z,x+.035F,z+.035F,y+.001F,bits,light,overlay);
         }
-        if(pot.portions()==0)for(int i=0;i<3;i++)draw(pot,pot.displayItem(i),pose,buffers,light,overlay,.5+Math.cos(i*2.094)*.14,.5+Math.sin(i*2.094)*.14,y+.025);
+        if(pot.portions()==0)for(int i=0;i<3;i++){
+            double angle=i*2.094+(heated?time*.025:0);
+            draw(pot,pot.displayItem(i),pose,buffers,light,overlay,.5+Math.cos(angle)*.14,.5+Math.sin(angle)*.14,y+.025+(heated?Math.sin(time*.12+i)*.012:0));
+        }
     }
     private void quad(VertexConsumer out,PoseStack pose,float x,float z,float x2,float z2,float y,int rgb,int light,int overlay){
         vertex(out,pose,x,y,z,0,0,rgb,light,overlay);

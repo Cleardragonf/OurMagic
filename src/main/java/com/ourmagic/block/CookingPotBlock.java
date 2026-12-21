@@ -22,7 +22,14 @@ public final class CookingPotBlock extends Block implements EntityBlock {
         if(hand!=InteractionHand.MAIN_HAND||!(l.getBlockEntity(p) instanceof CookingPotEntity pot))return InteractionResult.PASS;
         if(!l.isClientSide){
             ItemStack held=player.getItemInHand(hand);
-            if(held.is(Items.BOWL)&&pot.portions()>0){ItemStack meal=pot.serve();if(!player.getAbilities().instabuild)held.shrink(1);give(player,meal);}
+            if(held.is(Items.BOWL)&&pot.portions()>0){
+                ItemStack meal=pot.serve();
+                if(!player.getAbilities().instabuild)held.shrink(1);
+                give(player,meal);
+                l.playSound(null,p,net.minecraft.sounds.SoundEvents.BOTTLE_FILL,net.minecraft.sounds.SoundSource.BLOCKS,0.7F,0.9F);
+                if(l instanceof net.minecraft.server.level.ServerLevel server)
+                    server.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH,p.getX()+.5,p.getY()+.64,p.getZ()+.5,5,.12,.03,.12,.02);
+            }
             else if(held.isEmpty()&&player.isShiftKeyDown())give(player,pot.removeInput());
             else if(!held.isEmpty()&&!held.is(Items.BOWL)&&pot.insert(held)){if(!player.getAbilities().instabuild)held.shrink(1);}
             else player.displayClientMessage(Component.translatable("message.ourmagic.pot.status",pot.count(),pot.percent(),pot.portions()),true);
@@ -32,6 +39,7 @@ public final class CookingPotBlock extends Block implements EntityBlock {
     @Override public void animateTick(BlockState state,Level level,BlockPos pos,net.minecraft.util.RandomSource random){
         if(level.getBlockEntity(pos) instanceof CookingPotEntity pot && (pot.count()==3 && pot.portions()==0) && com.ourmagic.cooking.CookingHeat.isHeated(level,pos)){
             if(random.nextInt(3)==0)level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD,pos.getX()+.35+random.nextDouble()*.3,pos.getY()+.65,pos.getZ()+.35+random.nextDouble()*.3,0,.025,0);
+            if(random.nextInt(5)==0)level.addParticle(net.minecraft.core.particles.ParticleTypes.BUBBLE_POP,pos.getX()+.33+random.nextDouble()*.34,pos.getY()+.49,pos.getZ()+.33+random.nextDouble()*.34,0,.018,0);
             if(random.nextInt(30)==0)level.playLocalSound(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5,net.minecraft.sounds.SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT,net.minecraft.sounds.SoundSource.BLOCKS,.25F,1.2F,false);
         }
     }

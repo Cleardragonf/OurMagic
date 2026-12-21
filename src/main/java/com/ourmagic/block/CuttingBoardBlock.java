@@ -44,6 +44,8 @@ public final class CuttingBoardBlock extends Block implements EntityBlock {
                 if (!player.getAbilities().instabuild) held.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
                 if(level instanceof net.minecraft.server.level.ServerLevel server)server.sendParticles(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM,board.contents()),pos.getX()+.5,pos.getY()+.2,pos.getZ()+.5,6,.12,.04,.12,.04);
                 level.playSound(null,pos,SoundEvents.WOOD_HIT,SoundSource.BLOCKS,0.8F,1.2F);
+                if(level instanceof net.minecraft.server.level.ServerLevel server)
+                    server.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,pos.getX()+.5,pos.getY()+.22,pos.getZ()+.5,4,.12,.02,.12,.03);
             } else if (held.isEmpty() && !board.contents().isEmpty()) {
                 ItemStack result = board.contents().copy();
                 board.setContents(ItemStack.EMPTY);
