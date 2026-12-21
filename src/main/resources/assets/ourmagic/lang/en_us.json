@@ -340,5 +340,6 @@
   "item.ourmagic.saltwater_bucket": "Saltwater Bucket",
   "block.ourmagic.salt_basin": "Salt Evaporation Basin",
   "block.ourmagic.preparation_counter": "Preparation Counter",
-  "container.ourmagic.preparation_counter": "Preparation Counter"
+  "container.ourmagic.preparation_counter": "Preparation Counter",
+  "entity.minecraft.villager.ourmagic.chef": "Chef"
 }

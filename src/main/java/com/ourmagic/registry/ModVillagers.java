@@ -23,6 +23,12 @@ public final class ModVillagers {
             () -> new VillagerProfession("wizard", ModVillagers::isWizardPoi, ModVillagers::isWizardPoi,
                     ImmutableSet.of(), ImmutableSet.of(), SoundEvents.ENCHANTMENT_TABLE_USE));
 
+    public static final RegistryObject<PoiType> CHEF_POI = POIS.register("chef_poi",
+            () -> new PoiType(ImmutableSet.copyOf(ModBlocks.PREPARATION_COUNTER.get().getStateDefinition().getPossibleStates()), 1, 1));
+    public static final RegistryObject<VillagerProfession> CHEF = PROFESSIONS.register("chef",
+            () -> new VillagerProfession("chef", poi -> poi.value() == CHEF_POI.get(), poi -> poi.value() == CHEF_POI.get(),
+                    ImmutableSet.of(), ImmutableSet.of(), SoundEvents.VILLAGER_WORK_BUTCHER));
+
     private ModVillagers() {
     }
 
