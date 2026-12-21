@@ -87,7 +87,7 @@ public final class VillageRenovationBeds {
     public static Result place(ServerLevel l,ChunkPos s,BlockPos f,Direction d,Villager builder) {
         if(!d.getAxis().isHorizontal())return Result.CONFLICT;
         BlockPos h=f.relative(d);
-        if(!loaded(l,f)||!loaded(l,h)||!authorized(l,s,f,h))return Result.WAITING;
+        if(!loaded(l,f)||!loaded(l,h)||!authorized(l,s,f,h,builder,false))return Result.WAITING;
         var data=VillageDevelopmentData.get(l);
         var r=data.renovation(s);
         if(r.step()<VillageRenovationPlan.changes(r.upgrade()).size())return Result.WAITING;
