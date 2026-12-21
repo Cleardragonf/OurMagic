@@ -9,6 +9,9 @@ import net.minecraft.world.entity.player.Player;
 public enum MealSeasoning {
     BASIL, ROSEMARY, MINT, GARLIC, GINGER, CHILI;
     public static final String KEY="OurMagicSeasoning";
+    public static boolean isCompatible(ItemStack meal){
+        return meal.is(ModItems.HEARTY_MUSHROOM_STEW.get())||meal.is(ModItems.HARVEST_STEW.get())||meal.is(ModItems.CREAMY_POTATO_SOUP.get())||meal.is(ModItems.ROASTED_CHICKEN_STEW.get());
+    }
     public static MealSeasoning fromIngredient(ItemStack s){
         if(s.is(ModItems.DRIED_BASIL.get()))return BASIL;
         if(s.is(ModItems.DRIED_ROSEMARY.get()))return ROSEMARY;
