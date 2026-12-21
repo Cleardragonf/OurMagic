@@ -33,6 +33,22 @@ public final class VillageRenovationPlan {
         removal.addAll(placement);
         return List.copyOf(removal);
     }
+    /** Recheck immediately before mutation; never infer ownership from block appearance. */
+    public static boolean authorized(ServerLevel level,net.minecraft.world.level.ChunkPos start,
+                                     BlockPos origin,Change change) {
+        BlockPos p=origin.offset(change.offset());
+        if(!level.hasChunkAt(p)||level.isOutsideBuildHeight(p)||!level.getWorldBorder().isWithinBounds(p)
+                ||level.getBlockEntity(p)!=null||!level.getBlockState(p).equals(change.expected())
+                ||!level.getEntities(null,new AABB(p)).isEmpty())return false;
+        return change.expected().isAir() || VillageConstructionOwnership.get(level).owns(start,p);
+    }
+    public static boolean ownedPreflight(ServerLevel level,net.minecraft.world.level.ChunkPos start,
+                                         VillageDevelopmentData.HousingUpgrade upgrade) {
+        if(!preflight(level,upgrade))return false;
+        BlockPos origin=BlockPos.of(upgrade.origin());
+        for(Change change:changes(upgrade))if(!authorized(level,start,origin,change))return false;
+        return true;
+    }
     /** Conservative initial checks; provenance and temporary housing checks are still required. */
     public static boolean preflight(ServerLevel level,VillageDevelopmentData.HousingUpgrade upgrade) {
         BlockPos origin=BlockPos.of(upgrade.origin());
