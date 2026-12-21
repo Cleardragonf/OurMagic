@@ -32,11 +32,18 @@ public final class VillageRenovationRecovery {
             VillageResidentAssignments.get(level).markDead(resident.getUUID());
     }
 
+    private static AABB buildSite(VillageDevelopmentData.ActiveBuild build) {
+        BlockPos p=BlockPos.of(build.origin());
+        int w=VillageConstructionTemplates.width(build.type()),h=VillageConstructionTemplates.height(build.type());
+        return new AABB(p,p.offset(w,h+1,w));
+    }
     static boolean conflictingSite(VillageDevelopmentData data,ChunkPos start,AABB site) {
         for(long key:data.settlementKeys()) {
             if(key==start.toLong())continue;
             var other=data.renovation(new ChunkPos(key));
             if(other!=null&&site.intersects(VillageResidentRelocation.footprint(other.upgrade())))return true;
+            var build=data.activeBuild(new ChunkPos(key));
+            if(build!=null&&site.intersects(buildSite(build)))return true;
         }
         return false;
     }
@@ -44,6 +51,8 @@ public final class VillageRenovationRecovery {
         for(long key:data.settlementKeys()) {
             var other=data.renovation(new ChunkPos(key));
             if(other!=null&&VillageResidentRelocation.footprint(other.upgrade()).inflate(1).intersects(new AABB(p)))return true;
+            var build=data.activeBuild(new ChunkPos(key));
+            if(build!=null&&buildSite(build).inflate(1).intersects(new AABB(p)))return true;
         }
         return false;
     }
@@ -67,7 +76,7 @@ public final class VillageRenovationRecovery {
         return resident.getBrain().getMemory(MemoryModuleType.HOME)
             .filter(h->h.dimension().equals(level.dimension())&&h.pos().equals(p)).isPresent();
     }
-    private static boolean otherMemory(ServerLevel level,UUID resident,BlockPos p) {
+    static boolean otherMemory(ServerLevel level,UUID resident,BlockPos p) {
         for(var entity:level.getAllEntities())if(entity instanceof Villager v&&v.isAlive()
                 &&!v.getUUID().equals(resident)&&homeIs(level,v,p))return true;
         return false;
