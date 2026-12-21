@@ -1,0 +1,100 @@
+package com.ourmagic.magic.village;
+
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.saveddata.SavedData;
+
+/** Dimension-local relocation journal. Does not itself mutate vanilla POI ownership. */
+public final class VillageResidentAssignments extends SavedData {
+    public enum Stage { RESERVED, RELOCATING, CLEARED, RETURNING, RETURNED }
+    public record Assignment(long settlement, BlockPos origin, UUID resident,
+                             BlockPos originalHome, BlockPos temporaryHome, Stage stage) {}
+    private final Map<UUID,Assignment> assignments = new HashMap<>();
+
+    public static VillageResidentAssignments get(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(VillageResidentAssignments::load,
+            VillageResidentAssignments::new,"ourmagic_resident_assignments");
+    }
+
+    public boolean assign(ChunkPos settlement, BlockPos origin, UUID resident,
+                          BlockPos originalHome, BlockPos temporaryHome) {
+        if(originalHome.equals(temporaryHome)) return false;
+        Assignment existing=assignments.get(resident);
+        if(existing!=null) return existing.settlement()==settlement.toLong()
+            && existing.origin().equals(origin) && existing.originalHome().equals(originalHome)
+            && existing.temporaryHome().equals(temporaryHome);
+        if(assignments.values().stream().anyMatch(a->a.temporaryHome().equals(temporaryHome)))return false;
+        assignments.put(resident,new Assignment(settlement.toLong(),origin.immutable(),resident,
+            originalHome.immutable(),temporaryHome.immutable(),Stage.RESERVED));
+        setDirty();
+        return true;
+    }
+
+    public List<Assignment> forProject(ChunkPos settlement,BlockPos origin) {
+        return assignments.values().stream()
+            .filter(a->a.settlement()==settlement.toLong() && a.origin().equals(origin))
+            .sorted(Comparator.comparing(Assignment::resident)).toList();
+    }
+
+    public Optional<Assignment> forResident(UUID resident) {
+        return Optional.ofNullable(assignments.get(resident));
+    }
+
+    public boolean advance(UUID resident,Stage expected,Stage next) {
+        Assignment a=assignments.get(resident);
+        if(a==null || a.stage()!=expected || next.ordinal()!=expected.ordinal()+1)return false;
+        assignments.put(resident,new Assignment(a.settlement(),a.origin(),resident,
+            a.originalHome(),a.temporaryHome(),next));
+        setDirty();
+        return true;
+    }
+
+    /** Caller must verify successful return and reconcile POI ownership first. */
+    public boolean releaseReturned(UUID resident) {
+        Assignment a=assignments.get(resident);
+        if(a==null || a.stage()!=Stage.RETURNED)return false;
+        assignments.remove(resident);
+        setDirty();
+        return true;
+    }
+
+    public static VillageResidentAssignments load(CompoundTag tag) {
+        var data=new VillageResidentAssignments();
+        ListTag entries=tag.getList("Residents",Tag.TAG_COMPOUND);
+        for(int i=0;i<entries.size();i++) {
+            CompoundTag e=entries.getCompound(i);
+            if(!e.hasUUID("Resident") || !e.contains("Settlement",Tag.TAG_LONG)
+                    || !e.contains("Origin",Tag.TAG_LONG) || !e.contains("Original",Tag.TAG_LONG)
+                    || !e.contains("Temporary",Tag.TAG_LONG))continue;
+            Stage stage;
+            try { stage=Stage.valueOf(e.getString("Stage")); }
+            catch(IllegalArgumentException ex) { stage=Stage.RESERVED; }
+            UUID resident=e.getUUID("Resident");
+            data.assignments.putIfAbsent(resident,new Assignment(e.getLong("Settlement"),
+                BlockPos.of(e.getLong("Origin")),resident,BlockPos.of(e.getLong("Original")),
+                BlockPos.of(e.getLong("Temporary")),stage));
+        }
+        return data;
+    }
+
+    @Override public CompoundTag save(CompoundTag tag) {
+        ListTag entries=new ListTag();
+        assignments.values().stream().sorted(Comparator.comparing(Assignment::resident)).forEach(a->{
+            CompoundTag e=new CompoundTag();
+            e.putUUID("Resident",a.resident());
+            e.putLong("Settlement",a.settlement());
+            e.putLong("Origin",a.origin().asLong());
+            e.putLong("Original",a.originalHome().asLong());
+            e.putLong("Temporary",a.temporaryHome().asLong());
+            e.putString("Stage",a.stage().name());
+            entries.add(e);
+        });
+        tag.put("Residents",entries);
+        return tag;
+    }
+}
