@@ -20,5 +20,7 @@ public final class CulinaryQualityTooltip {
             case MASTERWORK -> ChatFormatting.GOLD;
         };
         event.getToolTip().add(Component.translatable("quality.ourmagic.culinary."+quality.name().toLowerCase(Locale.ROOT)).withStyle(color));
+        var food=stack.getItem().getFoodProperties(stack,event.getEntity());
+        if(food!=null)event.getToolTip().add(Component.translatable("tooltip.ourmagic.culinary.nutrition",food.getNutrition(),String.format(Locale.ROOT,"%.1f",food.getNutrition()*food.getSaturationModifier()*2)).withStyle(ChatFormatting.GRAY));
     }
 }
