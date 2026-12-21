@@ -291,4 +291,15 @@
   "quality.ourmagic.culinary.masterwork": "Masterwork"
 ,
   "tooltip.ourmagic.culinary.nutrition": "Hunger: %s | Saturation: %s"
+,
+  "screen.ourmagic.cookbook.journal": "Journal",
+  "screen.ourmagic.cookbook.discovered": "Discovered",
+  "screen.ourmagic.cookbook.undiscovered": "Undiscovered",
+  "screen.ourmagic.cookbook.mastered": "Grandmaster",
+  "screen.ourmagic.cookbook.near_rank": "Near next rank",
+  "screen.ourmagic.cookbook.journal_loading": "Loading mastery...",
+  "screen.ourmagic.cookbook.journal_success": "Successful batches: %s",
+  "screen.ourmagic.cookbook.journal_failure": "Ruined batches: %s",
+  "screen.ourmagic.cookbook.journal_best": "Best: %s",
+  "screen.ourmagic.cookbook.journal_next": "Next rank: %s batches"
 }
