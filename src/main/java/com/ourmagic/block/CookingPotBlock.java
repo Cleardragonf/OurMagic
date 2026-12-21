@@ -22,7 +22,16 @@ public final class CookingPotBlock extends Block implements EntityBlock {
         if(hand!=InteractionHand.MAIN_HAND||!(l.getBlockEntity(p) instanceof CookingPotEntity pot))return InteractionResult.PASS;
         if(!l.isClientSide){
             ItemStack held=player.getItemInHand(hand);
-            if(held.is(Items.BOWL)&&pot.portions()>0){
+            if(pot.saltBatch()){
+                if(held.isEmpty()&&pot.saltReady())give(player,pot.collectSalt());
+                else player.displayClientMessage(Component.literal("Salt extraction: "+pot.saltPercent()+"%"),true);
+            }
+            else if(held.is(com.ourmagic.registry.ModItems.SALTWATER_BUCKET.get())){
+                if(pot.beginSalt()){
+                    if(!player.getAbilities().instabuild)player.setItemInHand(hand,new ItemStack(Items.BUCKET));
+                }else player.displayClientMessage(Component.literal("Empty the pot before extracting salt."),true);
+            }
+            else if(held.is(Items.BOWL)&&pot.portions()>0){
                 ItemStack meal=pot.serve();
                 if(!player.getAbilities().instabuild)held.shrink(1);
                 give(player,meal);
@@ -56,7 +65,7 @@ public final class CookingPotBlock extends Block implements EntityBlock {
             else if(com.ourmagic.cooking.MealSeasoning.read(meal)!=null)particle=net.minecraft.core.particles.ParticleTypes.COMPOSTER;
             if(particle!=null)level.addParticle(particle,pos.getX()+.35+random.nextDouble()*.3,pos.getY()+.65,pos.getZ()+.35+random.nextDouble()*.3,0,.025,0);
         }
-        if(level.getBlockEntity(pos) instanceof CookingPotEntity pot && (pot.count()==3 && pot.portions()==0) && com.ourmagic.cooking.CookingHeat.isHeated(level,pos)){
+        if(level.getBlockEntity(pos) instanceof CookingPotEntity pot && ((pot.count()==3 && pot.portions()==0)||(pot.saltBatch()&&!pot.saltReady())) && com.ourmagic.cooking.CookingHeat.isHeated(level,pos)){
             if(random.nextInt(3)==0)level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD,pos.getX()+.35+random.nextDouble()*.3,pos.getY()+.65,pos.getZ()+.35+random.nextDouble()*.3,0,.025,0);
             if(random.nextInt(5)==0)level.addParticle(net.minecraft.core.particles.ParticleTypes.BUBBLE_POP,pos.getX()+.33+random.nextDouble()*.34,pos.getY()+.49,pos.getZ()+.33+random.nextDouble()*.34,0,.018,0);
             if(random.nextInt(30)==0)level.playLocalSound(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5,net.minecraft.sounds.SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT,net.minecraft.sounds.SoundSource.BLOCKS,.25F,1.2F,false);
@@ -64,6 +73,7 @@ public final class CookingPotBlock extends Block implements EntityBlock {
     }
     @Override public void onRemove(BlockState s,Level l,BlockPos p,BlockState replacement,boolean moving){
         if(!s.is(replacement.getBlock())&&!l.isClientSide&&l.getBlockEntity(p) instanceof CookingPotEntity pot){
+            if(pot.saltReady())Block.popResource(l,p,pot.collectSalt());
             while(pot.count()>0)Block.popResource(l,p,pot.removeInput());
             // Unserved meals are lost on breaking; no free serving bowls.
         }
