@@ -59,6 +59,7 @@ public final class ModBlockEntities {
 
     public static final RegistryObject<BlockEntityType<com.ourmagic.block.entity.BakingOvenEntity>> BAKING_OVEN = BLOCK_ENTITIES.register("baking_oven", () -> BlockEntityType.Builder.of(com.ourmagic.block.entity.BakingOvenEntity::new, ModBlocks.BAKING_OVEN.get()).build(null));
     public static final RegistryObject<BlockEntityType<com.ourmagic.block.entity.SmokehouseEntity>> SMOKEHOUSE = BLOCK_ENTITIES.register("smokehouse", () -> BlockEntityType.Builder.of(com.ourmagic.block.entity.SmokehouseEntity::new, ModBlocks.SMOKEHOUSE.get()).build(null));
+    public static final RegistryObject<BlockEntityType<com.ourmagic.block.entity.SaltBasinEntity>> SALT_BASIN = BLOCK_ENTITIES.register("salt_basin", () -> BlockEntityType.Builder.of(com.ourmagic.block.entity.SaltBasinEntity::new, ModBlocks.SALT_BASIN.get()).build(null));
     public static final RegistryObject<BlockEntityType<com.ourmagic.block.entity.StoveEntity>> STOVE = BLOCK_ENTITIES.register("stove", () -> BlockEntityType.Builder.of(com.ourmagic.block.entity.StoveEntity::new, ModBlocks.STOVE.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<com.ourmagic.block.entity.CookingPotEntity>> COOKING_POT = BLOCK_ENTITIES.register("cooking_pot", () -> BlockEntityType.Builder.of(com.ourmagic.block.entity.CookingPotEntity::new, ModBlocks.COOKING_POT.get()).build(null));
