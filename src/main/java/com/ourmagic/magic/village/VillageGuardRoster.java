@@ -23,6 +23,7 @@ public final class VillageGuardRoster extends SavedData {
     private static final class Barracks {
         final UUID[] guards = new UUID[4];
         final long[] ready = new long[4];
+        Long settlement;
         long lastThreat = -1200;
         String alert = "peaceful";
     }
@@ -33,11 +34,36 @@ public final class VillageGuardRoster extends SavedData {
         VillageGuardRoster roster = get(level);
         if (roster.barracks.putIfAbsent(origin.asLong(), new Barracks()) == null) roster.setDirty();
     }
+    public static void registerManaged(ServerLevel l,net.minecraft.world.level.ChunkPos start,BlockPos origin){
+        var roster=get(l);var b=roster.barracks.computeIfAbsent(origin.asLong(),k->new Barracks());b.settlement=start.toLong();roster.setDirty();
+    }
+    static int count(ServerLevel l,net.minecraft.world.level.ChunkPos start){
+        return (int)get(l).barracks.entrySet().stream().filter(e->belongs(e.getKey(),e.getValue(),start)).count();
+    }
+    private static boolean belongs(long packed,Barracks b,net.minecraft.world.level.ChunkPos start){
+        if(b.settlement!=null)return b.settlement==start.toLong();
+        BlockPos p=BlockPos.of(packed);
+        return Math.abs(p.getX()-start.getMinBlockX()-8)<=48&&Math.abs(p.getZ()-start.getMinBlockZ()-8)<=48;
+    }
+    private int filled(net.minecraft.world.level.ChunkPos start){
+        return barracks.entrySet().stream().filter(e->belongs(e.getKey(),e.getValue(),start))
+            .mapToInt(e->(int)Arrays.stream(e.getValue().guards).filter(Objects::nonNull).count()).sum();
+    }
+    public static net.minecraft.world.level.ChunkPos patrolSettlement(ServerLevel level,PathfinderMob mob){
+        if(!mob.getPersistentData().contains(HOME))return null;
+        long home=mob.getPersistentData().getLong(HOME);var b=get(level).barracks.get(home);
+        if(b==null)return null;
+        if(b.settlement!=null)return new net.minecraft.world.level.ChunkPos(b.settlement);
+        var d=VillageDevelopmentData.get(level);
+        for(long key:d.settlementKeys()){var start=new net.minecraft.world.level.ChunkPos(key);if(belongs(home,b,start))return start;}
+        return null;
+    }
     private static VillageGuardRoster load(CompoundTag tag) {
         VillageGuardRoster roster = new VillageGuardRoster();
         for (Tag raw : tag.getList("Barracks", Tag.TAG_COMPOUND)) {
             CompoundTag entry = (CompoundTag) raw;
             Barracks b = new Barracks();
+            if(entry.contains("Settlement"))b.settlement=entry.getLong("Settlement");
             for (int i=0;i<4;i++) {
                 if (entry.hasUUID("Guard"+i)) b.guards[i]=entry.getUUID("Guard"+i);
                 b.ready[i]=entry.getLong("Ready"+i);
@@ -52,7 +78,12 @@ public final class VillageGuardRoster extends SavedData {
         barracks.forEach((pos,b)->{
             CompoundTag entry=new CompoundTag();
             entry.putLong("Origin",pos);
+            if(b.settlement!=null)entry.putLong("Settlement",b.settlement);
             entry.putLong("LastThreat",b.lastThreat);
+            var data=VillageDevelopmentData.get(level);
+            var start=b.settlement==null?null:new net.minecraft.world.level.ChunkPos(b.settlement);
+            if(start!=null&&(!data.contains(start)||roster.filled(start)>=data.desiredGuardCapacity(start)
+                ||level.getRaidAt(center)!=null||!level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING)))return;
             for(int i=0;i<4;i++){
                 if(b.guards[i]!=null) entry.putUUID("Guard"+i,b.guards[i]);
                 entry.putLong("Ready"+i,b.ready[i]);
@@ -71,7 +102,7 @@ public final class VillageGuardRoster extends SavedData {
             BlockPos center=origin.offset(5,0,3);
             if(!level.hasChunkAt(center) || !level.hasChunkAt(origin.offset(2,0,5))) return;
             if(!level.getBlockState(origin.offset(2,0,5)).is(net.minecraft.world.level.block.Blocks.GRINDSTONE)) return;
-            if(level.getNearestPlayer(center.getX()+0.5,center.getY(),center.getZ()+0.5,48,false)==null) return;
+            if(b.settlement==null&&level.getNearestPlayer(center.getX()+0.5,center.getY(),center.getZ()+0.5,48,false)==null) return;
             coordinateDefense(level, center, b, roster);
             for (UUID id : b.guards) {
                 if (id == null || !(level.getEntity(id) instanceof PathfinderMob guard) || !guard.isAlive()) continue;
@@ -105,10 +136,11 @@ public final class VillageGuardRoster extends SavedData {
                 mob.restrictTo(center,24);
                 mob.getPersistentData().putLong(HOME,packed);
                 mob.getPersistentData().putInt(SLOT,i);
+                if(start!=null&&!data.consume(start,4,8))break;
                 if(level.addFreshEntity(mob)){
                     b.guards[i]=mob.getUUID();
                     roster.setDirty();
-                }
+                }else if(start!=null){data.deposit(start,VillageDevelopmentData.Resource.WOOD,4);data.deposit(start,VillageDevelopmentData.Resource.STONE,8);}
                 break;
             }
         });
