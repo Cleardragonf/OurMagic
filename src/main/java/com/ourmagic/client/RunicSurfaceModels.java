@@ -61,7 +61,7 @@ public final class RunicSurfaceModels {
                     }
                     // Missing optional fabric is not represented by a fake material.
                     for(int i=0;i<slots.length;i++)
-                        if(result[i]==25 && (slots[i].equals("padding")||slots[i].equals("strap"))) result[i]=-1;
+                        if(result[i]==25 && (slots[i].equals("padding")||slots[i].equals("strap")||slots[i].equals("grip")||slots[i].endsWith(".grip"))) result[i]=-1;
                 }
                 return result;
             });
