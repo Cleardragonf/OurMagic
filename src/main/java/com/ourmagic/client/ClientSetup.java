@@ -63,12 +63,20 @@ public final class ClientSetup {
         event.registerLayerDefinition(RunicSentinelModel.LAYER, RunicSentinelModel::createLayer);
         event.registerLayerDefinition(SpellwardenModel.LAYER, SpellwardenModel::createLayer);
         event.registerLayerDefinition(ArcaneRangerModel.LAYER, ArcaneRangerModel::createLayer);
+        event.registerLayerDefinition(RunicGolemModel.LAYER, RunicGolemModel::createLayer);
     }
 
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.WARLOCK.get(), WarlockRenderer::new);
         event.registerEntityRenderer(ModEntities.RUNIC_SENTINEL.get(), RunicSentinelRenderer::new);
+        event.registerEntityRenderer(ModEntities.RUNIC_GOLEM.get(), context ->
+                new net.minecraft.client.renderer.entity.MobRenderer<com.ourmagic.entity.RunicGolemEntity, RunicGolemModel>(
+                        context, new RunicGolemModel(context.bakeLayer(RunicGolemModel.LAYER)), 0.8F) {
+                    @Override public net.minecraft.resources.ResourceLocation getTextureLocation(com.ourmagic.entity.RunicGolemEntity entity) {
+                        return new net.minecraft.resources.ResourceLocation("minecraft", "textures/entity/iron_golem/iron_golem.png");
+                    }
+                });
         event.registerEntityRenderer(ModEntities.ARCANE_RANGER.get(), context ->
                 new net.minecraft.client.renderer.entity.HumanoidMobRenderer<com.ourmagic.entity.ArcaneRangerEntity, ArcaneRangerModel>(
                         context, new ArcaneRangerModel(context.bakeLayer(ArcaneRangerModel.LAYER)), 0.5F) {
