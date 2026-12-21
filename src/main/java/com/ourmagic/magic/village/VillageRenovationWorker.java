@@ -70,7 +70,9 @@ public final class VillageRenovationWorker {
     private static int fingerprint(ServerLevel level,ChunkPos start,long origin) {
         var journal=VillageResidentAssignments.get(level);int hash=1;
         for(var a:journal.forProject(start,BlockPos.of(origin))) {
-            hash=31*hash+a.hashCode();hash=31*hash+journal.destination(a.resident()).hashCode();
+            hash=31*hash+a.resident().hashCode();
+            hash=31*hash+Long.hashCode(a.originalHome().asLong());hash=31*hash+Long.hashCode(a.temporaryHome().asLong());
+            hash=31*hash+a.stage().ordinal();hash=31*hash+Long.hashCode(journal.destination(a.resident()).map(BlockPos::asLong).orElse(0L));
         }
         return hash;
     }
@@ -78,7 +80,7 @@ public final class VillageRenovationWorker {
             ChunkPos start,VillageDevelopmentData.Renovation r,List<Villager> builders) {
         if(!VillageRenovationPlan.loadedSite(level,r.upgrade()))return VillageRenovationHealth.Status.SITE_UNLOADED;
         var site=VillageResidentRelocation.footprint(r.upgrade());
-        if(!data.renovationPlanMatches(start)||VillageRenovationRecovery.conflictingSite(data,start,site))
+        if(data.activeBuild(start)!=null||!data.renovationPlanMatches(start)||VillageRenovationRecovery.conflictingSite(data,start,site))
             return VillageRenovationHealth.Status.PROJECT_CONFLICT;
         if(!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)||level.getRaidAt(BlockPos.of(r.upgrade().origin()))!=null
                 ||!level.getEntitiesOfClass(Monster.class,site.inflate(8),Monster::isAlive).isEmpty())return VillageRenovationHealth.Status.DANGER;
@@ -88,6 +90,16 @@ public final class VillageRenovationWorker {
                 ||order==VillageDevelopmentData.Work.REQUEST_SUPPLIES;
         }))return VillageRenovationHealth.Status.WAITING_FOR_SUPPLIES;
         return VillageRenovationHealth.Status.WAITING_FOR_BUILDER;
+    }
+    private static boolean residentStalled(ServerLevel level,ChunkPos start,long origin) {
+        var journal=VillageResidentAssignments.get(level);
+        for(var a:journal.forProject(start,BlockPos.of(origin))) {
+            if(!(level.getEntity(a.resident()) instanceof Villager v))continue;
+            if(VillageRenovationNavigation.stalled(level,v,VillageRenovationNavigation.Mode.RELOCATE,a.temporaryHome())
+                    ||journal.destination(a.resident()).filter(p->VillageRenovationNavigation.stalled(level,v,
+                        VillageRenovationNavigation.Mode.RETURN,p)).isPresent())return true;
+        }
+        return false;
     }
     @SubscribeEvent public static void tick(TickEvent.LevelTickEvent event) {
         if(event.phase!=TickEvent.Phase.END||!(event.level instanceof ServerLevel level)||level.getGameTime()%10!=0)return;
@@ -140,6 +152,9 @@ public final class VillageRenovationWorker {
                     else if(VillageRenovationNavigation.workStalled(level,worker))status=VillageRenovationHealth.Status.NAVIGATION_BLOCKED;
                 }
             }
+            if((status==VillageRenovationHealth.Status.WAITING||status==VillageRenovationHealth.Status.RELOCATING
+                    ||status==VillageRenovationHealth.Status.INSPECTION)&&residentStalled(level,start,origin))
+                status=VillageRenovationHealth.Status.NAVIGATION_BLOCKED;
             var after=data.renovation(start);
             if(after==null) {
                 status=data.residences(start).get(origin)==r.upgrade().target()
