@@ -4,13 +4,13 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.Vindicator;
 import net.minecraft.world.level.Level;
 
-public class CorruptedThrallEntity extends Zombie {
-    public CorruptedThrallEntity(EntityType<? extends Zombie> type, Level level) { super(type, level); }
+public class CorruptedThrallEntity extends Vindicator {
+    public CorruptedThrallEntity(EntityType<? extends Vindicator> type, Level level) { super(type, level); }
     public static AttributeSupplier.Builder createAttributes() {
-        return Zombie.createAttributes().add(Attributes.MAX_HEALTH, 30).add(Attributes.MOVEMENT_SPEED, 0.25);
+        return Vindicator.createAttributes().add(Attributes.MAX_HEALTH, 30).add(Attributes.MOVEMENT_SPEED, 0.25);
     }
     @Override protected void registerGoals() {
         super.registerGoals();
