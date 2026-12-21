@@ -14,7 +14,7 @@ import java.util.List;
 public final class VillageDevelopmentData extends SavedData {
     private static final String ID = "ourmagic_village_development";
     public enum Resource { WOOD, STONE, FOOD }
-    public enum Work { BUILD, HARVEST_WOOD, MINE_STONE, REQUEST_SUPPLIES, IDLE }
+    public enum Work { BUILD, INFRASTRUCTURE, HARVEST_WOOD, MINE_STONE, REQUEST_SUPPLIES, IDLE }
     // Village-only construction cost; does not alter vanilla recipes.
     public static final int BED_WOOD_COST = 3;
     public enum ProjectType {
@@ -38,6 +38,7 @@ public final class VillageDevelopmentData extends SavedData {
         boolean bootstrapUsed;
         final java.util.ArrayList<Long> cottages = new java.util.ArrayList<>();
         final Map<Long,ProjectType> residences = new LinkedHashMap<>();
+        final Map<Long,ProjectType> buildings = new LinkedHashMap<>();
         HousingUpgrade renovation;
         int renovationStep;
         int renovationSignature;
@@ -165,11 +166,11 @@ public final class VillageDevelopmentData extends SavedData {
     public boolean wallEligible(ChunkPos start) { return population(start)>=9; }
     public int desiredBarracks(ChunkPos start) {
         int p=population(start);
-        return p<9?0:Math.max(1,(p+19)/20);
+        return VillagePhaseVPolicy.barracks(p);
     }
     public int desiredGuardCapacity(ChunkPos start) {
         int p=population(start);
-        return p==0?0:Math.max(1,(p+4)/5);
+        return VillagePhaseVPolicy.guards(p);
     }
     public ProjectType preferredHousing(ChunkPos start) {
         int p=population(start);
@@ -297,6 +298,7 @@ public final class VillageDevelopmentData extends SavedData {
         };
     }
     public Map<Long,ProjectType> residences(ChunkPos start) { return Map.copyOf(require(start).residences); }
+    public Map<Long,ProjectType> completedBuildings(ChunkPos start) { return Map.copyOf(require(start).buildings); }
     public List<Long> cottages(ChunkPos start) { return List.copyOf(require(start).cottages); }
     public record ActiveBuild(ProjectType type, long origin, int step) {}
     public ActiveBuild activeBuild(ChunkPos start) {
@@ -319,6 +321,7 @@ public final class VillageDevelopmentData extends SavedData {
             ProjectType type=s.buildType;
             if(type==ProjectType.COTTAGE && !s.cottages.contains(s.buildOrigin)) s.cottages.add(s.buildOrigin);
             else if(plannedHousingCapacity(type)>2) s.residences.put(s.buildOrigin,type);
+            else s.buildings.put(s.buildOrigin,type);
             for(int i=0;i<s.queue.size();i++) {
                 Project p=s.queue.get(i);
                 if(p.type()!=type)continue;
@@ -387,6 +390,9 @@ public final class VillageDevelopmentData extends SavedData {
                 s.stock[resource.ordinal()] = Math.max(0, Math.min(MAX_STOCK, entry.getInt(resource.name())));
             s.bootstrapUsed = entry.getBoolean("BootstrapUsed");
             s.emergencyBedNeeded=entry.getBoolean("EmergencyBedNeeded");
+            for(Tag raw:entry.getList("Buildings",Tag.TAG_COMPOUND)) {
+                CompoundTag b=(CompoundTag)raw;try{s.buildings.put(b.getLong("Origin"),ProjectType.valueOf(b.getString("Type")));}catch(IllegalArgumentException ignored){}
+            }
             for(Tag rawHome:entry.getList("Residences",Tag.TAG_COMPOUND)) {
                 CompoundTag home=(CompoundTag)rawHome;
                 try {
@@ -449,6 +455,7 @@ public final class VillageDevelopmentData extends SavedData {
                 home.putLong("Origin",origin);home.putString("Type",type.name());homes.add(home);
             });
             entry.put("Residences",homes);
+            ListTag buildings=new ListTag();s.buildings.forEach((p,t)->{CompoundTag b=new CompoundTag();b.putLong("Origin",p);b.putString("Type",t.name());buildings.add(b);});entry.put("Buildings",buildings);
             entry.putLongArray("Cottages",s.cottages.stream().mapToLong(Long::longValue).toArray());
             if(s.buildType!=null) {
                 entry.putString("BuildType",s.buildType.name());
