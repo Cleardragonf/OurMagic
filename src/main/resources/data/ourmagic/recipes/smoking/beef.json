@@ -1,0 +1,11 @@
+{
+  "type": "ourmagic:smokehouse",
+  "ingredient": {
+    "item": "minecraft:beef"
+  },
+  "count": 1,
+  "ticks": 600,
+  "result": {
+    "item": "minecraft:cooked_beef"
+  }
+}
