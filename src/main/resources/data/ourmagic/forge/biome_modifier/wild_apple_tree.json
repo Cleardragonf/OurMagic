@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:forest",
+    "minecraft:plains"
+  ],
+  "features": "ourmagic:wild_apple_tree",
+  "step": "vegetal_decoration"
+}

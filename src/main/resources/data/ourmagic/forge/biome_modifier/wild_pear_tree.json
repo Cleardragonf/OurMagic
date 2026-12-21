@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:meadow"
+  ],
+  "features": "ourmagic:wild_pear_tree",
+  "step": "vegetal_decoration"
+}

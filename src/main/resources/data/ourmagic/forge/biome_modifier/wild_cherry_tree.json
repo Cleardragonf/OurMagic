@@ -1,0 +1,8 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:cherry_grove"
+  ],
+  "features": "ourmagic:wild_cherry_tree",
+  "step": "vegetal_decoration"
+}

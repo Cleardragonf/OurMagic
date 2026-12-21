@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:jungle",
+    "minecraft:savanna"
+  ],
+  "features": "ourmagic:wild_orange_tree",
+  "step": "vegetal_decoration"
+}
