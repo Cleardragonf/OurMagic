@@ -1,6 +1,7 @@
 package com.ourmagic.client;
 
 import com.ourmagic.recipe.*;
+import com.ourmagic.recipe.SmokingRecipe;
 import com.ourmagic.registry.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
