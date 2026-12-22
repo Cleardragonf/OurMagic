@@ -180,7 +180,6 @@ public final class WorldRituals extends SavedData {
                 player.displayClientMessage(Component.literal(d.design.label+" circle inscribed."),true);
             }
         }
-        advanceCreations(level,time);
         advanceGateways(level,time);
         if(time%4==0) {
             deliverOutputs(level);
@@ -396,6 +395,8 @@ public final class WorldRituals extends SavedData {
                 return rejected(player,"Summon could not materialize; offerings retained.");
         } else {
             ServerLevel destination=level; BlockPos arrival=null;
+            ResourceLocation addressId=com.ourmagic.magic.RealmAddressPaper.heldAddress(c.offerings.get(0).portion(2));
+            ResourceKey<Level> address=addressId==null?null:ResourceKey.create(Registries.DIMENSION,addressId);
             if(c.design==RitualDesign.LOCATION_PORTAL) {
                 ItemStack compass=c.offerings.get(0).portion(2);
                 CompoundTag tag=compass.getTag();
