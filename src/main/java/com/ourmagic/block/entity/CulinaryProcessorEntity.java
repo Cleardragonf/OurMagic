@@ -44,7 +44,7 @@ public final class CulinaryProcessorEntity extends BlockEntity {
             var owner=server.getServer().getPlayerList().getPlayer(e.chef);
             if(owner!=null&&owner.level()==l&&owner.distanceToSqr(p.getX()+.5,p.getY()+.5,p.getZ()+.5)<64&&com.ourmagic.cooking.CulinaryMagic.spend(owner,4))e.elapsed=e.total/2;
         }
-        if(++e.elapsed<e.total){e.setChanged();return;}
+        if(++e.elapsed<e.total){if(e.elapsed%10==0)e.sync();else e.setChanged();return;}
         ItemStack result=r.assemble(e.container(),l.registryAccess());if(result.isEmpty()){e.clearJob();return;}
         CulinaryMastery.finishAt(l,p,e.chef,r.getId(),result);e.outputs.set(0,result);
         for(int i=0;i<3;i++){ItemStack input=e.inputs.get(i);if(!input.isEmpty()&&input.hasCraftingRemainingItem())e.outputs.set(i+1,input.getCraftingRemainingItem());e.inputs.set(i,ItemStack.EMPTY);}
