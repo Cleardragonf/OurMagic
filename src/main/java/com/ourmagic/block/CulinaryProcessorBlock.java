@@ -27,7 +27,7 @@ public final class CulinaryProcessorBlock extends Block implements EntityBlock {
             ItemStack held=player.getItemInHand(hand);
             if(held.isEmpty()&&(e.ready()||player.isShiftKeyDown())){ItemStack result=e.collect(!e.ready());if(!result.isEmpty()&&!player.getInventory().add(result))player.drop(result,false);}
             else if(held.isEmpty()&&e.start(player.getUUID())){l.playSound(null,p,net.minecraft.sounds.SoundEvents.WOOD_HIT,net.minecraft.sounds.SoundSource.BLOCKS,.6F,1.2F);player.displayClientMessage(Component.translatable("message.ourmagic.processor.started"),true);}
-            else if(!held.isEmpty()&&e.insert(held)){if(!player.getAbilities().instabuild)held.shrink(1);player.displayClientMessage(Component.translatable("message.ourmagic.processor.inputs",e.inputCount()),true);}
+            else if(!held.isEmpty()&&e.insert(held)){if(!player.getAbilities().instabuild)held.shrink(1);if(e.start(player.getUUID())){l.playSound(null,p,net.minecraft.sounds.SoundEvents.WOOD_HIT,net.minecraft.sounds.SoundSource.BLOCKS,.6F,1.2F);player.displayClientMessage(Component.translatable("message.ourmagic.processor.started"),true);}else player.displayClientMessage(Component.translatable("message.ourmagic.processor.inputs",e.inputCount()),true);}
             else player.displayClientMessage(Component.translatable(e.busy()?"message.ourmagic.processor.progress":"message.ourmagic.processor.hint",e.percent()),true);
         }
         return InteractionResult.sidedSuccess(l.isClientSide);
