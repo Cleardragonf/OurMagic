@@ -14,6 +14,7 @@ public final class HerbDryingRackEntity extends BlockEntity {
     public HerbDryingRackEntity(BlockPos p,BlockState s){super(ModBlockEntities.HERB_DRYING_RACK.get(),p,s);}
     public ItemStack contents(){return contents;}
     public int percent(){return progress*100/DRYING_TICKS;}
+    private static boolean isDried(ItemStack s){return s.is(ModItems.DRIED_APPLE.get())||s.is(ModItems.DRIED_BERRIES.get())||s.is(ModItems.DRIED_BASIL.get())||s.is(ModItems.DRIED_ROSEMARY.get())||s.is(ModItems.DRIED_MINT.get())||s.is(ModItems.DRIED_CHILI_PEPPER.get())||s.is(ModItems.DRIED_GARLIC.get())||s.is(ModItems.DRIED_GINGER.get());}
     public static Item driedFor(ItemStack s){
         if(s.is(ModItems.APPLE_SLICES.get()))return ModItems.DRIED_APPLE.get();
         if(s.is(Items.SWEET_BERRIES))return ModItems.DRIED_BERRIES.get();
@@ -27,10 +28,10 @@ public final class HerbDryingRackEntity extends BlockEntity {
     }
     private void sync(){setChanged();if(level!=null&&!level.isClientSide)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
     public boolean insert(ItemStack stack){if(!contents.isEmpty()||driedFor(stack)==null)return false;contents=stack.copyWithCount(1);progress=0;sync();return true;}
-    public ItemStack take(){if(contents.isEmpty())return ItemStack.EMPTY;ItemStack out=progress>=DRYING_TICKS?new ItemStack(driedFor(contents)):contents.copy();contents=ItemStack.EMPTY;progress=0;sync();return out;}
-    public static void tick(Level l,BlockPos p,BlockState s,HerbDryingRackEntity rack){if(rack.contents.isEmpty()||rack.progress>=DRYING_TICKS)return;rack.progress++;if(rack.progress%40==0||rack.progress==DRYING_TICKS)rack.sync();else rack.setChanged();}
+    public ItemStack take(){if(contents.isEmpty())return ItemStack.EMPTY;Item dried=driedFor(contents);ItemStack out=progress>=DRYING_TICKS&&dried!=null?new ItemStack(dried):contents.copy();contents=ItemStack.EMPTY;progress=0;sync();return out;}
+    public static void tick(Level l,BlockPos p,BlockState s,HerbDryingRackEntity rack){if(rack.contents.isEmpty()||rack.progress>=DRYING_TICKS)return;rack.progress++;if(rack.progress==DRYING_TICKS){Item dried=driedFor(rack.contents);if(dried!=null)rack.contents=new ItemStack(dried);}if(rack.progress%40==0||rack.progress==DRYING_TICKS)rack.sync();else rack.setChanged();}
     @Override protected void saveAdditional(CompoundTag tag){super.saveAdditional(tag);tag.put("Herb",contents.save(new CompoundTag()));tag.putInt("Progress",progress);}
-    @Override public void load(CompoundTag tag){super.load(tag);contents=ItemStack.of(tag.getCompound("Herb"));if(driedFor(contents)==null)contents=ItemStack.EMPTY;progress=contents.isEmpty()?0:Math.max(0,Math.min(DRYING_TICKS,tag.getInt("Progress")));}
+    @Override public void load(CompoundTag tag){super.load(tag);contents=ItemStack.of(tag.getCompound("Herb"));if(driedFor(contents)==null&&!isDried(contents))contents=ItemStack.EMPTY;progress=contents.isEmpty()?0:isDried(contents)?DRYING_TICKS:Math.max(0,Math.min(DRYING_TICKS,tag.getInt("Progress")));if(progress==DRYING_TICKS&&driedFor(contents)!=null)contents=new ItemStack(driedFor(contents));}
     @Override public CompoundTag getUpdateTag(){return saveWithoutMetadata();}
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){return ClientboundBlockEntityDataPacket.create(this);}
 }
