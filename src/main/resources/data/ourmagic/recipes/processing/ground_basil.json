@@ -1,0 +1,14 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mortar",
+  "ingredients": [
+    {
+      "item": "ourmagic:dried_basil"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:ground_basil",
+    "count": 1
+  },
+  "time": 50
+}
