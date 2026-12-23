@@ -13,12 +13,12 @@ public enum MealSeasoning {
         return meal.is(ModItems.HEARTY_MUSHROOM_STEW.get())||meal.is(ModItems.HARVEST_STEW.get())||meal.is(ModItems.CREAMY_POTATO_SOUP.get())||meal.is(ModItems.ROASTED_CHICKEN_STEW.get());
     }
     public static MealSeasoning fromIngredient(ItemStack s){
-        if(s.is(ModItems.DRIED_BASIL.get()))return BASIL;
-        if(s.is(ModItems.DRIED_ROSEMARY.get()))return ROSEMARY;
-        if(s.is(ModItems.DRIED_MINT.get()))return MINT;
-        if(s.is(ModItems.DRIED_GARLIC.get()))return GARLIC;
-        if(s.is(ModItems.DRIED_GINGER.get()))return GINGER;
-        if(s.is(ModItems.DRIED_CHILI_PEPPER.get()))return CHILI;
+        if(s.is(ModItems.DRIED_BASIL.get())||s.is(ModItems.GROUND_BASIL.get()))return BASIL;
+        if(s.is(ModItems.DRIED_ROSEMARY.get())||s.is(ModItems.GROUND_ROSEMARY.get()))return ROSEMARY;
+        if(s.is(ModItems.DRIED_MINT.get())||s.is(ModItems.GROUND_MINT.get()))return MINT;
+        if(s.is(ModItems.DRIED_GARLIC.get())||s.is(ModItems.GARLIC_POWDER.get()))return GARLIC;
+        if(s.is(ModItems.DRIED_GINGER.get())||s.is(ModItems.GROUND_GINGER.get()))return GINGER;
+        if(s.is(ModItems.DRIED_CHILI_PEPPER.get())||s.is(ModItems.CHILI_POWDER.get()))return CHILI;
         return null;
     }
     public static MealSeasoning read(ItemStack s){
