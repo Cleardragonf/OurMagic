@@ -124,6 +124,12 @@ public final class ModItems {
     public static final RegistryObject<Item> AGING_CROCK = ITEMS.register("aging_crock", () -> new BlockItem(ModBlocks.AGING_CROCK.get(), new Item.Properties()));
     public static final RegistryObject<Item> FLOUR = ITEMS.register("flour", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> GROUND_SPICE = ITEMS.register("ground_spice", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> GROUND_MINT = ITEMS.register("ground_mint", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> GROUND_BASIL = ITEMS.register("ground_basil", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> GROUND_ROSEMARY = ITEMS.register("ground_rosemary", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> GARLIC_POWDER = ITEMS.register("garlic_powder", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> GROUND_GINGER = ITEMS.register("ground_ginger", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> CHILI_POWDER = ITEMS.register("chili_powder", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BUTTER = ITEMS.register("butter", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> FRESH_CURDS = ITEMS.register("fresh_curds", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> VEGETABLE_OIL = ITEMS.register("vegetable_oil", () -> new Item(new Item.Properties()));
