@@ -75,6 +75,14 @@ public final class BakingOvenBlock extends Block implements EntityBlock {
         oven.sync();
         return InteractionResult.CONSUME;
     }
+    @Override public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if(!state.getValue(LIT))return;
+        Direction front=state.getValue(FACING);
+        double x=pos.getX()+.5+front.getStepX()*.43;
+        double z=pos.getZ()+.5+front.getStepZ()*.43;
+        if(random.nextInt(2)==0)level.addParticle(net.minecraft.core.particles.ParticleTypes.FLAME,x+(random.nextDouble()-.5)*.12,pos.getY()+.23,z+(random.nextDouble()-.5)*.12,0,.015,0);
+        if(random.nextInt(4)==0)level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,x,pos.getY()+.52,z,0,.025,0);
+    }
     @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
         if (!state.is(next.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof BakingOvenEntity oven) {
             popResource(level,pos,oven.batch.cancel());
