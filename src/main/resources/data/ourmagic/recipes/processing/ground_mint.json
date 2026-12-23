@@ -1,0 +1,14 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mortar",
+  "ingredients": [
+    {
+      "item": "ourmagic:dried_mint"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:ground_mint",
+    "count": 1
+  },
+  "time": 50
+}
