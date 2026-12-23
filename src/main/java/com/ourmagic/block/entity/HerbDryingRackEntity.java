@@ -17,12 +17,12 @@ public final class HerbDryingRackEntity extends BlockEntity {
     public static Item driedFor(ItemStack s){
         if(s.is(ModItems.APPLE_SLICES.get()))return ModItems.DRIED_APPLE.get();
         if(s.is(Items.SWEET_BERRIES))return ModItems.DRIED_BERRIES.get();
-        if(s.is(ModItems.CHOPPED_BASIL.get()))return ModItems.DRIED_BASIL.get();
-        if(s.is(ModItems.CHOPPED_ROSEMARY.get()))return ModItems.DRIED_ROSEMARY.get();
-        if(s.is(ModItems.CHOPPED_MINT.get()))return ModItems.DRIED_MINT.get();
-        if(s.is(ModItems.CHOPPED_CHILI_PEPPER.get()))return ModItems.DRIED_CHILI_PEPPER.get();
-        if(s.is(ModItems.CHOPPED_GARLIC.get()))return ModItems.DRIED_GARLIC.get();
-        if(s.is(ModItems.CHOPPED_GINGER.get()))return ModItems.DRIED_GINGER.get();
+        if(s.is(ModItems.BASIL.get())||s.is(ModItems.CHOPPED_BASIL.get()))return ModItems.DRIED_BASIL.get();
+        if(s.is(ModItems.ROSEMARY.get())||s.is(ModItems.CHOPPED_ROSEMARY.get()))return ModItems.DRIED_ROSEMARY.get();
+        if(s.is(ModItems.MINT.get())||s.is(ModItems.CHOPPED_MINT.get()))return ModItems.DRIED_MINT.get();
+        if(s.is(ModItems.CHILI_PEPPER.get())||s.is(ModItems.CHOPPED_CHILI_PEPPER.get()))return ModItems.DRIED_CHILI_PEPPER.get();
+        if(s.is(ModItems.GARLIC.get())||s.is(ModItems.CHOPPED_GARLIC.get()))return ModItems.DRIED_GARLIC.get();
+        if(s.is(ModItems.GINGER.get())||s.is(ModItems.CHOPPED_GINGER.get()))return ModItems.DRIED_GINGER.get();
         return null;
     }
     private void sync(){setChanged();if(level!=null&&!level.isClientSide)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
