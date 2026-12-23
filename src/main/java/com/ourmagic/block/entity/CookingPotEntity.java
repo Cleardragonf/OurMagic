@@ -56,6 +56,8 @@ public final class CookingPotEntity extends BlockEntity {
     public int percent(){return total>0?progress*100/total:0;}
     public boolean insert(ItemStack stack){
         if(experimental||saltBatch||portions>0||stack.isEmpty())return false;
+        if(level==null||level.getRecipeManager().getAllRecipesFor(ModRecipeSerializers.POT_TYPE.get()).stream()
+                .noneMatch(recipe->recipe.getIngredients().stream().anyMatch(ingredient->ingredient.test(stack))))return false;
         for(int i=0;i<3;i++)if(inputs.get(i).isEmpty()){inputs.set(i,stack.copyWithCount(1));reset();sync();return true;}
         return false;
     }
