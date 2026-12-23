@@ -1,0 +1,14 @@
+{
+  "type": "ourmagic:culinary_processing",
+  "station": "mortar",
+  "ingredients": [
+    {
+      "item": "ourmagic:dried_garlic"
+    }
+  ],
+  "result": {
+    "item": "ourmagic:garlic_powder",
+    "count": 1
+  },
+  "time": 50
+}
