@@ -133,6 +133,12 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.DRIED_ROSEMARY.get());
                 output.accept(ModItems.CHOPPED_MINT.get());
                 output.accept(ModItems.DRIED_MINT.get());
+                output.accept(ModItems.GROUND_MINT.get());
+                output.accept(ModItems.GROUND_BASIL.get());
+                output.accept(ModItems.GROUND_ROSEMARY.get());
+                output.accept(ModItems.GARLIC_POWDER.get());
+                output.accept(ModItems.GROUND_GINGER.get());
+                output.accept(ModItems.CHILI_POWDER.get());
                 output.accept(ModItems.DRIED_CHILI_PEPPER.get());
                 output.accept(ModItems.DRIED_GARLIC.get());
                 output.accept(ModItems.DRIED_GINGER.get());
