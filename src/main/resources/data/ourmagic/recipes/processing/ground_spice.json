@@ -4,28 +4,48 @@
   "ingredients": [
     [
       {
-        "item": "ourmagic:dried_ginger"
+        "item": "ourmagic:ground_mint"
       },
       {
-        "item": "ourmagic:dried_chili_pepper"
+        "item": "ourmagic:ground_basil"
       },
       {
-        "item": "ourmagic:dried_rosemary"
+        "item": "ourmagic:ground_rosemary"
       },
       {
-        "item": "ourmagic:dried_mint"
+        "item": "ourmagic:garlic_powder"
       },
       {
-        "item": "ourmagic:dried_basil"
+        "item": "ourmagic:ground_ginger"
       },
       {
-        "item": "ourmagic:dried_garlic"
+        "item": "ourmagic:chili_powder"
+      }
+    ],
+    [
+      {
+        "item": "ourmagic:ground_mint"
+      },
+      {
+        "item": "ourmagic:ground_basil"
+      },
+      {
+        "item": "ourmagic:ground_rosemary"
+      },
+      {
+        "item": "ourmagic:garlic_powder"
+      },
+      {
+        "item": "ourmagic:ground_ginger"
+      },
+      {
+        "item": "ourmagic:chili_powder"
       }
     ]
   ],
   "result": {
     "item": "ourmagic:ground_spice",
-    "count": 1
+    "count": 2
   },
   "time": 50
 }
